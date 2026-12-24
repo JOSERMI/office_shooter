@@ -1,0 +1,86 @@
+export const actions={
+  forward:['Avanzar','KeyW'],back:['Retroceder','KeyS'],left:['Izquierda','KeyA'],right:['Derecha','KeyD'],
+  fire:['Disparo','Mouse0','KeyF'],aim:['Apuntar','Mouse2'],reload:['Recargar','KeyR'],
+  duck:['Agacharse','KeyC','ControlLeft'],jump:['Saltar','Space'],slow:['Caminar','ShiftLeft','ShiftRight'],
+  lookL:['Girar a izquierda','ArrowLeft'],lookR:['Girar a derecha','ArrowRight'],
+  lookU:['Mirar arriba','ArrowUp'],lookD:['Mirar abajo','ArrowDown'],
+  board:['Marcador','Tab'],mute:['Sonido','KeyM']
+}
+export function preset(lefty=false){
+  const keys=Object.fromEntries(Object.entries(actions).map(([name,[,first,second]])=>[name,[first,second||'']]))
+  if(lefty)Object.assign(keys,{
+    forward:['KeyI',''],back:['KeyK',''],left:['KeyJ',''],right:['KeyL',''],
+    duck:['KeyN','ControlRight'],reload:['KeyO',''],fire:['Mouse2','KeyH'],aim:['Mouse0','']
+  })
+  return keys
+}
+export function assign(keys,action,index,code){
+  if(['Escape','MetaLeft','MetaRight'].includes(code))return 'Tecla reservada'
+  for(const [name,pair] of Object.entries(keys)){
+    if(code&&pair.some((v,i)=>v===code&&(name!==action||i!==index)))return 'En uso por '+actions[name][0]
+  }
+  if(!code&&!keys[action][1-index])return 'Mantené al menos un control'
+  keys[action][index]=code
+  return ''
+}
+const storageKey='tc.preferences.2'
+export function defaults(){
+  return {keys:preset(),sensitivity:12,multiplier:65,vertical:false,toggle:false,fov:74,color:'#deff94',size:22}
+}
+export function loadPreferences(){
+  const fallback=defaults()
+  try{
+    const raw=JSON.parse(localStorage.getItem(storageKey))
+    if(!raw||Object.keys(actions).some(id=>!Array.isArray(raw.keys[id])||raw.keys[id].length!==2||
+      raw.keys[id].some(code=>typeof code!=='string'||code==='Escape')))return fallback
+    return {...fallback,...raw}
+  } catch{return fallback}
+}
+export function savePreferences(p){
+  try{localStorage.setItem(storageKey,JSON.stringify(p))}catch{}
+}
+const labels={Mouse0:'Clic izq.',Mouse1:'Medio',Mouse2:'Clic der.',WheelUp:'Rueda ↑',WheelDown:'Rueda ↓',
+  Mouse3:'Lateral 1',Mouse4:'Lateral 2',Space:'Espacio',ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',
+  ControlLeft:'Ctrl izq.',ControlRight:'Ctrl der.',ShiftLeft:'Shift izq.',ShiftRight:'Shift der.'}
+export const keyLabel=code=>labels[code]||code.replace(/^Key|^Digit/,'')||'—'
+export const pointerCode=e=>e.type==='wheel'?(e.deltaY<0?'WheelUp':'WheelDown'):'Mouse'+e.button
+
+export function bindingsPanel(panel,prefs){
+  let capture=null
+  const list=panel.querySelector('.bindings'),message=panel.querySelector('.bindingMessage')
+  function render(){
+    list.replaceChildren()
+    for(const [action,[title]] of Object.entries(actions)){
+      const label=document.createElement('span')
+      label.textContent=title;list.append(label)
+      prefs.keys[action].forEach((code,index)=>{
+        const b=document.createElement('button')
+        b.textContent=keyLabel(code)
+        b.onclick=()=>{
+          capture={action,index}
+          b.textContent='…'
+          message.textContent='Pulsá una tecla, botón o rueda. Supr borra y Esc cancela.'
+        }
+        list.append(b)
+      })
+    }
+  }
+  function set(e){
+    if(!capture||!panel.open)return
+    e.preventDefault();e.stopImmediatePropagation()
+    const code=e.type==='keydown'?e.code:pointerCode(e)
+    const {action,index}=capture
+    const error=code==='Escape'?'':assign(prefs.keys,action,index,code==='Delete'?'':code)
+    message.textContent=error||'Configuración local'
+    if(!error)savePreferences(prefs)
+    capture=null
+    render()
+  }
+  for(const event of ['keydown','mousedown','wheel'])window.addEventListener(event,set,{capture:true,passive:false})
+  panel.onclose=()=>{capture=null;render()}
+  for(const b of panel.querySelectorAll('[data-profile]'))b.onclick=()=>{
+    prefs.keys=preset(b.dataset.profile==='left');savePreferences(prefs);render()
+    message.textContent='Perfil aplicado'
+  }
+  render()
+}
