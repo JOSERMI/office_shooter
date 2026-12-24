@@ -3,3 +3,6 @@ dist/
 .tmp/
 .utilero/
 *.log
+host.json
+*.key
+*.pem

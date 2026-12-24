@@ -1,0 +1,7 @@
+{
+  "PORT": 8787,
+  "ROOMS": 4,
+  "BIND": "",
+  "TC_CERT": "",
+  "TC_KEY": ""
+}

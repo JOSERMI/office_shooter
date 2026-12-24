@@ -1,14 +1,15 @@
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $stage = Join-Path $root (".tmp/pack-" + [Guid]::NewGuid().ToString("N"))
-foreach ($folder in "dist","src","node_modules") {
+foreach ($folder in "dist","src","node_modules","assets") {
     New-Item -Path (Join-Path $stage $folder) -ItemType Directory -Force | Out-Null
 }
 $runtime = @(
     "package.json", "server.js", "dist/Turno-Cero.html",
     "src/host.js", "src/maps.js", "src/sim.js", "src/room.js",
     "src/protocol.js", "src/names.js", "src/interpolation.js",
-    "src/transport.js", "src/view.js"
+    "src/transport.js", "src/view.js", "src/bots.js", "src/arsenal.js", "src/shop.js",
+    "src/utility.js", "src/beacon.js", "src/skin.js", "src/radio.js", "assets/CREDITOS.md"
 )
 foreach ($file in $runtime) {
     Copy-Item -LiteralPath (Join-Path $root $file) -Destination (Join-Path $stage $file)
@@ -16,9 +17,26 @@ foreach ($file in $runtime) {
 Copy-Item -LiteralPath (Join-Path $root "node_modules/ws") -Destination (Join-Path $stage "node_modules/ws") -Recurse
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot "Iniciar-LAN.cmd") -Destination $stage
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot "LEEME.txt") -Destination $stage
+foreach ($item in "models","pbr") {
+    Copy-Item -LiteralPath (Join-Path $root "assets/$item") -Destination (Join-Path $stage "assets/$item") -Recurse
+}
+foreach ($item in "diagnose.js","host.example.json") {
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot $item) -Destination $stage
+}
+$hashes=[ordered]@{}
+foreach($file in Get-ChildItem -LiteralPath $stage -File -Recurse){
+    $relative=$file.FullName.Substring($stage.Length+1).Replace('\','/')
+    $hashes[$relative]=(Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+}
+$hashes | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $stage 'hashes.json') -Encoding UTF8
 Compress-Archive -Path (Join-Path $stage '*') -DestinationPath (Join-Path $root "dist/Turno-Cero-LAN.zip") -Force
 $check = Join-Path $root (".tmp/check-" + [Guid]::NewGuid().ToString("N"))
 Expand-Archive -LiteralPath (Join-Path $root "dist/Turno-Cero-LAN.zip") -DestinationPath $check
-node (Join-Path $root "test/package.js") $check
-if ($LASTEXITCODE -ne 0) { throw "Falló el arranque del ZIP extraído" }
+$version=(Get-Content -LiteralPath (Join-Path $stage 'package.json') -Raw | ConvertFrom-Json).version
+Copy-Item -LiteralPath (Join-Path $check 'host.example.json') -Destination (Join-Path $check 'host.json')
+foreach ($boot in 1,2) {
+    node (Join-Path $root "test/package.js") $check
+    if ($LASTEXITCODE -ne 0) { throw "Falló el arranque del ZIP extraído" }
+}
+Copy-Item -LiteralPath (Join-Path $root 'dist/Turno-Cero-LAN.zip') -Destination (Join-Path $root "dist/Turno-Cero-LAN-$version.zip") -Force
 Get-Item -LiteralPath (Join-Path $root "dist/Turno-Cero-LAN.zip") | Select-Object Name,Length

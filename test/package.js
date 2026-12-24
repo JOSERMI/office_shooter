@@ -11,6 +11,8 @@ import assert from 'node:assert/strict'
 
 const [, ,folder,cert,key]=process.argv
 const root=resolve(folder)
+import {execFileSync} from 'node:child_process'
+execFileSync(process.execPath,['diagnose.js','--check'],{cwd:root,stdio:'inherit'})
 const entry=pathToFileURL(join(root,'server.js'))
 const fromZip=createRequire(entry)
 assert.equal(fromZip.resolve('ws'),join(root,'node_modules','ws','index.js'))
@@ -32,6 +34,13 @@ try {
   const chunks=[]
   for await(const block of res)chunks.push(block)
   assert.ok(gunzipSync(Buffer.concat(chunks)).equals(readFileSync(new URL('../dist/Turno-Cero.html',import.meta.url))))
+  if(!tls){
+    for(const file of ['baliza0.glb','baliza1.glb','rusty_metal_06_diff_1k.webp']){
+      const result=await fetch(origin+'/v3/'+file)
+      assert.equal(result.status,200)
+      assert.ok((await result.arrayBuffer()).byteLength>50)
+    }
+  }
   const client=new WebSocket((tls?'wss://':'ws://')+base+'/play',{ca,origin})
   const receive=async()=>JSON.parse((await once(client,'message',{signal:AbortSignal.timeout(4000)}))[0])
   await once(client,'open')

@@ -1,4 +1,4 @@
-TURNO CERO    /    PREVIEW 0.2
+TURNO CERO    /    CANDIDATA 0.3
 
 PRÁCTICA SIN RED
 Abrí dist/Turno-Cero.html en Chrome o Edge de escritorio con WebGL 2.
@@ -8,7 +8,11 @@ RED LOCAL
 Solo la PC anfitriona necesita Node.js 22 o posterior. Extraé el ZIP completo.
 No hace falta instalar paquetes npm. Usalo en una LAN privada autorizada.
 
-1. En Windows ejecutá Iniciar-LAN.cmd. Verificá que la IP impresa sea la
+1. En Windows ejecutá Iniciar-LAN.cmd. Elegí 1 para TLS o 2 únicamente
+   para una prueba sin cifrado en laboratorio. Para dejar configuración fija
+   copiá host.example.json a host.json y completá IP en BIND, puerto en PORT
+   y rutas de certificado en TC_CERT y TC_KEY. Conservá este archivo al
+   cambiar de versión. Ejecutá node diagnose.js --check para revisar hashes. Verificá que la IP impresa sea la
    de la oficina. Para elegirla manualmente ejecutá en la carpeta extraída
    node server.js --lan --bind IP
    con la IP de tu adaptador. El modo seguro requiere las variables TC_CERT
@@ -35,6 +39,11 @@ El servidor reserva la plaza 30 segundos al detectar la desconexión.
 WASD mueve, mouse o flechas orientan, clic o F dispara, clic derecho apunta,
 Shift camina, C o Ctrl izquierdo agacha, espacio salta, R recarga, Tab muestra
 el marcador y M activa el sonido. Esc abre el menú. La ronda en red sigue.
+
+Q cambia de arma, G recoge, H lanza humo, V destello y B señuelo.
+E activa o detiene la baliza. T abre la radio de equipo. Durante la cuenta
+atrás, 1 a 3 seleccionan kits o 1 a 5 compran con créditos según el modo.
+El perfil Oficina es el predeterminado. Ajustes y calidad en Controles.
 
 Los avisos de Three.js y Barlow están incluidos en el HTML. El servidor
 incluye node_modules/ws/LICENSE. Efecto de disparo original de Sound.
