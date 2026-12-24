@@ -83,7 +83,7 @@ export class Game {
     return id
   }
   leave(id) {
-    Object.assign(this.players[id],{name:bots[id],bot:true,u:{},target:-1,thinkAt:0})
+    Object.assign(this.players[id],{name:bots[id],bot:true,kills:0,deaths:0,u:{},target:-1,thinkAt:0})
   }
   shoot(p) {
     p.ammo--
