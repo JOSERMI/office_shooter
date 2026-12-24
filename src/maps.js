@@ -25,6 +25,7 @@ export const maps = [
     [-2.8,7,6.4,2.4,2.25,'vent'], [2.8,-7,6.4,2.4,2.25,'vent'],
     [10,7.3,3,4.6,2.4,'vent'], [-10,-7.3,3,4.6,2.4,'vent'],
     [-14.6,3.5,4.8,2.6,3.4,'house'], [14.6,-3.5,4.8,2.6,3.4,'house'],
+    [10,-2.8,2,2.2,1.86,'box'],[-10,2.8,2,2.2,1.86,'box'],
     [-10,10,2,2,1.05,'pallet'], [10,-10,2,2,1.05,'pallet'],
     [4.8,8,2,2,1.85,'box'], [-4.8,-8,2,2,1.85,'box']
   ])
@@ -38,7 +39,11 @@ export function blocked(m,x,z,r=radius) {
 }
 
 // Ray vs upright box. Distances along the horizontal plane, including pitch for shots.
-export const eye=p=>(p.y||0)+(p.crouch?.94:1.55)
+export const sectors=[['Grúas','Muelle','Aduana'],['Antenas','Núcleo','Turbinas']]
+export const sector=x=>x<-5?0:x>5?2:1
+export const level=(x,z)=>.18*Math.max(0,Math.min(1,2-Math.abs(Math.abs(x)-13),2-Math.abs(Math.abs(z)-7)))
+export const base=p=>(p.y||0)+level(p.x,p.z)
+export const eye=p=>base(p)+(p.crouch?.94:1.55)
 export function ray(x,z,dx,dz,slope,left,right,near,far,h,origin=1.55,base=0) {
   const a=(left-x)/(dx || 1e-10), b=(right-x)/(dx || 1e-10)
   const c=(near-z)/(dz || 1e-10), d=(far-z)/(dz || 1e-10)

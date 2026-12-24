@@ -6,6 +6,7 @@ export function perspective(g,m) {
   const eye=(!m.late&&me.hp?me:g.players.find(p=>p.team===me.team&&p.hp&&!p.off))
   const snapshot=g.snapshot()
   snapshot.observer=m.late
+  snapshot.drops=snapshot.drops.filter(d=>eye&&clear(g,eye,d))
   snapshot.players=snapshot.players.map(p=>{
     if(p.team===me.team){
       if(p.id!==m.id||m.late){delete p.balance;delete p.receipt;delete p.spent}

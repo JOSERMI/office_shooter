@@ -1,7 +1,7 @@
 import {pose} from './pose.js'
 import {loadModel} from './detail.js'
 import {clear} from './utility.js'
-import {eye} from './maps.js'
+import {eye,base} from './maps.js'
 import * as T from 'three'
 import {world} from './world.js'
 import {operator,hands} from './models.js'
@@ -143,7 +143,7 @@ export function renderer(canvas,profile='equilibrado') {
       const dead=q.alive===false||q.hp===0
       if(dead&&slot.last&&q.id!==who){
         const last=slot.last
-        actor.position.set(last.x,last.y||0,last.z)
+        actor.position.set(last.x,base(last),last.z)
         actor.visible=pose(actor,last,dt,false,true)
         fire.visible=marker.visible=false
         continue
@@ -153,7 +153,7 @@ export function renderer(canvas,profile='equilibrado') {
       if(!actor.visible) continue
       actor.equip(q.weapon,q.paint)
       fire.position.z=-.44-[.37,.65,.92,.99,1.17][q.weapon??2]
-      actor.position.set(q.x,q.y||0,q.z)
+      actor.position.set(q.x,base(q),q.z)
       actor.scale.y=1
       actor.children[3].position.y=(.032-(q.y||0))/actor.scale.y
       actor.rotation.y=-q.yaw

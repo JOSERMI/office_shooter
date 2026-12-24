@@ -4,7 +4,7 @@ import {utility,clear} from './utility.js'
 import {allow} from './shop.js'
 import {arms,armor,supply,damage as power,cycle,spreadFor} from './arsenal.js'
 import {teamNames} from './names.js'
-import {maps, blocked, eye, ray, visible, wallDistance, navigation} from './maps.js'
+import {maps, blocked, eye, base, ray, visible, wallDistance, navigation} from './maps.js'
 
 export const DT=1/60, MAG=24, GOAL=4
 const totals=()=>({kills:0,deaths:0,points:0,assists:0,damage:0,goals:0,botKills:0})
@@ -45,10 +45,10 @@ export function hitTest(m,players,p,yaw,pitch) {
   let t=wallDistance(m,p,dx,dz,slope), victim=null
   for(const v of players) {
     if(v===p || v.hp<=0) continue
-    const d=ray(p.x,p.z,dx,dz,slope,v.x-.34,v.x+.34,v.z-.34,v.z+.34,(v.y||0)+(v.crouch?1.26:1.9),eye(p),v.y||0)
+    const d=ray(p.x,p.z,dx,dz,slope,v.x-.34,v.x+.34,v.z-.34,v.z+.34,base(v)+(v.crouch?1.26:1.9),eye(p),base(v))
     if(d<t) { t=d; victim=v }
   }
-  return victim && victim.team!==p.team ? {victim,range:t,legs:eye(p)+slope*t<(victim.y||0)+(victim.crouch?.38:.68),head:eye(p)+slope*t>=(victim.y||0)+(victim.crouch?1.03:1.63)} : null
+  return victim && victim.team!==p.team ? {victim,range:t,legs:eye(p)+slope*t<base(victim)+(victim.crouch?.38:.68),head:eye(p)+slope*t>=base(victim)+(victim.crouch?1.03:1.63)} : null
 }
 
 export class Game {

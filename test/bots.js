@@ -28,3 +28,11 @@ for(const map of [0,1])for(const beacon of [false,true]){
  console.log({map,beacon,decided:sample.filter(r=>r.winner>=0).length,stuck:sample.reduce((n,r)=>n+r.stuck,0)})
  assert.ok(sample.some(r=>r.winner>=0))
 }
+
+const series=[0,1].flatMap(map=>[0,1].map(side=>{
+ const r=rows.filter(x=>x.map===map&&x.side===side)
+ const contacts=r.map(x=>x.contact).filter(Number.isFinite)
+ return {map,side,rounds:r.length,wins:r.filter(x=>x.winner===0).length,draws:r.filter(x=>x.winner<0).length,
+   contactSeconds:contacts.reduce((a,b)=>a+b,0)/contacts.length/60}
+}))
+writeFileSync('reports/rutas.json',JSON.stringify(series,null,2)+'\n')

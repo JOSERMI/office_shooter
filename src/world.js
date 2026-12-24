@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {box,bar,cyl,bake,group,pi} from './shapes.js'
 import {finish} from './finish.js'
-import {maps} from './maps.js'
+import {maps,level,sectors} from './maps.js'
 
 const gold=0xffb634, ivory=0xfff5d8, ink=0x283a49
 function sky(scene,night) {
@@ -143,7 +143,7 @@ export function world(id) {
   Object.assign(sun.shadow.camera,{left:-27,right:27,top:27,bottom:-27,far:80})
   sun.castShadow=true; sun.shadow.mapSize.set(2048,2048)
   sun.shadow.normalBias=.022; sun.shadow.bias=-.0003
-  scene.add(sun,new T.HemisphereLight(night?0xd6d6ff:0xfffcff,night?0x8a98df:0xb1c7ed,1.88))
+  scene.add(sun,new T.HemisphereLight(night?0xb4bfd3:0xfffcff,night?0x484747:0xb1c7ed,1.88))
   const g=new T.Group(),far=new T.Group(),w=m.width,d=m.depth
   scene.detail=finish(scene,id)
   for(let i=-14;i<17;i+=4) {
@@ -187,6 +187,18 @@ export function world(id) {
       box(g,0xffcf72,x,2.84,z,1.5,.07,.15,false)
     }else{
       sign(scene,s>0?'07':'04',x,1.38,z+3.13*s,1.36,.76,'#203646','#ffe6a0',s>0?0:pi)
+    }
+  }
+  // Four broad irradiance bands sampled from the CC0 Industrial Sunset panorama.
+  for(const side of [-1,1]){
+    sectors[id].forEach((name,i)=>sign(scene,name.toUpperCase(),(i-1)*10,.67,side*(d/2-.04),3.36,.72,'#112939','#ffdb73',side<0?0:pi))
+    for(const dir of [-1,1]){
+      const geo=new T.PlaneGeometry(4,4,4,4);geo.rotateX(-pi/2)
+      const pos=geo.attributes.position
+      for(let i=0;i<pos.count;i++)pos.setY(i,level(13*side+pos.getX(i),7*dir+pos.getZ(i)))
+      geo.computeVertexNormals()
+      const lip=new T.Mesh(geo,new T.MeshStandardMaterial({color:night?0x586683:0x968f7d}))
+      lip.position.set(13*side,.006,7*dir);lip.receiveShadow=true;scene.add(lip)
     }
   }
   let seed=4137

@@ -1,7 +1,7 @@
 import {arms} from './arsenal.js'
 import {scoreboard} from './board.js'
 import {renderer} from './render.js'
-import {maps} from './maps.js'
+import {maps,sectors,sector} from './maps.js'
 import {Game,DT,clamp,angle} from './sim.js'
 import {mixer} from './sound.js'
 
@@ -252,7 +252,7 @@ function renderHud(g,p,me,dir) {
       b.replaceChildren(small,String(g.score[i]))
     }
   }
-  set('status',g.teams[me.team]+'  /  '+(lan?'LAN · '+rtt+' ms':'PRÁCTICA')+' · '+(fps||'–')+' FPS')
+  set('status',sectors[map][sector(p.x)]+' · '+g.teams[me.team]+'  /  '+(lan?'LAN · '+rtt+' ms':'PRÁCTICA')+' · '+(fps||'–')+' FPS')
   $('status').style.color=colors[me.team]
   set('banner',ready?'Equipo '+g.teams[me.team]+'  ·  '+seconds:g.phase==='live'?'':g.winner<0?'Empate':
     (me.team===g.winner?'Ganaste':'Perdiste')+(g.phase==='match'?' la partida':' la ronda')+' · '+g.reason)
