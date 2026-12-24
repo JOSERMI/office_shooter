@@ -1,0 +1,26 @@
+{
+  "candidatos": [
+    {
+      "nombre": "Universal Base Characters",
+      "autor": "Quaternius",
+      "licencia": "CC0",
+      "url": "https://quaternius.com/packs/universalbasecharacters.html",
+      "evaluacion": "26 modelos en la ficha. No se presupone acceso a variantes de pago ni se importan archivos."
+    },
+    {
+      "nombre": "Universal Animation Library",
+      "autor": "Quaternius",
+      "licencia": "CC0",
+      "url": "https://quaternius.com/packs/universalanimationlibrary.html",
+      "evaluacion": "Animaciones sobre un esqueleto de referencia en GLB o FBX. Las transiciones de este juego se resuelven en sus propias articulaciones."
+    },
+    {
+      "nombre": "Animated Guns",
+      "autor": "Quaternius",
+      "licencia": "CC0",
+      "url": "https://quaternius.com/packs/animatedguns.html",
+      "evaluacion": "Seis modelos FBX, OBJ o Blend. Se conservan diseños propios para casar manos, tiempos y miras."
+    }
+  ],
+  "eleccion": "Figuras originales construidas en metros con Three.js. El mismo rig sirve para ambos equipos. Las manos de cámara se dibujan en una segunda escena sin la cabeza. Blender se usa para las balizas."
+}
