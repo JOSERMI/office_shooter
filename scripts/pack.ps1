@@ -4,7 +4,7 @@ $stage = Join-Path $root (".tmp/pack-" + [Guid]::NewGuid().ToString("N"))
 foreach ($folder in "dist","src","node_modules") {
     New-Item -Path (Join-Path $stage $folder) -ItemType Directory -Force | Out-Null
 }
-foreach ($file in "package.json","server.js","src/maps.js","src/sim.js","dist/Turno-Cero.html") {
+foreach ($file in "package.json","server.js","src/host.js","src/maps.js","src/sim.js","dist/Turno-Cero.html") {
     Copy-Item -LiteralPath (Join-Path $root $file) -Destination (Join-Path $stage $file)
 }
 Copy-Item -LiteralPath (Join-Path $root "node_modules/ws") -Destination (Join-Path $stage "node_modules/ws") -Recurse
