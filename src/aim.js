@@ -17,6 +17,7 @@ export function settings(dialog,prefs){
     ['sensitivity','Sensibilidad',3,30],['multiplier','Al apuntar (%)',25,100],['vertical','Invertir eje vertical'],
     ['toggle','Alternar apuntado'],['fov','Campo vertical (°)',58,90],['color','Color de mira'],['size','Tamaño de mira',14,38],
     ['hudSize','Escala del HUD (%)',80,130],['motion','Balanceo y sacudidas (%)',0,100],
+    ['effects','Efectos',0,100],['ambience','Ambiente',0,100],['radio','Radio',0,100],
     ['subtitles','Subtítulos de avisos'],['contrast','Contraste fuerte'],['dark','Destello oscuro']
   ]
   const container=dialog.querySelector('.sliders')

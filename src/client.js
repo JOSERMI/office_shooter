@@ -3,7 +3,7 @@ import {scoreboard} from './board.js'
 import {renderer} from './render.js'
 import {maps} from './maps.js'
 import {Game,DT,clamp,angle} from './sim.js'
-import shot from '../assets/pulso.mp3'
+import {mixer} from './sound.js'
 
 const $=id=>document.getElementById(id)
 const cards=[...document.querySelectorAll('.maps button')]
@@ -64,33 +64,21 @@ settings($('help'),prefs)
 let map=0,lan=invited||location.search.includes('lan='),active=false,local,state,myId=0
 let yaw=0,pitch=0,round=-1,match=-1,locked=false,rtt=0,accum=0,last=performance.now()
 let remote,predictor,alive=false
-const previousFlash=[]
+const soundscape=mixer(prefs)
 let sampleAt=0,frames=0,fps=0
-let sound=false,audio,buffer
-const previousAmmo=[]
+let sound=false
 // Keep the office preview quiet until a player explicitly enables it.
 $('sound').onclick=async()=>{
   sound=!sound
   $('sound').setAttribute('aria-pressed',String(sound))
   $('sound').title=(sound?'Silenciar':'Activar sonido')+' (M)'
   $('wave').setAttribute('d',sound?'M16 8q4 4 0 8m3-11q7 7 0 14':'m16 9 6 6m0-6-6 6')
-  if(!sound) return
-  audio??=new AudioContext()
-  await audio.resume()
-  buffer??=await audio.decodeAudioData(Uint8Array.from(atob(shot.split(',')[1]),c=>c.charCodeAt(0)).buffer)
+  await soundscape.enable(sound)
 }
-function effects(players,listener) {
-  for(const q of players) {
-    if(sound && buffer && (q.ammo<previousAmmo[q.id] || q.seen&&!(previousFlash[q.id]>0)) && q.flash>0) {
-      const src=audio.createBufferSource(),volume=audio.createGain()
-      src.buffer=buffer
-      volume.gain.value=q===listener?.21:.13/(1+.17*Math.hypot(q.x-listener.x,q.z-listener.z))
-      src.connect(volume).connect(audio.destination)
-      src.start()
-    }
-    previousFlash[q.id]=q.flash
-    previousAmmo[q.id]=q.ammo
-  }
+$('testAudio').onclick=async()=>{
+  if(!sound)await $('sound').onclick()
+  soundscape.play('metal0',-.95,1)
+  setTimeout(()=>soundscape.play('metal1',.95,.33),650)
 }
 const colors=['#65e3ff','#ff7859']
 const ctx=$('radar').getContext('2d')
@@ -136,7 +124,7 @@ function resetNetwork() {
   remote=new RemoteFrames();predictor=new Predictor()
   state=null;round=match=-1;alive=false
   frames=fps=0;last=sampleAt=performance.now();accum=0
-  previousAmmo.length=previousFlash.length=0
+  soundscape.reset()
 }
 function lobbyScreen(i){
   active=false;unlock();buttons.reset();pause.close()
@@ -322,7 +310,7 @@ function animate(now) {
   const p=alive?me:g.players.find(q=>q.team===me.team&&q.hp)||me
   const dir=alive?yaw:p.yaw
   hud.style.setProperty('--veil',Math.min(.98,(p.blind||0)*2))
-  effects(g.players,p)
+  soundscape.frame(g,p,map,dir)
   scene.frame(map,g,p.id,dir,alive?pitch:p.pitch,buttons.aim&&alive,dt,prefs.fov,prefs.motion/100)
   renderHud(g,p,me,dir)
 }
