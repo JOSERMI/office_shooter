@@ -23,3 +23,13 @@ test('seis uniformes con igual esqueleto y geometría identificable',()=>{
  }
  assert.ok(keys.size>=4)
 })
+
+test('cinco longitudes, cargador y retroceso al cambiar de arma',()=>{
+ const lengths=new Set()
+ for(let i=0;i<5;i++){
+   const g=hands(i);lengths.add(g.muzzle)
+   assert.equal(g.animate({ammo:0,reload:0}),0)
+   assert.ok(g.animate({ammo:0,reload:.35,flash:.1})>0)
+ }
+ assert.equal(lengths.size,5)
+})

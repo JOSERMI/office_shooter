@@ -35,7 +35,8 @@ export function renderer(canvas) {
   const front=new T.PerspectiveCamera(42,1,.02,10)
   const title=overlay(), hero=operator(0)
   title.add(hero)
-  const view=overlay(),gun=hands()
+  const view=overlay()
+  let gun=hands(),gunKey=18
   view.add(gun)
   const muzzle=flash(gun,0,.02,-.998,.087)
   function bot(team) {
@@ -141,6 +142,8 @@ export function renderer(canvas) {
       actor.visible=!!(q.hp||q.seen) && q.id!==who&&(p.team===q.team||q.seen||clear(state,p,q))
       slot.last=actor.visible?{...q}:null
       if(!actor.visible) continue
+      actor.equip(q.weapon,q.paint)
+      fire.position.z=-.44-[.37,.65,.92,.99,1.17][q.weapon??2]
       actor.position.set(q.x,q.y||0,q.z)
       actor.scale.y=1
       actor.children[3].position.y=(.032-(q.y||0))/actor.scale.y
@@ -156,8 +159,14 @@ export function renderer(canvas) {
     if(who!==previous){previous=who;camera.fov=fov}
     camera.fov+=((aim?fov*.68:fov)-camera.fov)*Math.min(1,dt*18)
     camera.updateProjectionMatrix()
-    const reload=Math.sin(p.reload/1.55*Math.PI)
-    gun.position.set((aim?0:.232)+bob*.56,(aim?-.18:-.301)-reload*.155+kick*.145+bob*.37,(aim?-.51:-.6)+kick*.64)
+    const id=p.weapon??2,key=id*9+(p.glove||0)*3+(p.paint||0)
+    if(key!==gunKey){
+      view.remove(gun);gun=hands(id,p.glove,p.paint);view.add(gun)
+      gun.add(muzzle);muzzle.position.z=gun.muzzle;gunKey=key
+    }
+    const reload=gun.animate(p)+Math.sin(Math.PI*(p.swap||0)/.38)
+    const low=id===4?.29:id===0?.153:.218
+    gun.position.set((aim?0:.232)+bob*.56,(aim?-low:id===4?-.34:-.301)-reload*.155+kick*.145+bob*.37,(aim?-.51:-.6)+kick*.64)
     gun.rotation.set(.016+kick*.35+reload*.58,aim?0:.148,-reload*1.08)
     muzzle.visible=kick>.048
     muzzle.rotation.z=state.time*78
