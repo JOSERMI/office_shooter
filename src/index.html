@@ -34,10 +34,18 @@
       <button aria-pressed="false"><img alt=""><strong>Azotea</strong></button>
     </div>
     <button id="play"><span>Jugar ahora</span><svg><use href="#right"/></svg></button>
+    <button id="training">Galería de tiro <span>5 armas ↗</span></button>
     <p id="error" role="status"></p>
   </main>
   <footer><span>PREVIEW &nbsp; / &nbsp; V0.2</span><span id="sceneLabel">01 &nbsp; / &nbsp; DÁRSENA</span></footer>
 </section>
+<dialog id="rangeMenu">
+  <h2>Galería de tiro</h2>
+  <p>Práctica local con blancos fijos y móviles. Compará dos armas con las teclas [ y ]. Enter reinicia la serie.</p>
+  <div class="line"><label>Serie A<select id="gunA"></select></label><label>Serie B<select id="gunB"></select></label></div>
+  <button id="startRange">Entrenar</button>
+  <button id="cancelRange" class="subtle">Volver</button>
+</dialog>
 <dialog id="help">
   <h2>Controles</h2>
   <p>Eliminá al otro equipo. Si se acaba el tiempo, gana el que tenga más sobrevivientes. La primera escuadra en ganar 4 rondas se lleva la partida.</p>

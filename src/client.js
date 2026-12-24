@@ -14,14 +14,34 @@ try {scene=renderer(canvas)} catch(e) {
   play.disabled=true
   throw e
 }
-import {loadPreferences,keyLabel} from './bindings.js'
+import {loadPreferences,keyLabel,savePreferences} from './bindings.js'
 import {settings,turn} from './aim.js'
 import {listen} from './inputs.js'
 import {RemoteFrames} from './interpolation.js'
 import {Predictor} from './prediction.js'
 import {network,invited} from './lan.js'
 
+import {Range} from './range.js'
 const prefs=loadPreferences()
+let series=0,previous=''
+for(const [i,id] of ['gunA','gunB'].entries()){
+  for(const a of arms)$(id).add(new Option(a.name+' · '+a.type,a.id))
+  $(id).value=String(prefs[id]??(i?0:2))
+  $(id).onchange=()=>{prefs[id]=Number($(id).value);savePreferences(prefs)}
+}
+$('training').onclick=()=>$('rangeMenu').showModal()
+$('cancelRange').onclick=()=>$('rangeMenu').close()
+function train(i){
+  previous=active&&local?.range?local.summary():''
+  $('rangeMenu').close();series=i;lan=false
+  resetNetwork();local=new Range(Number($(i?'gunB':'gunA').value))
+  receive(local,0,0,0);lock()
+}
+$('startRange').onclick=()=>train(0)
+window.addEventListener('keydown',e=>{
+  if(!running()||lan||!local?.range||e.repeat)return
+  if(e.code==='Enter'||e.code==='BracketLeft'||e.code==='BracketRight')train(e.code==='Enter'?series:+(e.code==='BracketRight'))
+})
 settings($('help'),prefs)
 let map=0,lan=invited||location.search.includes('lan='),active=false,local,state,myId=0
 let yaw=0,pitch=0,round=-1,match=-1,locked=false,rtt=0,accum=0,last=performance.now()
@@ -193,7 +213,7 @@ function radar(g,p,yaw) {
 function set(id,text) {if($(id).textContent!==text) $(id).textContent=text}
 function renderHud(g,p,me,dir) {
   const seconds=Math.ceil(g.left),ready=g.phase==='ready'
-  set('round','RONDA '+g.round)
+  set('round',g.range?'GALERÍA':'RONDA '+g.round)
   set('timer',Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'))
   for(const i of [0,1]){
     const name=g.teams[i],total=g.players.filter(q=>!q.off&&q.team===i&&(q.alive??q.hp>0)).length
@@ -233,6 +253,12 @@ function renderHud(g,p,me,dir) {
   $('board').hidden=!buttons.has('board')
   if(!$('board').hidden)scoreboard($('board'),g,myId)
   radar(g,p,dir)
+  if(g.range){
+    set('timer',g.time.toFixed(1))
+    set('banner',g.summary());set('spectate',previous?'Anterior · '+previous:'Blanco fijo y móvil')
+    set('tips','[  Serie A    ·    ]  Serie B    ·    Enter  Reiniciar    ·    Esc  Menú')
+    return
+  }
   if(g.sudden&&g.phase==='live')set('spectate','Controlá el centro · '+g.zone.map(x=>(x/60).toFixed(1)).join(' / ')+' s')
   set('tips',arms[p.weapon].name+'  ·  '+(locked?keyLabel(prefs.keys.reload.find(Boolean))+'  Recarga   ·   '+keyLabel(prefs.keys.board.find(Boolean))+'  Marcador   ·   ESC  Menú':'Clic para capturar el mouse   ·   ESC  Menú'))
 }
