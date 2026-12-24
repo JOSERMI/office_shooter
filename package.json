@@ -1,0 +1,25 @@
+{
+  "name": "turno-cero",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node build.js",
+    "start": "node server.js",
+    "lan": "node server.js --lan",
+    "test": "node --test test/*.test.js",
+    "smoke": "node test/browser.js",
+    "bench": "node test/bench.js"
+  },
+  "dependencies": {
+    "three": "0.188.0",
+    "ws": "8.23.4"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1"
+  }
+}

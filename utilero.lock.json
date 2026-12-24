@@ -1,0 +1,37 @@
+{
+  "formato": 1,
+  "catalogo": {
+    "barlow-interfaz": {
+      "archivo": "assets/interfaz.woff2",
+      "candidato": "https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.3.1/files/barlow-latin-700-normal.woff2",
+      "url": "https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.3.1/files/barlow-latin-700-normal.woff2",
+      "licencia": "OFL-1.1",
+      "sha256": "2d797dd8b35dcb3413e1af9d7052b3f4f8c341a147cdcb01f4f06af80db53289",
+      "bytes": 22788,
+      "tipo": "woff2"
+    },
+    "barlow-licencia": {
+      "archivo": "assets/OFL.txt",
+      "licencia": "OFL-1.1",
+      "sha256": "4877e0c1b66f0b16cc3ebc4801c4def24c06252f618b9229428b20c7387aa0c0",
+      "bytes": 6014,
+      "manual": true
+    },
+    "barlow-titulos": {
+      "archivo": "assets/titulos.woff2",
+      "candidato": "https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5.3.1/files/barlow-condensed-latin-900-italic.woff2",
+      "url": "https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5.3.1/files/barlow-condensed-latin-900-italic.woff2",
+      "licencia": "OFL-1.1",
+      "sha256": "b58672f4b405724353d140e19cfead74fefc9004271e846d4884cd9b76f36dbf",
+      "bytes": 23212,
+      "tipo": "woff2"
+    },
+    "pulso": {
+      "archivo": "assets/pulso.mp3",
+      "licencia": "Efecto original generado con Sound para Turno Cero",
+      "sha256": "86b05a8d78921f1db39d0100b333c661be2c1ec4fd416a55db323024404e6196",
+      "bytes": 3179,
+      "manual": true
+    }
+  }
+}

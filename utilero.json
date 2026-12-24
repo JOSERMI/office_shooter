@@ -1,0 +1,27 @@
+{
+  "destino": "assets",
+  "creditos": true,
+  "catalogo": {
+    "pulso": {
+      "manual": true,
+      "destino": "pulso.mp3",
+      "licencia": "Efecto original generado con Sound para Turno Cero"
+    },
+    "barlow-titulos": {
+      "url": "https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5.3.1/files/barlow-condensed-latin-900-italic.woff2",
+      "destino": "titulos.woff2",
+      "licencia": "OFL-1.1"
+    },
+    "barlow-interfaz": {
+      "url": "https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.3.1/files/barlow-latin-700-normal.woff2",
+      "destino": "interfaz.woff2",
+      "licencia": "OFL-1.1"
+    },
+    "barlow-licencia": {
+      "manual": true,
+      "destino": "OFL.txt",
+      "licencia": "OFL-1.1"
+    }
+  }
+}
+

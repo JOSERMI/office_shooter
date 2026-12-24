@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turno Cero · FPS táctico</title>
+<link rel="icon" href="data:,">
+<style>/* styles */</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="keys" viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="2"/><path d="M5 9h1m3 0h1m3 0h1m3 0h1M5 12h1m3 0h1m3 0h1m3 0h1M8 15h8"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+  <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 0v7m0 10v7M0 12h7m10 0h7"/></symbol>
+  <symbol id="net" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="6"/><rect x="2" y="16" width="6" height="6"/><rect x="16" y="16" width="6" height="6"/><path d="M12 8v4m-7 4v-4h14v4"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="M2 12h19m-8-8 8 8-8 8" stroke-width="3"/></symbol>
+</svg>
+<section id="menu">
+  <header>
+    <div class="brand"><b class="logo"></b> FPS TÁCTICO <i></i> 3 VS 3</div>
+    <div class="tools"><button id="sound" title="Activar sonido (M)" aria-label="Sonido" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2Z"/><path id="wave" d="m16 9 6 6m0-6-6 6"/></svg></button>
+    <button id="controls"><svg><use href="#keys"/></svg>Controles</button>
+    <button id="fullscreen" title="Pantalla completa" aria-label="Pantalla completa"><svg><use href="#expand"/></svg></button></div>
+  </header>
+  <main>
+    <h1>TURNO <em>CERO</em></h1>
+    <div class="subtitle">Eliminación por equipos <span>/</span> Gana quien llegue a 4</div>
+    <div class="modes"><button id="practice" aria-pressed="true"><svg><use href="#target"/></svg>Práctica</button>
+    <button id="network" aria-pressed="false"><svg><use href="#net"/></svg>Red LAN</button></div>
+    <div id="identity" hidden><label>ALIAS <input id="alias" maxlength="14" placeholder="Tu nombre" autocomplete="off"></label></div>
+    <div class="row"><span>Seleccioná el mapa</span><span id="modeInfo">1 jugador + 5 bots</span></div>
+    <div class="maps">
+      <button aria-pressed="true"><img alt=""><strong>Dársena</strong></button>
+      <button aria-pressed="false"><img alt=""><strong>Azotea</strong></button>
+    </div>
+    <button id="play"><span>Jugar ahora</span><svg><use href="#right"/></svg></button>
+    <p id="error" role="status"></p>
+  </main>
+  <footer><span>PREVIEW &nbsp; / &nbsp; V0.1</span><span id="sceneLabel">01 &nbsp; / &nbsp; DÁRSENA</span></footer>
+</section>
+<dialog id="help">
+  <h2>Controles</h2>
+  <p>Eliminá al otro equipo. Si se acaba el tiempo, gana el que tenga más sobrevivientes. La primera escuadra en ganar 4 rondas se lleva la partida.</p>
+  <dl><dt>Moverse</dt><dd>W A S D</dd><dt>Mirar</dt><dd>Mouse o flechas</dd>
+    <dt>Disparar</dt><dd>Clic izquierdo o F</dd><dt>Apuntar</dt><dd>Clic derecho</dd>
+    <dt>Caminar con precisión</dt><dd>Shift</dd><dt>Recargar</dt><dd>R</dd>
+    <dt>Ver marcador</dt><dd>Tab</dd><dt>Alternar sonido</dt><dd>M</dd><dt>Menú</dt><dd>Esc</dd></dl>
+  <label>Sensibilidad del mouse <input id="sensitivity" type="range" min="3" max="30" value="12"></label>
+  <button id="closeHelp">Volver</button>
+</dialog>
+<div id="hud" hidden>
+  <canvas id="radar" width="300" height="300"></canvas>
+  <div id="status"></div>
+  <div id="score"><b id="blue"></b><div><span id="round"></span><strong id="timer"></strong></div><b id="red"></b></div>
+  <div id="feed"></div><div id="cross"></div><div id="hit" hidden></div>
+  <div id="banner"></div><div id="spectate"></div>
+  <div id="vitals"><div id="hp"></div><div id="ammo"></div></div>
+  <div id="tips">R &nbsp; Recarga &nbsp; · &nbsp; TAB &nbsp; Marcador &nbsp; · &nbsp; ESC &nbsp; Menú</div>
+  <div id="board" hidden></div>
+</div>
+<dialog id="pause">
+  <h2 id="pauseTitle">Pausa</h2>
+  <p id="pauseText">WASD para moverte · Clic para disparar · R para recargar</p>
+  <button id="resume">Continuar</button>
+  <button id="exit">Volver al inicio</button>
+</dialog>
+<noscript>Activá JavaScript para jugar.</noscript>
+<!-- licenses -->
+<script>/* client */</script>
+</body></html>

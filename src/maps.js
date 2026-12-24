@@ -1,0 +1,98 @@
+// All coordinates in metres. The same rectangles drive rendering, radar, navigation and hits.
+function arena(name, width, depth, rows) {
+  const blocks = rows.map(([x,z,w,d,h,kind]) => ({
+    x,z,w,d,h,kind, left:x-w/2, right:x+w/2, near:z-d/2, far:z+d/2
+  }))
+  const spawns = [1,-1].flatMap(side => [0,-6,6].map(x =>
+    ({x:x*side,z:side*(depth/2-2),yaw:side>0 ? 0 : Math.PI})))
+  return {name,width,depth,blocks,spawns}
+}
+
+export const maps = [
+  arena('Dársena',32,36,[
+    [0,0,6.2,2.6,2.9,'red'], [-2,2.1,1.6,1.6,1.65,'box'],
+    [2,-2.1,1.6,1.6,1.65,'box'],
+    [-8,5,2.8,6.2,3,'blue'], [8,-5,2.8,6.2,3,'blue'],
+    [6.6,8.6,6.2,2.6,2.9,'blue'], [-6.6,-8.6,6.2,2.6,2.9,'red'],
+    [-13,-3.5,6,5,5.6,'house'], [13,3.5,6,5,5.6,'house'],
+    [2.6,-11,3.4,1.8,1.85,'box'], [-2.6,11,3.4,1.8,1.85,'box'],
+    [-12.8,10,2,2,1.1,'pallet'], [12.8,-10,2,2,1.1,'pallet'],
+    [-6,-2.4,2,2,1.1,'pallet'], [6,2.4,2,2,1.1,'pallet'],
+  ]),
+  arena('Azotea',34,30,[
+    [-5.5,0,4,7,4.6,'house'], [5.5,0,4,7,4.6,'house'],
+    [0,0,2.6,2.6,2.35,'vent'],
+    [-2.8,7,6.4,2.4,2.25,'vent'], [2.8,-7,6.4,2.4,2.25,'vent'],
+    [10,7.3,3,4.6,2.4,'vent'], [-10,-7.3,3,4.6,2.4,'vent'],
+    [-14.6,3.5,4.8,2.6,3.4,'house'], [14.6,-3.5,4.8,2.6,3.4,'house'],
+    [-10,10,2,2,1.05,'pallet'], [10,-10,2,2,1.05,'pallet'],
+    [4.8,8,2,2,1.85,'box'], [-4.8,-8,2,2,1.85,'box']
+  ])
+]
+
+export const radius = .36
+export function blocked(m,x,z,r=radius) {
+  return Math.abs(x)>m.width/2-r || Math.abs(z)>m.depth/2-r ||
+    m.blocks.some(b => x>b.left-r && x<b.right+r && z>b.near-r && z<b.far+r)
+}
+
+// Ray vs upright box. Distances along the horizontal plane, including pitch for shots.
+export function ray(x,z,dx,dz,slope,left,right,near,far,h) {
+  const a=(left-x)/(dx || 1e-10), b=(right-x)/(dx || 1e-10)
+  const c=(near-z)/(dz || 1e-10), d=(far-z)/(dz || 1e-10)
+  const entry=Math.max(Math.min(a,b), Math.min(c,d),0)
+  const exit=Math.min(Math.max(a,b),Math.max(c,d))
+  if (entry>exit || 1.55+slope*entry<0) return Infinity
+  if (1.55+slope*entry<=h) return entry
+  return slope<0 && 1.55+slope*exit<=h ? (h-1.55)/slope : Infinity
+}
+
+export function wallDistance(m,p,dx,dz,slope=0) {
+  let t=80
+  for(const b of m.blocks)
+    t=Math.min(t,ray(p.x,p.z,dx,dz,slope,b.left,b.right,b.near,b.far,b.h))
+  return t
+}
+
+export function visible(m,p,q) {
+  const dx=q.x-p.x,dz=q.z-p.z,dist=Math.hypot(dx,dz)
+  return dist<.01 || wallDistance(m,p,dx/dist,dz/dist)>=dist
+}
+
+// Precompute the next waypoint for each pair of accessible metre cells.
+const cache=new Map()
+export function navigation(m) {
+  if(cache.has(m)) return cache.get(m)
+  const w=m.width, n=w*m.depth
+  const cells=Array.from({length:n},(_,i)=>({x:i%w+.5-w/2,z:Math.floor(i/w)+.5-m.depth/2}))
+  const open=cells.map(p=>!blocked(m,p.x,p.z,.41))
+  const nearest=p=>{
+    let d=Infinity, id=-1
+    for(let i=0;i<n;i++) if(open[i]) {
+      const c=cells[i],r=(c.x-p.x)**2+(c.z-p.z)**2
+      if(r<d) {d=r;id=i}
+    }
+    return id
+  }
+  const routes=new Map()
+  const next=(p,q)=>{
+    const dst=nearest(q),src=nearest(p)
+    if(src===dst) return q
+    if(!routes.has(dst)){
+      const route=new Int16Array(n).fill(-1),queue=[dst]
+      route[dst]=dst
+      for(let j=0;j<queue.length;j++) {
+        const k=queue[j]
+        for(const nb of [k-1,k+1,k-w,k+w]) {
+          if(!open[nb] || route[nb]!==-1 || Math.abs(cells[nb].x-cells[k].x)>1) continue
+          route[nb]=k
+          queue.push(nb)
+        }
+      }
+      routes.set(dst,route)
+    }
+    return cells[routes.get(dst)[src]]
+  }
+  cache.set(m,next)
+  return next
+}

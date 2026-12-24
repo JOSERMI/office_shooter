@@ -1,0 +1,133 @@
+import * as T from 'three'
+import {box,bar,cyl,bake,group,pi} from './shapes.js'
+
+const dark=0x111924, black=0x0b111b, steel=0x404e5f, edge=0x738393, sand=0xffb51d
+const accent=[0x39dcff,0xff5432], armor=[0x315776,0xa53c29]
+function gun(g) {
+  box(g,dark,0,0,-.16,.11,.132,.4)
+  box(g,steel,0,.055,-.18,.112,.06,.37)
+  box(g,black,0,.098,-.29,.085,.034,.53)
+  for(let i=0;i<17;i++) box(g,steel,0,.118,-.04-.03*i,.095,.012,.017)
+  box(g,dark,0,.024,-.495,.095,.114,.3)
+  for(let i=0;i<8;i++) box(g,steel,0,.034,-.37-.034*i,.12,.092,.018)
+  for(const s of [-1,1]) {
+    box(g,edge,s*.059,.036,-.214,.01,.025,.13)
+    box(g,black,s*.06,-.01,-.184,.014,.02,.085)
+    for(let j=0;j<3;j++) box(g,sand,s*.06,.048,-.084+j*.022,.01,.022,.012)
+  }
+  box(g,steel,0,-.158,-.25,.081,.25,.123).rotation.x=.19
+  box(g,black,0,-.272,-.27,.086,.05,.134).rotation.x=.18
+  box(g,dark,0,-.111,-.047,.076,.19,.087).rotation.x=-.26
+  for(const [z,r,h,c] of [[-.688,.031,.14,black],[-.81,.045,.17,steel],[-.89,.046,.04,black]])
+    cyl(g,c,0,.021,z,r,h,12).rotation.x=pi/2
+  box(g,black,0,.095,-.614,.036,.118,.04)
+  box(g,sand,0,.15,-.612,.015,.024,.045)
+  box(g,black,0,.13,-.145,.107,.044,.121)
+  for(const s of [-1,1]) box(g,steel,s*.048,.18,-.15,.019,.097,.08)
+  box(g,edge,0,.227,-.15,.115,.016,.08)
+  box(g,black,0,.005,.145,.079,.079,.24)
+  box(g,steel,0,-.014,.233,.104,.14,.15)
+  box(g,black,0,-.015,.31,.11,.16,.042)
+}
+export function hands() {
+  const g=new T.Group()
+  gun(g)
+  bar(g,0x34526a,[-.43,-.47,.03],[-.118,-.13,-.405],.147,.153)
+  bar(g,dark,[-.212,-.24,-.29],[-.093,-.102,-.45],.145,.134)
+  bar(g,sand,[-.176,-.21,-.329],[-.16,-.19,-.35],.148,.14)
+  box(g,black,-.048,-.068,-.46,.158,.119,.156)
+  for(let i=0;i<4;i++) box(g,steel,-.078,-.034,-.516+i*.036,.053,.108,.031).rotation.z=-.32
+  bar(g,0x385574,[.32,-.36,.28],[.05,-.135,0],.142,.16)
+  box(g,black,.018,-.105,-.052,.136,.15,.132)
+  return bake(g,false)
+}
+
+function body(team) {
+  const g=new T.Group(),a=accent[team],coat=armor[team]
+  const torso=group(g,0,.94,0)
+  torso.rotation.x=-.14
+  const vest=cyl(torso,coat,0,.27,0,.257,.57,8,1.18)
+  vest.scale.z*=.68
+  cyl(torso,dark,0,.553,-.012,.216,.11,10,1.08).scale.z*=.87
+  box(torso,dark,0,.328,.028,.494,.404,.35)
+  // Plate carrier, webbing, rear radio and a reflective unit patch.
+  box(torso,steel,0,.32,.197,.418,.39,.085)
+  box(torso,0x233040,0,.32,.233,.39,.366,.048)
+  box(torso,black,0,.397,.26,.32,.119,.016)
+  for(let j=0;j<3;j++) box(torso,sand,-.085+j*.078,.4,.275,.047,.077,.012).rotation.z=-.32
+  for(let j=0;j<3;j++) box(torso,steel,0,.18+j*.053,.266,.335,.024,.02)
+  box(torso,dark,-.209,.18,.218,.11,.247,.143)
+  box(torso,black,-.215,.29,.218,.097,.06,.15)
+  cyl(torso,steel,-.23,.45,.245,.012,.36)
+  for(const s of [-1,1]) {
+    box(torso,steel,s*.162,.523,.015,.098,.101,.362)
+    box(torso,black,s*.156,.229,-.178,.135,.195,.096)
+    box(torso,a,s*.154,.278,-.23,.096,.035,.012)
+  }
+  box(g,dark,0,.907,.023,.46,.22,.3)
+  box(g,black,0,.976,.027,.508,.103,.344)
+  for(let i=0;i<4;i++) box(g,steel,-.176+i*.118,.962,.211,.099,.123,.078)
+  const head=group(g,0,1.662,-.136)
+  head.rotation.y=.19; head.rotation.x=.05
+  cyl(head,dark,0,-.021,0,.149,.317,10,1.1).scale.z*=1.09
+  box(head,black,0,-.088,-.104,.223,.142,.139)
+  for(let j=0;j<3;j++) box(head,steel,0,-.06-j*.029,-.176,.129,.012,.01)
+  box(head,0x071321,0,.016,-.138,.309,.103,.117)
+  box(head,sand,0,.021,-.194,.282,.075,.029)
+  box(head,0xffed8d,0,.045,-.21,.233,.008,.009,false)
+  for(const [r,y,h,tint,taper] of [[.203,.079,.066,black,1],[.207,.136,.084,steel,.94],[.194,.2,.059,steel,.76],[.147,.24,.03,steel,.46]])
+    cyl(head,tint,0,y,.004,r,h,12,taper).scale.z*=1.1
+  box(head,dark,0,.075,-.162,.364,.037,.206)
+  box(head,black,0,.127,.201,.176,.098,.081)
+  box(head,a,0,.123,.244,.105,.018,.008,false)
+  for(const s of [-1,1]) {
+    box(head,dark,s*.189,.11,0,.042,.068,.24)
+    bar(head,black,[s*.165,.16,.08],[s*.185,.004,.036],.023)
+    cyl(head,black,s*.178,-.005,.019,.104,.07,10).rotation.z=pi/2
+    cyl(head,steel,s*.214,-.006,.019,.083,.035,8).rotation.z=pi/2
+    box(head,dark,s*.235,-.01,.019,.016,.082,.094)
+    box(head,sand,s*.244,.001,.019,.009,.018,.079)
+    box(head,black,s*.207,.12,-.042,.037,.065,.185)
+    for(let j=0;j<4;j++) box(head,edge,s*.229,.12,-.095+j*.035,.01,.025,.018)
+  }
+  const rifle=group(g,.106,1.37,-.44)
+  rifle.rotation.x=.033
+  gun(rifle)
+  for(const s of [-1,1]) {
+    const elbow=s<0?[-.32,1.07,-.48]:[.375,1.103,-.246]
+    const hand=s<0?[.045,1.287,-.894]:[.146,1.278,-.497]
+    const shoulder=[s*.282,1.4,-.066]
+    bar(g,coat,shoulder,elbow,.198,.211)
+    const patch=group(g,...shoulder)
+    patch.rotation.x=s<0?.78:.48
+    cyl(patch,coat,0,-.07,0,.151,.229,8,.87)
+    cyl(patch,a,0,-.145,0,.154,.058,8,.96,false)
+    cyl(patch,dark,0,-.202,0,.137,.064,8,1.085)
+    box(patch,black,s*.135,-.023,.012,.024,.121,.157)
+    for(let j=0;j<3;j++) box(patch,sand,s*.15,-.02,-.026+j*.036,.013,.067,.024).rotation.x=-.28
+    bar(g,dark,elbow,hand,.153,.161)
+    box(g,steel,...elbow,.195,.153,.169)
+    box(g,black,...hand,.127,.141,.162)
+  }
+  return bake(g,false)
+}
+function leg(team,s) {
+  const g=new T.Group(),color=team?0x53373a:0x263949
+  bar(g,color,[0,0,0],[0,-.47,-.067],.201,.223)
+  box(g,black,0,-.196,-.027,.214,.065,.234)
+  box(g,steel,s*.096,-.232,-.034,.127,.197,.174)
+  bar(g,color,[0,-.46,-.063],[0,-.793,.005],.17,.18)
+  box(g,dark,0,-.476,-.143,.175,.194,.113)
+  box(g,black,0,-.808,-.04,.191,.181,.29)
+  return bake(g,false)
+}
+const templates=[0,1].map(team=>[body(team),leg(team,-1),leg(team,1)])
+export function operator(team) {
+  const actor=new T.Group()
+  const [vest,l,r]=templates[team].map(mesh=>mesh.clone())
+  l.position.set(-.135,.9,-.045)
+  r.position.set(.135,.9,.045)
+  actor.add(vest,l,r)
+  actor.walk=phase=>{l.rotation.x=phase;r.rotation.x=-phase;vest.position.y=Math.abs(phase)*.08}
+  return actor
+}

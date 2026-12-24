@@ -1,0 +1,26 @@
+TURNO CERO    /    PREVIEW 0.1
+
+PRACTICA SIN RED
+Abri dist/Turno-Cero.html en Chrome o Edge de escritorio con WebGL 2.
+
+RED LOCAL
+Solo la PC que aloja necesita Node.js 22 o 24. Extrae el ZIP completo.
+En Windows ejecuta Iniciar-LAN.cmd. En cualquier otro sistema, desde la carpeta
+extraida ejecuta node server.js --lan. No hace falta instalar paquetes npm.
+Comparte con el grupo la misma URL impresa del mapa y la interfaz de la oficina.
+Darsena usa /?lan=0 y Azotea /?lan=1. Cada mapa admite seis personas.
+La segunda persona reinicia el encuentro. Despues cada alta toma el lugar
+de un bot, con su vida actual. Si estaba eliminado, esperara hasta la ronda
+siguiente. Salir devuelve la plaza a un bot. Al irse todos se vacia la sala.
+
+Usar solo con permiso en una red privada de confianza. HTTP y WebSocket
+sin cuentas ni cifrado. El modo LAN escucha en todas las interfaces IPv4,
+puerto TCP 8787. No expongas el puerto a Internet. Si hay aislamiento de
+clientes o reglas de firewall, consulta a TI. Con Ctrl+C se detiene el host.
+
+WASD mueve, mouse o flechas orientan, clic o F dispara, clic derecho apunta,
+Shift camina, R recarga, Tab muestra resultados, Esc abre el menu.
+M activa el sonido. Empieza silenciado. En red el menu no detiene la ronda.
+
+Los avisos de Three.js y Barlow estan incluidos en el HTML. El servidor
+incluye node_modules/ws/LICENSE. Efecto de disparo original de Sound.

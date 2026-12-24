@@ -1,0 +1,159 @@
+import {maps, blocked, ray, visible, wallDistance, navigation} from './maps.js'
+
+export const DT=1/60, MAG=24, GOAL=4
+const bots=['Vega','Nexo','Luz','Atlas','Lima','Roco']
+export const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x))
+export const angle=x=>Math.atan2(Math.sin(x),Math.cos(x))
+export const distance=(a,b)=>Math.hypot(b.x-a.x,b.z-a.z)
+
+export function input(data) {
+  if(!Array.isArray(data) || data.length!==7 || !data.every(Number.isFinite)) return {}
+  const [f,r,yaw,pitch,fire,reload,slow]=data
+  return {f:clamp(f,-1,1),r:clamp(r,-1,1),yaw:angle(yaw),pitch:clamp(pitch,-1.3,1.3),
+    fire:fire===1,reload:reload===1,slow:slow===1}
+}
+
+export function move(m,p,u,dt) {
+  const f=u.f||0, r=u.r||0, yaw=u.yaw??p.yaw
+  const k=dt*(p.bot?3.15:u.slow?2.65:5.5)/Math.max(1,Math.hypot(f,r))
+  const x=p.x+k*(Math.sin(yaw)*f+Math.cos(yaw)*r)
+  const z=p.z+k*(-Math.cos(yaw)*f+Math.sin(yaw)*r)
+  if(!blocked(m,x,p.z)) p.x=x
+  if(!blocked(m,p.x,z)) p.z=z
+}
+
+export function hitTest(m,players,p,yaw,pitch) {
+  const dx=Math.sin(yaw),dz=-Math.cos(yaw),slope=Math.tan(pitch)
+  let t=wallDistance(m,p,dx,dz,slope), victim=null
+  for(const v of players) {
+    if(v===p || v.hp<=0) continue
+    const d=ray(p.x,p.z,dx,dz,slope,v.x-.34,v.x+.34,v.z-.34,v.z+.34,1.9)
+    if(d<t) { t=d; victim=v }
+  }
+  return victim && victim.team!==p.team ? {victim,head:1.55+slope*t>=1.63} : null
+}
+
+function think(g,p) {
+  const foes=g.players.filter(q=>q.hp && q.team!==p.team)
+    .sort((a,b)=>distance(p,a)-distance(p,b))
+  const target=foes.find(q=>visible(g.map,p,q))
+  if(target) {
+    if(p.target!==target.id) { p.target=target.id; p.ready=g.time+.65+Math.random()*.65 }
+    const yaw=Math.atan2(target.x-p.x,p.z-target.z)
+    return {yaw,pitch:0,fire:g.time>p.ready, r:Math.sin(g.time*2+p.id)*.36}
+  }
+  p.target=-1
+  if(!foes.length) return {}
+  const q=foes[p.id%foes.length]
+  const to=navigation(g.map)(p,q)||q
+  return {yaw:Math.atan2(to.x-p.x,p.z-to.z),pitch:0,f:1,reload:p.ammo<8}
+}
+
+export class Game {
+  constructor(mapId=0) {
+    this.map=maps[mapId]
+    this.time=0
+    this.score=[0,0]
+    this.round=0
+    this.players=bots.map((name,id)=>({id,team:Math.floor(id/3),name,bot:true,kills:0,deaths:0}))
+    this.spawn()
+  }
+  spawn() {
+    this.round++
+    this.phase='ready'
+    this.left=3
+    this.winner=-1
+    this.feed=[]
+    for(const p of this.players) Object.assign(p,this.map.spawns[p.id],{
+      hp:100, ammo:MAG, reserve:MAG*3, reload:0, cd:0, pitch:0, u:{}, target:-1,
+      thinkAt:0,flash:0,hit:0, hurt:0, moving:false
+    })
+  }
+  join(name) {
+    // Balance seats, replacing a bot without spawning a new life in an active round.
+    const id=[0,3,1,4,2,5].find(i=>this.players[i].bot)
+    if(id===undefined) return -1
+    const p=this.players[id]
+    Object.assign(p,{name,bot:false,u:{},kills:0,deaths:0})
+    if(this.players.filter(q=>!q.bot).length===2) {
+      this.score=[0,0]; this.round=0
+      for(const q of this.players) q.kills=q.deaths=0
+      this.spawn()
+    }
+    return id
+  }
+  leave(id) {
+    Object.assign(this.players[id],{name:bots[id],bot:true,u:{},target:-1,thinkAt:0})
+  }
+  shoot(p) {
+    p.ammo--
+    p.cd=p.bot?.47:.12
+    p.flash=.105
+    const spread=p.bot?.125:p.u.slow?.001:p.moving?.033:.005
+    const hit=hitTest(this.map,this.players,p,p.yaw+(Math.random()-.5)*spread*2,p.pitch)
+    if(!hit) return
+    const v=hit.victim
+    v.hp=Math.max(0,v.hp-(p.bot?16:hit.head?100:34))
+    v.hurt=.28
+    p.hit=.18
+    if(!v.hp) {
+      p.kills++; v.deaths++
+      this.feed.unshift([p.name,v.name,p.team,this.time])
+      this.feed.length=Math.min(3,this.feed.length)
+    }
+  }
+  tick() {
+    this.time+=DT
+    this.left-=DT
+    if(this.phase==='end' || this.phase==='match') {
+      if(this.left<=0) {
+        if(this.phase==='match') {
+          this.score=[0,0]; this.round=0
+          for(const q of this.players) q.kills=q.deaths=0
+        }
+        this.spawn()
+      }
+      return
+    }
+    if(this.phase==='ready') {
+      if(this.left<=0) { this.phase='live'; this.left=75 }
+      return
+    }
+    for(const p of this.players) {
+      p.flash=Math.max(0,p.flash-DT); p.hit=Math.max(0,p.hit-DT); p.hurt=Math.max(0,p.hurt-DT)
+      if(!p.hp) continue
+      if(p.bot && p.thinkAt<=this.time) {p.u=think(this,p); p.thinkAt=this.time+.12}
+      const u=p.u
+      p.yaw=u.yaw??p.yaw
+      p.pitch=u.pitch??p.pitch
+      p.moving=!!(u.f||u.r)
+      move(this.map,p,u,DT)
+      p.cd-=DT
+      if(p.reload>0) {
+        p.reload=Math.max(0,p.reload-DT)
+        if(!p.reload) {
+          const n=Math.min(MAG-p.ammo,p.reserve)
+          p.reserve-=n
+          p.ammo+=n
+        }
+      } else if((u.reload || !p.ammo) && p.ammo<MAG && p.reserve) {
+        p.reload=1.55
+      } else if(u.fire && p.cd<=0 && p.ammo) this.shoot(p)
+    }
+    const alive=[0,1].map(t=>this.players.filter(q=>q.team===t&&q.hp).length)
+    if(this.left<=0 || !alive[0] || !alive[1]) {
+      this.winner=alive[0]===alive[1]?-1:alive[0]>alive[1]?0:1
+      if(this.winner!==-1) this.score[this.winner]++
+      this.phase=Math.max(...this.score)>=GOAL?'match':'end'
+      this.left=this.phase==='match'?6:3.5
+      for(const q of this.players) {q.flash=q.hurt=q.hit=0; q.moving=false}
+    }
+  }
+  snapshot() {
+    return {time:this.time,round:this.round,left:this.left,phase:this.phase,
+      score:this.score,winner:this.winner,feed:this.feed,
+      players:this.players.map(({u,cd,thinkAt,target,ready,...p})=>p)}
+  }
+}
+
+export const serialize=state=>JSON.stringify(state,(_,v)=>typeof v==='number'?Math.round(v*1000)/1000:v)
