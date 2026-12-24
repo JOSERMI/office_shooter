@@ -59,6 +59,7 @@ export class Game {
     this.time=0
     this.teams=teamNames()
     this.score=[0,0]
+    this.draws=0
     this.round=0
     this.players=bots.map((name,id)=>({id,team:Math.floor(id/3),name,bot:true,kills:0,deaths:0}))
     this.spawn()
@@ -66,6 +67,9 @@ export class Game {
   spawn() {
     this.round++
     this.sides=this.score[0]+this.score[1]>=3?[1,0]:[0,1]
+    this.reason=''
+    this.zone=[0,0]
+    this.sudden=this.draws>=2
     this.phase='ready'
     this.left=3
     this.winner=-1
@@ -86,13 +90,15 @@ export class Game {
   leave(id) {
     Object.assign(this.players[id],{name:bots[id],bot:true,kills:0,deaths:0,u:{},target:-1,thinkAt:0})
   }
-  shoot(p) {
+  trace(p){
+    const spread=p.bot?.125:p.u.slow?.001:p.moving?.033:.005
+    return hitTest(this.map,this.players,p,p.yaw+(Math.random()-.5)*spread*2,p.pitch)
+  }
+  shoot(p,hit=this.trace(p)) {
     p.ammo--
     p.cd=p.bot?.47:.12
     p.flash=.105
-    const spread=p.bot?.125:p.u.slow?.001:p.moving?.033:.005
-    const hit=hitTest(this.map,this.players,p,p.yaw+(Math.random()-.5)*spread*2,p.pitch)
-    if(!hit) return
+    if(!hit||!hit.victim.hp)return
     const v=hit.victim
     v.hp=Math.max(0,v.hp-(p.bot?16:hit.head?100:34))
     v.hurt=.28
@@ -110,7 +116,7 @@ export class Game {
     if(this.phase==='end' || this.phase==='match') {
       if(this.left<=0) {
         if(this.phase==='match') {
-          this.score=[0,0]; this.round=0
+          this.score=[0,0]; this.round=0; this.draws=0
           for(const q of this.players) q.kills=q.deaths=0
         }
         this.spawn()
@@ -118,9 +124,10 @@ export class Game {
       return
     }
     if(this.phase==='ready') {
-      if(this.left<=0) { this.phase='live'; this.left=75 }
+      if(this.left<=0) { this.phase='live'; this.left=this.sudden?25:75 }
       return
     }
+    const firing=[]
     for(const p of this.players) {
       p.flash=Math.max(0,p.flash-DT); p.hit=Math.max(0,p.hit-DT); p.hurt=Math.max(0,p.hurt-DT)
       if(!p.hp) continue
@@ -140,12 +147,30 @@ export class Game {
         }
       } else if((u.reload || !p.ammo) && p.ammo<MAG && p.reserve) {
         p.reload=1.55
-      } else if(u.fire && p.cd<=0 && p.ammo) this.shoot(p)
+      } else if(u.fire && p.cd<=0 && p.ammo) firing.push(p)
     }
+    // Decide which shots hit against a single frame before resolving any eliminations.
+    const shots=firing.map(p=>[p,this.trace(p)])
+    for(const [p,hit] of shots)this.shoot(p,hit)
     const alive=[0,1].map(t=>this.players.filter(q=>q.team===t&&q.hp).length)
-    if(this.left<=0 || !alive[0] || !alive[1]) {
-      this.winner=alive[0]===alive[1]?-1:alive[0]>alive[1]?0:1
-      if(this.winner!==-1) this.score[this.winner]++
+    if(this.sudden){
+      const inside=[0,1].map(t=>this.players.some(p=>p.hp&&p.team===t&&Math.hypot(p.x,p.z)<=4.5))
+      if(inside[0]!==inside[1])this.zone[inside[0]?0:1]++
+    }
+    const captured=this.sudden&&Math.max(...this.zone)>=180
+    if(this.left<=0||!alive[0]||!alive[1]||captured){
+      const compare=(a,b)=>a===b?-1:a>b?0:1
+      this.winner=compare(...alive)
+      this.reason=alive.includes(0)?'Eliminación':'Supervivientes'
+      if(this.sudden&&!alive.includes(0)&&this.zone[0]!==this.zone[1]){
+        this.winner=compare(...this.zone);this.reason='Control del centro'
+      }
+      if(this.winner<0){
+        const total=[0,1].map(t=>this.players.reduce((n,p)=>n+(p.team===t?p.hp:0),0))
+        this.winner=compare(...total);this.reason='Vida restante'
+      }
+      if(this.winner<0){this.draws++;this.reason='Empate · se repite'}
+      else {this.draws=0;this.score[this.winner]++}
       this.phase=Math.max(...this.score)>=GOAL?'match':'end'
       this.left=this.phase==='match'?6:3.5
       this.emit?.('result',{winner:this.winner,round:this.round,score:[...this.score]})
@@ -153,7 +178,7 @@ export class Game {
     }
   }
   snapshot() {
-    return {teams:this.teams,sides:this.sides,time:this.time,round:this.round,left:this.left,phase:this.phase,
+    return {sudden:this.sudden,zone:this.zone,reason:this.reason,teams:this.teams,sides:this.sides,time:this.time,round:this.round,left:this.left,phase:this.phase,
       score:this.score,winner:this.winner,feed:this.feed,
       players:this.players.map(({u,cd,thinkAt,target,ready,...p})=>p)}
   }

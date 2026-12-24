@@ -14,3 +14,37 @@ test('Marea sigue arriba 2 a 1 al cambiar de lado, aun con otros nombres',()=>{
   assert.equal(g.score[p.team],2)
   assert.equal(p.kills,3)
 })
+function duel(){
+  const g=new Game()
+  for(const p of g.players){p.bot=false;p.hp=p.id%3?0:100}
+  g.phase='live';g.left=0
+  return g
+}
+test('vida total, repetición y desempate corto por centro',()=>{
+  const g=duel()
+  g.players[3].hp=90;g.tick()
+  assert.equal(g.reason,'Vida restante')
+  assert.deepEqual(g.score,[1,0])
+  for(let i=0;i<2;i++){g.spawn();g.phase='live';g.left=0;g.tick()}
+  g.spawn();assert.ok(g.sudden)
+  g.phase='live';g.left=25;g.players[0].z=3.8
+  for(let i=0;i<180;i++)g.tick()
+  assert.equal(g.reason,'Control del centro')
+  assert.equal(g.winner,0)
+})
+test('el último paso admite baja simultánea y emite solo un final',()=>{
+  const g=duel(),a=g.players[0],b=g.players[3]
+  a.u=b.u={fire:true}
+  g.trace=p=>({victim:p===a?b:a,head:true})
+  const ends=[]
+  g.emit=k=>{if(k==='result')ends.push(k)}
+  g.tick();g.tick()
+  assert.deepEqual([a.hp,b.hp,g.winner],[0,0,-1])
+  assert.equal(ends.length,1)
+})
+test('resultado de 4 a 3 en eliminación',()=>{
+  const g=duel()
+  g.score=[3,3];g.players[3].hp=0
+  g.tick()
+  assert.equal(g.phase,'match');assert.deepEqual(g.score,[4,3])
+})
