@@ -21,7 +21,115 @@
       "manual": true,
       "destino": "OFL.txt",
       "licencia": "OFL-1.1"
+    },
+    "worn_corrugated_iron-diffuse": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_corrugated_iron/worn_corrugated_iron_diff_1k.jpg",
+      "destino": "original/worn_corrugated_iron_diff_1k.jpg",
+      "licencia": "CC0-1.0",
+      "tope_kb": 5000,
+      "datos": {
+        "autor": "Poly Haven",
+        "variante": "1k",
+        "origen": "https://polyhaven.com/a/worn_corrugated_iron"
+      }
+    },
+    "worn_corrugated_iron-nor_gl": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_corrugated_iron/worn_corrugated_iron_nor_gl_1k.jpg",
+      "destino": "original/worn_corrugated_iron_nor_gl_1k.jpg",
+      "licencia": "CC0-1.0",
+      "tope_kb": 5000,
+      "datos": {
+        "autor": "Poly Haven",
+        "variante": "1k",
+        "origen": "https://polyhaven.com/a/worn_corrugated_iron"
+      }
+    },
+    "worn_corrugated_iron-rough": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_corrugated_iron/worn_corrugated_iron_rough_1k.jpg",
+      "destino": "original/worn_corrugated_iron_rough_1k.jpg",
+      "licencia": "CC0-1.0",
+      "tope_kb": 5000,
+      "datos": {
+        "autor": "Poly Haven",
+        "variante": "1k",
+        "origen": "https://polyhaven.com/a/worn_corrugated_iron"
+      }
+    },
+    "rusty_metal_06-diffuse": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_06/rusty_metal_06_diff_1k.jpg",
+      "destino": "original/rusty_metal_06_diff_1k.jpg",
+      "licencia": "CC0-1.0",
+      "tope_kb": 5000,
+      "datos": {
+        "autor": "Poly Haven",
+        "variante": "1k",
+        "origen": "https://polyhaven.com/a/rusty_metal_06"
+      }
+    },
+    "rusty_metal_06-nor_gl": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_06/rusty_metal_06_nor_gl_1k.jpg",
+      "destino": "original/rusty_metal_06_nor_gl_1k.jpg",
+      "licencia": "CC0-1.0",
+      "tope_kb": 5000,
+      "datos": {
+        "autor": "Poly Haven",
+        "variante": "1k",
+        "origen": "https://polyhaven.com/a/rusty_metal_06"
+      }
+    },
+    "rusty_metal_06-rough": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_06/rusty_metal_06_rough_1k.jpg",
+      "destino": "original/rusty_metal_06_rough_1k.jpg",
+      "licencia": "CC0-1.0",
+      "tope_kb": 5000,
+      "datos": {
+        "autor": "Poly Haven",
+        "variante": "1k",
+        "origen": "https://polyhaven.com/a/rusty_metal_06"
+      }
+    },
+    "concrete_floor_worn_02-diffuse": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_worn_02/concrete_floor_worn_02_diff_1k.jpg",
+      "destino": "original/concrete_floor_worn_02_diff_1k.jpg",
+      "licencia": "CC0-1.0",
+      "tope_kb": 5000,
+      "datos": {
+        "autor": "Poly Haven",
+        "variante": "1k",
+        "origen": "https://polyhaven.com/a/concrete_floor_worn_02"
+      }
+    },
+    "concrete_floor_worn_02-nor_gl": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_worn_02/concrete_floor_worn_02_nor_gl_1k.jpg",
+      "destino": "original/concrete_floor_worn_02_nor_gl_1k.jpg",
+      "licencia": "CC0-1.0",
+      "tope_kb": 5000,
+      "datos": {
+        "autor": "Poly Haven",
+        "variante": "1k",
+        "origen": "https://polyhaven.com/a/concrete_floor_worn_02"
+      }
+    },
+    "concrete_floor_worn_02-rough": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_worn_02/concrete_floor_worn_02_rough_1k.jpg",
+      "destino": "original/concrete_floor_worn_02_rough_1k.jpg",
+      "licencia": "CC0-1.0",
+      "tope_kb": 5000,
+      "datos": {
+        "autor": "Poly Haven",
+        "variante": "1k",
+        "origen": "https://polyhaven.com/a/concrete_floor_worn_02"
+      }
+    },
+    "industrial-sunset": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/industrial_sunset.jpg",
+      "destino": "original/industrial_sunset.jpg",
+      "licencia": "CC0-1.0",
+      "tope_kb": 7000,
+      "datos": {
+        "autor": "Poly Haven",
+        "variante": "tonemapped"
+      }
     }
   }
 }
-

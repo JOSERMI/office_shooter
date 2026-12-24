@@ -7,7 +7,7 @@ const result=await build({entryPoints:['src/client.js'],bundle:true,write:false,
   minify:true,format:'iife',target:'es2022',legalComments:'inline'})
 const style=read('src/style.css').replace(/url\((\w+\.woff2)\)/g,(_,name)=>
   'url(data:font/woff2;base64,'+readFileSync('assets/'+name).toString('base64')+')')
-const licenses=['node_modules/three/LICENSE','assets/OFL.txt'].map(read).join('\n\n')
+const licenses=['node_modules/three/LICENSE','assets/OFL.txt','assets/CREDITOS.md'].map(read).join('\n\n')
 const page=read('src/index.html')
   .replace('/* styles */',()=>style)
   .replace('/* client */',()=>result.outputFiles[0].text.replaceAll('</script','<\\/script'))

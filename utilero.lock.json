@@ -26,12 +26,151 @@
       "bytes": 23212,
       "tipo": "woff2"
     },
+    "concrete_floor_worn_02-diffuse": {
+      "archivo": "assets/original/concrete_floor_worn_02_diff_1k.jpg",
+      "candidato": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_worn_02/concrete_floor_worn_02_diff_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_worn_02/concrete_floor_worn_02_diff_1k.jpg",
+      "licencia": "CC0-1.0",
+      "sha256": "ff489f9196bb19d908981f4e9cde48f915a9860986b6718357c04e8a088bb744",
+      "bytes": 708284,
+      "tipo": "jpg",
+      "datos": {
+        "autor": "Poly Haven",
+        "origen": "https://polyhaven.com/a/concrete_floor_worn_02",
+        "variante": "1k"
+      }
+    },
+    "concrete_floor_worn_02-nor_gl": {
+      "archivo": "assets/original/concrete_floor_worn_02_nor_gl_1k.jpg",
+      "candidato": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_worn_02/concrete_floor_worn_02_nor_gl_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_worn_02/concrete_floor_worn_02_nor_gl_1k.jpg",
+      "licencia": "CC0-1.0",
+      "sha256": "9bfd5d33849043dc13d938b2901b51c2cfd03b4e9a87b52a629b86a8bdbe1dc7",
+      "bytes": 1163338,
+      "tipo": "jpg",
+      "datos": {
+        "autor": "Poly Haven",
+        "origen": "https://polyhaven.com/a/concrete_floor_worn_02",
+        "variante": "1k"
+      }
+    },
+    "concrete_floor_worn_02-rough": {
+      "archivo": "assets/original/concrete_floor_worn_02_rough_1k.jpg",
+      "candidato": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_worn_02/concrete_floor_worn_02_rough_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_worn_02/concrete_floor_worn_02_rough_1k.jpg",
+      "licencia": "CC0-1.0",
+      "sha256": "3035395368dc4e1e23424f566bac0cb21326fa42a4a9af7031e5467d4ba42150",
+      "bytes": 253558,
+      "tipo": "jpg",
+      "datos": {
+        "autor": "Poly Haven",
+        "origen": "https://polyhaven.com/a/concrete_floor_worn_02",
+        "variante": "1k"
+      }
+    },
+    "industrial-sunset": {
+      "archivo": "assets/original/industrial_sunset.jpg",
+      "candidato": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/industrial_sunset.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/industrial_sunset.jpg",
+      "licencia": "CC0-1.0",
+      "sha256": "5f1945b97dd44e7c98ea2641bcf324928fbc1aae951016d6783ca6d2c067dfb1",
+      "bytes": 5573383,
+      "tipo": "jpg",
+      "datos": {
+        "autor": "Poly Haven",
+        "variante": "tonemapped"
+      }
+    },
     "pulso": {
       "archivo": "assets/pulso.mp3",
       "licencia": "Efecto original generado con Sound para Turno Cero",
       "sha256": "86b05a8d78921f1db39d0100b333c661be2c1ec4fd416a55db323024404e6196",
       "bytes": 3179,
       "manual": true
+    },
+    "rusty_metal_06-diffuse": {
+      "archivo": "assets/original/rusty_metal_06_diff_1k.jpg",
+      "candidato": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_06/rusty_metal_06_diff_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_06/rusty_metal_06_diff_1k.jpg",
+      "licencia": "CC0-1.0",
+      "sha256": "18488916c6d58e7bdcfe22b66f54df82a56c2ca44121e6fa91bf7967e0d81740",
+      "bytes": 1041542,
+      "tipo": "jpg",
+      "datos": {
+        "autor": "Poly Haven",
+        "origen": "https://polyhaven.com/a/rusty_metal_06",
+        "variante": "1k"
+      }
+    },
+    "rusty_metal_06-nor_gl": {
+      "archivo": "assets/original/rusty_metal_06_nor_gl_1k.jpg",
+      "candidato": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_06/rusty_metal_06_nor_gl_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_06/rusty_metal_06_nor_gl_1k.jpg",
+      "licencia": "CC0-1.0",
+      "sha256": "9e9b9e6a521d3fbd98473869796c67aace43540edef07f12a47d296d3bcb1ab5",
+      "bytes": 568950,
+      "tipo": "jpg",
+      "datos": {
+        "autor": "Poly Haven",
+        "origen": "https://polyhaven.com/a/rusty_metal_06",
+        "variante": "1k"
+      }
+    },
+    "rusty_metal_06-rough": {
+      "archivo": "assets/original/rusty_metal_06_rough_1k.jpg",
+      "candidato": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_06/rusty_metal_06_rough_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_06/rusty_metal_06_rough_1k.jpg",
+      "licencia": "CC0-1.0",
+      "sha256": "b0d69fa1be39c2ab77fbc6e4137c87029511b8175580b84ba90d55c1947d1675",
+      "bytes": 401556,
+      "tipo": "jpg",
+      "datos": {
+        "autor": "Poly Haven",
+        "origen": "https://polyhaven.com/a/rusty_metal_06",
+        "variante": "1k"
+      }
+    },
+    "worn_corrugated_iron-diffuse": {
+      "archivo": "assets/original/worn_corrugated_iron_diff_1k.jpg",
+      "candidato": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_corrugated_iron/worn_corrugated_iron_diff_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_corrugated_iron/worn_corrugated_iron_diff_1k.jpg",
+      "licencia": "CC0-1.0",
+      "sha256": "8980bec97815510c828cb6b3d840c05345eb44212e34c212c39ec54c0abecaa3",
+      "bytes": 868207,
+      "tipo": "jpg",
+      "datos": {
+        "autor": "Poly Haven",
+        "origen": "https://polyhaven.com/a/worn_corrugated_iron",
+        "variante": "1k"
+      }
+    },
+    "worn_corrugated_iron-nor_gl": {
+      "archivo": "assets/original/worn_corrugated_iron_nor_gl_1k.jpg",
+      "candidato": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_corrugated_iron/worn_corrugated_iron_nor_gl_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_corrugated_iron/worn_corrugated_iron_nor_gl_1k.jpg",
+      "licencia": "CC0-1.0",
+      "sha256": "e3972aa29ba1443f44f51a0fd5e5ca178cdbaf0b24b1af93d9e71c7b81c34d95",
+      "bytes": 1032507,
+      "tipo": "jpg",
+      "datos": {
+        "autor": "Poly Haven",
+        "origen": "https://polyhaven.com/a/worn_corrugated_iron",
+        "variante": "1k"
+      }
+    },
+    "worn_corrugated_iron-rough": {
+      "archivo": "assets/original/worn_corrugated_iron_rough_1k.jpg",
+      "candidato": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_corrugated_iron/worn_corrugated_iron_rough_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_corrugated_iron/worn_corrugated_iron_rough_1k.jpg",
+      "licencia": "CC0-1.0",
+      "sha256": "aad215f1b076f763e2d239b5312a80d9fee3d2f4b39768abec8bb1b667e9e86c",
+      "bytes": 553083,
+      "tipo": "jpg",
+      "datos": {
+        "autor": "Poly Haven",
+        "origen": "https://polyhaven.com/a/worn_corrugated_iron",
+        "variante": "1k"
+      }
     }
   }
 }
