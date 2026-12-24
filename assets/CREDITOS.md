@@ -4,6 +4,20 @@ Generado por `utilero` a partir de `utilero.lock.json`: no se edita a mano. Los 
 
 | Asset | Fuente | Versión | Licencia |
 |---|---|---|---|
+| audio-breath-mp3 | puesto a mano | - | Original · Sound |
+| audio-case-mp3 | puesto a mano | - | Original · Sound |
+| audio-cloth-mp3 | puesto a mano | - | Original · Sound |
+| audio-effort-mp3 | puesto a mano | - | Original · Sound |
+| audio-impact-mp3 | puesto a mano | - | Original · Sound |
+| audio-metal0-mp3 | puesto a mano | - | Original · Sound |
+| audio-metal1-mp3 | puesto a mano | - | Original · Sound |
+| audio-metal2-mp3 | puesto a mano | - | Original · Sound |
+| audio-radio-mp3 | puesto a mano | - | Original · Sound |
+| audio-reload-mp3 | puesto a mano | - | Original · Sound |
+| audio-step0-mp3 | puesto a mano | - | Original · Sound |
+| audio-step1-mp3 | puesto a mano | - | Original · Sound |
+| audio-step2-mp3 | puesto a mano | - | Original · Sound |
+| audio-wind-mp3 | puesto a mano | - | Original · Sound |
 | barlow-interfaz | - | - | OFL-1.1 |
 | barlow-licencia | puesto a mano | - | OFL-1.1 |
 | barlow-titulos | - | - | OFL-1.1 |

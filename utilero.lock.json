@@ -1,6 +1,174 @@
 {
   "formato": 1,
   "catalogo": {
+    "audio-breath-mp3": {
+      "archivo": "assets/audio/breath.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "d15b982b79fc7c214deb5f1daef2adba73ea4171979edfe2ad3e8c16eb266f92",
+      "bytes": 17153,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "17153",
+        "sha256": "d15b982b79fc7c214deb5f1daef2adba73ea4171979edfe2ad3e8c16eb266f92"
+      }
+    },
+    "audio-case-mp3": {
+      "archivo": "assets/audio/case.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "b1e1da9a92da6932f77dc44bce783f9fb564f44e7e2f417dcd60b8b4b4052eaf",
+      "bytes": 3204,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "3204",
+        "sha256": "b1e1da9a92da6932f77dc44bce783f9fb564f44e7e2f417dcd60b8b4b4052eaf"
+      }
+    },
+    "audio-cloth-mp3": {
+      "archivo": "assets/audio/cloth.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "6b57902557db681aec628031c444b4acbe857edaf74d7da639ab04fdb88052a9",
+      "bytes": 6495,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "6495",
+        "sha256": "6b57902557db681aec628031c444b4acbe857edaf74d7da639ab04fdb88052a9"
+      }
+    },
+    "audio-effort-mp3": {
+      "archivo": "assets/audio/effort.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "2eaa9172d9c2a3eea02c0e46def46606242aee8c6079427c1e2757b809052ea9",
+      "bytes": 3987,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "3987",
+        "sha256": "2eaa9172d9c2a3eea02c0e46def46606242aee8c6079427c1e2757b809052ea9"
+      }
+    },
+    "audio-impact-mp3": {
+      "archivo": "assets/audio/impact.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "8df78a596890f07a2a12c2bf3598c875ae8ad2c80fe41975454e70ea4184785a",
+      "bytes": 2734,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "2734",
+        "sha256": "8df78a596890f07a2a12c2bf3598c875ae8ad2c80fe41975454e70ea4184785a"
+      }
+    },
+    "audio-metal0-mp3": {
+      "archivo": "assets/audio/metal0.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "3fb80eec8908572c2db716b9c1cd34460671d46033d43bde92c82032d15f8b52",
+      "bytes": 2420,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "2420",
+        "sha256": "3fb80eec8908572c2db716b9c1cd34460671d46033d43bde92c82032d15f8b52"
+      }
+    },
+    "audio-metal1-mp3": {
+      "archivo": "assets/audio/metal1.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "528b27097c7311efab2ea153d4f098a3c4384bcd1dca558ef05ada9c7cc13c14",
+      "bytes": 2577,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "2577",
+        "sha256": "528b27097c7311efab2ea153d4f098a3c4384bcd1dca558ef05ada9c7cc13c14"
+      }
+    },
+    "audio-metal2-mp3": {
+      "archivo": "assets/audio/metal2.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "81ffa2d6d56f431e7ab0b98a2d3b8235ec5eafc178e7daa072fee0815f6c8e4a",
+      "bytes": 2577,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "2577",
+        "sha256": "81ffa2d6d56f431e7ab0b98a2d3b8235ec5eafc178e7daa072fee0815f6c8e4a"
+      }
+    },
+    "audio-radio-mp3": {
+      "archivo": "assets/audio/radio.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "a9a804f22df0e382aadc83345cc9c74f36d9b35518f2caaab88149583a30b633",
+      "bytes": 3047,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "3047",
+        "sha256": "a9a804f22df0e382aadc83345cc9c74f36d9b35518f2caaab88149583a30b633"
+      }
+    },
+    "audio-reload-mp3": {
+      "archivo": "assets/audio/reload.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "73c402424a911ca2261a95b6d20df82dce8c6740dca52542bf4456bff6db738b",
+      "bytes": 3360,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "3360",
+        "sha256": "73c402424a911ca2261a95b6d20df82dce8c6740dca52542bf4456bff6db738b"
+      }
+    },
+    "audio-step0-mp3": {
+      "archivo": "assets/audio/step0.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "7e3e658b98dad74acd9065b32e367aaf70f2e23b0b84ea14fa774206ac6600ee",
+      "bytes": 2577,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "2577",
+        "sha256": "7e3e658b98dad74acd9065b32e367aaf70f2e23b0b84ea14fa774206ac6600ee"
+      }
+    },
+    "audio-step1-mp3": {
+      "archivo": "assets/audio/step1.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "8b808fb2ac38c28a91cb1883b5008d408d874dde1d36bf7b9629f9f6918c20c1",
+      "bytes": 2734,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "2734",
+        "sha256": "8b808fb2ac38c28a91cb1883b5008d408d874dde1d36bf7b9629f9f6918c20c1"
+      }
+    },
+    "audio-step2-mp3": {
+      "archivo": "assets/audio/step2.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "c599e2aa77639563d6ea2cd991c7c0b006a5654d008fd741451afaabf2b210e8",
+      "bytes": 2420,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "2420",
+        "sha256": "c599e2aa77639563d6ea2cd991c7c0b006a5654d008fd741451afaabf2b210e8"
+      }
+    },
+    "audio-wind-mp3": {
+      "archivo": "assets/audio/wind.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "1651b033de24db8a670fe45f6501d494f8e897b3ea9a41c0f7d795e89cc94623",
+      "bytes": 19504,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "19504",
+        "sha256": "1651b033de24db8a670fe45f6501d494f8e897b3ea9a41c0f7d795e89cc94623"
+      }
+    },
     "barlow-interfaz": {
       "archivo": "assets/interfaz.woff2",
       "candidato": "https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.3.1/files/barlow-latin-700-normal.woff2",
