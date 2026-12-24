@@ -70,7 +70,7 @@
   <button id="closeHelp">Volver</button>
 </dialog>
 <div id="hud" hidden>
-  <div id="feedback"></div>
+  <div id="signal" role="status"></div><div id="feedback"></div>
   <canvas id="radar" width="300" height="300"></canvas>
   <div id="status"></div>
   <div id="score"><b id="blue"></b><div><span id="round"></span><strong id="timer"></strong></div><b id="red"></b></div>
@@ -81,6 +81,7 @@
   <div id="mission" style="position:absolute;top:16%;left:50%;transform:translateX(-50%);color:#ffe065;text-shadow:1px 1px 3px black"></div><div id="supply"></div>
   <div id="board" hidden></div>
 </div>
+<dialog id="wheel" aria-label="Radio de equipo"></dialog>
 <dialog id="pause">
   <h2 id="pauseTitle">Pausa</h2>
   <p id="pauseText">WASD para moverte · Clic para disparar · R para recargar</p>

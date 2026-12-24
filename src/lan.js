@@ -13,6 +13,7 @@ function button(label,click){
 }
 
 export function network(handlers){
+  const muted=new Set()
   const dialog=$('roomPanel')
   const events=new Events()
   let skin,socket,admin=false,room,seat,ping,retry,beat,expires=0,seen=0,showMenu=false
@@ -73,6 +74,13 @@ export function network(handlers){
         const status=text('small',!x?'':x.away?'Reservado':x.late?'Espera':!waiting?'En juego':x.ready?'Listo':'Sin confirmar')
         if(x?.ready)status.className='ok'
         row.append(status)
+        if(x&&x.uid!==seat.uid&&Math.floor(mine.id/3)===t){
+          const mute=button(muted.has(x.uid)?'Oír':'Silenciar',()=>{
+            if(muted.has(x.uid))muted.delete(x.uid);else muted.add(x.uid)
+            paint()
+          })
+          row.append(mute)
+        }
         if(admin&&x&&x.uid!==seat.uid){
           if(waiting){
             const move=button('⇄',()=>send('move',{uid:x.uid,team:1-t}))
@@ -116,6 +124,7 @@ export function network(handlers){
       else if(room.paused||showMenu){modal()}
       else if(room.phase!=='match')dialog.close()
     }
+    if(m.type==='radio'&&!muted.has(m.uid))handlers.radio(m.text)
     if(m.type==='event'&&events.accept(m.event))handlers.event(m.event)
     if(m.type==='state'&&room&&seat){
       if(m.phase==='match'){

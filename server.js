@@ -1,3 +1,4 @@
+import {call} from './src/radio.js'
 import {order} from './src/shop.js'
 import {perspective} from './src/view.js'
 import {pathToFileURL} from 'node:url'
@@ -74,6 +75,7 @@ export function lobby(options={}) {
         check(found,'Código de sala incorrecto o vencido')
         return attach(found,m.type==='resume'?found.resume(m.ticket,Date.now()):found.join(m.name,-1,m.skin))
       }
+      if(m.type==='radio')return call(r,s,m.index,Date.now(),(x,data)=>send(x.peer?.ws,data))
       if(m.type==='order'){
         if(!s.late&&r.game&&m.round===r.game.round&&m.match===r.match)
           order(r.game,r.game.players[s.id],m.id,m.seq)

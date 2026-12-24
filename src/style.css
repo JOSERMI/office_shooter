@@ -200,3 +200,11 @@ dialog .subtle{background:#26394b;color:white}
 #feedback .stain{width:20px;height:28px;background:#852028bc;box-shadow:7px 13px 2px #7b252570;animation-duration:1.3s}
 #feedback b{top:72%;left:50%;transform:translateX(-50%);background:#081328d8;padding:8px;animation-duration:1s}
 @keyframes dust{to{opacity:0;translate:0 12px}}
+
+#wheel[open]{display:grid;grid-template-columns:1fr 1fr 1fr;border-radius:35%;width:min(510px,92vw);gap:6px}
+#wheel button{margin:0;height:68px;font-size:12px}
+#wheel button:first-child{grid-column:2}
+#wheel button:nth-child(2){grid-area:2/1}
+#wheel button:nth-child(3){grid-area:2/3}
+#wheel button:last-child{grid-area:3/2}
+#signal:not(:empty){position:absolute;left:2.4vw;bottom:22%;padding:10px;background:#07121cf0;border-left:4px solid var(--sun)}

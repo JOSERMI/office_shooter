@@ -114,7 +114,21 @@ $('fullscreen').onclick=async()=>{
 }
 select(map);mode(lan);scene.preview(map,0,look)
 window.onresize=()=>{scene.resize();if(!active) scene.panorama(map)}
-function running(){return active&&!pause.open&&!$('roomPanel').open&&!$('help').open}
+import {commands} from './radio.js'
+let signalTimer
+function announce(text){
+  $('signal').textContent=text
+  clearTimeout(signalTimer)
+  signalTimer=setTimeout(()=>$('signal').textContent='',3400)
+  soundscape.play('radio',0,.8,1,'radio')
+}
+commands.forEach((txt,index)=>{
+  const b=document.createElement('button');b.textContent=txt
+  b.onclick=()=>{connection.send('radio',{index});$('wheel').close();resume()}
+  $('wheel').append(b)
+})
+$('wheel').oncancel=()=>buttons.reset()
+function running(){return !$('wheel').open&&active&&!pause.open&&!$('roomPanel').open&&!$('help').open}
 function unlock(){
   locked=false
   if(document.pointerLockElement===canvas)document.exitPointerLock()
@@ -130,6 +144,7 @@ function resetNetwork() {
   soundscape.reset()
 }
 function lobbyScreen(i){
+  $('wheel').close();$('signal').textContent=''
   allowed=false;$('feedback').replaceChildren()
   active=false;unlock();buttons.reset();pause.close()
   hud.hidden=true;menu.hidden=false
@@ -157,7 +172,7 @@ function receive(g,id,arena,ping){
 }
 function resume(){pause.close();buttons.reset();lock()}
 const connection=network({
-  ceiling(value){allowed=value===true},reset:resetNetwork,lobby:lobbyScreen,resume,active:()=>active,state:receive,
+  radio:announce,ceiling(value){allowed=value===true},reset:resetNetwork,lobby:lobbyScreen,resume,active:()=>active,state:receive,
   home(message){lobbyScreen(map);mode(true);$('error').textContent=message},
   event(e){if(e.type==='result')buttons.reset()}
 })
@@ -172,6 +187,9 @@ function stop(){
 const {buttons,neutral}=listen(canvas,prefs,{
   active:running,lock,pause:stop,
   look(dx,dy){[yaw,pitch]=turn(prefs,yaw,pitch,dx,dy,buttons.aim)},
+  radio(){
+    if(lan&&state?.phase==='live'){neutral();unlock();$('wheel').showModal()}
+  },
   mute(){$('sound').click()},
   neutral(){if(lan&&active)connection.send('stop')}
 })

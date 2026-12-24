@@ -6,7 +6,7 @@ export const actions={
   lookU:['Mirar arriba','ArrowUp'],lookD:['Mirar abajo','ArrowDown'],
   switchGun:['Cambiar arma','KeyQ','WheelDown'],take:['Recoger','KeyG'],
   smoke:['Humo','KeyH'],flash:['Destello','KeyV'],fake:['Señuelo','KeyB'],
-  use:['Usar baliza','KeyE'],board:['Marcador','Tab'],mute:['Sonido','KeyM']
+  call:['Radio','KeyT'],use:['Usar baliza','KeyE'],board:['Marcador','Tab'],mute:['Sonido','KeyM']
 }
 export function preset(lefty=false){
   const keys=Object.fromEntries(Object.entries(actions).map(([name,[,first,second]])=>[name,[first,second||'']]))

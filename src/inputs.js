@@ -39,7 +39,9 @@ export function listen(canvas,prefs,actions){
     if(code==='Escape'){e.preventDefault();actions.pause();return}
     if(!buttons.action(code))return
     e.preventDefault()
-    if(!e.repeat&&buttons.down(code)==='mute')actions.mute()
+    const a=!e.repeat&&buttons.down(code)
+    if(a==='mute')actions.mute()
+    if(a==='call')actions.radio()
   }
   window.addEventListener('keydown',e=>press(e,e.code))
   window.addEventListener('keyup',e=>buttons.up(e.code))
