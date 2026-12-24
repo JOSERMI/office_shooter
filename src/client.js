@@ -64,7 +64,10 @@ settings($('help'),prefs)
 let map=0,lan=invited||location.search.includes('lan='),active=false,local,state,myId=0
 let yaw=0,pitch=0,round=-1,match=-1,locked=false,rtt=0,accum=0,last=performance.now()
 let remote,predictor,alive=false
+import {feedback} from './feedback.js'
 const soundscape=mixer(prefs)
+const react=feedback($('feedback'),soundscape,prefs)
+let allowed=false
 let sampleAt=0,frames=0,fps=0
 let sound=false
 // Keep the office preview quiet until a player explicitly enables it.
@@ -127,6 +130,7 @@ function resetNetwork() {
   soundscape.reset()
 }
 function lobbyScreen(i){
+  allowed=false;$('feedback').replaceChildren()
   active=false;unlock();buttons.reset();pause.close()
   hud.hidden=true;menu.hidden=false
   select(i)
@@ -153,7 +157,7 @@ function receive(g,id,arena,ping){
 }
 function resume(){pause.close();buttons.reset();lock()}
 const connection=network({
-  reset:resetNetwork,lobby:lobbyScreen,resume,active:()=>active,state:receive,
+  ceiling(value){allowed=value===true},reset:resetNetwork,lobby:lobbyScreen,resume,active:()=>active,state:receive,
   home(message){lobbyScreen(map);mode(true);$('error').textContent=message},
   event(e){if(e.type==='result')buttons.reset()}
 })
@@ -311,6 +315,7 @@ function animate(now) {
   const dir=alive?yaw:p.yaw
   hud.style.setProperty('--veil',Math.min(.98,(p.blind||0)*2))
   soundscape.frame(g,p,map,dir)
+  react(g,p,!lan||allowed,alive)
   scene.frame(map,g,p.id,dir,alive?pitch:p.pitch,buttons.aim&&alive,dt,prefs.fov,prefs.motion/100)
   renderHud(g,p,me,dir)
 }

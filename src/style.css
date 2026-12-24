@@ -194,3 +194,9 @@ dialog .subtle{background:#26394b;color:white}
 .contrast #score b,.contrast .blueRow,.contrast .redRow{background:#07111d;color:white}
 .contrast #score b:last-child,.contrast .redRow{background:#f2f6fa;color:#0c1924}
 .contrast #score b:last-child span{color:#0c1924}
+
+#feedback i,#feedback b{position:absolute;animation:dust .64s forwards}
+#feedback i{border-radius:55% 30%;width:9px;height:3px;background:#ffcd74;box-shadow:0 0 16px #d3aa72}
+#feedback .stain{width:20px;height:28px;background:#852028bc;box-shadow:7px 13px 2px #7b252570;animation-duration:1.3s}
+#feedback b{top:72%;left:50%;transform:translateX(-50%);background:#081328d8;padding:8px;animation-duration:1s}
+@keyframes dust{to{opacity:0;translate:0 12px}}

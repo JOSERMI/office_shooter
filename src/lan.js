@@ -45,7 +45,7 @@ export function network(handlers){
     $('joinPanel').hidden=true;$('inRoom').hidden=false
     $('roomTitle').textContent=room.title
     $('roomSummary').textContent=maps[room.map].name+'  /  '+room.size+' vs '+room.size+
-      (room.beacon?'  ·  Baliza':'')+(room.market?'  ·  Créditos':'  ·  Kits')+(room.fill?'  ·  Con bots':'  ·  Sin bots')+(room.locked?'  ·  Bloqueada':'')+(room.paused?'  ·  En pausa':'')
+      (room.beacon?'  ·  Baliza':'')+(room.tactical?'  ·  Táctico permitido':'  ·  Oficina')+(room.market?'  ·  Créditos':'  ·  Kits')+(room.fill?'  ·  Con bots':'  ·  Sin bots')+(room.locked?'  ·  Bloqueada':'')+(room.paused?'  ·  En pausa':'')
     $('roomCode').textContent=room.code
     $('inviteUrl').value=location.origin+'/?s='+room.code
     $('readyLine').hidden=!waiting
@@ -111,7 +111,7 @@ export function network(handlers){
       handlers.reset()
     }
     if(m.type==='room'&&seat){
-      room=m;paint()
+      room=m;handlers.ceiling(m.tactical);paint()
       if(room.phase==='lobby'){showMenu=false;handlers.lobby(room.map);modal()}
       else if(room.paused||showMenu){modal()}
       else if(room.phase!=='match')dialog.close()
@@ -156,7 +156,7 @@ export function network(handlers){
       else send('ping',{at:performance.now(),rtt:ping||0})
     },1500)
   }
-  $('createGame').onclick=()=>send('create',{skin,standard:$('standard').checked,name:$('playerName').value,title:$('roomName').value,
+  $('createGame').onclick=()=>send('create',{skin,tactical:$('allowTactical').checked,standard:$('standard').checked,name:$('playerName').value,title:$('roomName').value,
     skill:$('skill').selectedIndex,beacon:$('beacon').checked,market:$('market').checked,size:Number($('size').value),map:$('arena').selectedIndex,fill:$('fill').checked,
     teams:[$('teamA').value,$('teamB').value]})
   $('refresh').onclick=()=>send('list')

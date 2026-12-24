@@ -20,6 +20,7 @@ export class Room {
     this.code=code
     this.map=[0,1].includes(options.map)?options.map:0
     this.size=[1,2,3].includes(options.size)?options.size:3
+    this.tactical=options.tactical===true
     this.standard=options.standard===true
     this.skill=[0,1,2].includes(options.skill)?options.skill:1
     this.beacon=options.beacon===true
@@ -68,7 +69,7 @@ export class Room {
   }
   info(){
     return {type:'room',code:this.code,title:this.title,size:this.size,beacon:this.beacon,market:this.market,map:this.map,fill:this.fill,
-      locked:this.locked,teams:this.teams,paused:this.paused,phase:this.game?.phase||'lobby',match:this.match,
+      tactical:this.tactical,locked:this.locked,teams:this.teams,paused:this.paused,phase:this.game?.phase||'lobby',match:this.match,
       members:[...this.members.values()].map(({id,name,uid,ready,late,until})=>
         ({id,name,uid,ready,late,away:!!until}))}
   }

@@ -70,6 +70,7 @@
   <button id="closeHelp">Volver</button>
 </dialog>
 <div id="hud" hidden>
+  <div id="feedback"></div>
   <canvas id="radar" width="300" height="300"></canvas>
   <div id="status"></div>
   <div id="score"><b id="blue"></b><div><span id="round"></span><strong id="timer"></strong></div><b id="red"></b></div>
@@ -111,6 +112,7 @@
         <label class="check"><input type="checkbox" id="beacon"> Baliza · ataque y defensa</label>
         <label>Dificultad de bots<select id="skill"><option>Inicial</option><option selected>Normal</option><option>Experto</option></select></label>
         <label class="check"><input type="checkbox" id="standard"> Uniformes estándar obligatorios</label>
+        <label class="check"><input type="checkbox" id="allowTactical"> Permitir perfil Táctico · adultos</label>
         <button id="createGame">Crear partida</button>
       </section>
     </div>

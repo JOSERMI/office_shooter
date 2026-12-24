@@ -18,7 +18,8 @@ export function settings(dialog,prefs){
     ['toggle','Alternar apuntado'],['fov','Campo vertical (°)',58,90],['color','Color de mira'],['size','Tamaño de mira',14,38],
     ['hudSize','Escala del HUD (%)',80,130],['motion','Balanceo y sacudidas (%)',0,100],
     ['effects','Efectos',0,100],['ambience','Ambiente',0,100],['radio','Radio',0,100],
-    ['subtitles','Subtítulos de avisos'],['contrast','Contraste fuerte'],['dark','Destello oscuro']
+    ['subtitles','Subtítulos de avisos'],['contrast','Contraste fuerte'],['dark','Destello oscuro'],
+    ['tactical','Perfil Táctico · adultos'],['blood','Sangre breve'],['voice','Respiración y esfuerzo'],['language','Texto fuerte']
   ]
   const container=dialog.querySelector('.sliders')
   const preview=dialog.querySelector('.targetTest')
