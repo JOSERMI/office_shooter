@@ -23,7 +23,24 @@ import {network,invited} from './lan.js'
 
 import {order,priceList} from './shop.js'
 import {Range} from './range.js'
+import {outfit} from './skin.js'
 const prefs=loadPreferences()
+let look=outfit(prefs)
+function preview(){
+  const skin={}
+  for(const k of Object.keys(look))skin[k]=$(k).selectedIndex
+  scene.preview(map,$('previewTeam').selectedIndex,skin)
+  return skin
+}
+$('closet').onclick=()=>{
+  for(const k of Object.keys(look))$(k).selectedIndex=look[k]
+  $('dressing').showModal();preview()
+}
+$('dressing').onchange=preview
+$('dressing').onclose=()=>scene.preview(map,0,look)
+$('saveStyle').onclick=()=>{
+  look=preview();Object.assign(prefs,look);savePreferences(prefs);$('dressing').close()
+}
 let series=0,previous=''
 for(const [i,id] of ['gunA','gunB'].entries()){
   for(const a of arms)$(id).add(new Option(a.name+' · '+a.type,a.id))
@@ -104,7 +121,7 @@ $('fullscreen').onclick=async()=>{
   try{await (document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())}
   catch{$('error').textContent='El navegador bloqueó la pantalla completa. Probá con F11.'}
 }
-select(map);mode(lan)
+select(map);mode(lan);scene.preview(map,0,look)
 window.onresize=()=>{scene.resize();if(!active) scene.panorama(map)}
 function running(){return active&&!pause.open&&!$('roomPanel').open&&!$('help').open}
 function unlock(){
@@ -178,11 +195,12 @@ document.onpointerlockchange=()=>{
   } else if(locked)stop()
 }
 play.onclick=()=>{
-  if(lan){connection.open(map,'');return}
+  if(lan){connection.open(map,'',look);return}
   resetNetwork()
   local=new Game(map,771,false,$('practiceBeacon').checked)
   local.skill=$('practiceSkill').selectedIndex
   const id=local.join('Local')
+  Object.assign(local.players[id],look)
   receive(local,id,map,0);lock()
 }
 let receipt=0

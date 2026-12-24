@@ -1,3 +1,4 @@
+import {outfit} from './skin.js'
 import {Events} from './interpolation.js'
 import {randomBytes} from 'node:crypto'
 import {Game} from './sim.js'
@@ -19,6 +20,7 @@ export class Room {
     this.code=code
     this.map=[0,1].includes(options.map)?options.map:0
     this.size=[1,2,3].includes(options.size)?options.size:3
+    this.standard=options.standard===true
     this.skill=[0,1,2].includes(options.skill)?options.skill:1
     this.beacon=options.beacon===true
     this.market=options.market===true
@@ -39,12 +41,12 @@ export class Room {
   available(team=-1) {
     return this.seats.find(i=>!this.members.has(i)&&(team===-1||Math.floor(i/3)===team))
   }
-  join(raw,team=-1){
+  join(raw,team=-1,skin){
     requireRule(!this.locked,'Sala cerrada a nuevas entradas')
     const id=this.available(team)
     requireRule(id!==undefined,'Sin plazas disponibles')
     const name=normalizeName(raw,'P'+(id+1),[...this.members.values()].map(s=>s.name))
-    const m={id,name,uid:token().slice(0,12),ready:false,queue:new InputQueue(),late:!this.waiting,ping:0}
+    const m={id,name,skin:outfit(this.standard?null:skin),uid:token().slice(0,12),ready:false,queue:new InputQueue(),late:!this.waiting,ping:0}
     this.members.set(id,m)
     this.lastActive=Date.now()
     return m
@@ -90,7 +92,7 @@ export class Room {
         m.since=0;m.late=m.ready=false
         m.queue=new InputQueue()
         if(p.uid!==m.uid)Object.assign(p,{kills:0,deaths:0,assists:0,botKills:0,points:0,damage:0,goals:0})
-        Object.assign(p,{name:m.name,uid:m.uid,bot:false,u:{}})
+        Object.assign(p,m.skin,{name:m.name,uid:m.uid,bot:false,u:{}})
       }
       p.off=!enabled||(!m&&!this.fill)
       if(p.off)p.hp=0

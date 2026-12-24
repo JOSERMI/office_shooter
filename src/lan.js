@@ -15,7 +15,7 @@ function button(label,click){
 export function network(handlers){
   const dialog=$('roomPanel')
   const events=new Events()
-  let socket,admin=false,room,seat,ping,retry,beat,expires=0,seen=0,showMenu=false
+  let skin,socket,admin=false,room,seat,ping,retry,beat,expires=0,seen=0,showMenu=false
   const send=(type,body={})=>{
     if(socket?.readyState===1&&socket.bufferedAmount<8192)socket.send(JSON.stringify({...body,type}))
   }
@@ -156,11 +156,11 @@ export function network(handlers){
       else send('ping',{at:performance.now(),rtt:ping||0})
     },1500)
   }
-  $('createGame').onclick=()=>send('create',{name:$('playerName').value,title:$('roomName').value,
+  $('createGame').onclick=()=>send('create',{skin,standard:$('standard').checked,name:$('playerName').value,title:$('roomName').value,
     skill:$('skill').selectedIndex,beacon:$('beacon').checked,market:$('market').checked,size:Number($('size').value),map:$('arena').selectedIndex,fill:$('fill').checked,
     teams:[$('teamA').value,$('teamB').value]})
   $('refresh').onclick=()=>send('list')
-  $('joinGame').onclick=()=>send('join',{name:$('playerName').value,code:$('code').value})
+  $('joinGame').onclick=()=>send('join',{skin,name:$('playerName').value,code:$('code').value})
   $('inviteBtn').onclick=async()=>{
     const input=$('inviteUrl')
     input.hidden=false;input.select()
@@ -188,7 +188,8 @@ export function network(handlers){
   }
   dialog.oncancel=e=>{e.preventDefault();if(handlers.active())$('backGame').click();else if(!room)quit()}
   return {
-    open(map,name){
+    open(map,name,look){
+      skin=look
       clean();notify('');ping=expires=0
       $('playerName').value=name;$('arena').selectedIndex=map
       $('code').value=inviteCode.toUpperCase()

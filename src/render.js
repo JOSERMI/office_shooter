@@ -33,7 +33,8 @@ export function renderer(canvas) {
   const preload=id=>location.protocol.startsWith('http')?(scenes[id].loaded??=scenes[id].detail()):Promise.resolve()
   const camera=new T.PerspectiveCamera(66,1,.04,230)
   const front=new T.PerspectiveCamera(42,1,.02,10)
-  const title=overlay(), hero=operator(0)
+  const title=overlay()
+  let hero=operator(0)
   title.add(hero)
   const view=overlay()
   let gun=hands(),gunKey=18
@@ -127,7 +128,14 @@ export function renderer(canvas) {
       if(c){if(s.parent!==scenes[map])scenes[map].add(s);s.position.set(c.x,1,c.z);s.rotation.y=state.time*.12}
     })
     for(const q of state.players) {
-      const {actor,fire,marker}=actors[q.id]
+      const data=actors[q.id]
+      if((q.hp||q.seen)&&(data.actor.userData.style!==(q.style||0)||data.actor.userData.glove!==(q.glove||0))){
+        const old=data.actor
+        old.removeFromParent()
+        data.actor=operator(q.team,q.style,q.glove)
+        data.actor.add(...old.children.slice(3))
+      }
+      const {actor,fire,marker}=data
       if(actor.parent!==scenes[map]) scenes[map].add(actor)
       const slot=actors[q.id]
       if(slot.round!==state.round){slot.round=state.round;slot.last=null;actor.motion=null}
@@ -172,5 +180,10 @@ export function renderer(canvas) {
     muzzle.rotation.z=state.time*78
     draw(map,p.hp?view:null)
   }
-  return {preload,panorama,thumbnails,resize,frame}
+  function preview(map,team,skin){
+    title.remove(hero)
+    hero=operator(team,skin.style,skin.glove);hero.equip(2,skin.paint)
+    title.add(hero);panorama(map)
+  }
+  return {preview,preload,panorama,thumbnails,resize,frame}
 }

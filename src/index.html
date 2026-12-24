@@ -20,6 +20,7 @@
   <header>
     <div class="brand"><b class="logo"></b> FPS TÁCTICO <i></i> LAN</div>
     <div class="tools"><button id="sound" title="Activar sonido (M)" aria-label="Sonido" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2Z"/><path id="wave" d="m16 9 6 6m0-6-6 6"/></svg></button>
+    <button id="closet">Vestuario</button>
     <button id="controls"><svg><use href="#keys"/></svg>Controles</button>
     <button id="fullscreen" title="Pantalla completa" aria-label="Pantalla completa"><svg><use href="#expand"/></svg></button></div>
   </header>
@@ -39,6 +40,15 @@
   </main>
   <footer><span>PREVIEW &nbsp; / &nbsp; V0.2</span><span id="sceneLabel">01 &nbsp; / &nbsp; DÁRSENA</span></footer>
 </section>
+<dialog id="dressing">
+  <h2>Vestuario</h2>
+  <p>Vista previa · Solo apariencia</p>
+  <label>Facción<select id="previewTeam"><option>▲ Azul</option><option>◆ Coral</option></select></label>
+  <label>Uniforme<select id="style"><option>Chaqueta</option><option>Faena</option><option>Táctico</option></select></label>
+  <label>Guantes<select id="glove"><option>Grafito</option><option>Cuero</option><option>Oliva</option></select></label>
+  <label>Acabado<select id="paint"><option>Pavonado</option><option>Industrial</option><option>Desgaste</option></select></label>
+  <button id="saveStyle">Guardar</button>
+</dialog>
 <dialog id="rangeMenu">
   <h2>Galería de tiro</h2>
   <p>Práctica local con blancos fijos y móviles. Compará dos armas con las teclas [ y ]. Enter reinicia la serie.</p>
@@ -99,6 +109,7 @@
         <label class="check"><input type="checkbox" id="market"> Compra con créditos · 12 s de preparación</label>
         <label class="check"><input type="checkbox" id="beacon"> Baliza · ataque y defensa</label>
         <label>Dificultad de bots<select id="skill"><option>Inicial</option><option selected>Normal</option><option>Experto</option></select></label>
+        <label class="check"><input type="checkbox" id="standard"> Uniformes estándar obligatorios</label>
         <button id="createGame">Crear partida</button>
       </section>
     </div>

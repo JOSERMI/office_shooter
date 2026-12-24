@@ -67,12 +67,12 @@ export function lobby(options={}) {
             for(const m of room.members.values())send(m.peer?.ws,{type:'event',event})
           }
           rooms.set(room.code,room)
-          return attach(room,room.join(m.name))
+          return attach(room,room.join(m.name,-1,m.skin))
         }
         check(['join','resume'].includes(m.type),'Elegí una sala')
         const found=typeof m.code==='string'&&rooms.get(m.code.trim().toUpperCase())
         check(found,'Código de sala incorrecto o vencido')
-        return attach(found,m.type==='resume'?found.resume(m.ticket,Date.now()):found.join(m.name))
+        return attach(found,m.type==='resume'?found.resume(m.ticket,Date.now()):found.join(m.name,-1,m.skin))
       }
       if(m.type==='order'){
         if(!s.late&&r.game&&m.round===r.game.round&&m.match===r.match)
