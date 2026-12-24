@@ -1,3 +1,4 @@
+import {pose} from './pose.js'
 import {loadModel} from './detail.js'
 import {clear} from './utility.js'
 import {eye} from './maps.js'
@@ -127,13 +128,24 @@ export function renderer(canvas) {
     for(const q of state.players) {
       const {actor,fire,marker}=actors[q.id]
       if(actor.parent!==scenes[map]) scenes[map].add(actor)
+      const slot=actors[q.id]
+      if(slot.round!==state.round){slot.round=state.round;slot.last=null;actor.motion=null}
+      const dead=q.alive===false||q.hp===0
+      if(dead&&slot.last&&q.id!==who){
+        const last=slot.last
+        actor.position.set(last.x,last.y||0,last.z)
+        actor.visible=pose(actor,last,dt,false,true)
+        fire.visible=marker.visible=false
+        continue
+      }
       actor.visible=!!(q.hp||q.seen) && q.id!==who&&(p.team===q.team||q.seen||clear(state,p,q))
+      slot.last=actor.visible?{...q}:null
       if(!actor.visible) continue
       actor.position.set(q.x,q.y||0,q.z)
-      actor.scale.y=q.crouch?.66:1
+      actor.scale.y=1
       actor.children[3].position.y=(.032-(q.y||0))/actor.scale.y
       actor.rotation.y=-q.yaw
-      actor.walk(q.moving?Math.sin(state.time*13+q.id)*.51:0)
+      pose(actor,q,dt,state.beacon?.user===q.id,false)
       marker.visible=q.team===p.team
       fire.visible=q.flash>.05
     }
