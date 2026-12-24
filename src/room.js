@@ -1,0 +1,105 @@
+import {randomBytes} from 'node:crypto'
+import {Game} from './sim.js'
+import {maps} from './maps.js'
+import {teamNames,normalizeName} from './names.js'
+import {InputQueue} from './protocol.js'
+
+export const token=()=>randomBytes(24).toString('base64url')
+export function roomCode(rooms){
+  let code
+  do code=randomBytes(5).toString('hex').slice(0,8).toUpperCase()
+  while(rooms.has(code))
+  return code
+}
+const requireRule=(ok,msg)=>{if(!ok)throw new RuleError(msg)}
+export class RuleError extends Error {}
+export class Room {
+  constructor(code,options={}) {
+    this.code=code
+    this.map=[0,1].includes(options.map)?options.map:0
+    this.size=[1,2,3].includes(options.size)?options.size:3
+    this.fill=options.fill!==false
+    this.teams=teamNames(options.teams)
+    this.title=normalizeName(options.title,'Sala '+code.slice(0,4))
+    this.members=new Map()
+    this.match=0
+    this.game=null
+    this.paused=false
+    this.locked=false
+    this.lastActive=Date.now()
+  }
+  get seats(){return [0,3,1,4,2,5].slice(0,2*this.size)}
+  get waiting(){return !this.game || this.game.phase==='match'}
+  get sides(){return this.game?.sides??[0,1]}
+  available(team=-1) {
+    return this.seats.find(i=>!this.members.has(i)&&(team===-1||Math.floor(i/3)===team))
+  }
+  join(raw,team=-1){
+    requireRule(!this.locked,'Sala cerrada a nuevas entradas')
+    const id=this.available(team)
+    requireRule(id!==undefined,'Sin plazas disponibles')
+    const name=normalizeName(raw,'P'+(id+1),[...this.members.values()].map(s=>s.name))
+    const m={id,name,uid:token().slice(0,12),ready:false,queue:new InputQueue(),late:!this.waiting,ping:0}
+    this.members.set(id,m)
+    this.lastActive=Date.now()
+    return m
+  }
+  change(m,team){
+    requireRule(this.waiting,'Esperá al final de la partida')
+    if(Math.floor(m.id/3)===team)return
+    const id=this.available(team)
+    requireRule(id!==undefined,'Equipo completo')
+    this.members.delete(m.id)
+    m.id=id;m.ready=false
+    this.members.set(id,m)
+  }
+  info(){
+    return {type:'room',code:this.code,title:this.title,size:this.size,map:this.map,fill:this.fill,
+      locked:this.locked,teams:this.teams,paused:this.paused,phase:this.game?.phase||'lobby',match:this.match,
+      members:[...this.members.values()].map(({id,name,uid,ready,late,until})=>
+        ({id,name,uid,ready,late,away:!!until}))}
+  }
+  start(){
+    requireRule(this.waiting,'Ya hay una partida en curso')
+    requireRule(this.members.size && [...this.members.values()].every(m=>m.ready&&!m.until),'Faltan jugadores listos')
+    requireRule(this.fill||this.members.size===this.size*2,'Faltan jugadores o bots')
+    this.match++
+    this.paused=false
+    this.game=new Game(this.map)
+    this.game.teams=this.teams
+    this.seatPlayers()
+  }
+  seatPlayers(){
+    for(const p of this.game.players){
+      const m=this.members.get(p.id)
+      const enabled=this.seats.includes(p.id)
+      if(m){
+        m.late=m.ready=false
+        m.queue=new InputQueue()
+        if(p.uid!==m.uid)Object.assign(p,{kills:0,deaths:0,assists:0,points:0,damage:0,goals:0})
+        Object.assign(p,{name:m.name,uid:m.uid,bot:false,u:{}})
+      }
+      p.off=!enabled||(!m&&!this.fill)
+      if(p.off)p.hp=0
+    }
+  }
+  disconnect(m){
+    this.members.delete(m.id)
+    if(this.game && !m.late)this.game.leave(m.id)
+  }
+  tick(now){
+    const g=this.game
+    if(!g||g.phase==='match'||this.paused)return
+    const round=g.round,phase=g.phase
+    for(const m of this.members.values()){
+      if(m.late)continue
+      const p=g.players[m.id]
+      const cmd=m.queue.take()
+      p.ping=m.ping
+      p.u=p.hp&&cmd?cmd:{}
+    }
+    g.tick()
+    if(round!==g.round)this.seatPlayers()
+    if(phase!==g.phase||round!==g.round)this.broadcast?.()
+  }
+}
