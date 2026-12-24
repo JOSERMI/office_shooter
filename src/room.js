@@ -48,12 +48,18 @@ export class Room {
   }
   change(m,team){
     requireRule(this.waiting,'Esperá al final de la partida')
+    requireRule(team===0||team===1,'Equipo inválido')
     if(Math.floor(m.id/3)===team)return
     const id=this.available(team)
     requireRule(id!==undefined,'Equipo completo')
     this.members.delete(m.id)
     m.id=id;m.ready=false
     this.members.set(id,m)
+  }
+  rename(teams){
+    requireRule(!this.game,'Solo antes de iniciar')
+    this.teams=teamNames(teams)
+    for(const m of this.members.values())m.ready=false
   }
   info(){
     return {type:'room',code:this.code,title:this.title,size:this.size,map:this.map,fill:this.fill,
@@ -106,7 +112,9 @@ export class Room {
     }
   }
   tick(now){
-    for(const m of this.members.values())if(m.until&&now>=m.until){
+    // An expired ticket cannot resume. Release the slot between rounds so
+    // a timeout never hands a bot control of a player during a firefight.
+    for(const m of this.members.values())if(m.until&&now>=m.until&&this.game?.phase!=='live'){
       this.disconnect(m);this.broadcast?.()
     }
     const g=this.game

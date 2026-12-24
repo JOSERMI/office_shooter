@@ -69,7 +69,7 @@ export function lobby(options={}) {
           return attach(room,room.join(m.name))
         }
         check(['join','resume'].includes(m.type),'Elegí una sala')
-        const found=rooms.get(String(m.code).trim().toUpperCase())
+        const found=typeof m.code==='string'&&rooms.get(m.code.trim().toUpperCase())
         check(found,'Código de sala incorrecto o vencido')
         return attach(found,m.type==='resume'?found.resume(m.ticket,Date.now()):found.join(m.name))
       }
@@ -90,6 +90,7 @@ export function lobby(options={}) {
       else {
         check(peer.admin,'Solo el anfitrión administra la sala')
         if(m.type==='start')r.start()
+        else if(m.type==='rename')r.rename(m.teams)
         else if(m.type==='lock')r.locked=!r.locked
         else if(m.type==='pause'){
           check(['end','ready'].includes(r.game?.phase),'Solo en preparación o descanso')
@@ -122,12 +123,12 @@ export function lobby(options={}) {
     }
   }
   transport(server,options,connect)
-  const stop=clock((tick,now)=>{
+  const stop=(options.schedule??clock)((tick,now)=>{
     for(const peer of peers)if(now-peer.last>(options.idleMs??20000))peer.ws.terminate()
     for(const r of rooms.values()){
       if(!r.members.size&&now-r.lastActive>(options.emptyMs??60000)){dispose(r);continue}
       r.tick(now)
-      if(tick%3||!r.game)continue
+      if(tick%(options.sendEvery??3)||!r.game)continue
       for(const p of r.members.values()){
         const ws=p.peer?.ws
         if(ws&&ws.bufferedAmount<8192)send(ws,{type:'state',tick,match:r.match,ack:p.queue.ack,...perspective(r.game,p)})

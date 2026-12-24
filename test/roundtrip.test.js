@@ -1,0 +1,125 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {startHost,connect} from './peers.js'
+import {encode,decode} from '../src/protocol.js'
+import {Game} from '../src/sim.js'
+
+for(const [map,size] of [[0,1],[1,2],[0,3]])test('partida completa y revancha · mapa '+map+' · '+size+'v'+size,async t=>{
+  // Keep the real 60 Hz rules and WebSockets. Drive the clock from the test,
+  // sampling less often to avoid benchmarking the local socket queues here.
+  let step,tick=0
+  const host=await startHost({schedule:fn=>{step=fn;return ()=>{}},sendEvery:60})
+  t.after(()=>host.server.close())
+  const clients=[]
+  let code,local
+  for(let i=0;i<size*2;i++){
+    const c=await connect(host,!i)
+    c.send(i?'join':'create',{code,map,size,name:'Luna',fill:false})
+    c.seat=await c.next('seat');code=c.seat.code
+    clients.push(c)
+  }
+  const a=clients[0]
+  function seatLocal(){
+    for(const p of local.players)if(p.bot)p.hp=0
+  }
+  async function start(){
+    local=new Game(map)
+    for(const c of clients)assert.equal(local.join('Luna'),c.seat.id)
+    seatLocal()
+    for(const c of clients)c.send('ready',{value:true})
+    await a.next('room',r=>r.members.length===2*size&&r.members.every(m=>m.ready))
+    a.send('start')
+    return a.next('room',r=>r.phase==='ready'&&r.match===(tick?2:1))
+  }
+  async function advance(n,id,frames){
+    for(let i=0;i<n;i++){
+      step(++tick,Date.now())
+      if(local.phase==='match')continue
+      const round=local.round
+      for(const p of local.players)p.u=p.id===id?decode(frames[i]):{}
+      local.tick()
+      if(local.round!==round)seatLocal()
+    }
+    await new Promise(resolve=>setImmediate(resolve))
+  }
+  async function sample(){
+    const start=tick
+    const states=clients.map(c=>c.next('state',m=>m.tick===start+60-start%60))
+    await advance(60-start%60)
+    const results=await Promise.all(states)
+    for(const [i,g] of results.entries()){
+      assert.equal(g.phase,local.phase)
+      assert.equal(g.round,local.round)
+      assert.deepEqual(g.score,local.score)
+      assert.deepEqual(g.sides,local.sides)
+      const id=clients[i].seat.id
+      for(const key of ['x','z','hp','points','ammo'])
+        assert.ok(Math.abs(g.players[id][key]-local.players[id][key])<.001,key)
+    }
+    return results
+  }
+  async function until(phase){
+    for(let i=0;i<85;i++){
+      const states=await sample()
+      if(states[0].phase===phase)return states
+    }
+    throw Error('No se llegó a '+phase)
+  }
+  for(const match of [1,2]){
+    await start()
+    for(const g of await sample()){
+      assert.equal(g.match,match)
+      assert.deepEqual(g.score,[0,0])
+      assert.ok(g.players.every(p=>!p.points))
+    }
+    let round=0
+    const expected=[0,0]
+    for(const team of match===1?[0,0,1,0,0]:[1,1,1,1]){
+      for(let draw=0;draw<2;draw++){
+        round++
+        await until('live')
+        await advance(4410)
+        await until('end')
+        await until('ready')
+      }
+      round++
+      await until('live')
+      await new Promise(resolve=>setTimeout(resolve,1010))
+      const mover=clients[team]
+      const yaw=team===Number(expected[0]+expected[1]>=3)?0:Math.PI
+      for(let i=0;i<24;i++){
+        const frames=Array.from({length:8},(_,j)=>encode(i*8+j+1,{f:1,r:map===1&&i<3?1:0,yaw,pitch:0}))
+        mover.send('input',{match,round,frames})
+        mover.send('ping',{at:i})
+        await mover.next('pong')
+        await advance(8,mover.seat.id,frames)
+      }
+      await advance(150)
+      expected[team]++
+      const states=await sample()
+      for(const g of states){
+        assert.deepEqual(g.score,expected)
+        assert.equal(g.reason,'Control del centro')
+        assert.equal(g.round,round)
+      }
+      if(match===1&&expected[0]===2&&expected[1]===1){
+        const old=clients[1]
+        old.ws.terminate()
+        await a.next('room',r=>r.members.some(s=>s.away))
+        const b=clients[1]=await connect(host)
+        b.send('resume',old.seat)
+        b.seat=await b.next('seat')
+        assert.equal(b.seat.uid,old.seat.uid)
+        for(const g of await sample())assert.deepEqual(g.score,[2,1])
+      }
+      if(expected[team]===4){
+        assert.equal(states[0].phase,'match')
+        break
+      }
+      await until('ready')
+    }
+  }
+  a.send('close')
+  await Promise.all(clients.map(c=>c.next('closed')))
+  for(const c of clients)c.ws.close()
+})

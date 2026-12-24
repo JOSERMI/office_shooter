@@ -1,5 +1,7 @@
 # Turno Cero | Elección de tecnología para un FPS de oficina
 
+> Este informe corresponde al prototipo 0.1. Consultá la [guía de la edición 0.2](README.md) para el arranque del servidor, las invitaciones por sala y las mediciones actuales.
+
 **Recomiendo una aplicación web propia con Three.js, un servidor Node.js y WebSocket.** Con dos a seis compañeros, el factor decisivo es el tiempo entre invitar al grupo y estar jugando. Una sola PC aloja la partida. Los demás abren un enlace. Es posible practicar sin servidor. Un cliente nativo con Godot y ENet sería mi alternativa si se acepta distribuir ejecutables y las pruebas en la red real muestran que TCP perjudica el juego.
 
 Supuse teclado y mouse, PCs de escritorio o notebooks con WebGL 2, una red privada con acceso entre equipos y partidas breves entre personas de confianza. Los resultados locales se obtuvieron en Windows con Node 24.12.0. El tamaño de descarga, el trabajo de la GPU y el retardo de los controles son tres problemas distintos.

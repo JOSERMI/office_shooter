@@ -13,10 +13,19 @@ try {scene=renderer(canvas)} catch(e) {
   play.disabled=true
   throw e
 }
-const param=new URLSearchParams(location.search).get('lan')
-let map=param==='1'?1:0,lan=param!==null,active=false,local,ws,state,myId=0,round=-1
-let yaw=0,pitch=0,firing=false,aim=false,tap=false,timer=0,ping=0,rtt=0,previous,since=0
-let accum=0,last=performance.now(),locked=false,drag=false,reloadTap=false
+import {loadPreferences,keyLabel} from './bindings.js'
+import {settings,turn} from './aim.js'
+import {listen} from './inputs.js'
+import {RemoteFrames} from './interpolation.js'
+import {Predictor} from './prediction.js'
+import {network,invited} from './lan.js'
+
+const prefs=loadPreferences()
+settings($('help'),prefs)
+let map=0,lan=invited||location.search.includes('lan='),active=false,local,state,myId=0
+let yaw=0,pitch=0,round=-1,match=-1,locked=false,rtt=0,accum=0,last=performance.now()
+let remote,predictor,alive=false
+const previousFlash=[]
 let sampleAt=0,frames=0,fps=0
 let sound=false,audio,buffer
 const previousAmmo=[]
@@ -33,19 +42,18 @@ $('sound').onclick=async()=>{
 }
 function effects(players,listener) {
   for(const q of players) {
-    if(sound && buffer && q.ammo<previousAmmo[q.id] && q.flash>0) {
+    if(sound && buffer && (q.ammo<previousAmmo[q.id] || q.seen&&!(previousFlash[q.id]>0)) && q.flash>0) {
       const src=audio.createBufferSource(),volume=audio.createGain()
       src.buffer=buffer
       volume.gain.value=q===listener?.21:.13/(1+.17*Math.hypot(q.x-listener.x,q.z-listener.z))
       src.connect(volume).connect(audio.destination)
       src.start()
     }
+    previousFlash[q.id]=q.flash
     previousAmmo[q.id]=q.ammo
   }
 }
-const keys=new Set()
 const colors=['#65e3ff','#ff7859']
-const teams=['Marea','Forja']
 const ctx=$('radar').getContext('2d')
 function select(i) {
   map=i
@@ -61,9 +69,8 @@ function mode(isLan) {
   lan=isLan
   $('network').setAttribute('aria-pressed',String(lan))
   $('practice').setAttribute('aria-pressed',String(!lan))
-  $('modeInfo').textContent=lan?'Hasta 6 jugadores':'1 jugador + 5 bots'
-  $('identity').hidden=!lan
-  play.firstElementChild.textContent=lan?'Unirme a la partida':'Jugar ahora'
+  $('modeInfo').textContent=lan?'Salas de 2 a 6 plazas':'1 jugador + 5 bots'
+  play.firstElementChild.textContent=lan?'Abrir salas LAN':'Jugar ahora'
   $('error').textContent=lan && location.protocol==='file:'?'Para la LAN, abrí el enlace del servidor. El archivo local permite practicar sin red.':''
   play.disabled=lan && location.protocol==='file:'
 }
@@ -77,109 +84,83 @@ $('fullscreen').onclick=async()=>{
 }
 select(map);mode(lan)
 window.onresize=()=>{scene.resize();if(!active) scene.panorama(map)}
-function reset() {keys.clear();firing=aim=drag=tap=reloadTap=false}
-function leave(message='') {
-  active=false; locked=false;reset()
-  clearInterval(timer)
-  if(ws) {ws.onclose=null;ws.close();ws=null}
-  if(document.pointerLockElement) document.exitPointerLock()
-  pause.close();hud.hidden=true;menu.hidden=false
-  mode(lan);select(map);$('error').textContent=message
+function running(){return active&&!pause.open&&!$('roomPanel').open&&!$('help').open}
+function unlock(){
+  locked=false
+  if(document.pointerLockElement===canvas)document.exitPointerLock()
 }
 function lock() {
-  locked=false
-  try {canvas.requestPointerLock()?.catch(()=>{})} catch {}
+  if(!running())return
+  try{canvas.requestPointerLock()?.catch(()=>{})}catch{}
 }
-function stop() {
-  if(!active || pause.open) return
-  reset();locked=false
-  if(document.pointerLockElement) document.exitPointerLock()
+function resetNetwork() {
+  remote=new RemoteFrames();predictor=new Predictor()
+  state=null;round=match=-1;alive=false
+  frames=fps=0;last=sampleAt=performance.now();accum=0
+  previousAmmo.length=previousFlash.length=0
+}
+function lobbyScreen(i){
+  active=false;unlock();buttons.reset();pause.close()
+  hud.hidden=true;menu.hidden=false
+  select(i)
+}
+function receive(g,id,arena,ping){
+  if(!active){
+    map=arena;myId=id;active=true;menu.hidden=true;hud.hidden=false
+    last=sampleAt=performance.now();accum=0
+  }
+  myId=id;rtt=ping
+  const p=g.players[id]
+  if(round!==g.round||match!==g.match){
+    round=g.round;match=g.match;yaw=p.yaw;pitch=p.pitch
+    buttons.reset();accum=0
+  }
+  const nowAlive=!!p.hp&&!g.observer
+  if(alive&&!nowAlive)neutral()
+  alive=nowAlive
+  if(lan){
+    remote.push(g,performance.now())
+    predictor.sync(maps[map],g,id)
+  }
+  state=g
+}
+function resume(){pause.close();buttons.reset();lock()}
+const connection=network({
+  reset:resetNetwork,lobby:lobbyScreen,resume,active:()=>active,state:receive,
+  home(message){lobbyScreen(map);mode(true);$('error').textContent=message},
+  event(e){if(e.type==='result')buttons.reset()}
+})
+function stop(){
+  if(!running())return
+  neutral();unlock()
+  $('roomMenu').hidden=!lan
   $('pauseTitle').textContent=lan?'En partida':'Pausa'
-  $('pauseText').textContent=lan?'La ronda sigue en la red mientras mirás este menú.':'WASD para moverte · Clic para disparar · R para recargar'
+  $('pauseText').textContent=lan?'La ronda sigue en red. Abrí la sala para ver la invitación o administrar la partida.':'Revisá los controles o volvé al juego.'
   pause.showModal()
 }
-$('resume').onclick=()=>{pause.close();reset();lock()}
-$('exit').onclick=()=>leave()
+const {buttons,neutral}=listen(canvas,prefs,{
+  active:running,lock,pause:stop,
+  look(dx,dy){[yaw,pitch]=turn(prefs,yaw,pitch,dx,dy,buttons.aim)},
+  mute(){$('sound').click()},
+  neutral(){if(lan&&active)connection.send('stop')}
+})
+$('resume').onclick=resume
+$('roomMenu').onclick=()=>{pause.close();connection.menu()}
+$('pauseSettings').onclick=()=>$('help').showModal()
+$('exit').onclick=()=>lan?connection.quit():lobbyScreen(map)
 pause.oncancel=e=>e.preventDefault()
 document.onpointerlockchange=()=>{
-  if(document.pointerLockElement===canvas) locked=true
-  else if(locked) stop()
-}
-window.onblur=()=>{reset(); if(!lan) stop()}
-window.onkeydown=e=>{
-  if(!active || pause.open) return
-  if(e.code==='Escape') {e.preventDefault();stop();return}
-  if(e.code==='KeyM' && !e.repeat) $('sound').click()
-  if(e.code==='KeyR') reloadTap=true
-  if(e.code==='Tab'||e.code.startsWith('Arrow')) e.preventDefault()
-  keys.add(e.code)
-}
-window.onkeyup=e=>keys.delete(e.code)
-document.oncontextmenu=e=>{if(active)e.preventDefault()}
-canvas.onmousedown=e=>{
-  if(!active||pause.open) return
-  drag=true
-  if(!locked) lock()
-  if(e.button===0) firing=tap=true
-  if(e.button===2) aim=true
-}
-window.onmouseup=e=>{
-  drag=false
-  if(e.button===0) firing=false
-  if(e.button===2) aim=false
-}
-document.onmousemove=e=>{
-  if(!active||pause.open||(!locked&&!drag)) return
-  const sens=Number($('sensitivity').value)*.00016*(aim?.64:1)
-  yaw=angle(yaw+e.movementX*sens);pitch=clamp(pitch-e.movementY*sens,-1.3,1.3)
-}
-const held=x=>Number(keys.has(x))
-function read() {
-  const action={f:held('KeyW')-held('KeyS'),r:held('KeyD')-held('KeyA'),yaw,pitch,
-    fire:firing||tap||keys.has('KeyF'),reload:reloadTap||keys.has('KeyR'),slow:aim||keys.has('ShiftLeft')||keys.has('ShiftRight')}
-  tap=reloadTap=false
-  return action
-}
-function receive(next) {
-  if(next.round!==round || (next.phase==='ready' && state?.phase!=='ready')) {
-    const p=next.players[myId]
-    yaw=p.yaw;pitch=p.pitch;round=next.round;previous=null
-  } else previous=state
-  state=next
-  since=performance.now()
-}
-function network() {
-  const socket=ws=new WebSocket('ws://'+location.host+'/play/'+map)
-  const timeout=setTimeout(()=>{if(ws===socket && !state) leave('No responde el servidor LAN.')},5500)
-  socket.onclose=e=>{
-    if(ws===socket) leave(e.code===4001?'La sala ya tiene seis jugadores.':'Se perdió la conexión con el servidor LAN.')
-  }
-  socket.onopen=()=>socket.send(JSON.stringify({name:$('alias').value}))
-  socket.onmessage=e=>{
-    if(ws!==socket) return
-    const data=JSON.parse(e.data)
-    if(data==='pong') {rtt=Math.round(performance.now()-ping);return}
-    if(data.id!==undefined) {myId=data.id;return}
-    clearTimeout(timeout);receive(data)
-  }
-  timer=setInterval(()=>{
-    if(!state || socket.readyState!==WebSocket.OPEN || socket.bufferedAmount>4096) return
-    const u=read()
-    socket.send(JSON.stringify([u.f,u.r,u.yaw,u.pitch,+u.fire,+u.reload,+u.slow]))
-    if(performance.now()-ping>1500) {ping=performance.now();socket.send('"ping"')}
-  },1000/40)
+  if(document.pointerLockElement===canvas){
+    if(running())locked=true
+    else unlock()
+  } else if(locked)stop()
 }
 play.onclick=()=>{
-  active=true;menu.hidden=true;hud.hidden=false
-  previousAmmo.length=0
-  set('timer','—')
-  reset();lock();round=-1;accum=0;state=previous=null;last=sampleAt=performance.now()
-  frames=fps=ping=rtt=0
-  $('banner').textContent='Conectando…'
-  if(lan) {try{network()}catch{leave('No se pudo abrir la conexión LAN.')}} else {
-    local=new Game(map)
-    myId=local.join('Vos');receive(local)
-  }
+  if(lan){connection.open(map,'');return}
+  resetNetwork()
+  local=new Game(map)
+  const id=local.join('Local')
+  receive(local,id,map,0);lock()
 }
 function radar(g,p,yaw) {
   const m=maps[map],c=ctx
@@ -189,9 +170,22 @@ function radar(g,p,yaw) {
   c.fillStyle='#72879c'
   for(const b of m.blocks) c.fillRect(b.left,b.near,b.w,b.d)
   if(g.sudden){c.fillStyle='#ffca2766';c.beginPath();c.arc(0,0,4.5,0,7);c.fill()}
+  const labels=[]
   for(const q of g.players) if(q.hp && q.team===p.team && q!==p) {
     c.fillStyle=colors[p.team];c.beginPath();c.arc(q.x,q.z,.72,0,7);c.fill()
+    const name=(q.bot?'BOT · ':'')+q.name
+    const x=clamp(q.x*7.6, -80,80),z=q.z*7.6
+    let y=z>104?z-12:z+23
+    if(labels.some(t=>Math.abs(t.x-x)<136&&Math.abs(t.y-y)<20))y=z>0?z-14:z+44
+    labels.push({x,y,name})
   }
+  c.save();c.scale(1/7.6,1/7.6)
+  c.font='18px Barlow';c.textAlign='center';c.lineWidth=5;c.lineJoin='round'
+  for(const {x,y,name} of labels){
+    c.strokeStyle='#06111e';c.strokeText(name,x,y,136)
+    c.fillStyle='#eefaff';c.fillText(name,x,y,136)
+  }
+  c.restore()
   c.translate(p.x,p.z);c.rotate(yaw);c.fillStyle='#ffce3c'
   c.beginPath();c.moveTo(0,-1.52);c.lineTo(1.02,1);c.lineTo(0,.57);c.lineTo(-1.02,1);c.fill()
 }
@@ -217,7 +211,7 @@ function renderHud(g,p,me,dir) {
   $('status').style.color=colors[me.team]
   set('banner',ready?'Equipo '+g.teams[me.team]+'  ·  '+seconds:g.phase==='live'?'':g.winner<0?'Empate':
     (me.team===g.winner?'Ganaste':'Perdiste')+(g.phase==='match'?' la partida':' la ronda')+' · '+g.reason)
-  set('spectate',!me.hp?(p.hp?'Observando a '+p.name:'Eliminado'):p.reload?'Recargando…':!p.ammo&&!p.reserve?'Sin munición':'')
+  set('spectate',!alive?(p.hp?'Observando a '+(p.bot?'BOT · ':'')+p.name:'Eliminado'):p.reload?'Recargando…':!p.ammo&&!p.reserve?'Sin munición':'')
   set('hp','+  '+p.hp)
   $('hp').style.borderColor=colors[p.team]
   $('hp').style.color=p.hp<35?'#ff7654':'white'
@@ -235,41 +229,40 @@ function renderHud(g,p,me,dir) {
       line.textContent=a+'  ·  Fusil '+(head?'◎ ':'')+'▸  '+b;line.style.borderLeft='3px solid '+colors[t];return line
     }))
   }
-  $('board').hidden=!keys.has('Tab')
+  $('board').hidden=!buttons.has('board')
   if(!$('board').hidden)scoreboard($('board'),g,myId)
   radar(g,p,dir)
-  set('tips',locked?'R   Recarga   ·   TAB   Marcador   ·   ESC   Menú':'Flechas   Mirar   ·   F   Disparar   ·   ESC   Menú')
+  if(g.sudden&&g.phase==='live')set('spectate','Controlá el centro · '+g.zone.map(x=>(x/60).toFixed(1)).join(' / ')+' s')
+  set('tips',locked?keyLabel(prefs.keys.reload.find(Boolean))+'  Recarga   ·   '+keyLabel(prefs.keys.board.find(Boolean))+'  Marcador   ·   ESC  Menú':'Clic para capturar el mouse   ·   ESC  Menú')
 }
 function animate(now) {
   requestAnimationFrame(animate)
   const dt=Math.max(0,Math.min(.12,(now-last)/1000));last=now
-  if(!active || !state || pause.open) return
+  if(!running()||!state)return
   frames++
-  if(now-sampleAt>=1000) {
-    fps=Math.round(1000*frames/(now-sampleAt));sampleAt=now;frames=0
-  }
-  yaw=angle(yaw+(held('ArrowRight')-held('ArrowLeft'))*dt*1.95)
-  pitch=clamp(pitch+(held('ArrowUp')-held('ArrowDown'))*dt*1.26,-1.3,1.3)
-  let g=state
-  if(!lan) {
-    accum+=dt
-    while(accum>=DT) {
-      local.players[myId].u=read()
-      local.tick();accum-=DT
-      if(local.round!==round) receive(local)
+  if(now-sampleAt>=1000){fps=Math.round(1000*frames/(now-sampleAt));sampleAt=now;frames=0}
+  yaw=angle(yaw+(buttons.has('lookR')-buttons.has('lookL'))*dt*1.95)
+  pitch=clamp(pitch+(buttons.has('lookU')-buttons.has('lookD'))*dt*1.26,-1.3,1.3)
+  accum+=dt
+  const batch=[]
+  while(accum>=DT){
+    accum-=DT
+    const u=buttons.read(yaw,pitch)
+    if(lan){
+      if(alive&&state.phase==='live')batch.push(predictor.step(u))
+    }else{
+      local.players[myId].u=u;local.tick()
+      receive(local,myId,map,0)
     }
-  } else if(previous) {
-    const a=clamp((now-since)/50,0,1)
-    g={...state,players:state.players.map((p,i)=>{
-      const q=previous.players[i]
-      return {...p,x:q.x+(p.x-q.x)*a,z:q.z+(p.z-q.z)*a,yaw:q.yaw+angle(p.yaw-q.yaw)*a}
-    })}
   }
+  if(batch.length)connection.send('input',{match,round,frames:batch})
+  const g=lan?remote.sample(now,myId):local
+  if(lan&&alive&&g.phase==='live')g.players[myId]=predictor.current(dt)
   const me=g.players[myId]
-  const p=me.hp?me:g.players.find(q=>q.team===me.team&&q.hp)||me
-  const dir=me.hp?yaw:p.yaw
+  const p=alive?me:g.players.find(q=>q.team===me.team&&q.hp)||me
+  const dir=alive?yaw:p.yaw
   effects(g.players,p)
-  scene.frame(map,g,p.id,dir,me.hp?pitch:p.pitch,aim&&me.hp,dt)
+  scene.frame(map,g,p.id,dir,alive?pitch:p.pitch,buttons.aim&&alive,dt,prefs.fov)
   renderHud(g,p,me,dir)
 }
 requestAnimationFrame(animate)

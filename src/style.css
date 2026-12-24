@@ -111,3 +111,65 @@ td:first-child{text-align:left;overflow-wrap:anywhere}
 #score b small span{display:block;font-size:11px;color:#fff;opacity:.85}
 @media(max-height:660px){td{padding:5px}}
 @media(max-width:900px){#score b small{font-size:11px;max-width:100px}#score b small span{display:none}}
+
+#help,#roomPanel{width:min(610px,94vw);scrollbar-color:#5d7188 #0b1927;overscroll-behavior:contain}
+#roomPanel{width:min(700px,94vw);border-top:4px solid var(--sun);padding:24px 32px;background:linear-gradient(130deg,#0e1928,#13283b)}
+#roomPanel h2{font-size:clamp(32px,4vw,50px);overflow-wrap:anywhere;white-space:normal}
+#roomPanel h3{font-size:22px;margin:16px 0 6px}
+#roomPanel p{margin:12px 0 18px}
+.line,.roomTop,.choice,.invite,#hostBar,.sliders label,.teamRow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.roomTop{margin-bottom:16px}
+.line{align-items:flex-end}
+#roomPanel label{display:grid;gap:7px;flex:1;color:#c4d4e5;min-width:0;margin:10px 0 0}
+#roomPanel input:not([type=checkbox]),#roomPanel select{background:#081320;border:1px solid #486079;color:white;border-radius:4px;width:100%;height:42px;padding:0 12px;font:16px Barlow}
+#roomPanel button,.choice button,.bindings button{height:42px;font:14px Barlow;letter-spacing:.05em;text-transform:uppercase;margin:0;border-radius:4px}
+#joinGame{width:28%}
+#roomPanel #createGame{margin-top:16px}
+#roomPanel .check{display:flex;justify-content:flex-start;accent-color:var(--sun)}
+#roomPanel .subtle,#hostBar button,#ready,#roomPanel #ready,.choice button,.bindings button{width:auto;background:#233b50;color:white;padding:0 16px}
+#roomPanel .subtle:hover,#hostBar button:hover,.choice button:hover,.bindings button:hover{background:#365978}
+#rooms{margin:14px 0;color:#c3d6e8;font:15px Barlow}
+#rooms div{padding:6px 0;border-bottom:1px solid #ffffff19}
+#roomPanel #ready{background:#1e6883;flex:1}
+#startMatch{flex:1}
+#hostBar{margin-top:16px;flex-wrap:wrap}
+#hostBar button{height:32px;font-size:12px;flex:auto}
+#editTeams{margin-bottom:14px;color:#b6cee2;font-size:14px}
+#editTeams summary{cursor:pointer}
+#feed{max-width:28vw;overflow-wrap:anywhere;font-size:clamp(12px,1vw,16px)}
+#endRoom{color:#ffb9b0!important}
+#notice,.bindingMessage{color:#ffdc7a;margin-top:12px;font-size:14px}
+#notice:empty{margin:0}
+.invite{background:#081422;padding:8px 12px;border:1px solid #ffffff21;border-radius:5px}
+.invite b{letter-spacing:.12em;color:var(--sun);font:bold 18px Consolas,monospace;padding-left:.5em}
+#squads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
+#squads article{padding:12px;background:#142e41;border-top:3px solid var(--ice);border-radius:5px;color:var(--ice)}
+#squads article+article{background:#30282e;border-color:var(--heat);color:var(--heat)}
+#squads h3{font-size:18px;margin:0;overflow-wrap:anywhere}
+.teamRow{color:white;gap:5px;padding:9px 0;border-bottom:1px solid #ffffff19;font-size:15px}
+.teamRow span{overflow-wrap:anywhere;flex:1}
+.teamRow small{color:#b2cad7;font-size:11px;white-space:nowrap}
+.teamRow small.ok{color:#9ee0a8}
+#squads .subtle{height:28px;font-size:12px;padding:0 9px}
+#squads .change{margin-top:12px;width:100%}
+#results{margin-bottom:16px}
+#results td{padding:4px}
+#results table{font-size:14px}
+#results:not([hidden])~#readyLine{margin-top:6px}
+#roomPanel:has(#results:not([hidden])) #squads,#roomPanel:has(#results:not([hidden])) .invite{display:none}
+#pause .subtle{background:#2a4057;color:white;margin-top:10px}
+#help{padding:24px}
+#help .choice button{flex:1}
+.bindings{display:grid;grid-template-columns:2fr 1fr 1fr;align-items:center;gap:5px}
+.bindings button{height:30px;font-size:12px;padding:0}
+.sliders{border-top:1px solid #526071;margin-top:18px}
+.sliders label{margin-top:12px}
+.sliders input{margin-left:auto}
+.sliders output{min-width:25px}
+.targetTest{display:flex;align-items:center;justify-content:space-between;padding:12px;margin-top:20px;background:#0a1523}
+.targetTest b{font-size:24px;color:var(--reticle);transform:scale(var(--scale))}
+#cross{transform:translate(-50%,-50%) scale(var(--scale));filter:drop-shadow(0 1px 1px #000) drop-shadow(1px 0 1px #111)}
+#cross:before,#cross:after{background:linear-gradient(90deg,var(--reticle) 33%,transparent 33% 67%,var(--reticle) 67%)}
+#help #closeHelp{position:sticky;bottom:0;z-index:2}
+@media(max-height:780px){#roomPanel{padding:16px 22px}#roomPanel p,.roomTop{margin:6px 0}#roomPanel h2{font-size:32px}#roomPanel label{margin-top:6px}#squads{margin:10px 0}}
+@media(max-width:650px){#roomPanel{padding:14px}#squads{grid-template-columns:1fr}.line{flex-wrap:wrap}#roomPanel label{min-width:90px}}

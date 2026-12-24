@@ -18,7 +18,7 @@
 </svg>
 <section id="menu">
   <header>
-    <div class="brand"><b class="logo"></b> FPS TÁCTICO <i></i> 3 VS 3</div>
+    <div class="brand"><b class="logo"></b> FPS TÁCTICO <i></i> LAN</div>
     <div class="tools"><button id="sound" title="Activar sonido (M)" aria-label="Sonido" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2Z"/><path id="wave" d="m16 9 6 6m0-6-6 6"/></svg></button>
     <button id="controls"><svg><use href="#keys"/></svg>Controles</button>
     <button id="fullscreen" title="Pantalla completa" aria-label="Pantalla completa"><svg><use href="#expand"/></svg></button></div>
@@ -28,7 +28,6 @@
     <div class="subtitle">Eliminación por equipos <span>/</span> Gana quien llegue a 4</div>
     <div class="modes"><button id="practice" aria-pressed="true"><svg><use href="#target"/></svg>Práctica</button>
     <button id="network" aria-pressed="false"><svg><use href="#net"/></svg>Red LAN</button></div>
-    <div id="identity" hidden><label>ALIAS <input id="alias" maxlength="14" placeholder="Tu nombre" autocomplete="off"></label></div>
     <div class="row"><span>Seleccioná el mapa</span><span id="modeInfo">1 jugador + 5 bots</span></div>
     <div class="maps">
       <button aria-pressed="true"><img alt=""><strong>Dársena</strong></button>
@@ -37,7 +36,7 @@
     <button id="play"><span>Jugar ahora</span><svg><use href="#right"/></svg></button>
     <p id="error" role="status"></p>
   </main>
-  <footer><span>PREVIEW &nbsp; / &nbsp; V0.1</span><span id="sceneLabel">01 &nbsp; / &nbsp; DÁRSENA</span></footer>
+  <footer><span>PREVIEW &nbsp; / &nbsp; V0.2</span><span id="sceneLabel">01 &nbsp; / &nbsp; DÁRSENA</span></footer>
 </section>
 <dialog id="help">
   <h2>Controles</h2>
@@ -63,7 +62,57 @@
   <h2 id="pauseTitle">Pausa</h2>
   <p id="pauseText">WASD para moverte · Clic para disparar · R para recargar</p>
   <button id="resume">Continuar</button>
+  <button id="roomMenu" class="subtle">Ver sala</button>
+  <button id="pauseSettings" class="subtle">Controles</button>
   <button id="exit">Volver al inicio</button>
+</dialog>
+<dialog id="roomPanel">
+  <div class="roomTop"><div class="brand"><b class="logo"></b>RED LAN</div><button class="subtle" id="leaveRoom">Salir</button></div>
+  <section id="joinPanel">
+    <h2>Partidas locales</h2>
+    <p id="connectInfo">Conectando al servidor…</p>
+    <div id="forms" hidden>
+      <label>Tu alias<input id="playerName" maxlength="16" placeholder="Jugador" autocomplete="off"></label>
+      <div class="line"><label>Código de invitación<input id="code" maxlength="8" autocomplete="off" placeholder="8 caracteres"></label><button id="joinGame">Entrar</button></div>
+      <div id="rooms"></div>
+      <button class="subtle" id="refresh">Actualizar lista</button>
+      <section id="createPanel" hidden>
+        <h3>Crear una sala</h3>
+        <div class="line">
+          <label>Nombre<input id="roomName" maxlength="16" value="Turno libre"></label>
+          <label>Mapa<select id="arena"><option>Dársena</option><option>Azotea</option></select></label>
+          <label>Formato<select id="size"><option value="1">1 vs 1</option><option value="2">2 vs 2</option><option value="3" selected>3 vs 3</option></select></label>
+        </div>
+        <div class="line"><label>▲ Equipo azul<input id="teamA" value="Marea" maxlength="16"></label><label>◆ Equipo coral<input id="teamB" value="Forja" maxlength="16"></label></div>
+        <label class="check"><input type="checkbox" id="fill" checked> Completar plazas con bots</label>
+        <button id="createGame">Crear partida</button>
+      </section>
+    </div>
+  </section>
+  <section id="inRoom" hidden>
+    <h2 id="roomTitle"></h2><p id="roomSummary"></p>
+    <div class="invite"><span>Código <b id="roomCode"></b></span><button class="subtle" id="inviteBtn">Copiar enlace</button></div>
+    <input readonly id="inviteUrl" aria-label="Enlace para invitados" hidden>
+    <div id="squads"></div>
+    <details id="editTeams" hidden>
+      <summary>Editar nombres de equipos</summary>
+      <div class="line">
+        <label>▲ Azul<input id="renameA" maxlength="16"></label>
+        <label>◆ Coral<input id="renameB" maxlength="16"></label>
+        <button id="applyNames" class="subtle">Guardar</button>
+      </div>
+    </details>
+    <div id="results" hidden></div>
+    <div class="line" id="readyLine"><button id="ready">Estoy listo</button><button id="startMatch">Iniciar</button></div>
+    <button id="backGame" hidden>Volver a la partida</button>
+    <div id="hostBar" hidden>
+      <button id="lockRoom">Bloquear</button>
+      <button id="changeMap">Cambiar mapa</button>
+      <button id="pauseRoom">Pausar</button>
+      <button id="endRoom">Cerrar sala</button>
+    </div>
+  </section>
+  <div id="notice" role="status"></div>
 </dialog>
 <noscript>Activá JavaScript para jugar.</noscript>
 <!-- licenses -->

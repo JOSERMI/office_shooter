@@ -2,6 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Room} from '../src/room.js'
 import {Game} from '../src/sim.js'
+test('un humano con el mismo alias que el bot se distingue en el aviso de baja',()=>{
+  const g=new Game(),p=g.players[g.join('Atlas')]
+  g.shoot(p,{victim:g.players[3],head:true})
+  assert.deepEqual(g.feed[0].slice(0,2),['Atlas','BOT · Atlas'])
+})
 
 test('Marea sigue arriba 2 a 1 al cambiar de lado, aun con otros nombres',()=>{
   const r=new Room('X',{teams:['Sur','Norte']})

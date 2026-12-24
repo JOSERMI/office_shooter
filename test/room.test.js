@@ -1,6 +1,18 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Room} from '../src/room.js'
+test('al vencer en combate se invalida el ticket y la plaza se libera en el descanso',()=>{
+  const r=new Room('R',{size:1,fill:false})
+  const a=r.join('Jose'),b=r.join('Luna')
+  a.ready=b.ready=true;r.start()
+  b.ticket='ticket';r.reserve(b,100)
+  r.game.phase='live';r.tick(30101)
+  assert.throws(()=>r.resume('ticket',30102))
+  assert.throws(()=>r.join('Reemplazo'))
+  assert.equal(r.game.players[b.id].bot,false)
+  r.game.left=0;r.tick(30103);r.tick(30104)
+  assert.equal(r.join('Reemplazo').id,b.id)
+})
 test('dos salas en el mismo mapa, nombres, listo, séptima plaza y alta tardía',()=>{
   const a=new Room('A'),b=new Room('B')
   const x=a.join('José'),y=a.join('José')

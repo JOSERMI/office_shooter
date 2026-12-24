@@ -1,53 +1,61 @@
+import {startHost,connect} from './peers.js'
+import {encode} from '../src/protocol.js'
 import {distribution,report} from './report.js'
-const maps=[]
-import {lobby} from '../server.js'
-import {once} from 'node:events'
-import {WebSocket} from 'ws'
 import {setTimeout as delay} from 'node:timers/promises'
-import {readFileSync} from 'node:fs'
-import {gzipSync} from 'node:zlib'
+import assert from 'node:assert/strict'
 
-const page=readFileSync(new URL('../dist/Turno-Cero.html',import.meta.url))
-console.log('HTML',page.length,'bytes, gzip',gzipSync(page,{level:9}).length)
-const server=lobby().listen(0,'127.0.0.1')
-await once(server,'listening')
-const host='127.0.0.1:'+server.address().port
-try {
-  for(const map of [0,1]) {
-    const clients=[],gaps=[],rtts=[]
-    let rx=0,tx=0,ticks=0,measuring=false
-    for(let i=0;i<6;i++) {
-      const ws=new WebSocket('ws://'+host+'/play/'+map,{origin:'http://'+host})
+const host=await startHost()
+const maps=[],errors=[]
+try{
+  for(const map of [0,1]){
+    const clients=[],gaps=[],pings=[]
+    let rx=0,tx=0,ticks=0,code,measuring=false
+    for(let i=0;i<6;i++){
+      const c=await connect(host,i===0)
+      c.send(i?'join':'create',{code,map,name:'Player'+i})
+      code=(await c.next('seat')).code
+      c.send('ready',{value:true})
       let last=0
-      ws.on('pong',d=>rtts.push(performance.now()-Number(d)))
-      ws.on('message',d=>{if(measuring){
-        const t=performance.now()
-        if(last)gaps.push(t-last)
-        if(!last || t-last>0 && ticks%17===0)ws.ping(String(t))
-        last=t;rx+=d.length;ticks++
-      }})
-      await once(ws,'open')
-      ws.send(JSON.stringify({name:'Player'+i}))
-      clients.push(ws)
-    }
-    await delay(3250)
-    measuring=true
-    const start=performance.now()
-    const send=setInterval(()=>{
-      clients.forEach((ws,i)=>{
-        const y=Math.sin((performance.now()-start)*.001+i)*.6+(i<3?0:Math.PI)
-        const m=JSON.stringify([1,0,+y.toFixed(3),0,1,0,0])
-        tx+=Buffer.byteLength(m);ws.send(m)
+      c.ws.on('message',d=>{
+        const state=JSON.parse(d)
+        if(state.type==='error')errors.push(state.message)
+        if(!measuring)return
+        rx+=d.length
+        if(state.type!=='state')return
+        const now=performance.now()
+        if(last)gaps.push(now-last)
+        last=now;ticks++
       })
-    },25)
-    await delay(8000)
-    clearInterval(send)
+      c.ws.on('pong',v=>pings.push(performance.now()-Number(v)))
+      clients.push(c)
+    }
+    const owner=clients[0]
+    await owner.next('room',r=>r.members.length===6&&r.members.every(m=>m.ready))
+    owner.send('start')
+    await owner.next('state',m=>m.phase==='live')
+    const start=performance.now()
+    let seq=0
+    measuring=true
+    while(performance.now()-start<8000){
+      seq++
+      const t=performance.now()
+      clients.forEach((c,i)=>{
+        const yaw=Math.sin((t-start)*.001+i)*.6+(i%2?2.5:0)
+        const m=JSON.stringify({type:'input',match:1,round:1,frames:[encode(seq,{f:1,yaw,pitch:0,fire:true})]})
+        tx+=Buffer.byteLength(m);c.ws.send(m)
+        if(seq%12===1)c.ws.ping(String(t))
+      })
+      await delay(Math.max(0,start+seq*1000/60-performance.now()))
+    }
     measuring=false
     const s=(performance.now()-start)/1000
-    maps.push({map,rttMS:distribution(rtts),betweenMS:distribution(gaps),seconds:s,players:6,snapshotsPerSecond:ticks/6/s,bytesPerSnapshot:rx/ticks,
+    maps.push({map,rttMS:distribution(pings),betweenMS:distribution(gaps),seconds:s,players:6,
+      snapshotsPerSecond:ticks/6/s,bytesPerSnapshot:rx/ticks,
       downstreamKBpsPlayer:rx/6000/s,upstreamKBpsPlayer:tx/6000/s,serverOutboundMbps:rx*8/1e6/s})
-    for(const c of clients)c.close()
+    owner.send('close');await owner.next('closed')
+    for(const c of clients)c.ws.close()
   }
   console.table(maps)
-  report('sockets',{maps,errors:[]})
-} finally {server.close()}
+  report('sockets',{maps,errors})
+  assert.deepEqual(errors,[])
+}finally{host.server.close()}

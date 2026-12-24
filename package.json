@@ -1,7 +1,7 @@
 {
   "name": "turno-cero",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -10,8 +10,10 @@
     "build": "node build.js",
     "start": "node server.js",
     "lan": "node server.js --lan",
+    "lan:lab": "node server.js --lan --lab",
     "test": "node --test test/*.test.js",
     "smoke": "node test/browser.js",
+    "soak": "node --expose-gc test/soak.js",
     "bench": "node test/bench.js"
   },
   "dependencies": {

@@ -8,12 +8,7 @@ export const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x))
 export const angle=x=>Math.atan2(Math.sin(x),Math.cos(x))
 export const distance=(a,b)=>Math.hypot(b.x-a.x,b.z-a.z)
 
-export function input(data) {
-  if(!Array.isArray(data) || data.length!==7 || !data.every(Number.isFinite)) return {}
-  const [f,r,yaw,pitch,fire,reload,slow]=data
-  return {f:clamp(f,-1,1),r:clamp(r,-1,1),yaw:angle(yaw),pitch:clamp(pitch,-1.3,1.3),
-    fire:fire===1,reload:reload===1,slow:slow===1}
-}
+const playerLabel=p=>p.bot?'BOT · '+p.name:p.name
 
 export function move(m,p,u,dt) {
   const f=u.f||0,r=u.r||0,yaw=u.yaw??p.yaw
@@ -139,8 +134,9 @@ export class Game {
       for(const q of this.players)if(q!==p&&q.team===p.team&&(ledger.get(q.uid||q.id)||0)>=25){
         q.assists++;q.points+=40
       }
-      this.emit?.('kill',{from:p.name,to:v.name,team:p.team,head:hit.head})
-      this.feed.unshift([p.name,v.name,p.team,this.time,hit.head])
+      const from=playerLabel(p),to=playerLabel(v)
+      this.emit?.('kill',{from,to,team:p.team,head:hit.head})
+      this.feed.unshift([from,to,p.team,this.time,hit.head])
       this.feed.length=Math.min(3,this.feed.length)
     }
   }

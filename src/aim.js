@@ -31,7 +31,7 @@ export function settings(dialog,prefs){
   for(const [key,name,min,max] of options){
     const l=document.createElement('label'),control=document.createElement('input'),value=document.createElement('output')
     l.textContent=name
-    control.id=key
+    control.id=key==='size'?'reticleSize':key
     control.type=min?'range':key==='color'?'color':'checkbox'
     if(min){control.min=min;control.max=max;value.textContent=prefs[key]}
     if(control.type==='checkbox')control.checked=prefs[key]

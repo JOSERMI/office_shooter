@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {once} from 'node:events'
 import {WebSocket} from 'ws'
-import {Game,DT,MAG,move,hitTest,input} from '../src/sim.js'
+import {Game,DT,MAG,move,hitTest} from '../src/sim.js'
 import {maps,blocked,navigation,visible} from '../src/maps.js'
 import {lobby} from '../server.js'
 
@@ -68,13 +68,43 @@ test('Seis plazas balanceadas y vuelta del bot tras salir',()=>{
   assert.deepEqual(Array.from({length:7},(_,i)=>g.join('P'+i)),[0,3,1,4,2,5,-1])
   g.leave(4);assert.ok(g.players[4].bot);assert.equal(g.join('Ana'),4)
 })
-test('El protocolo solo admite controles numéricos acotados',()=>{
-  assert.deepEqual(input({hp:500}),{})
-  assert.deepEqual(input([1,1,Infinity,0,0,0,0]),{})
-  const u=input([300,0,0,100,1,0,0])
-  assert.equal(u.f,1);assert.equal(u.pitch,1.3);assert.equal(u.fire,true)
-})
 import {startHost,connect} from './peers.js'
+test('seis clientes mantienen su estado ante controles inválidos',async t=>{
+  let step
+  const host=await startHost({schedule:fn=>{step=fn;return ()=>{}},sendEvery:60})
+  t.after(()=>host.server.close())
+  const a=await connect(host,true),peers=[a]
+  a.send('create')
+  const {code}=await a.next('seat')
+  for(let i=1;i<6;i++){
+    const c=await connect(host)
+    c.send('join',{code})
+    await c.next('seat')
+    peers.push(c)
+  }
+  for(const c of peers)c.send('ready',{value:true})
+  await a.next('room',r=>r.members.length===6&&r.members.every(s=>s.ready))
+  a.send('start')
+  await a.next('room',r=>r.phase==='ready')
+  let tick=0
+  async function sample(seconds){
+    const target=tick+seconds*60
+    const results=peers.map(c=>c.next('state',m=>m.tick===target))
+    while(tick<target)step(++tick,Date.now())
+    return Promise.all(results)
+  }
+  const before=await sample(4)
+  for(const frames of [[{hp:500}],[[1,1,0,0,0,1,0]],[[1,80,0,0,0,1]]]){
+    a.send('input',{match:1,round:1,frames,x:500,hp:500,score:[4,0]})
+    assert.match((await a.next('error')).message,/Entradas/)
+  }
+  const after=await sample(1)
+  for(const [i,s] of after.entries()){
+    assert.deepEqual(s.score,[0,0])
+    assert.deepEqual(s.players,before[i].players)
+    assert.equal(s.ack,0)
+  }
+})
 test('HTTP y WebSocket · administración, invitación, límite y aislamiento',async t=>{
   const host=await startHost()
   t.after(()=>host.server.close())

@@ -1,26 +1,40 @@
-TURNO CERO    /    PREVIEW 0.1
+TURNO CERO    /    PREVIEW 0.2
 
-PRACTICA SIN RED
-Abri dist/Turno-Cero.html en Chrome o Edge de escritorio con WebGL 2.
+PRÁCTICA SIN RED
+Abrí dist/Turno-Cero.html en Chrome o Edge de escritorio con WebGL 2.
+Elegí Práctica, elegí Dársena o Azotea y tocá Jugar ahora.
 
 RED LOCAL
-Solo la PC que aloja necesita Node.js 22 o 24. Extrae el ZIP completo.
-En Windows ejecuta Iniciar-LAN.cmd. En cualquier otro sistema, desde la carpeta
-extraida ejecuta node server.js --lan. No hace falta instalar paquetes npm.
-Comparte con el grupo la misma URL impresa del mapa y la interfaz de la oficina.
-Darsena usa /?lan=0 y Azotea /?lan=1. Cada mapa admite seis personas.
-La segunda persona reinicia el encuentro. Despues cada alta toma el lugar
-de un bot, con su vida actual. Si estaba eliminado, esperara hasta la ronda
-siguiente. Salir devuelve la plaza a un bot. Al irse todos se vacia la sala.
+Solo la PC anfitriona necesita Node.js 22 o posterior. Extraé el ZIP completo.
+No hace falta instalar paquetes npm. Usalo en una LAN privada autorizada.
 
-Usar solo con permiso en una red privada de confianza. HTTP y WebSocket
-sin cuentas ni cifrado. El modo LAN escucha en todas las interfaces IPv4,
-puerto TCP 8787. No expongas el puerto a Internet. Si hay aislamiento de
-clientes o reglas de firewall, consulta a TI. Con Ctrl+C se detiene el host.
+1. En Windows ejecutá Iniciar-LAN.cmd. Verificá que la IP impresa sea la
+   de la oficina. Para elegirla manualmente ejecutá en la carpeta extraída
+   node server.js --lan --bind IP
+   con la IP de tu adaptador. El modo seguro requiere las variables TC_CERT
+   y TC_KEY con las rutas del certificado y la clave privada. El certificado
+   debe ser válido para esa IP y de confianza en los equipos.
+   En una red aislada de laboratorio podés aceptar el aviso del .cmd o usar
+   node server.js --lan --lab --bind IP
+   Ese modo sin certificado usa HTTP sin cifrar. Evitá compartir secretos.
+2. Abrí la URL Solo anfitrión. Guardala en privado. En Abrir salas LAN,
+   elegí alias, mapa, equipos y formato. Pulsá Crear partida.
+3. Usá Copiar enlace y pasalo al grupo. Si el navegador impide copiar,
+   pulsá Ctrl+C con la dirección seleccionada. Cada invitado abre ese enlace,
+   pulsa Abrir salas LAN, elige su alias y pulsa Entrar.
+4. Todos pulsan Estoy listo. El anfitrión pulsa Iniciar. Hacé clic dentro
+   del juego para controlar la cámara. Esc > Ver sala muestra las opciones.
+5. Para otra partida, confirmen otra vez y pulsen Revancha. Al terminar,
+   cerrá la sala y usá Ctrl+C en la terminal para detener el servidor.
+
+Solo se escucha en la interfaz elegida, por defecto en el puerto TCP 8787.
+Si la red aísla los equipos o bloquea el puerto, consultá a TI. No expongas
+el servicio a Internet. Si la conexión se corta, dejá abierta la pestaña.
+El servidor reserva la plaza 30 segundos al detectar la desconexión.
 
 WASD mueve, mouse o flechas orientan, clic o F dispara, clic derecho apunta,
-Shift camina, R recarga, Tab muestra resultados, Esc abre el menu.
-M activa el sonido. Empieza silenciado. En red el menu no detiene la ronda.
+Shift camina, C o Ctrl izquierdo agacha, espacio salta, R recarga, Tab muestra
+el marcador y M activa el sonido. Esc abre el menú. La ronda en red sigue.
 
-Los avisos de Three.js y Barlow estan incluidos en el HTML. El servidor
+Los avisos de Three.js y Barlow están incluidos en el HTML. El servidor
 incluye node_modules/ws/LICENSE. Efecto de disparo original de Sound.
