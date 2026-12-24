@@ -42,8 +42,11 @@ export function hands() {
   return bake(g,false)
 }
 
-function body(team) {
-  const g=new T.Group(),a=accent[team],coat=armor[team]
+export const garments=['Chaqueta','Faena','Táctico']
+export const gloves=[0x141920,0x85643f,0x536456]
+const fabrics=[[0x315776,0x3c7781,0x263a53],[0x993624,0xb65d30,0x6c2827]]
+function body(team,style,glove) {
+  const g=new T.Group(),a=accent[team],coat=fabrics[team][style]
   const torso=group(g,0,.94,0)
   torso.rotation.x=-.14
   const vest=cyl(torso,coat,0,.27,0,.257,.57,8,1.18)
@@ -92,6 +95,18 @@ function body(team) {
     box(head,black,s*.207,.12,-.042,.037,.065,.185)
     for(let j=0;j<4;j++) box(head,edge,s*.229,.12,-.095+j*.035,.01,.025,.018)
   }
+  // White diamond vs paired chevrons remain distinct in grayscale.
+  for(const side of [-1,1]){
+    const z=side>0?.294:-.23
+    box(torso,a,0,.375,z,.28,.139,.025,false)
+    if(team)box(torso,black,0,.375,z+side*.02,.082,.082,.018).rotation.z=pi/4
+    else for(const l of [-1,1])box(torso,black,l*.031,.375,z+side*.02,.026,.09,.018).rotation.z=l*.62
+    if(style===0)cyl(torso,coat,0,.5,.016,.221,.14,12,1.1).scale.z=.86
+    if(style===1)box(torso,0xffe192,0,.136,z*.93,.409,.035,.026,false)
+    if(style===2)box(torso,dark,side*.225,.278,.093,.097,.316,.202)
+    if(team)box(head,a,side*.16,.124,.02,.078,.071,.223,false)
+    else box(head,0x426385,side*.193,.063,.008,.064,.183,.203)
+  }
   const torsoMesh=bake(g,false)
   const arms=new T.Group()
   const rifle=group(arms,.106,1.37,-.44)
@@ -109,9 +124,11 @@ function body(team) {
     cyl(patch,dark,0,-.202,0,.137,.064,8,1.085)
     box(patch,black,s*.135,-.023,.012,.024,.121,.157)
     for(let j=0;j<3;j++) box(patch,sand,s*.15,-.02,-.026+j*.036,.013,.067,.024).rotation.x=-.28
-    bar(arms,dark,elbow,hand,.153,.161)
+    bar(arms,style===1?coat:dark,elbow,hand,style===0?.184:.153,.161)
+    if(style===1)cyl(patch,0xffe2a3,0,-.108,0,.155,.032,10,1,false)
+    if(style===2)box(patch,a,s*.139,.048,0,.026,.061,.117,false)
     box(arms,steel,...elbow,.195,.153,.169)
-    box(arms,black,...hand,.127,.141,.162)
+    box(arms,gloves[glove],...hand,.127,.141,.162)
   }
   return [torsoMesh,bake(arms,false)]
 }
@@ -128,10 +145,12 @@ function leg(team,s) {
   shin.position.set(0,.46,.063);knee.add(shin);leg.add(thigh)
   return leg
 }
-const templates=[0,1].map(team=>[...body(team),leg(team,-1),leg(team,1)])
-export function operator(team) {
+const templates=new Map()
+export function operator(team,style=0,glove=0) {
+  const key=team*9+style*3+glove
+  if(!templates.has(key))templates.set(key,[...body(team,style,glove),leg(team,-1),leg(team,1)])
   const actor=new T.Group()
-  const [vest,arms,left,right]=templates[team].map(mesh=>mesh.clone())
+  const [vest,arms,left,right]=templates.get(key).map(mesh=>mesh.clone())
   const upper=group(actor,0,.92,0)
   vest.position.y=-.92;upper.add(vest)
   const shoulders=group(upper,0,.48,0)
@@ -139,7 +158,7 @@ export function operator(team) {
   left.position.set(-.127,.9,0)
   right.position.set(.127,.9,0)
   actor.add(left,right)
-  actor.bones={upper,shoulders,left,right,kneeL:left.children[0],kneeR:right.children[0]}
+  actor.userData={team,style,glove};actor.bones={upper,shoulders,left,right,kneeL:left.children[0],kneeR:right.children[0]}
   actor.walk=phase=>{left.rotation.x=phase;right.rotation.x=-phase;upper.position.y=.92+Math.abs(phase)*.045}
   return actor
 }

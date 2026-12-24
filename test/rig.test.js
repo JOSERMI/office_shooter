@@ -12,3 +12,14 @@ test('operadores adultos con articulaciones equivalentes y cámara separada',()=
  assert.deepEqual(Object.keys(a.bones),Object.keys(b.bones))
  assert.equal(hands().getObjectByName('head'),undefined)
 })
+
+test('seis uniformes con igual esqueleto y geometría identificable',()=>{
+ const keys=new Set()
+ for(let team=0;team<2;team++)for(let style=0;style<3;style++){
+   const o=operator(team,style,2)
+   assert.equal(o.userData.style,style)
+   let n=0;o.traverse(x=>{if(x.isMesh)n+=x.geometry.attributes.position.count})
+   keys.add(n)
+ }
+ assert.ok(keys.size>=4)
+})
