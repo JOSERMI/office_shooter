@@ -45,7 +45,7 @@ export function network(handlers){
     $('joinPanel').hidden=true;$('inRoom').hidden=false
     $('roomTitle').textContent=room.title
     $('roomSummary').textContent=maps[room.map].name+'  /  '+room.size+' vs '+room.size+
-      (room.fill?'  ·  Con bots':'  ·  Sin bots')+(room.locked?'  ·  Bloqueada':'')+(room.paused?'  ·  En pausa':'')
+      (room.market?'  ·  Créditos':'  ·  Kits')+(room.fill?'  ·  Con bots':'  ·  Sin bots')+(room.locked?'  ·  Bloqueada':'')+(room.paused?'  ·  En pausa':'')
     $('roomCode').textContent=room.code
     $('inviteUrl').value=location.origin+'/?s='+room.code
     $('readyLine').hidden=!waiting
@@ -157,7 +157,7 @@ export function network(handlers){
     },1500)
   }
   $('createGame').onclick=()=>send('create',{name:$('playerName').value,title:$('roomName').value,
-    size:Number($('size').value),map:$('arena').selectedIndex,fill:$('fill').checked,
+    market:$('market').checked,size:Number($('size').value),map:$('arena').selectedIndex,fill:$('fill').checked,
     teams:[$('teamA').value,$('teamB').value]})
   $('refresh').onclick=()=>send('list')
   $('joinGame').onclick=()=>send('join',{name:$('playerName').value,code:$('code').value})

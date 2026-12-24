@@ -7,7 +7,10 @@ export function perspective(g,m) {
   const snapshot=g.snapshot()
   snapshot.observer=m.late
   snapshot.players=snapshot.players.map(p=>{
-    if(p.team===me.team)return p
+    if(p.team===me.team){
+      if(p.id!==m.id||m.late){delete p.balance;delete p.receipt;delete p.spent}
+      return p
+    }
     const {id,team,name,bot,kills,deaths,assists,points,damage,goals,botKills,ping,off}=p
     const score={id,team,name,bot,kills,deaths,assists,points,damage,goals,botKills,ping,off,alive:!!p.hp}
     if(!p.hp||!eye||!visible(g.map,eye,p))return score

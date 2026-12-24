@@ -1,3 +1,4 @@
+import {allow} from './shop.js'
 import {arms,armor,supply,damage as power,cycle,spreadFor} from './arsenal.js'
 import {teamNames} from './names.js'
 import {maps, blocked, eye, ray, visible, wallDistance, navigation} from './maps.js'
@@ -67,8 +68,8 @@ function think(g,p) {
 }
 
 export class Game {
-  constructor(mapId=0,seed=771) {
-    this.seed=seed
+  constructor(mapId=0,seed=771,market=false) {
+    this.seed=seed;this.market=market
     this.map=maps[mapId]
     this.time=0
     this.teams=teamNames()
@@ -87,7 +88,8 @@ export class Game {
     this.zone=[0,0]
     this.sudden=this.draws>=2
     this.phase='ready'
-    this.left=3
+    this.left=this.market?12:3
+    this.lastWinner=this.winner
     this.winner=-1
     this.feed=[]
     this.awarded=new Set()
@@ -97,6 +99,7 @@ export class Game {
       hp:100,y:0,vy:0,vx:0,vz:0,crouch:false,jumpHeld:false,groundDelay:0, ammo:MAG, reserve:MAG*3, reload:0, cd:0, pitch:0, u:{}, target:-1,
       thinkAt:0,flash:0,hit:0, hurt:0, moving:false
     })
+    for(const p of this.players)allow(this,p)
   }
   join(name) {
     // Balance seats, replacing a bot without spawning a new life in an active round.
@@ -223,7 +226,7 @@ export class Game {
     }
   }
   snapshot() {
-    return {drops:this.drops,step:this.step,sudden:this.sudden,zone:this.zone,reason:this.reason,teams:this.teams,sides:this.sides,time:this.time,round:this.round,left:this.left,phase:this.phase,
+    return {market:this.market,drops:this.drops,step:this.step,sudden:this.sudden,zone:this.zone,reason:this.reason,teams:this.teams,sides:this.sides,time:this.time,round:this.round,left:this.left,phase:this.phase,
       score:this.score,winner:this.winner,feed:this.feed,
       players:this.players.map(({u,cd,thinkAt,target,ready,held,burst,spare,...p})=>p)}
   }

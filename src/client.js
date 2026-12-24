@@ -21,6 +21,7 @@ import {RemoteFrames} from './interpolation.js'
 import {Predictor} from './prediction.js'
 import {network,invited} from './lan.js'
 
+import {order,priceList} from './shop.js'
 import {Range} from './range.js'
 const prefs=loadPreferences()
 let series=0,previous=''
@@ -183,6 +184,14 @@ play.onclick=()=>{
   const id=local.join('Local')
   receive(local,id,map,0);lock()
 }
+let receipt=0
+window.addEventListener('keydown',e=>{
+  if(!running()||e.repeat||state.phase!=='ready'||!/^Digit[1-5]$/.test(e.code))return
+  const id=Number(e.code[5])-1
+  receipt=Math.max(receipt,state.players[myId].receipt||0)+1
+  if(lan)connection.send('order',{match,round,id,seq:receipt})
+  else order(local,local.players[myId],id,receipt)
+})
 function radar(g,p,yaw) {
   const m=maps[map],c=ctx
   c.setTransform(1,0,0,1,0,0);c.fillStyle='#06111eef';c.fillRect(0,0,300,300)
@@ -213,6 +222,7 @@ function radar(g,p,yaw) {
 function set(id,text) {if($(id).textContent!==text) $(id).textContent=text}
 function renderHud(g,p,me,dir) {
   const seconds=Math.ceil(g.left),ready=g.phase==='ready'
+  set('supply',ready&&!g.observer?((g.market?'CR '+p.balance+' · ':'KITS  ')+priceList(g.market)):'')
   set('round',g.range?'GALERÍA':'RONDA '+g.round)
   set('timer',Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'))
   for(const i of [0,1]){

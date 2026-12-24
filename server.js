@@ -1,3 +1,4 @@
+import {order} from './src/shop.js'
 import {perspective} from './src/view.js'
 import {pathToFileURL} from 'node:url'
 import {web,clock,start} from './src/host.js'
@@ -72,6 +73,11 @@ export function lobby(options={}) {
         const found=typeof m.code==='string'&&rooms.get(m.code.trim().toUpperCase())
         check(found,'Código de sala incorrecto o vencido')
         return attach(found,m.type==='resume'?found.resume(m.ticket,Date.now()):found.join(m.name))
+      }
+      if(m.type==='order'){
+        if(!s.late&&r.game&&m.round===r.game.round&&m.match===r.match)
+          order(r.game,r.game.players[s.id],m.id,m.seq)
+        return
       }
       if(m.type==='input'){
         if(!s.late&&r.game?.phase==='live'&&m.match===r.match&&m.round===r.game.round&&!r.paused)

@@ -19,6 +19,7 @@ export class Room {
     this.code=code
     this.map=[0,1].includes(options.map)?options.map:0
     this.size=[1,2,3].includes(options.size)?options.size:3
+    this.market=options.market===true
     this.fill=options.fill!==false
     this.teams=teamNames(options.teams)
     this.title=normalizeName(options.title,'Sala '+code.slice(0,4))
@@ -62,7 +63,7 @@ export class Room {
     for(const m of this.members.values())m.ready=false
   }
   info(){
-    return {type:'room',code:this.code,title:this.title,size:this.size,map:this.map,fill:this.fill,
+    return {type:'room',code:this.code,title:this.title,size:this.size,market:this.market,map:this.map,fill:this.fill,
       locked:this.locked,teams:this.teams,paused:this.paused,phase:this.game?.phase||'lobby',match:this.match,
       members:[...this.members.values()].map(({id,name,uid,ready,late,until})=>
         ({id,name,uid,ready,late,away:!!until}))}
@@ -73,7 +74,7 @@ export class Room {
     requireRule(this.fill||this.members.size===this.size*2,'Faltan jugadores o bots')
     this.match++
     this.paused=false
-    this.game=new Game(this.map)
+    this.game=new Game(this.map,randomBytes(4).readUInt32LE(),this.market)
     this.game.teams=this.teams
     this.game.emit=(type,data)=>this.publish?.(this.events.add(type,{match:this.match,...data}))
     this.seatPlayers()
