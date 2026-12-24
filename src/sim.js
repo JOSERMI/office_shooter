@@ -1,3 +1,4 @@
+import {station,resolve} from './beacon.js'
 import {utility,clear} from './utility.js'
 import {allow} from './shop.js'
 import {arms,armor,supply,damage as power,cycle,spreadFor} from './arsenal.js'
@@ -69,7 +70,8 @@ function think(g,p) {
 }
 
 export class Game {
-  constructor(mapId=0,seed=771,market=false) {
+  constructor(mapId=0,seed=771,market=false,beacon=false) {
+    this.mode=beacon
     this.seed=seed;this.market=market
     this.map=maps[mapId]
     this.time=0
@@ -84,6 +86,7 @@ export class Game {
     this.history=[]
     this.step=0;this.drops=[];this.clouds=[];this.decoys=[]
     this.round++
+    this.beacon=this.mode?station(this.map,this.round):null
     this.sides=this.score[0]+this.score[1]>=3?[1,0]:[0,1]
     this.reason=''
     this.zone=[0,0]
@@ -211,7 +214,8 @@ export class Game {
       }
     }
     const captured=this.sudden&&Math.max(...this.zone)>=180
-    if(this.left<=0||!alive[0]||!alive[1]||captured){
+    const outcome=this.beacon&&resolve(this,alive)
+    if(this.beacon?outcome:this.left<=0||!alive[0]||!alive[1]||captured){
       const compare=(a,b)=>a===b?-1:a>b?0:1
       this.winner=compare(...alive)
       this.reason=alive.includes(0)?'Eliminación':'Supervivientes'
@@ -222,6 +226,7 @@ export class Game {
         const total=[0,1].map(t=>this.players.reduce((n,p)=>n+(p.team===t?p.hp:0),0))
         this.winner=compare(...total);this.reason='Vida restante'
       }
+      if(outcome)Object.assign(this,outcome)
       if(this.winner<0){this.draws++;this.reason='Empate · se repite'}
       else {this.draws=0;this.score[this.winner]++}
       this.phase=Math.max(...this.score)>=GOAL?'match':'end'
@@ -231,7 +236,7 @@ export class Game {
     }
   }
   snapshot() {
-    return {clouds:this.clouds,decoys:this.decoys,market:this.market,drops:this.drops,step:this.step,sudden:this.sudden,zone:this.zone,reason:this.reason,teams:this.teams,sides:this.sides,time:this.time,round:this.round,left:this.left,phase:this.phase,
+    return {beacon:this.beacon,clouds:this.clouds,decoys:this.decoys,market:this.market,drops:this.drops,step:this.step,sudden:this.sudden,zone:this.zone,reason:this.reason,teams:this.teams,sides:this.sides,time:this.time,round:this.round,left:this.left,phase:this.phase,
       score:this.score,winner:this.winner,feed:this.feed,
       players:this.players.map(({u,cd,thinkAt,target,ready,held,burst,spare,...p})=>p)}
   }

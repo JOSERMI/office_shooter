@@ -95,8 +95,12 @@ export function renderer(canvas) {
     }
     return group
   })
+  const markerSite=new T.Mesh(new T.RingGeometry(1.44,1.55,48),new T.MeshBasicMaterial({color:0xffd325,side:T.DoubleSide}))
+  markerSite.rotation.x=-Math.PI/2
   let previous=-1
   function frame(map,state,who,yaw,pitch,aim,dt,fov=74,motion=1) {
+    markerSite.visible=!!state.beacon
+    if(state.beacon){scenes[map].add(markerSite);markerSite.position.set(state.beacon.x,.035,state.beacon.z)}
     const p=state.players[who]
     smoke.forEach((s,i)=>{
       const c=state.clouds?.[i]

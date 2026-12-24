@@ -180,7 +180,7 @@ document.onpointerlockchange=()=>{
 play.onclick=()=>{
   if(lan){connection.open(map,'');return}
   resetNetwork()
-  local=new Game(map)
+  local=new Game(map,771,false,$('practiceBeacon').checked)
   const id=local.join('Local')
   receive(local,id,map,0);lock()
 }
@@ -199,6 +199,7 @@ function radar(g,p,yaw) {
   c.fillStyle='#253548'; c.fillRect(-m.width/2,-m.depth/2,m.width,m.depth)
   c.fillStyle='#72879c'
   for(const b of m.blocks) c.fillRect(b.left,b.near,b.w,b.d)
+  if(g.beacon){c.fillStyle='#ffcb27';c.fillRect(g.beacon.x-.65,g.beacon.z-.65,1.3,1.3)}
   if(g.sudden){c.fillStyle='#ffca2766';c.beginPath();c.arc(0,0,4.5,0,7);c.fill()}
   const labels=[]
   for(const q of g.players) if(q.hp && q.team===p.team && q!==p) {
@@ -222,6 +223,8 @@ function radar(g,p,yaw) {
 function set(id,text) {if($(id).textContent!==text) $(id).textContent=text}
 function renderHud(g,p,me,dir) {
   const seconds=Math.ceil(g.left),ready=g.phase==='ready'
+  const b=g.beacon
+  set('mission',b?(b.active?'BALIZA ACTIVA':'BALIZA')+' · '+((b.attack===me.team)!==b.active?'Mantené E para '+(b.active?'detener':'activar'):'Defendé la zona')+'  '+Math.floor(100*b.progress/(b.active?180:120))+'%':'')
   set('supply',ready&&!g.observer?((g.market?'CR '+p.balance+' · ':'KITS  ')+priceList(g.market)):'')
   set('round',g.range?'GALERÍA':'RONDA '+g.round)
   set('timer',Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'))
