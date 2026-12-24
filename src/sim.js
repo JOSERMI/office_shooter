@@ -2,6 +2,7 @@ import {teamNames} from './names.js'
 import {maps, blocked, ray, visible, wallDistance, navigation} from './maps.js'
 
 export const DT=1/60, MAG=24, GOAL=4
+const totals=()=>({kills:0,deaths:0,points:0,assists:0,damage:0,goals:0,botKills:0})
 const bots=['Vega','Nexo','Luz','Atlas','Lima','Roco']
 export const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x))
 export const angle=x=>Math.atan2(Math.sin(x),Math.cos(x))
@@ -61,7 +62,7 @@ export class Game {
     this.score=[0,0]
     this.draws=0
     this.round=0
-    this.players=bots.map((name,id)=>({id,team:Math.floor(id/3),name,bot:true,kills:0,deaths:0}))
+    this.players=bots.map((name,id)=>({id,team:Math.floor(id/3),name,bot:true,...totals()}))
     this.spawn()
   }
   spawn() {
@@ -74,6 +75,8 @@ export class Game {
     this.left=3
     this.winner=-1
     this.feed=[]
+    this.awarded=new Set()
+    this.damageLog=this.players.map(()=>new Map())
     for(const p of this.players) Object.assign(p,this.map.spawns[this.sides[p.team]*3+p.id%3],{
       hp:100, ammo:MAG, reserve:MAG*3, reload:0, cd:0, pitch:0, u:{}, target:-1,
       thinkAt:0,flash:0,hit:0, hurt:0, moving:false
@@ -84,11 +87,16 @@ export class Game {
     const id=[0,3,1,4,2,5].find(i=>this.players[i].bot)
     if(id===undefined) return -1
     const p=this.players[id]
-    Object.assign(p,{name,bot:false,u:{},kills:0,deaths:0})
+    Object.assign(p,{name,bot:false,u:{},...totals()})
     return id
   }
   leave(id) {
-    Object.assign(this.players[id],{name:bots[id],bot:true,kills:0,deaths:0,u:{},target:-1,thinkAt:0})
+    Object.assign(this.players[id],{name:bots[id],bot:true,...totals(),u:{},target:-1,thinkAt:0})
+  }
+  objective(p,id){
+    if(this.awarded.has(id))return
+    this.awarded.add(id)
+    p.goals++;p.points+=150
   }
   trace(p){
     const spread=p.bot?.125:p.u.slow?.001:p.moving?.033:.005
@@ -100,13 +108,23 @@ export class Game {
     p.flash=.105
     if(!hit||!hit.victim.hp)return
     const v=hit.victim
-    v.hp=Math.max(0,v.hp-(p.bot?16:hit.head?100:34))
+    if(v.team===p.team)return
+    const damage=Math.min(v.hp,p.bot?16:hit.head?100:34)
+    const ledger=this.damageLog[v.id]
+    const key=p.uid||p.id
+    ledger.set(key,(ledger.get(key)||0)+damage)
+    p.damage+=damage
+    v.hp-=damage
     v.hurt=.28
     p.hit=.18
     if(!v.hp) {
-      p.kills++; v.deaths++
+      p.kills++;p.points+=100;v.deaths++
+      if(v.bot)p.botKills++
+      for(const q of this.players)if(q!==p&&q.team===p.team&&(ledger.get(q.uid||q.id)||0)>=25){
+        q.assists++;q.points+=40
+      }
       this.emit?.('kill',{from:p.name,to:v.name,team:p.team,head:hit.head})
-      this.feed.unshift([p.name,v.name,p.team,this.time])
+      this.feed.unshift([p.name,v.name,p.team,this.time,hit.head])
       this.feed.length=Math.min(3,this.feed.length)
     }
   }
@@ -117,7 +135,7 @@ export class Game {
       if(this.left<=0) {
         if(this.phase==='match') {
           this.score=[0,0]; this.round=0; this.draws=0
-          for(const q of this.players) q.kills=q.deaths=0
+          for(const q of this.players)Object.assign(q,totals())
         }
         this.spawn()
       }
@@ -155,7 +173,10 @@ export class Game {
     const alive=[0,1].map(t=>this.players.filter(q=>q.team===t&&q.hp).length)
     if(this.sudden){
       const inside=[0,1].map(t=>this.players.some(p=>p.hp&&p.team===t&&Math.hypot(p.x,p.z)<=4.5))
-      if(inside[0]!==inside[1])this.zone[inside[0]?0:1]++
+      if(inside[0]!==inside[1]){
+        const team=inside[0]?0:1
+        if(++this.zone[team]===180)this.objective(this.players.find(p=>p.hp&&p.team===team&&Math.hypot(p.x,p.z)<=4.5),'center')
+      }
     }
     const captured=this.sudden&&Math.max(...this.zone)>=180
     if(this.left<=0||!alive[0]||!alive[1]||captured){

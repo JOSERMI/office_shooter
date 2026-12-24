@@ -48,3 +48,14 @@ test('resultado de 4 a 3 en eliminación',()=>{
   g.tick()
   assert.equal(g.phase,'match');assert.deepEqual(g.score,[4,3])
 })
+
+test('asistencia, baja, daño efectivo limitado, sin duplicar objetivo o eliminación',()=>{
+  const g=new Game(),[a,b,,v]=g.players
+  a.bot=b.bot=false
+  g.shoot(a,{victim:v,head:false})
+  g.shoot(b,{victim:v,head:true});g.shoot(b,{victim:v,head:true})
+  assert.deepEqual([a.assists,a.damage,a.points,b.kills,b.damage,b.points,v.deaths],[1,34,40,1,66,100,1])
+  g.objective(b,'center');g.objective(b,'center')
+  assert.equal(b.points,250)
+  assert.deepEqual(g.score,[0,0])
+})
