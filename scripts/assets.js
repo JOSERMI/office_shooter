@@ -7,7 +7,7 @@ for(const dir of process.argv.slice(2)){
     const data=readFileSync('assets/'+dir+'/'+name)
     const source=dir==='audio'?'Sound':dir==='pbr'?'Poly Haven':'Turno Cero'
     config.catalogo[key]={destino:dir+'/'+name,manual:true,licencia:source==='Poly Haven'?'CC0-1.0':'Original · '+source,
-      datos:{autor:source,bytes:data.length,sha256:createHash('sha256').update(data).digest('hex')}}
+      datos:{autor:source,bytes:String(data.length),sha256:createHash('sha256').update(data).digest('hex')}}
   }
 }
 writeFileSync('utilero.json',JSON.stringify(config,null,2)+'\n')

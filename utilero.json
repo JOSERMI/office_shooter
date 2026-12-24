@@ -380,6 +380,26 @@
         "bytes": "19504",
         "sha256": "1651b033de24db8a670fe45f6501d494f8e897b3ea9a41c0f7d795e89cc94623"
       }
+    },
+    "maps-arena0-webp": {
+      "destino": "maps/arena0.webp",
+      "manual": true,
+      "licencia": "Original · Turno Cero",
+      "datos": {
+        "autor": "Turno Cero",
+        "bytes": "12670",
+        "sha256": "2acd9f40302c5ec80ff5e014e806e742dddfd55361d52cdfa43c0b5954e26747"
+      }
+    },
+    "maps-arena1-webp": {
+      "destino": "maps/arena1.webp",
+      "manual": true,
+      "licencia": "Original · Turno Cero",
+      "datos": {
+        "autor": "Turno Cero",
+        "bytes": "13628",
+        "sha256": "f5812af5af0bc81ca8c29e868188667881b13e69edbcbf85cf34a1f6625b05c5"
+      }
     }
   }
 }

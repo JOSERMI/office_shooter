@@ -3,7 +3,7 @@ import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {gzipSync} from 'node:zlib'
 
 const read=f=>readFileSync(f,'utf8')
-const result=await build({entryPoints:['src/client.js'],bundle:true,write:false,loader:{'.mp3':'dataurl'},
+const result=await build({entryPoints:['src/client.js'],bundle:true,write:false,loader:{'.mp3':'dataurl','.webp':'dataurl'},
   minify:true,format:'iife',target:'es2022',legalComments:'inline'})
 const style=read('src/style.css').replace(/url\((\w+\.woff2)\)/g,(_,name)=>
   'url(data:font/woff2;base64,'+readFileSync('assets/'+name).toString('base64')+')')

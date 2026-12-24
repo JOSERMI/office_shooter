@@ -58,7 +58,9 @@ export function renderer(canvas,profile='equilibrado') {
     return {actor,fire,marker}
   }
   const actors=Array.from({length:6},(_,i)=>bot(i<3?0:1))
+  const baked=new Set()
   function draw(map,top) {
+    if(!baked.has(map)){gl.shadowMap.needsUpdate=true;baked.add(map)}
     gl.info.autoReset=false;gl.info.reset();gl.clear()
     gl.render(scenes[map],camera)
     if(top) {gl.clearDepth();gl.render(top,front)}
@@ -81,13 +83,6 @@ export function renderer(canvas,profile='equilibrado') {
     hero.rotation.y=1
     draw(id,thumb?null:title)
   }
-  gl.setSize(448,252,false)
-  camera.aspect=448/252
-  const thumbnails=scenes.map((_,i)=>{
-    gl.shadowMap.needsUpdate=true
-    panorama(i,true)
-    return canvas.toDataURL('image/jpeg',.9)
-  })
   function resize() {
     const ratio=Math.min(low?.78:high?1.4:1,devicePixelRatio,Math.sqrt((low?960*540:high?1920*1080:1600*900)/(innerWidth*innerHeight)))
     gl.setSize(Math.floor(innerWidth*ratio),Math.floor(innerHeight*ratio),false)
@@ -191,5 +186,5 @@ export function renderer(canvas,profile='equilibrado') {
     title.add(hero);panorama(map)
   }
   const stats=()=>({renderWidth:canvas.width,renderHeight:canvas.height,heap:performance.memory?.usedJSHeapSize??null,renderer:gl.getContext().getParameter(gl.getContext().RENDERER),drawCalls:gl.info.render.calls,triangles:gl.info.render.triangles,textures:gl.info.memory.textures,geometries:gl.info.memory.geometries,profile})
-  return {stats,preview,preload,panorama,thumbnails,resize,frame}
+  return {stats,preview,preload,panorama,resize,frame}
 }

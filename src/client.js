@@ -14,9 +14,13 @@ $('quality').onchange=()=>{
   prefs.quality=$('quality').value;savePreferences(prefs)
   $('qualityHint').textContent='Se aplica al volver a abrir el juego.'
 }
+import dock from '../assets/maps/arena0.webp'
+import roof from '../assets/maps/arena1.webp'
+const thumbnails=[dock,roof]
 let scene
 try {scene=renderer(canvas,prefs.quality)} catch(e) {
   $('error').textContent='No se pudo iniciar WebGL 2. Revisá la aceleración gráfica del navegador.'
+  $('loading').hidden=true
   play.disabled=true
   throw e
 }
@@ -97,7 +101,7 @@ function select(i) {
   scene.panorama(i)
 }
 cards.forEach((b,i)=>{
-  b.firstElementChild.src=scene.thumbnails[i]
+  b.firstElementChild.src=thumbnails[i]
   b.onclick=()=>select(i)
 })
 function mode(isLan) {
@@ -118,6 +122,7 @@ $('fullscreen').onclick=async()=>{
   catch{$('error').textContent='El navegador bloqueó la pantalla completa. Probá con F11.'}
 }
 select(map);mode(lan);scene.preview(map,0,look)
+$('loading').remove()
 window.onresize=()=>{scene.resize();if(!active) scene.panorama(map)}
 import {commands} from './radio.js'
 let signalTimer
@@ -177,6 +182,10 @@ function receive(g,id,arena,ping){
 }
 function resume(){pause.close();buttons.reset();lock()}
 const connection=network({
+  briefing(id){
+    $('brief').querySelector('img').src=thumbnails[id]
+    $('brief').querySelector('b').textContent=sectors[id].join('   /   ')
+  },
   radio:announce,ceiling(value){allowed=value===true},reset:resetNetwork,lobby:lobbyScreen,resume,active:()=>active,state:receive,
   home(message){lobbyScreen(map);mode(true);$('error').textContent=message},
   event(e){if(e.type==='result')buttons.reset()}
@@ -257,6 +266,8 @@ function radar(g,p,yaw) {
 function set(id,text) {if($(id).textContent!==text) $(id).textContent=text}
 function renderHud(g,p,me,dir) {
   const seconds=Math.ceil(g.left),ready=g.phase==='ready'
+  $('guide').hidden=!ready
+  if(ready)$('guide').lastElementChild.textContent=sectors[map].join('   /   ')+'     ·     Q Arma   H Humo   V Destello   B Señuelo   G Recoger'
   const b=g.beacon
   set('mission',b?(b.active?'BALIZA ACTIVA':'BALIZA')+' · '+((b.attack===me.team)!==b.active?'Mantené E para '+(b.active?'detener':'activar'):'Defendé la zona')+'  '+Math.floor(100*b.progress/(b.active?180:120))+'%':'')
   set('supply',ready&&!g.observer?((g.market?'CR '+p.balance+' · ':'KITS  ')+priceList(g.market)):'')

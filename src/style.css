@@ -208,3 +208,14 @@ dialog .subtle{background:#26394b;color:white}
 #wheel button:nth-child(3){grid-area:2/3}
 #wheel button:last-child{grid-area:3/2}
 #signal:not(:empty){position:absolute;left:2.4vw;bottom:22%;padding:10px;background:#07121cf0;border-left:4px solid var(--sun)}
+
+#training span{margin-left:auto}
+#brief,#guide{display:flex;align-items:center;gap:16px;border-radius:4px;overflow:hidden;background:#081727e8}
+#brief{margin-top:10px}
+#brief img{width:110px;height:54px;object-fit:cover}
+#brief b,#guide{font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:#dcecf5}
+#brief small{display:block;margin-top:5px;color:#b1c3d4}
+#guide{position:absolute;top:34%;left:50%;transform:translateX(-50%);padding:10px 14px;font-size:12px;white-space:pre}
+#guide svg{color:var(--sun)}
+#loading{position:fixed;inset:0;background:#071422;color:#ffcb25;display:grid;place-items:center;letter-spacing:.12em}
+@media(max-height:660px){#training{padding:6px 0}.tools button{height:2.35em}#guide{top:36%;font-size:10px}#brief{display:none}}

@@ -25,6 +25,8 @@ Generado por `utilero` a partir de `utilero.lock.json`: no se edita a mano. Los 
 | concrete_floor_worn_02-nor_gl | - | - | CC0-1.0 |
 | concrete_floor_worn_02-rough | - | - | CC0-1.0 |
 | industrial-sunset | - | - | CC0-1.0 |
+| maps-arena0-webp | puesto a mano | - | Original · Turno Cero |
+| maps-arena1-webp | puesto a mano | - | Original · Turno Cero |
 | models-baliza0-glb | puesto a mano | - | Original · Turno Cero |
 | models-baliza1-glb | puesto a mano | - | Original · Turno Cero |
 | pbr-concrete_floor_worn_02_diff_1k-webp | puesto a mano | - | CC0-1.0 |

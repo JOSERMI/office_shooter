@@ -249,6 +249,32 @@
         "variante": "tonemapped"
       }
     },
+    "maps-arena0-webp": {
+      "archivo": "assets/maps/arena0.webp",
+      "licencia": "Original · Turno Cero",
+      "sha256": "2acd9f40302c5ec80ff5e014e806e742dddfd55361d52cdfa43c0b5954e26747",
+      "bytes": 12670,
+      "tipo": "webp",
+      "manual": true,
+      "datos": {
+        "autor": "Turno Cero",
+        "bytes": "12670",
+        "sha256": "2acd9f40302c5ec80ff5e014e806e742dddfd55361d52cdfa43c0b5954e26747"
+      }
+    },
+    "maps-arena1-webp": {
+      "archivo": "assets/maps/arena1.webp",
+      "licencia": "Original · Turno Cero",
+      "sha256": "f5812af5af0bc81ca8c29e868188667881b13e69edbcbf85cf34a1f6625b05c5",
+      "bytes": 13628,
+      "tipo": "webp",
+      "manual": true,
+      "datos": {
+        "autor": "Turno Cero",
+        "bytes": "13628",
+        "sha256": "f5812af5af0bc81ca8c29e868188667881b13e69edbcbf85cf34a1f6625b05c5"
+      }
+    },
     "models-baliza0-glb": {
       "archivo": "assets/models/baliza0.glb",
       "licencia": "Original · Turno Cero",
