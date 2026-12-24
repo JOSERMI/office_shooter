@@ -83,7 +83,7 @@ export class Room {
       const m=this.members.get(p.id)
       const enabled=this.seats.includes(p.id)
       if(m){
-        m.late=m.ready=false
+        m.since=0;m.late=m.ready=false
         m.queue=new InputQueue()
         if(p.uid!==m.uid)Object.assign(p,{kills:0,deaths:0,assists:0,botKills:0,points:0,damage:0,goals:0})
         Object.assign(p,{name:m.name,uid:m.uid,bot:false,u:{}})
@@ -99,7 +99,7 @@ export class Room {
   resume(key,now){
     const m=[...this.members.values()].find(x=>x.ticket===key&&x.until>now&&!x.peer)
     requireRule(m&&key,'La reserva venció o ya está en uso')
-    m.until=0;m.queue=new InputQueue()
+    m.since=this.game?.step||0;m.until=0;m.queue=new InputQueue()
     return m
   }
   disconnect(m){

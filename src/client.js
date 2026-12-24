@@ -255,7 +255,7 @@ function animate(now) {
       receive(local,myId,map,0)
     }
   }
-  if(batch.length)connection.send('input',{match,round,frames:batch})
+  if(batch.length)connection.send('input',{match,round,tick:state.step,frames:batch})
   const g=lan?remote.sample(now,myId):local
   if(lan&&alive&&g.phase==='live')g.players[myId]=predictor.current(dt)
   const me=g.players[myId]

@@ -75,7 +75,7 @@ export function lobby(options={}) {
       }
       if(m.type==='input'){
         if(!s.late&&r.game?.phase==='live'&&m.match===r.match&&m.round===r.game.round&&!r.paused)
-          check(s.queue.push(m.frames),'Entradas no válidas')
+          check((m.tick===undefined||(Number.isSafeInteger(m.tick)&&m.tick>=s.since&&m.tick<=r.game.step))&&s.queue.push(m.frames,m.tick),'Entradas no válidas')
         return
       }
       if(m.type==='stop'){

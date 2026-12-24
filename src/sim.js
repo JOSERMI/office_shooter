@@ -77,6 +77,8 @@ export class Game {
     this.spawn()
   }
   spawn() {
+    this.history=[]
+    this.step=0
     this.round++
     this.sides=this.score[0]+this.score[1]>=3?[1,0]:[0,1]
     this.reason=''
@@ -109,9 +111,21 @@ export class Game {
     this.awarded.add(id)
     p.goals++;p.points+=150
   }
+  record(){
+    this.history[this.step%7]={at:this.step,poses:this.players.map(({id,uid,x,y,z,crouch,hp,team})=>({id,uid,x,y,z,crouch,hp,team}))}
+  }
   trace(p){
+    const t=p.u.tick??this.step
+    if(!Number.isSafeInteger(t)||t>this.step||t<this.step-6)return null
+    const past=this.history[t%7]
+    if(t!==this.step&&past?.at!==t)return null
+    const players=t===this.step?this.players:past.poses.map((q,i)=>i===p.id?p:q)
+
     const spread=p.bot?.125:p.y?.07:p.u.aim?.001:p.moving?.033:.005
-    return hitTest(this.map,this.players,p,p.yaw+(Math.random()-.5)*spread*2,p.pitch)
+    const hit=hitTest(this.map,players,p,p.yaw+(Math.random()-.5)*spread*2,p.pitch)
+    if(!hit)return null
+    const victim=this.players[hit.victim.id]
+    return victim.hp&&victim.uid===hit.victim.uid?{...hit,victim}:null
   }
   shoot(p,hit=this.trace(p)) {
     p.ammo--
@@ -157,6 +171,7 @@ export class Game {
       if(this.left<=0) { this.phase='live'; this.left=this.sudden?25:75 }
       return
     }
+    this.step++;this.record()
     const firing=[]
     for(const p of this.players) {
       p.flash=Math.max(0,p.flash-DT); p.hit=Math.max(0,p.hit-DT); p.hurt=Math.max(0,p.hurt-DT)
@@ -211,7 +226,7 @@ export class Game {
     }
   }
   snapshot() {
-    return {sudden:this.sudden,zone:this.zone,reason:this.reason,teams:this.teams,sides:this.sides,time:this.time,round:this.round,left:this.left,phase:this.phase,
+    return {step:this.step,sudden:this.sudden,zone:this.zone,reason:this.reason,teams:this.teams,sides:this.sides,time:this.time,round:this.round,left:this.left,phase:this.phase,
       score:this.score,winner:this.winner,feed:this.feed,
       players:this.players.map(({u,cd,thinkAt,target,ready,...p})=>p)}
   }

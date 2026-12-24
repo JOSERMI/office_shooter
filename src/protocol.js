@@ -1,5 +1,5 @@
 // Versions change when a client would simulate incompatible movement or geometry.
-export const VERSION='tc2/maps1/rifle1'
+export const VERSION='tc3/maps2/arms1'
 export const HELLO={type:'hello',version:VERSION}
 export function decode(value) {
   if(!Array.isArray(value)||value.length!==6||!value.every(Number.isFinite))return
@@ -16,14 +16,14 @@ export function encode(seq,u) {
 export class InputQueue {
   ack=0
   pending=[]
-  push(batch){
+  push(batch,tick){
     if(!Array.isArray(batch)||!batch.length||batch.length>8)return false
     let last=this.pending.at(-1)?.seq??this.ack
     const fresh=[]
     for(const value of batch) {
       const u=decode(value)
       if(!u)return false
-      if(u.seq>last){fresh.push(u);last=u.seq}
+      if(u.seq>last){if(tick!==undefined)u.tick=tick;fresh.push(u);last=u.seq}
     }
     this.pending.push(...fresh)
     if(this.pending.length>12)this.pending.splice(0,this.pending.length-12)
