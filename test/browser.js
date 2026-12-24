@@ -36,6 +36,7 @@ try {
   assert.equal(await p.getAttribute('#sound','aria-pressed'),'true')
   await p.click('#controls')
   await p.waitForSelector('#fov')
+  for(const id of ['motion','hudSize','dark','contrast','subtitles'])assert.equal(await p.locator('#'+id).count(),1)
   await p.click('[data-profile=left]')
   await p.click('[data-profile=right]')
   await p.click('#closeHelp')

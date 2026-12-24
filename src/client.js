@@ -263,6 +263,7 @@ function renderHud(g,p,me,dir) {
   $('board').hidden=!buttons.has('board')
   if(!$('board').hidden)scoreboard($('board'),g,myId)
   radar(g,p,dir)
+  if(prefs.subtitles&&p.blind>0)set('spectate','Desorientación')
   if(g.range){
     set('timer',g.time.toFixed(1))
     set('banner',g.summary());set('spectate',previous?'Anterior · '+previous:'Blanco fijo y móvil')
@@ -300,7 +301,7 @@ function animate(now) {
   const dir=alive?yaw:p.yaw
   hud.style.setProperty('--veil',Math.min(.98,(p.blind||0)*2))
   effects(g.players,p)
-  scene.frame(map,g,p.id,dir,alive?pitch:p.pitch,buttons.aim&&alive,dt,prefs.fov)
+  scene.frame(map,g,p.id,dir,alive?pitch:p.pitch,buttons.aim&&alive,dt,prefs.fov,prefs.motion/100)
   renderHud(g,p,me,dir)
 }
 requestAnimationFrame(animate)

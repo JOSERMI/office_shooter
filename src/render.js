@@ -52,6 +52,7 @@ export function renderer(canvas) {
     gl.render(scenes[map],camera)
     if(top) {gl.clearDepth();gl.render(top,front)}
   }
+  let smoke=[]
   function panorama(id,thumb=false) {
     for(const {actor} of actors) actor.visible=false
     for(const s of smoke)s.visible=false
@@ -83,7 +84,7 @@ export function renderer(canvas) {
     front.updateProjectionMatrix()
   }
   resize()
-  const smoke=Array.from({length:6},()=>{
+  smoke=Array.from({length:6},()=>{
     const group=new T.Group()
     const mat=new T.MeshLambertMaterial({color:0x88929b,flatShading:true})
     for(let i=0;i<14;i++){
@@ -95,7 +96,7 @@ export function renderer(canvas) {
     return group
   })
   let previous=-1
-  function frame(map,state,who,yaw,pitch,aim,dt,fov=74) {
+  function frame(map,state,who,yaw,pitch,aim,dt,fov=74,motion=1) {
     const p=state.players[who]
     smoke.forEach((s,i)=>{
       const c=state.clouds?.[i]
@@ -115,8 +116,8 @@ export function renderer(canvas) {
       marker.visible=q.team===p.team
       fire.visible=q.flash>.05
     }
-    const bob=p.moving?Math.sin(state.time*13)*.023:0
-    const kick=Math.max(0,p.flash-.013)
+    const bob=p.moving?motion*Math.sin(state.time*13)*.023:0
+    const kick=motion*Math.max(0,p.flash-.013)
     camera.position.set(p.x,eye(p),p.z)
     camera.rotation.set(pitch,-angle(yaw),0,'YXZ')
     if(who!==previous){previous=who;camera.fov=fov}

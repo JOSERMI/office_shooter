@@ -15,7 +15,9 @@ export function settings(dialog,prefs){
   dialog.querySelector('label')?.remove()
   const options=[
     ['sensitivity','Sensibilidad',3,30],['multiplier','Al apuntar (%)',25,100],['vertical','Invertir eje vertical'],
-    ['toggle','Alternar apuntado'],['fov','Campo vertical (°)',58,90],['color','Color de mira'],['size','Tamaño de mira',14,38]
+    ['toggle','Alternar apuntado'],['fov','Campo vertical (°)',58,90],['color','Color de mira'],['size','Tamaño de mira',14,38],
+    ['hudSize','Escala del HUD (%)',80,130],['motion','Balanceo y sacudidas (%)',0,100],
+    ['subtitles','Subtítulos de avisos'],['contrast','Contraste fuerte'],['dark','Destello oscuro']
   ]
   const container=dialog.querySelector('.sliders')
   const preview=dialog.querySelector('.targetTest')
@@ -26,19 +28,22 @@ export function settings(dialog,prefs){
   }
   function paint(){
     document.documentElement.style.setProperty('--reticle',prefs.color)
+    document.documentElement.style.setProperty('--hud',prefs.hudSize/100)
+    document.documentElement.style.setProperty('--flash',prefs.dark?'#0e1624':'#8c989e')
+    document.body.classList.toggle('contrast',prefs.contrast)
     document.documentElement.style.setProperty('--scale',prefs.size/22)
   }
   for(const [key,name,min,max] of options){
     const l=document.createElement('label'),control=document.createElement('input'),value=document.createElement('output')
     l.textContent=name
     control.id=key==='size'?'reticleSize':key
-    control.type=min?'range':key==='color'?'color':'checkbox'
-    if(min){control.min=min;control.max=max;value.textContent=prefs[key]}
+    control.type=min!==undefined?'range':key==='color'?'color':'checkbox'
+    if(min!==undefined){control.min=min;control.max=max;value.textContent=prefs[key]}
     if(control.type==='checkbox')control.checked=prefs[key]
     else control.value=prefs[key]
     control.oninput=()=>{
-      prefs[key]=min?Number(control.value):key==='color'?control.value:control.checked
-      if(min)value.textContent=prefs[key]
+      prefs[key]=min!==undefined?Number(control.value):key==='color'?control.value:control.checked
+      if(min!==undefined)value.textContent=prefs[key]
       paint();savePreferences(prefs)
     }
     l.append(control,value);container.append(l)
