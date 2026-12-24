@@ -1,64 +1,132 @@
-import {web,clock,start} from './src/host.js'
 import {pathToFileURL} from 'node:url'
-import {WebSocket, WebSocketServer} from 'ws'
-import {Game,input,serialize} from './src/sim.js'
+import {web,clock,start} from './src/host.js'
+import {transport} from './src/transport.js'
+import {Room,RuleError,token,roomCode} from './src/room.js'
+import {serialize} from './src/sim.js'
+
+const check=(condition,message)=>{if(!condition)throw new RuleError(message)}
+function send(ws,packet) {
+  if(ws?.readyState===1)ws.send(serialize(packet))
+}
 
 export function lobby(options={}) {
-  const server=web(options),rooms=new Map()
-  const wss=new WebSocketServer({noServer:true,maxPayload:512,perMessageDeflate:false})
-  server.on('upgrade',(req,socket,head)=>{
-    if(req.headers.origin!=='http://'+req.headers.host || !/^\/play\/[01]$/.test(req.url))
-      return socket.destroy()
-    const map=Number(req.url.at(-1))
-    wss.handleUpgrade(req,socket,head,ws=>{
-      const room=rooms.get(map)??{game:new Game(map),clients:new Map()}
-      const {game,clients}=room
-      if(clients.size>=6) return ws.close(4001,'Sala llena')
-      rooms.set(map,room)
-      const id=game.join('P'+(clients.size+1))
-      clients.set(ws,id)
-      const player=game.players[id]
-      let last=Date.now(), allowance=100, start=last, joined=false, tap=false
-      ws.on('message',(raw,binary)=>{
-        const now=Date.now()
-        if(now-start>=1000) {allowance=100; start=now}
-        if(--allowance<0 || binary) return ws.close(4002)
-        let data
-        try {data=JSON.parse(raw)} catch {return ws.close(4002)}
-        if(!joined && typeof data?.name==='string') {
-          player.name=data.name.replace(/[^\p{L}\p{N}_ -]/gu,'').trim().slice(0,14)||('P'+(id+1))
-          joined=true
-        } else if(data==='ping') ws.send('"pong"')
-        else {
-          player.u=input(data)
-          tap ||= !!player.u.fire
-          player.u.fire=tap
-        }
-        last=now
-      })
-      ws.on('error',()=>ws.terminate())
-      ws.on('close',()=>{
-        game.leave(id); clients.delete(ws)
-        if(!clients.size) rooms.delete(map)
-      })
-      ws.send(JSON.stringify({id}))
-      ws.beforeTick=now=>{
-        if(now-last>10000) ws.terminate()
-        if(now-last>250) player.u={}
-        tap=false
+  const server=web(options),rooms=new Map(),peers=new Set()
+  server.admin=token()
+  const list=()=>[...rooms.values()].map(r=>({
+    title:r.title,map:r.map,count:r.members.size,capacity:2*r.size,locked:r.locked
+  }))
+  function dispose(r){
+    rooms.delete(r.code)
+    for(const peer of peers)if(peer.room===r){
+      peer.room=peer.member=null
+      send(peer.ws,{type:'closed',message:'El anfitrión cerró la sala'})
+    }
+    r.members.clear()
+  }
+  function connect(ws,hello){
+    const peer={ws,admin:hello.host===server.admin,room:null,member:null,last:Date.now()}
+    peers.add(peer)
+    send(ws,{type:'welcome',admin:peer.admin,rooms:list()})
+    function leave(){
+      const r=peer.room
+      if(!r)return
+      peer.room=null
+      r.disconnect(peer.member)
+      peer.member=null
+      r.broadcast()
+    }
+    ws.on('close',()=>{peers.delete(peer);leave()})
+    const attach=(room,member)=>{
+      peer.room=room;peer.member=member;member.peer=peer
+      send(ws,{type:'seat',id:member.id,uid:member.uid,code:room.code})
+      room.broadcast()
+    }
+    function handle(m){
+      peer.last=Date.now()
+      const {room:r,member:s}=peer
+      if(m.type==='ping') {
+        if(s&&Number.isFinite(m.rtt))s.ping=Math.min(999,Math.max(0,Math.round(m.rtt)))
+        return send(ws,{type:'pong',at:Number(m.at)||0})
       }
-    })
-  })
-  const stop=clock((frame,now)=>{
-    for(const {game,clients} of rooms.values()) {
-      for(const ws of clients.keys())ws.beforeTick(now)
-      game.tick()
-      if(frame%3)continue
-      const packet=serialize(game.snapshot())
-      for(const ws of clients.keys()) if(ws.readyState===WebSocket.OPEN && ws.bufferedAmount<8192)ws.send(packet)
+      if(m.type==='list')return send(ws,{type:'list',rooms:list()})
+      if(m.type==='leave'){leave();return send(ws,{type:'left'})}
+      if(!r){
+        if(m.type==='create'){
+          check(peer.admin,'Solo el anfitrión crea salas')
+          check(rooms.size<(options.limit||4),'Se alcanzó el límite de salas')
+          const room=new Room(roomCode(rooms),m)
+          room.broadcast=()=>{
+            const packet=room.info()
+            for(const x of room.members.values())send(x.peer?.ws,packet)
+          }
+          rooms.set(room.code,room)
+          return attach(room,room.join(m.name))
+        }
+        check(m.type==='join','Elegí una sala')
+        const found=rooms.get(String(m.code).trim().toUpperCase())
+        check(found,'Código de sala incorrecto o vencido')
+        return attach(found,found.join(m.name))
+      }
+      if(m.type==='input'){
+        if(!s.late&&r.game?.phase==='live'&&m.match===r.match&&m.round===r.game.round&&!r.paused)
+          check(s.queue.push(m.frames),'Entradas no válidas')
+        return
+      }
+      if(m.type==='stop'){
+        s.queue.clear()
+        if(r.game&&!s.late)r.game.players[s.id].u={}
+        return
+      }
+      if(m.type==='ready'){
+        check(r.waiting,'Partida en curso')
+        s.ready=m.value===true
+      } else if(m.type==='team')r.change(s,m.team)
+      else {
+        check(peer.admin,'Solo el anfitrión administra la sala')
+        if(m.type==='start')r.start()
+        else if(m.type==='lock')r.locked=!r.locked
+        else if(m.type==='pause'){
+          check(['end','ready'].includes(r.game?.phase),'Solo en preparación o descanso')
+          r.paused=!r.paused
+        } else if(m.type==='map'){
+          check(r.waiting&&[0,1].includes(m.map),'Cambio de mapa fuera de partida')
+          r.map=m.map;r.game=null
+          for(const x of r.members.values())x.ready=false
+        } else if(m.type==='kick'||m.type==='move'){
+          const x=[...r.members.values()].find(p=>p.uid===m.uid)
+          check(x&&x!==s,'Jugador no disponible')
+          if(m.type==='move')r.change(x,m.team)
+          else {
+            if(x.peer){
+              send(x.peer.ws,{type:'closed',message:'El anfitrión liberó tu plaza'})
+              x.peer.member=x.peer.room=null
+            }
+            r.disconnect(x)
+          }
+        } else if(m.type==='close')return dispose(r)
+        else throw new RuleError('Acción desconocida')
+      }
+      r.broadcast()
+    }
+    return m=>{
+      try{handle(m)}catch(e){
+        if(!(e instanceof RuleError))throw e
+        send(ws,{type:'error',message:e.message})
+      }
+    }
+  }
+  transport(server,options,connect)
+  const stop=clock((tick,now)=>{
+    for(const r of rooms.values()){
+      r.tick(now)
+      if(tick%3||!r.game)continue
+      for(const p of r.members.values()){
+        const ws=p.peer?.ws
+        if(ws&&ws.bufferedAmount<8192)send(ws,{type:'state',tick,match:r.match,ack:p.queue.ack,...r.game.snapshot()})
+      }
     }
   })
-  server.on('close',()=>{stop();wss.close()})
+  server.on('close',()=>{stop();rooms.clear();peers.clear()})
   return server
 }
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href)start(lobby)

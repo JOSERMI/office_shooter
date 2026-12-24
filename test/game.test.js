@@ -74,26 +74,39 @@ test('El protocolo solo admite controles numéricos acotados',()=>{
   const u=input([300,0,0,100,1,0,0])
   assert.equal(u.f,1);assert.equal(u.pitch,1.3);assert.equal(u.fire,true)
 })
-test('HTTP y WebSocket · aislamiento de arenas, límite y validación del origen',async t=>{
-  const server=lobby().listen(0,'127.0.0.1')
-  await once(server,'listening')
-  const host='127.0.0.1:'+server.address().port
-  const clients=[]
-  t.after(()=>{for(const c of clients)c.terminate();server.close()})
-  assert.equal((await fetch('http://'+host+'/server.js')).status,404)
-  const connect=(map,origin='http://'+host)=>{
-    const c=new WebSocket('ws://'+host+'/play/'+map,{origin})
-    clients.push(c);return c
-  }
-  const bad=connect(0,'http://example.org')
+import {startHost,connect} from './peers.js'
+test('HTTP y WebSocket · administración, invitación, límite y aislamiento',async t=>{
+  const host=await startHost()
+  t.after(()=>host.server.close())
+  assert.equal((await fetch(host.origin+'/server.js')).status,404)
+  const bad=new WebSocket('ws://'+host.base+'/play',{origin:'http://example.org'})
   await once(bad,'error')
-  for(let i=0;i<6;i++) {
-    const c=connect(0)
-    const [first]=await once(c,'message')
-    assert.equal(JSON.parse(first).id,[0,3,1,4,2,5][i])
+  const a=await connect(host,true),b=await connect(host),other=await connect(host,true)
+  b.send('create')
+  assert.match((await b.next('error')).message,/anfitrión/)
+  a.send('create',{name:'Beto'})
+  const {code}=await a.next('seat')
+  b.send('join',{name:'Beto',code})
+  const id=await b.next('seat')
+  assert.equal(id.id,3)
+  const room=await b.next('room')
+  assert.equal(room.members[1].name,'Beto 2')
+  b.send('close');await b.next('error')
+  other.send('create')
+  assert.notEqual((await other.next('seat')).code,code)
+  assert.equal((await other.next('room')).members.length,1)
+  other.send('map',{map:1})
+  await other.next('room',r=>r.map===1)
+  other.send('lock')
+  await other.next('room',r=>r.locked)
+  for(let i=0;i<4;i++){
+    const c=await connect(host)
+    c.send('join',{code});await c.next('seat')
   }
-  const [code]=await once(connect(0),'close')
-  assert.equal(code,4001)
-  const [first]=await once(connect(1),'message')
-  assert.equal(JSON.parse(first).id,0)
+  const d=await connect(host)
+  d.send('join',{code})
+  assert.match((await d.next('error')).message,/plazas/)
+  a.send('kick',{uid:id.uid});await b.next('closed')
+  a.ws.close()
+  other.send('close');await other.next('closed')
 })
