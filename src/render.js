@@ -23,10 +23,11 @@ function flash(parent,x,y,z,size) {
   parent.add(light)
   return light
 }
-export function renderer(canvas) {
-  const gl=new T.WebGLRenderer({canvas,antialias:true,alpha:false})
+export function renderer(canvas,profile='equilibrado') {
+  const low=profile==='integrado'
+  const gl=new T.WebGLRenderer({canvas,antialias:!low,alpha:false})
   gl.autoClear=false
-  gl.shadowMap.enabled=true
+  gl.shadowMap.enabled=!low
   gl.shadowMap.type=T.PCFShadowMap
   gl.shadowMap.autoUpdate=false
   const scenes=maps.map((_,i)=>world(i))
@@ -53,7 +54,7 @@ export function renderer(canvas) {
   }
   const actors=Array.from({length:6},(_,i)=>bot(i<3?0:1))
   function draw(map,top) {
-    gl.clear()
+    gl.info.autoReset=false;gl.info.reset();gl.clear()
     gl.render(scenes[map],camera)
     if(top) {gl.clearDepth();gl.render(top,front)}
   }
@@ -83,7 +84,7 @@ export function renderer(canvas) {
     return canvas.toDataURL('image/jpeg',.9)
   })
   function resize() {
-    const ratio=Math.min(1.4,devicePixelRatio,Math.sqrt(1920*1080/(innerWidth*innerHeight)))
+    const ratio=Math.min(low?.8:1.4,devicePixelRatio,Math.sqrt(1920*1080/(innerWidth*innerHeight)))
     gl.setSize(Math.floor(innerWidth*ratio),Math.floor(innerHeight*ratio),false)
     camera.aspect=front.aspect=innerWidth/innerHeight
     front.updateProjectionMatrix()
@@ -185,5 +186,6 @@ export function renderer(canvas) {
     hero=operator(team,skin.style,skin.glove);hero.equip(2,skin.paint)
     title.add(hero);panorama(map)
   }
-  return {preview,preload,panorama,thumbnails,resize,frame}
+  const stats=()=>({drawCalls:gl.info.render.calls,triangles:gl.info.render.triangles,textures:gl.info.memory.textures,geometries:gl.info.memory.geometries,profile})
+  return {stats,preview,preload,panorama,thumbnails,resize,frame}
 }

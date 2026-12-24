@@ -1,0 +1,70 @@
+[
+  {
+    "path": "capturas/corte/0-0-1280-integrado.webp",
+    "map": 0,
+    "index": 0,
+    "width": 1280,
+    "profile": "integrado",
+    "replay": {
+      "frames": [
+        12,
+        4.3,
+        0.6333333333333342,
+        23,
+        0.38211692777990064
+      ],
+      "damage": 34,
+      "smoke": true,
+      "pistol": 0,
+      "active": true,
+      "reason": "Baliza detenida",
+      "score": [
+        0,
+        1
+      ]
+    },
+    "stats": {
+      "drawCalls": 28,
+      "triangles": 22130,
+      "textures": 17,
+      "geometries": 64,
+      "profile": "integrado"
+    },
+    "fps": 61.24654737600063,
+    "p95": 17.599999999976717
+  },
+  {
+    "path": "capturas/corte/0-0-1280-alto.webp",
+    "map": 0,
+    "index": 0,
+    "width": 1280,
+    "profile": "alto",
+    "replay": {
+      "frames": [
+        12,
+        4.3,
+        0.6333333333333342,
+        23,
+        0.38211692777990064
+      ],
+      "damage": 34,
+      "smoke": true,
+      "pistol": 0,
+      "active": true,
+      "reason": "Baliza detenida",
+      "score": [
+        0,
+        1
+      ]
+    },
+    "stats": {
+      "drawCalls": 28,
+      "triangles": 22130,
+      "textures": 21,
+      "geometries": 64,
+      "profile": "alto"
+    },
+    "fps": 61.209793566974135,
+    "p95": 17.300000000046566
+  }
+]

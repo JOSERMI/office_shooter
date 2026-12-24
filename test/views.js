@@ -14,17 +14,19 @@ mkdirSync(dir,{recursive:true})
 const src=(await build({stdin:{contents:`
   import {renderer} from './src/render.js'
   import {Game} from './src/sim.js'
-  const canvas=document.querySelector('canvas'),view=renderer(canvas)
-  window.run=async ([id,x,z,yaw,profile,smoke])=>{
+  import {scenario} from './test/scenario.js'
+  const canvas=document.querySelector('canvas'),view=renderer(canvas,window.testProfile||'equilibrado')
+  window.run=async ([id,x,z,yaw,profile,smoke,cut])=>{
     await view.preload?.(id)
-    const g=new Game(id),p=g.players[0]
+    const g=new Game(id,771,false,cut),p=g.players[0]
     Object.assign(p,{x,z,yaw})
     for(const [i,q] of g.players.slice(1).entries()){
-      q.x=x+[-1.6,3.1,1.5,-2.9,.2][i];q.z=z-4-i%2
+      q.x=cut&&q.id===3?0:x+[-1.6,3.1,1.5,-2.9,.2][i];q.z=z-4-i%2
       q.yaw=Math.PI;q.bot=false
     }
     if(smoke)g.clouds=[{x:x+2,z:z-6,r:2.7}]
     const draw=()=>view.frame(id,g,0,yaw,0,false,1/60,74)
+    const replay=cut?scenario(g,draw):null
     draw()
     const times=[]
     for(let j=0;j<(profile?52:9);j++){
@@ -33,12 +35,12 @@ const src=(await build({stdin:{contents:`
     }
     const url=canvas.toDataURL('image/webp',.82)
     const d=times.slice(1).map((t,i)=>t-times[i]).sort((a,b)=>a-b)
-    return {url,stats:view.stats?.(),fps:1000*d.length/(times.at(-1)-times[0]),p95:d[Math.floor(d.length*.95)]}
+    return {url,replay,stats:view.stats?.(),fps:1000*d.length/(times.at(-1)-times[0]),p95:d[Math.floor(d.length*.95)]}
   }`,resolveDir:process.cwd()},bundle:true,write:false})).outputFiles[0].text
 const results=[]
 try{
-  const perf=tag==='perfiles'
-  for(const profile of perf?['integrado','equilibrado','alto']:['']){
+  const perf=tag==='perfiles',cut=tag==='corte'
+  for(const profile of cut?['integrado','alto']:perf?['integrado','equilibrado','alto']:['']){
     const p=await browser.newPage()
     p.on('pageerror',e=>console.error(e))
     await p.route(origin+'/',r=>r.fulfill({contentType:'text/html',body:'<canvas></canvas>'}))
@@ -47,8 +49,8 @@ try{
     await p.addScriptTag({content:src})
     for(const width of perf?[1280,1920]:[1280]){
       await p.setViewportSize({width,height:width*9/16})
-      for(const map of [0,1])for(const [index,pos] of (perf?[[0,map?13:16,0]]:[[0,map?13:16,0],[0,6,.04],[map?13:-13,9,map?-.25:.18]]).entries()){
-        const {url,...metrics}=await p.evaluate(args=>window.run(args),[map,...pos,profile,perf])
+      for(const map of cut?[0]:[0,1])for(const [index,pos] of (cut||perf?[[0,map?13:16,0]]:[[0,map?13:16,0],[0,6,.04],[map?13:-13,9,map?-.25:.18]]).entries()){
+        const {url,...metrics}=await p.evaluate(args=>window.run(args),[map,...pos,profile,perf,cut])
         const data=Buffer.from(url.split(',')[1],'base64')
         assert.ok(data.length>4000)
         const path=dir+'/'+[map,index,width,profile||'base'].join('-')+'.webp'
@@ -57,6 +59,12 @@ try{
       }
     }
     await p.close()
+  }
+  if(cut){
+    const [a,b]=results.map(x=>x.replay)
+    assert.deepEqual(a,b)
+    assert.ok(a.damage>0&&a.smoke&&a.active&&a.pistol===0)
+    assert.equal(a.reason,'Baliza detenida')
   }
   writeFileSync('reports/'+tag+'.json',JSON.stringify(results,null,2)+'\n')
   console.log('Cámaras',results.length)
