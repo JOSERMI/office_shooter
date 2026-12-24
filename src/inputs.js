@@ -1,0 +1,68 @@
+import {pointerCode} from './bindings.js'
+
+export class Buttons {
+  held=new Set()
+  taps=new Set()
+  aiming=false
+  constructor(prefs){this.prefs=prefs}
+  action(code){return Object.keys(this.prefs.keys).find(k=>this.prefs.keys[k].includes(code))}
+  down(code){
+    const a=this.action(code)
+    if(!a||this.held.has(code))return
+    this.held.add(code)
+    if(this.prefs.toggle&&a==='aim')this.aiming=!this.aiming
+    this.taps.add(a)
+    return a
+  }
+  up(code){this.held.delete(code)}
+  has(a){return this.prefs.keys[a].some(k=>this.held.has(k))}
+  active(a){return this.has(a)||this.taps.has(a)}
+  get aim(){return this.prefs.toggle?this.aiming:this.active('aim')}
+  read(yaw,pitch){
+    const u={yaw,pitch,f:+this.active('forward')-this.active('back'),
+      r:+this.active('right')-this.active('left'),fire:this.active('fire'),reload:this.taps.has('reload'),
+      crouch:this.active('duck'),aim:this.aim,jump:this.taps.has('jump'),slow:this.active('slow')}
+    this.taps.clear()
+    return u
+  }
+  reset(){this.held.clear();this.taps.clear();this.aiming=false}
+}
+
+export function listen(canvas,prefs,actions){
+  const buttons=new Buttons(prefs)
+  let drag=false
+  function neutral(){
+    drag=false;buttons.reset();actions.neutral()
+  }
+  function press(e,code){
+    if(!actions.active()||e.target?.closest?.('input,select,textarea,[contenteditable]'))return
+    if(code==='Escape'){e.preventDefault();actions.pause();return}
+    if(!buttons.action(code))return
+    e.preventDefault()
+    if(!e.repeat&&buttons.down(code)==='mute')actions.mute()
+  }
+  window.addEventListener('keydown',e=>press(e,e.code))
+  window.addEventListener('keyup',e=>buttons.up(e.code))
+  canvas.addEventListener('mousedown',e=>{
+    if(!actions.active())return
+    drag=true
+    if(document.pointerLockElement!==canvas)actions.lock()
+    press(e,pointerCode(e))
+  })
+  window.addEventListener('mouseup',e=>{drag=false;buttons.up(pointerCode(e))})
+  canvas.addEventListener('wheel',e=>{
+    const code=pointerCode(e)
+    press(e,code);buttons.up(code)
+  },{passive:false})
+  window.addEventListener('mousemove',e=>{
+    if(actions.active()&&(drag||document.pointerLockElement===canvas))actions.look(e.movementX,e.movementY)
+  })
+  document.addEventListener('contextmenu',e=>{if(actions.active())e.preventDefault()})
+  function blur(){
+    neutral()
+    if(actions.active())actions.pause()
+  }
+  window.addEventListener('blur',blur)
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)blur()})
+  return {buttons,neutral}
+}

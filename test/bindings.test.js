@@ -10,3 +10,18 @@ test('dos perfiles, duplicados, tecla de salida y mouse',()=>{
   assert.equal(pointerCode({type:'wheel',deltaY:-5}),'WheelUp')
   assert.equal(preset().forward[0],'KeyW')
 })
+
+import {Buttons} from '../src/inputs.js'
+test('tap antes de un tick, recarga una vez y estado neutro al perder el foco',()=>{
+  const b=new Buttons({keys:preset(),toggle:true})
+  b.down('KeyR');b.down('KeyR');b.up('KeyR')
+  b.down('Mouse2');b.up('Mouse2')
+  b.down('Mouse0');b.up('Mouse0')
+  const u=b.read(0,0)
+  assert.ok(u.reload&&u.fire&&u.aim)
+  const v=b.read(0,0)
+  assert.ok(!v.reload&&!v.fire&&v.aim)
+  b.down('Mouse0');b.down('KeyW');b.reset()
+  const q=b.read(0,0)
+  assert.ok(!q.aim&&!q.fire&&!q.f)
+})
