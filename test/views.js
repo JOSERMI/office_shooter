@@ -8,7 +8,7 @@ const server=web().listen(0,'127.0.0.1')
 await once(server,'listening')
 const origin='http://127.0.0.1:'+server.address().port
 const tag=process.argv[2]||'actual'
-const browser=await chromium.launch({channel:process.env.BROWSER||'chrome',headless:true,args:['--enable-unsafe-swiftshader']})
+const browser=await chromium.launch({channel:process.env.BROWSER||'chrome',headless:true,args:['--enable-unsafe-swiftshader','--enable-precise-memory-info']})
 const dir='capturas/'+tag
 mkdirSync(dir,{recursive:true})
 const src=(await build({stdin:{contents:`
@@ -17,7 +17,14 @@ const src=(await build({stdin:{contents:`
   import {scenario} from './test/scenario.js'
   const canvas=document.querySelector('canvas'),view=renderer(canvas,window.testProfile||'equilibrado')
   window.run=async ([id,x,z,yaw,profile,smoke,cut])=>{
+    performance.clearResourceTimings()
+    const gl=canvas.getContext('webgl2')
+    const timer=gl.getExtension('EXT_disjoint_timer_query_webgl2')
+    const info=gl.getExtension('WEBGL_debug_renderer_info')
+    const gpu=info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)
     await view.preload?.(id)
+    const resources=performance.getEntriesByType('resource').filter(r=>r.name.includes('/v3/'))
+      .map(r=>({name:r.name.split('/').pop(),bytes:r.encodedBodySize}))
     const g=new Game(id,771,false,cut),p=g.players[0]
     Object.assign(p,{x,z,yaw})
     for(const [i,q] of g.players.slice(1).entries()){
@@ -29,15 +36,31 @@ const src=(await build({stdin:{contents:`
     const draw=()=>view.frame(id,g,0,yaw,0,false,1/60,74)
     const replay=cut?scenario(g,draw):null
     draw()
-    const times=[]
+    const times=[],queries=[]
+    let heapPeak=0
     for(let j=0;j<(profile?72:9);j++){
       g.time+=1/60
       await new Promise(requestAnimationFrame)
-      draw();times.push(performance.now())
+      const q=timer&&profile&&j%4===2?gl.createQuery():null
+      if(q)gl.beginQuery(timer.TIME_ELAPSED_EXT,q)
+      draw()
+      if(q){gl.endQuery(timer.TIME_ELAPSED_EXT);queries.push(q)}
+      times.push(performance.now())
+      heapPeak=Math.max(heapPeak,performance.memory?.usedJSHeapSize||0)
     }
     const url=canvas.toDataURL('image/webp',.82)
     const d=times.slice(1).map((t,i)=>t-times[i]).sort((a,b)=>a-b)
-    return {url,replay,stats:view.stats?.(),fps:1000*d.length/(times.at(-1)-times[0]),p95:d[Math.floor(d.length*.95)]}
+    await new Promise(requestAnimationFrame)
+    const gpuMS=[]
+    for(const q of queries){
+      if(gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE)&&!gl.getParameter(timer.GPU_DISJOINT_EXT)){
+        gpuMS.push(gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6)
+      }
+      gl.deleteQuery(q)
+    }
+    gpuMS.sort((a,b)=>a-b)
+    return {url,replay,gpu,gpuSamples:gpuMS.length,gpuP95:gpuMS[Math.floor(gpuMS.length*.95)]??null,
+      resources,heapPeak:heapPeak||null,peakMS:d.at(-1),stats:view.stats?.(),fps:1000*d.length/(times.at(-1)-times[0]),p95:d[Math.floor(d.length*.95)]}
   }`,resolveDir:process.cwd()},bundle:true,write:false})).outputFiles[0].text
 const results=[]
 try{

@@ -14,7 +14,8 @@
     "test": "node --test test/*.test.js",
     "smoke": "node test/browser.js",
     "soak": "node --expose-gc test/soak.js",
-    "bench": "node test/bench.js"
+    "bench": "node test/bench.js",
+    "budget": "node test/budget.js"
   },
   "dependencies": {
     "three": "0.188.0",

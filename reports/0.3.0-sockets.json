@@ -1,0 +1,69 @@
+{
+  "version": "0.3.0",
+  "node": "v24.12.0",
+  "test": "sockets",
+  "bytes": 957102,
+  "gzip": 353070,
+  "scope": "Local. Medir RTT y GPU reales en las PCs de la oficina.",
+  "maps": [
+    {
+      "map": 0,
+      "server": {
+        "userUS": 313000,
+        "systemUS": 313000,
+        "percentOneCore": 7.821,
+        "peakBytes": {
+          "heap": 13938120,
+          "rss": 77688832
+        }
+      },
+      "rttMS": {
+        "samples": 240,
+        "p50": 1.014,
+        "p95": 2.932
+      },
+      "betweenMS": {
+        "samples": 948,
+        "p50": 47.788,
+        "p95": 60.63
+      },
+      "seconds": 8.001,
+      "players": 6,
+      "snapshotsPerSecond": 19.873,
+      "bytesPerSnapshot": 2354.609,
+      "downstreamKBpsPlayer": 46.793,
+      "upstreamKBpsPlayer": 4.064,
+      "serverOutboundMbps": 2.246
+    },
+    {
+      "map": 1,
+      "server": {
+        "userUS": 375000,
+        "systemUS": 172000,
+        "percentOneCore": 6.836,
+        "peakBytes": {
+          "heap": 14573984,
+          "rss": 78512128
+        }
+      },
+      "rttMS": {
+        "samples": 240,
+        "p50": 0.998,
+        "p95": 2.834
+      },
+      "betweenMS": {
+        "samples": 948,
+        "p50": 49.46,
+        "p95": 62.104
+      },
+      "seconds": 8.001,
+      "players": 6,
+      "snapshotsPerSecond": 19.874,
+      "bytesPerSnapshot": 2351.971,
+      "downstreamKBpsPlayer": 46.742,
+      "upstreamKBpsPlayer": 4.073,
+      "serverOutboundMbps": 2.244
+    }
+  ],
+  "errors": []
+}

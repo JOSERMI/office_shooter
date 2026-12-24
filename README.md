@@ -1,17 +1,19 @@
-# Turno Cero · 0.2
+# Turno Cero · 0.3.0
 
-FPS táctico para partidas cortas de 1 contra 1, 2 contra 2 o 3 contra 3. Incluye dos escenarios originales, un fusil, controles configurables y bots opcionales. El cliente de escritorio funciona con WebGL 2 en Chrome o Edge. Solo el servidor necesita Node.js 22 o posterior.
+FPS táctico de oficina para partidas de 1 contra 1, 2 contra 2 o 3 contra 3 en Dársena y Azotea. Cada jugador necesita Chrome o Edge de escritorio con WebGL 2. Solo la PC que aloja la partida necesita Node.js 22 o posterior.
 
 ![Pantalla de inicio](capturas/menu.jpg)
 
 ## Practicar en esta PC
 
-Abrí [Turno-Cero.html](dist/Turno-Cero.html), seleccioná **Práctica**, elegí Dársena o Azotea y pulsá **Jugar ahora**. El HTML incluye los modelos, la fuente y el efecto de sonido. Funciona sin conexión. Si partís del código, generá el HTML y el ZIP con las instrucciones de compilación al pie.
+Abrí [Turno-Cero.html](dist/Turno-Cero.html), elegí **Práctica**, mapa y **Jugar ahora**. En **Controles** podés ajustar la dificultad de los cinco bots y activar la baliza. El archivo funciona sin conexión. Los materiales detallados y el modelo de baliza se cargan desde el servidor cuando jugás por HTTP o HTTPS. El HTML usa geometría y materiales locales de reemplazo si faltan esos recursos.
+
+En la [galería de tiro](capturas/galeria.jpg) elegí dos armas y alterná las series con las dos teclas físicas a la derecha de P. Enter repite la serie. El [vestuario](capturas/vestuario.jpg) permite ver cada facción, elegir uniforme, guantes y acabado. El equipo puede imponer una apariencia estándar. Ninguna variante cambia la zona de impacto.
 
 ## Armar una partida en la oficina
 
 1. Extraé el [ZIP del anfitrión](dist/Turno-Cero-LAN.zip) completo en una PC con Node.js. El ZIP incluye la dependencia del servidor. Los invitados solo necesitan su navegador.
-2. Ejecutá `Iniciar-LAN.cmd` y verificá la dirección de red que imprime. El programa elige la primera IPv4 externa a loopback. Para elegir otra, usá los comandos de configuración de abajo.
+2. Ejecutá `Iniciar-LAN.cmd` y verificá la dirección de red que imprime. Si hay varias redes, copiá `host.example.json` a `host.json` y guardá la IPv4 de la oficina en `BIND`. El lanzador lee ese archivo y verifica los hashes al iniciar. También podés ejecutar `node diagnose.js --check` en la carpeta extraída.
 3. Abrí la URL **Solo anfitrión**. Mantenela privada porque el fragmento `#host` da acceso a la administración. En **Abrir salas LAN** completá tu alias, nombre de sala, mapa, formato y equipos. Elegí si querés completar con bots y pulsá **Crear partida**.
 4. Pasá al grupo la URL de **Copiar enlace**. La invitación lleva solo el código de ocho caracteres. Si el navegador bloquea el portapapeles, pulsá Ctrl+C con la dirección seleccionada. También se puede abrir la URL **Jugadores**, elegir **Red LAN** y escribir el código.
 5. Cada invitado elige **Abrir salas LAN**, completa el alias y pulsa **Entrar**. Los nombres repetidos reciben un número. Se puede elegir equipo si hay lugar. El anfitrión puede **Editar nombres de equipos** antes de iniciar. Todos, incluido el anfitrión, pulsan **Estoy listo**. El anfitrión pulsa **Iniciar**. Sin bots deben ocuparse todas las plazas.
@@ -32,23 +34,33 @@ Usá una red privada autorizada. Evitá publicar el puerto en Internet. Las sala
 
 ## Cómo se gana
 
-Gana el primer equipo en sumar cuatro rondas. Hay tres segundos de preparación, 75 segundos de juego y una vida por ronda. Los aliados bloquean el disparo sin recibir daño. Gana quien elimina al rival o conserva más jugadores. En igualdad cuenta la vida restante. Un empate total se repite sin puntuar. Después de dos empates se juega un desempate de 25 segundos con una zona central. Acumulá tres segundos de control sin rivales en la zona para ganar. Si se acaba el tiempo y ambos equipos siguen vivos, tiene prioridad el mayor tiempo de control.
+Gana el primer equipo que sume cuatro rondas. Cada jugador tiene una vida por ronda y los aliados bloquean los disparos sin recibir daño. Tras tres rondas con ganador, los equipos cambian de lado y mantienen nombres y puntaje. Una baja vale 100 puntos, una asistencia con al menos 25 de daño vale 40 y un objetivo vale 150. Estos puntos ordenan el marcador individual.
 
-Tras tres rondas con ganador, los equipos cambian de lado y mantienen nombres y puntaje. Una baja vale 100 puntos, una asistencia con al menos 25 de daño vale 40 y la captura del centro vale 150. Estos puntos ordenan a los jugadores en el marcador. La victoria se define por rondas.
+- **Eliminación.** Hay 75 segundos para eliminar al rival. Al terminar cuentan los supervivientes y luego la vida restante. El empate total se repite. Tras dos empates hay 25 segundos para controlar el centro. Ganá acumulando tres segundos sin rivales en la zona. Si quedan jugadores de ambos equipos al final, tiene prioridad el mayor tiempo de control.
+- **Baliza.** El ataque alterna en cada ronda. Mantené E junto al objetivo durante dos segundos para activarlo antes de que termine el reloj. La defensa tendrá 25 segundos para detenerlo manteniendo E durante tres segundos. Una vez activo, eliminar al último atacante ya no alcanza. Si cae toda la defensa, gana el ataque.
+
+## Elegir equipo y jugar
+
+Durante los tres segundos de preparación, 1 elige el fusil automático Pulso, 2 el subfusil Rayo de ráfagas con chaleco ligero y 3 la escopeta Trueno con chaleco pesado. El chaleco reduce daño en el torso a cambio de velocidad.
+
+Si el anfitrión activa la compra, hay 12 segundos para elegir entre Bruma, Rayo, Pulso, Trueno y Faro con 1 a 5. Bruma es la pistola y Faro es el rifle de precisión. Arrancás con 1200 créditos y sumás 650 por ronda más 100 por victoria, hasta 1800. Podés cambiar de selección durante la preparación. Solo pagás la última compra aceptada.
 
 | Control inicial | Acción |
 |---|---|
 | WASD y mouse o flechas | Moverse y mirar |
-| Clic izquierdo o F | Disparar |
-| Clic derecho | Apuntar |
-| Shift | Caminar |
-| Ctrl izquierdo o C, espacio | Agacharse, saltar |
-| R | Recargar |
+| Clic izquierdo o F, clic derecho | Disparar, apuntar |
+| Shift, Ctrl izquierdo o C, espacio | Caminar, agacharse, saltar |
+| R, Q, G | Recargar, cambiar de arma, recoger un arma cercana |
+| H, V, B | Humo de ocho segundos, destello, señuelo. Un uso de cada uno por ronda |
+| E sostenida | Activar o detener la baliza |
+| T | Avisos de equipo por sector en LAN. Vivos y eliminados tienen canales separados |
 | Tab | Ver equipos, bajas, asistencias, muertes, daño, objetivos, puntos y latencia |
 | M | Alternar sonido, inicialmente apagado |
 | Esc | Abrir menú. La práctica se pausa y la LAN sigue |
 
-En **Controles** podés elegir perfil diestro o zurdo, asignar dos entradas por acción, invertir el eje vertical y calibrar sensibilidad, apuntado, mira y campo visual. Las preferencias se guardan en el navegador si permite almacenamiento local.
+En **Controles** podés elegir perfil diestro o zurdo, reasignar acciones, invertir el eje vertical y calibrar sensibilidad, apuntado, mira y campo visual. Hay ajustes de movimiento, contraste, destello oscuro, subtítulos y volumen por canal. El navegador guarda preferencias si permite almacenamiento local. Cambiá la calidad antes de entrar a la sala y volvé a abrir el juego para aplicarla.
+
+La radio usa mensajes breves y efectos sin capturar el micrófono. El perfil Oficina viene por defecto. En LAN, el perfil Táctico para adultos requiere habilitación del anfitrión y del jugador. Cada persona decide si activa sangre breve, respiración y lenguaje fuerte en pantalla.
 
 [Vista de Dársena](capturas/juego-darsena.jpg) · [Vista de Azotea](capturas/juego-azotea.jpg) · [Marcador](capturas/tab.jpg)
 
@@ -67,18 +79,27 @@ En la raíz del repo ejecutá `npm ci` y `npm run build`. Para generar el ZIP en
 | `npm run soak` | Probar dos salas de 3 contra 3 con 30 minutos simulados y dos minutos de conexiones reales locales |
 | `utilero verificar` | Verificar los recursos locales con el CLI de Dicsys |
 
-## Mediciones locales
+## Mediciones de la candidata
 
-El servidor simula 60 pasos y publica 20 estados por segundo. El cliente predice su movimiento y suaviza el del resto. Los [resultados de Chrome](reports/0.2.0-chrome.json) incluyen la práctica en ambos mapas a 960 × 600 y el marcador para seis jugadores a 1280 × 720. Las mediciones de red usan clientes WebSocket locales, sin renderizado.
+El [informe de rendimiento](reports/0.3.0-budget.json) usa kB y MB decimales. El HTML pesa 957.102 bytes y el servidor lo entrega en 353.070 bytes con gzip. El servidor simula 60 pasos y publica 20 estados por segundo. Cada cliente predice su movimiento y suaviza el del resto.
 
-| Muestra con seis jugadores | [Prototipo 0.1](reports/0.1.0-sockets.json) | [Versión 0.2](reports/0.2.0-sockets.json) |
+| Medición local con seis jugadores | Dársena | Azotea |
 |---|---:|---:|
-| HTML comprimido | 211 kB | 221 kB |
-| Bajada por jugador, Dársena | 25,8 kB/s | 38,1 kB/s |
-| Bajada por jugador, Azotea | 25,9 kB/s | 38,3 kB/s |
+| Primer mapa con baliza y materiales en frío | 759 kB | 569 kB |
+| Recarga con opcionales en caché | 353 kB | 353 kB |
+| Bajada por jugador en 0.2 | 38,1 kB/s | 38,3 kB/s |
+| Bajada por jugador en 0.3 | 46,8 kB/s | 46,7 kB/s |
+| RTT p95 en la misma máquina | 2,9 ms | 2,8 ms |
+| CPU del servidor como porcentaje de un núcleo | 7,8 % | 6,8 % |
+| Pico de memoria residente del servidor | 77,7 MB | 78,5 MB |
+| Cuadro p95, perfil Integrado a 720p | 17,5 ms | 17,2 ms |
 
-La 0.2 transmite más datos por jugador. Los mensajes y el envío de controles cambiaron entre versiones. Para dimensionar una sala de seis, la muestra de la 0.2 dio unos 1,84 Mbit/s de salida del servidor en datos de aplicación. La latencia entre máquinas y el rendimiento de cada GPU se deben medir en la oficina.
+El presupuesto de descarga suma cuerpos HTTP por mapa. Incluye un GLB de 124 kB y los WebP de cada mapa. Permite reutilizar los recursos opcionales hasta una hora. Abrir ambos mapas o visualizar otro mapa en el menú puede cargar recursos extra. Todo el catálogo de detalle suma 531 kB. El HTML se vuelve a descargar. Los [seis clientes](reports/0.3.0-sockets.json) envían movimiento y disparos durante ocho segundos por mapa. La muestra excluye voz y cabeceras de transporte. El proceso del servidor registra memoria cada 100 ms. Los [datos de 0.2](reports/0.2.0-sockets.json) sirven de referencia local.
 
-La [prueba de dos salas](reports/0.2.0-soak.json) combina 30 minutos de juego acelerado con una segunda prueba de 120 segundos reales usando doce conexiones locales. El [informe inicial](INVESTIGACION.md) compara motores y documenta el prototipo 0.1.
+Las [12 vistas de rendimiento](reports/perfiles.json) se midieron con Chrome y una RTX 3060 Laptop, seis personajes y humo. Cada combinación tiene 72 cuadros y consultas de tiempo a la GPU cuando están disponibles. El pico del heap corresponde a JavaScript. La memoria de video total queda fuera de la medición. El perfil Integrado ronda 60 FPS y limita el render a 960 × 540 incluso con salida a 720p. Alto llegó a un cuadro de 36,5 ms en Azotea a 720p. Si hay tirones, usá Equilibrado o Integrado a costa de nitidez y sombras. La gráfica integrada real y el objetivo de RTT p95 inferior a 50 ms entre PCs requieren una prueba física.
 
-El HTML incluye los avisos de [Three.js](https://github.com/mrdoob/three.js) y Barlow. El paquete conserva la licencia de [ws](https://github.com/websockets/ws). Los escenarios, personajes y el arma son geometría original. El disparo usa un recorte de Sound. [Créditos de recursos locales](assets/CREDITOS.md).
+La [prueba de dos salas](reports/0.3.0-soak.json) combinó 30 minutos acelerados y 120 segundos reales de doce conexiones locales, con seis reconexiones sin errores. La [matriz](reports/matriz.json) detalla las 24 combinaciones y los casos sin ejecutar. Consultá las pruebas de [Chrome](reports/0.3.0-chrome.json), [Edge](reports/0.3.0-msedge.json) y [la misma ronda en dos perfiles](reports/corte.json).
+
+Para reproducir las mediciones desde el repo compilado, ejecutá en orden `npm run bench`, `node test/views.js perfiles`, `node test/views.js corte`, `npm run budget` y `npm run soak`. Para verificar el ZIP, asigná la ruta extraída a `ZIP_ROOT` y ejecutá `npm run smoke` con `BROWSER=chrome` y luego con `BROWSER=msedge`.
+
+El [informe inicial](INVESTIGACION.md) compara motores y describe la 0.1. El HTML incluye los avisos de Three.js y Barlow. El ZIP conserva la licencia de ws. Escenarios, personajes y armas usan geometría original. Los efectos se prepararon con Sound. [Créditos de recursos locales](assets/CREDITOS.md).

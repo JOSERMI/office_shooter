@@ -1,10 +1,18 @@
-import {startHost,connect} from './peers.js'
+import {connect} from './peers.js'
+import {fork} from 'node:child_process'
+import {once} from 'node:events'
 import {encode} from '../src/protocol.js'
 import {distribution,report} from './report.js'
 import {setTimeout as delay} from 'node:timers/promises'
 import assert from 'node:assert/strict'
 
-const host=await startHost()
+const child=fork(new URL('./bench-host.js',import.meta.url))
+const [host]=await once(child,'message')
+const measure=async action=>{
+  const response=once(child,'message')
+  child.send(action)
+  return (await response)[0]
+}
 const maps=[],errors=[]
 try{
   for(const map of [0,1]){
@@ -33,6 +41,7 @@ try{
     await owner.next('room',r=>r.members.length===6&&r.members.every(m=>m.ready))
     owner.send('start')
     await owner.next('state',m=>m.phase==='live')
+    await measure('begin')
     const start=performance.now()
     let seq=0
     measuring=true
@@ -49,7 +58,8 @@ try{
     }
     measuring=false
     const s=(performance.now()-start)/1000
-    maps.push({map,rttMS:distribution(pings),betweenMS:distribution(gaps),seconds:s,players:6,
+    const server=await measure('end')
+    maps.push({map,server,rttMS:distribution(pings),betweenMS:distribution(gaps),seconds:s,players:6,
       snapshotsPerSecond:ticks/6/s,bytesPerSnapshot:rx/ticks,
       downstreamKBpsPlayer:rx/6000/s,upstreamKBpsPlayer:tx/6000/s,serverOutboundMbps:rx*8/1e6/s})
     owner.send('close');await owner.next('closed')
@@ -58,4 +68,4 @@ try{
   console.table(maps)
   report('sockets',{maps,errors})
   assert.deepEqual(errors,[])
-}finally{host.server.close()}
+}finally{child.disconnect()}

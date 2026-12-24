@@ -23,15 +23,62 @@
         1
       ]
     },
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "gpuSamples": 18,
+    "gpuP95": 1.964032,
+    "resources": [
+      {
+        "name": "concrete_floor_worn_02_diff_1k.webp",
+        "bytes": 20182
+      },
+      {
+        "name": "concrete_floor_worn_02_nor_gl_1k.webp",
+        "bytes": 66742
+      },
+      {
+        "name": "concrete_floor_worn_02_rough_1k.webp",
+        "bytes": 4296
+      },
+      {
+        "name": "worn_corrugated_iron_diff_1k.webp",
+        "bytes": 40878
+      },
+      {
+        "name": "worn_corrugated_iron_nor_gl_1k.webp",
+        "bytes": 37516
+      },
+      {
+        "name": "worn_corrugated_iron_rough_1k.webp",
+        "bytes": 19628
+      },
+      {
+        "name": "rusty_metal_06_diff_1k.webp",
+        "bytes": 78830
+      },
+      {
+        "name": "rusty_metal_06_nor_gl_1k.webp",
+        "bytes": 932
+      },
+      {
+        "name": "rusty_metal_06_rough_1k.webp",
+        "bytes": 13146
+      }
+    ],
+    "heapPeak": 31462248,
+    "peakMS": 18.100000000093132,
     "stats": {
-      "drawCalls": 28,
-      "triangles": 22130,
+      "renderWidth": 960,
+      "renderHeight": 540,
+      "heap": 28959691,
+      "renderer": "WebKit WebGL",
+      "drawCalls": 31,
+      "triangles": 12804,
       "textures": 17,
-      "geometries": 64,
+      "geometries": 47,
       "profile": "integrado"
     },
-    "fps": 61.24654737600063,
-    "p95": 17.599999999976717
+    "fps": 61.064763051520465,
+    "p95": 17.699999999953434
   },
   {
     "path": "capturas/corte/0-0-1280-alto.webp",
@@ -57,14 +104,61 @@
         1
       ]
     },
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "gpuSamples": 18,
+    "gpuP95": 14.021632,
+    "resources": [
+      {
+        "name": "concrete_floor_worn_02_diff_1k.webp",
+        "bytes": 20182
+      },
+      {
+        "name": "concrete_floor_worn_02_nor_gl_1k.webp",
+        "bytes": 66742
+      },
+      {
+        "name": "concrete_floor_worn_02_rough_1k.webp",
+        "bytes": 4296
+      },
+      {
+        "name": "worn_corrugated_iron_diff_1k.webp",
+        "bytes": 40878
+      },
+      {
+        "name": "worn_corrugated_iron_nor_gl_1k.webp",
+        "bytes": 37516
+      },
+      {
+        "name": "worn_corrugated_iron_rough_1k.webp",
+        "bytes": 19628
+      },
+      {
+        "name": "rusty_metal_06_diff_1k.webp",
+        "bytes": 78830
+      },
+      {
+        "name": "rusty_metal_06_nor_gl_1k.webp",
+        "bytes": 932
+      },
+      {
+        "name": "rusty_metal_06_rough_1k.webp",
+        "bytes": 13146
+      }
+    ],
+    "heapPeak": 29136836,
+    "peakMS": 18.300000000046566,
     "stats": {
-      "drawCalls": 28,
-      "triangles": 22130,
-      "textures": 21,
-      "geometries": 64,
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "heap": 16192253,
+      "renderer": "WebKit WebGL",
+      "drawCalls": 33,
+      "triangles": 22152,
+      "textures": 19,
+      "geometries": 49,
       "profile": "alto"
     },
-    "fps": 61.209793566974135,
+    "fps": 61.03851444290632,
     "p95": 17.300000000046566
   }
 ]
