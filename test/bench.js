@@ -1,3 +1,5 @@
+import {distribution,report} from './report.js'
+const maps=[]
 import {lobby} from '../server.js'
 import {once} from 'node:events'
 import {WebSocket} from 'ws'
@@ -12,11 +14,18 @@ await once(server,'listening')
 const host='127.0.0.1:'+server.address().port
 try {
   for(const map of [0,1]) {
-    const clients=[]
+    const clients=[],gaps=[],rtts=[]
     let rx=0,tx=0,ticks=0,measuring=false
     for(let i=0;i<6;i++) {
       const ws=new WebSocket('ws://'+host+'/play/'+map,{origin:'http://'+host})
-      ws.on('message',d=>{if(measuring){rx+=d.length;ticks++}})
+      let last=0
+      ws.on('pong',d=>rtts.push(performance.now()-Number(d)))
+      ws.on('message',d=>{if(measuring){
+        const t=performance.now()
+        if(last)gaps.push(t-last)
+        if(!last || t-last>0 && ticks%17===0)ws.ping(String(t))
+        last=t;rx+=d.length;ticks++
+      }})
       await once(ws,'open')
       ws.send(JSON.stringify({name:'Player'+i}))
       clients.push(ws)
@@ -35,8 +44,10 @@ try {
     clearInterval(send)
     measuring=false
     const s=(performance.now()-start)/1000
-    console.log({map,seconds:s,players:6,snapshotsPerSecond:ticks/6/s,bytesPerSnapshot:rx/ticks,
+    maps.push({map,rttMS:distribution(rtts),betweenMS:distribution(gaps),seconds:s,players:6,snapshotsPerSecond:ticks/6/s,bytesPerSnapshot:rx/ticks,
       downstreamKBpsPlayer:rx/6000/s,upstreamKBpsPlayer:tx/6000/s,serverOutboundMbps:rx*8/1e6/s})
     for(const c of clients)c.close()
   }
+  console.table(maps)
+  report('sockets',{maps,errors:[]})
 } finally {server.close()}

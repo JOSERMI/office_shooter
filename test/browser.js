@@ -1,3 +1,5 @@
+import {sampleFrames,report} from './report.js'
+const frames=[]
 import {chromium} from 'playwright-core'
 import {mkdirSync} from 'node:fs'
 import {once} from 'node:events'
@@ -15,9 +17,9 @@ const server=lobby().listen(0,'127.0.0.1')
 await once(server,'listening')
 const origin='http://127.0.0.1:'+server.address().port
 const page=async url=>{
-  const p=await browser.newPage({viewport:{width:1440,height:900}})
+  const p=await browser.newPage({viewport:{width:960,height:600}})
   p.on('pageerror',e=>{errors.push(e.message);console.error(e)})
-  p.on('console',m=>{if(['error','warning'].includes(m.type())) console.log(m.text().slice(0,200))})
+  p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,200));if(['error','warning'].includes(m.type())) console.log(m.text().slice(0,200))})
   p.on('request',r=>{if(!r.url().startsWith(origin)&&!r.url().startsWith('file:'))errors.push('External request '+r.url())})
   await p.goto(url);await p.waitForFunction(()=>document.fonts.status==='loaded')
   return p
@@ -39,14 +41,14 @@ try {
   await p.keyboard.up('f');await p.keyboard.up('w')
   await p.keyboard.press('r')
   await p.waitForFunction(()=>document.querySelector('#ammo').textContent.startsWith('24'))
-  await shot('juego-azotea')
+  frames.push(await sampleFrames(p,1));await shot('juego-azotea')
   await p.keyboard.press('Escape')
   await p.click('#exit',{timeout:5000})
   await p.click('.maps button:first-child')
   await p.click('#play')
   await p.waitForFunction(()=>document.querySelector('#timer').textContent.startsWith('1:'))
   await p.waitForFunction(()=>/\d+ FPS/.test(document.querySelector('#status').textContent))
-  await shot('juego-darsena')
+  frames.push(await sampleFrames(p,0));await shot('juego-darsena')
   console.log('Práctica offline, dos mapas, disparo, recarga y menú OK')
   await p.close()
   const a=await page(origin+'/?lan=0'),b=await page(origin+'/?lan=0')
@@ -59,6 +61,7 @@ try {
     console.log('LAN',await client.locator('#status').textContent())
   }
   await b.close();await a.close()
+  report('chrome',{engine:browser.version(),pagesLAN:2,frames,errors})
   assert.deepEqual(errors,[])
 } finally {
   await browser.close();server.close()
