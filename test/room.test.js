@@ -29,3 +29,15 @@ test('sin bots se necesitan ambas plantillas',()=>{
     assert.equal(r.game.players.filter(p=>p.hp).length,size*2)
   }
 })
+
+test('reconectar con 2 a 1, sin vida, no altera ronda, puntos ni reloj',()=>{
+  const r=new Room('R')
+  const a=r.join('Jose'),b=r.join('Ana')
+  a.ready=b.ready=true;r.start()
+  const p=r.game.players[b.id]
+  r.game.score=[2,1];r.game.left=47;p.hp=0;p.kills=2;p.ammo=7
+  b.ticket='clave';r.reserve(b,100)
+  assert.throws(()=>r.resume('clave',30101))
+  assert.equal(r.resume('clave',101),b)
+  assert.deepEqual([p.hp,p.kills,p.ammo,r.game.left,...r.game.score],[0,2,7,47,2,1])
+})

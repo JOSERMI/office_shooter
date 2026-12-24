@@ -27,22 +27,24 @@ export function lobby(options={}) {
     const peer={ws,admin:hello.host===server.admin,room:null,member:null,last:Date.now()}
     peers.add(peer)
     send(ws,{type:'welcome',admin:peer.admin,rooms:list()})
-    function leave(){
+    function leave(reserve=false){
       const r=peer.room
       if(!r)return
       peer.room=null
-      r.disconnect(peer.member)
+      if(reserve)r.reserve(peer.member,Date.now())
+      else r.disconnect(peer.member)
       peer.member=null
       r.broadcast()
     }
-    ws.on('close',()=>{peers.delete(peer);leave()})
+    ws.on('close',()=>{peers.delete(peer);leave(true)})
     const attach=(room,member)=>{
-      peer.room=room;peer.member=member;member.peer=peer
-      send(ws,{type:'seat',id:member.id,uid:member.uid,code:room.code})
+      peer.room=room;peer.member=member;member.peer=peer;member.ticket=token()
+      send(ws,{type:'seat',ticket:member.ticket,id:member.id,uid:member.uid,code:room.code})
       room.broadcast()
     }
     function handle(m){
       peer.last=Date.now()
+      if(peer.room)peer.room.lastActive=peer.last
       const {room:r,member:s}=peer
       if(m.type==='ping') {
         if(s&&Number.isFinite(m.rtt))s.ping=Math.min(999,Math.max(0,Math.round(m.rtt)))
@@ -62,10 +64,10 @@ export function lobby(options={}) {
           rooms.set(room.code,room)
           return attach(room,room.join(m.name))
         }
-        check(m.type==='join','Elegí una sala')
+        check(['join','resume'].includes(m.type),'Elegí una sala')
         const found=rooms.get(String(m.code).trim().toUpperCase())
         check(found,'Código de sala incorrecto o vencido')
-        return attach(found,found.join(m.name))
+        return attach(found,m.type==='resume'?found.resume(m.ticket,Date.now()):found.join(m.name))
       }
       if(m.type==='input'){
         if(!s.late&&r.game?.phase==='live'&&m.match===r.match&&m.round===r.game.round&&!r.paused)
@@ -117,7 +119,9 @@ export function lobby(options={}) {
   }
   transport(server,options,connect)
   const stop=clock((tick,now)=>{
+    for(const peer of peers)if(now-peer.last>(options.idleMs??20000))peer.ws.terminate()
     for(const r of rooms.values()){
+      if(!r.members.size&&now-r.lastActive>(options.emptyMs??60000)){dispose(r);continue}
       r.tick(now)
       if(tick%3||!r.game)continue
       for(const p of r.members.values()){

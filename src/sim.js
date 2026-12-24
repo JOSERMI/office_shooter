@@ -75,11 +75,6 @@ export class Game {
     if(id===undefined) return -1
     const p=this.players[id]
     Object.assign(p,{name,bot:false,u:{},kills:0,deaths:0})
-    if(this.players.filter(q=>!q.bot).length===2) {
-      this.score=[0,0]; this.round=0
-      for(const q of this.players) q.kills=q.deaths=0
-      this.spawn()
-    }
     return id
   }
   leave(id) {

@@ -83,11 +83,29 @@ export class Room {
       if(p.off)p.hp=0
     }
   }
+  reserve(m,now){
+    m.peer=null;m.queue.clear();m.until=now+30000
+    if(this.game&&!m.late)this.game.players[m.id].u={}
+  }
+  resume(key,now){
+    const m=[...this.members.values()].find(x=>x.ticket===key&&x.until>now&&!x.peer)
+    requireRule(m&&key,'La reserva venció o ya está en uso')
+    m.until=0;m.queue=new InputQueue()
+    return m
+  }
   disconnect(m){
     this.members.delete(m.id)
-    if(this.game && !m.late)this.game.leave(m.id)
+    if(this.game && !m.late){
+      this.game.leave(m.id)
+      const p=this.game.players[m.id]
+      p.uid=null
+      if(!this.fill)p.hp=0
+    }
   }
   tick(now){
+    for(const m of this.members.values())if(m.until&&now>=m.until){
+      this.disconnect(m);this.broadcast?.()
+    }
     const g=this.game
     if(!g||g.phase==='match'||this.paused)return
     const round=g.round,phase=g.phase
