@@ -4,7 +4,15 @@ import {VERSION} from './protocol.js'
 export function transport(server,options,connect) {
   const wss=new WebSocketServer({noServer:true,maxPayload:2048,perMessageDeflate:false})
   server.on('upgrade',(req,socket,head)=>{
-    if(req.url!=='/play'||req.headers.origin!=='http://'+req.headers.host||wss.clients.size>=100)
+    const port=server.address().port
+    const scheme=options.tls?'https':'http'
+    const allowed=new Set([options.address||'127.0.0.1'])
+    if(allowed.has('127.0.0.1'))allowed.add('localhost')
+    const valid=[...allowed].some(ip=>{
+      const origin=new URL(scheme+'://'+ip+':'+port)
+      return origin.host===req.headers.host && origin.origin===req.headers.origin
+    })
+    if(req.url!=='/play'||!valid||wss.clients.size>=100)
       return socket.destroy()
     wss.handleUpgrade(req,socket,head,ws=>{
       const deadline=setTimeout(()=>ws.close(4002,'Falta versión'),5000)

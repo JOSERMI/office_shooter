@@ -16,7 +16,10 @@ export function config(args=process.argv.slice(2),env=process.env) {
   const port=Number(env.PORT||8787),limit=Number(env.ROOMS||4)
   if(!Number.isInteger(port)||port<1||port>65535)throw Error('PORT debe estar entre 1 y 65535')
   if(!Number.isInteger(limit)||limit<1||limit>16)throw Error('ROOMS debe estar entre 1 y 16')
-  return {address,port,limit}
+  if(Boolean(env.TC_CERT)!==Boolean(env.TC_KEY))throw Error('Configurá juntos TC_CERT y TC_KEY')
+  const tls=env.TC_CERT?{cert:readFileSync(env.TC_CERT),key:readFileSync(env.TC_KEY)}:null
+  if(opted&&!tls&&!args.includes('--lab'))throw Error('LAN requiere TC_CERT y TC_KEY. En una LAN privada aislada usá --lab para HTTP.')
+  return {address,port,limit,...(tls?{tls}:{})}
 }
 export function web(options={}) {
   const page=readFileSync(new URL('../dist/Turno-Cero.html',import.meta.url))
