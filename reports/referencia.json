@@ -1,0 +1,56 @@
+[
+  {
+    "path": "capturas/referencia/0-0-1280-base.webp",
+    "map": 0,
+    "index": 0,
+    "width": 1280,
+    "profile": "",
+    "fps": 74.83629560339209,
+    "p95": 18.099999999976717
+  },
+  {
+    "path": "capturas/referencia/0-1-1280-base.webp",
+    "map": 0,
+    "index": 1,
+    "width": 1280,
+    "profile": "",
+    "fps": 60.06006006005481,
+    "p95": 18.5
+  },
+  {
+    "path": "capturas/referencia/0-2-1280-base.webp",
+    "map": 0,
+    "index": 2,
+    "width": 1280,
+    "profile": "",
+    "fps": 59.65697240866062,
+    "p95": 18.400000000023283
+  },
+  {
+    "path": "capturas/referencia/1-0-1280-base.webp",
+    "map": 1,
+    "index": 0,
+    "width": 1280,
+    "profile": "",
+    "fps": 61.68080185041852,
+    "p95": 17.699999999953434
+  },
+  {
+    "path": "capturas/referencia/1-1-1280-base.webp",
+    "map": 1,
+    "index": 1,
+    "width": 1280,
+    "profile": "",
+    "fps": 60.01500375091677,
+    "p95": 20.70000000001164
+  },
+  {
+    "path": "capturas/referencia/1-2-1280-base.webp",
+    "map": 1,
+    "index": 2,
+    "width": 1280,
+    "profile": "",
+    "fps": 62.20839813373116,
+    "p95": 16.900000000023283
+  }
+]

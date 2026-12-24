@@ -1,0 +1,56 @@
+[
+  {
+    "path": "capturas/lectura/0-0-1280-base.webp",
+    "map": 0,
+    "index": 0,
+    "width": 1280,
+    "profile": "",
+    "fps": 74.00555041629715,
+    "p95": 17.300000000046566
+  },
+  {
+    "path": "capturas/lectura/0-1-1280-base.webp",
+    "map": 0,
+    "index": 1,
+    "width": 1280,
+    "profile": "",
+    "fps": 59.97001499249328,
+    "p95": 17.199999999953434
+  },
+  {
+    "path": "capturas/lectura/0-2-1280-base.webp",
+    "map": 0,
+    "index": 2,
+    "width": 1280,
+    "profile": "",
+    "fps": 61.63328197229819,
+    "p95": 18.099999999976717
+  },
+  {
+    "path": "capturas/lectura/1-0-1280-base.webp",
+    "map": 1,
+    "index": 0,
+    "width": 1280,
+    "profile": "",
+    "fps": 59.880239520968516,
+    "p95": 17.099999999976717
+  },
+  {
+    "path": "capturas/lectura/1-1-1280-base.webp",
+    "map": 1,
+    "index": 1,
+    "width": 1280,
+    "profile": "",
+    "fps": 61.162079510681586,
+    "p95": 17.099999999976717
+  },
+  {
+    "path": "capturas/lectura/1-2-1280-base.webp",
+    "map": 1,
+    "index": 2,
+    "width": 1280,
+    "profile": "",
+    "fps": 60.015003750969186,
+    "p95": 17
+  }
+]

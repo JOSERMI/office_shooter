@@ -1,0 +1,56 @@
+import {build} from 'esbuild'
+import {chromium} from 'playwright-core'
+import {mkdirSync,writeFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+const tag=process.argv[2]||'actual'
+const browser=await chromium.launch({channel:process.env.BROWSER||'chrome',headless:true,args:['--enable-unsafe-swiftshader']})
+const dir='capturas/'+tag
+mkdirSync(dir,{recursive:true})
+const src=(await build({stdin:{contents:`
+  import {renderer} from './src/render.js'
+  import {Game} from './src/sim.js'
+  const canvas=document.querySelector('canvas'),view=renderer(canvas)
+  window.run=async ([id,x,z,yaw,profile,smoke])=>{
+    const g=new Game(id),p=g.players[0]
+    Object.assign(p,{x,z,yaw})
+    for(const [i,q] of g.players.slice(1).entries()){
+      q.x=x+[-1.6,3.1,1.5,-2.9,.2][i];q.z=z-4-i%2
+      q.yaw=Math.PI;q.bot=false
+    }
+    if(smoke)g.clouds=[{x:x+2,z:z-6,r:2.7}]
+    const draw=()=>view.frame(id,g,0,yaw,0,false,1/60,74)
+    draw()
+    const times=[]
+    for(let j=0;j<(profile?52:9);j++){
+      await new Promise(requestAnimationFrame)
+      draw();times.push(performance.now())
+    }
+    const url=canvas.toDataURL('image/webp',.82)
+    const d=times.slice(1).map((t,i)=>t-times[i]).sort((a,b)=>a-b)
+    return {url,stats:view.stats?.(),fps:1000*d.length/(times.at(-1)-times[0]),p95:d[Math.floor(d.length*.95)]}
+  }`,resolveDir:process.cwd()},bundle:true,write:false})).outputFiles[0].text
+const results=[]
+try{
+  const perf=tag==='perfiles'
+  for(const profile of perf?['integrado','equilibrado','alto']:['']){
+    const p=await browser.newPage()
+    p.on('pageerror',e=>console.error(e))
+    await p.setContent('<canvas></canvas>')
+    await p.evaluate(v=>window.testProfile=v,profile)
+    await p.addScriptTag({content:src})
+    for(const width of perf?[1280,1920]:[1280]){
+      await p.setViewportSize({width,height:width*9/16})
+      for(const map of [0,1])for(const [index,pos] of (perf?[[0,map?13:16,0]]:[[0,map?13:16,0],[0,6,.04],[map?13:-13,9,map?-.25:.18]]).entries()){
+        const {url,...metrics}=await p.evaluate(args=>window.run(args),[map,...pos,profile,perf])
+        const data=Buffer.from(url.split(',')[1],'base64')
+        assert.ok(data.length>4000)
+        const path=dir+'/'+[map,index,width,profile||'base'].join('-')+'.webp'
+        writeFileSync(path,data)
+        results.push({path,map,index,width,profile,...metrics})
+      }
+    }
+    await p.close()
+  }
+  writeFileSync('reports/'+tag+'.json',JSON.stringify(results,null,2)+'\n')
+  console.log('Cámaras',results.length)
+}finally{await browser.close()}

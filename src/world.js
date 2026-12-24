@@ -8,7 +8,7 @@ function sky(scene,night) {
     side:T.BackSide,depthWrite:false,
     uniforms:{zenith:{value:new T.Color(night?0x353677:0x2184bd)},
       horizon:{value:new T.Color(night?0xff9492:0xffefd0)},
-      mid:{value:new T.Color(night?0xa778c3:0x72c7e2)}},
+      mid:{value:new T.Color(night?0x7368ab:0x77bcd1)}},
     vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:`varying vec3 v;uniform vec3 zenith,horizon,mid;
       void main(){
@@ -136,9 +136,9 @@ function tower(root,x,z) {
 export function world(id) {
   const m=maps[id],night=id===1, scene=new T.Scene()
   sky(scene,night)
-  scene.fog=new T.FogExp2(night?0xd897b4:0xffedcd,night?.025:.018)
-  const sun=new T.DirectionalLight(night?0xffbb9b:0xffe3bc,night?1.95:2.45)
-  sun.position.set(-18,27,-13)
+  scene.fog=new T.FogExp2(night?0xba88a5:0xf8e4c4,night?.017:.013)
+  const sun=new T.DirectionalLight(night?0xff9066:0xffdbad,night?1.7:2.1)
+  sun.position.set(-25,night?18:23,-18)
   Object.assign(sun.shadow.camera,{left:-27,right:27,top:27,bottom:-27,far:80})
   sun.castShadow=true; sun.shadow.mapSize.set(2048,2048)
   sun.shadow.normalBias=.022; sun.shadow.bias=-.0003
@@ -178,6 +178,15 @@ export function world(id) {
     else if(b.kind==='house') building(g,b.x,b.z,b.w,b.d,b.h,night)
     else if(b.kind==='vent') hvac(g,b)
     else crate(g,b)
+  }
+  for(const s of [-1,1]){
+    const x=night?5.5*s:8*s,z=night?3.59*s:-5*s
+    if(night){
+      sign(scene,'H'+(s>0?1:2),x,2.4,z,1.3,.65,'#142443','#ffb457',s>0?0:pi)
+      box(g,0xffcf72,x,2.84,z,1.5,.07,.15,false)
+    }else{
+      sign(scene,s>0?'07':'04',x,1.38,z+3.13*s,1.36,.76,'#203646','#ffe6a0',s>0?0:pi)
+    }
   }
   let seed=4137
   const rand=()=>((seed=(seed*16807)%2147483647)/2147483647)
