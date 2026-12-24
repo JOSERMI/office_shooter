@@ -46,4 +46,13 @@ atrás, 1 a 3 seleccionan kits o 1 a 5 compran con créditos según el modo.
 El perfil Oficina es el predeterminado. Ajustes y calidad en Controles.
 
 Los avisos de Three.js y Barlow están incluidos en el HTML. El servidor
-incluye node_modules/ws/LICENSE. Efecto de disparo original de Sound.
+incluye node_modules/ws/LICENSE y assets/CREDITOS.md. Efectos de Sound.
+
+PRUEBA DE OFICINA
+Abrí Prueba-LAN.html en una pestaña aparte para comparar la referencia
+0.2.0 con esta candidata. Conservá cada versión en su propia carpeta.
+Con el mismo grupo medí ambos lados de cada mapa. Anotá el ping cada
+30 segundos y los FPS de la notebook más lenta. En la candidata jugá
+al menos 10 minutos por mapa. Si hay suficientes PCs repetí con otra
+sala activa. Descargá la ficha antes de cerrar la pestaña.
+No se envían resultados. La ficha tampoco inicia ni detiene el servidor.

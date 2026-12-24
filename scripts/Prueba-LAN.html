@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Turno Cero · Prueba en oficina</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#edf4fa;background:#0b131e;font:16px/1.5 "Segoe UI",sans-serif}
+main{max-width:1090px;padding:36px 24px 80px;margin:auto}
+header{border-left:5px solid #ffb640;padding-left:20px}
+strong,aside{color:#ffbd54;font-weight:700}
+header strong{letter-spacing:.16em;font-size:.8rem}
+h1,h2,p{margin:4px 0 12px}
+h1{font-size:clamp(1.7rem,5vw,2.7rem);line-height:1.1}
+p,li,summary{color:#c2d1de;max-width:86ch}
+details{padding:10px 0}
+section{border:1px solid #334352;background:#131f2d;padding:20px;margin:18px 0;border-radius:9px}
+section small{float:right;color:#89d8d8;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
+label{font-size:.92rem;color:#c2d1de}
+input,select,textarea,button{display:block;font:inherit;border-radius:5px;padding:9px 10px}
+input,select,textarea{border:1px solid #41546a;background:#0b131e;color:white;width:100%;margin-top:4px}
+textarea{resize:vertical;min-height:60px}
+:focus-visible{outline:3px solid #ffbd54;outline-offset:2px}
+.wide{display:block;margin:13px 0 0}
+.filters{display:flex;flex-wrap:wrap;gap:18px;margin:14px 0}
+.filters input{width:auto;display:inline;accent-color:#ffbd54}
+output{display:block;margin:10px 0;color:#89d8d8}
+button{background:#ffbd54;color:#151b27;border:0;font-weight:700;cursor:pointer}
+button:hover{background:#ffce7f}
+</style>
+</head>
+<body>
+<main>
+<header><strong>TURNO CERO &nbsp; / &nbsp; LAN</strong>
+<h1>Prueba en oficina</h1>
+<p>Compará la referencia 0.2.0 y la candidata 0.3.0. Registrá una sala por ficha y usá las mismas PCs, conexión y resolución. La ficha se completa a mano. No se conecta al servidor ni guarda datos al cerrar.</p></header>
+<details open><summary>Cómo medir</summary>
+<ol>
+<li>Jugá en al menos dos PCs distintas, con una persona por PC. Probá ambos lados y jugá al menos diez minutos por mapa en la candidata. Conservá las mediciones originales de referencia.</li>
+<li>Desde la notebook más lenta registrá el mínimo de FPS observado y el ping de la partida en milisegundos cada 30 segundos. Anotá los cortes y cómo se sintieron los controles desde cada lado.</li>
+<li>Si hay equipos suficientes, repetí con dos salas simultáneas. Marcá solo lo que efectivamente probaron. Guardá una ficha por grupo. El archivo refleja observaciones del grupo y requiere revisión.</li>
+</ol></details>
+<form>
+<div id="cards"></div>
+<aside id="status" role="status"></aside>
+<output id="deltas"></output>
+<button type="button">Descargar ficha local</button>
+<p>El JSON omite nombres, códigos de sala y direcciones. Podés descargar una ficha incompleta como borrador antes de cerrar.</p>
+</form>
+</main>
+<script>
+const cards=document.querySelector('#cards')
+const maps=['Dársena','Azotea']
+const reactions=['Fluido','Demora al mover','Demora al disparar','Ambas demoras','Problemas de control']
+const changes=['Mantener el ajuste','Revisar cobertura','Bajar calidad gráfica','Revisar conexión','Ajustar puntería','Revisar aparición','Mejorar legibilidad','Revisar audio']
+const fields=[
+ ['pcs','PCs con jugadores',2,6],['min','Minutos jugados',1,1440],['fps','FPS mínimos',0,2000],['drops','Cortes',0,10000],
+ ['slots','Formato',['1 vs 1','2 vs 2','3 vs 3']],['link','Conexión',['Cable','Wi-Fi','Mixta']],
+ ['browser','Navegador',['Chrome','Edge','Ambos']],['size','Resolución',['1280 × 720','1366 × 768','1600 × 900','1920 × 1080','Otra']],
+ ['a','Lado inicial',reactions],['b','Tras cambiar de lado',reactions],['change','Recomendación',changes],
+ ['rooms','Salas en paralelo',['Una','Dos o más']]
+]
+const flag=(key,title)=>'<label><input type="checkbox" name="'+key+'"> '+title+'</label>'
+const select=(key,title,values)=>'<label>'+title+'<select name="'+key+'"><option value="">Elegir…</option>'+values.map(v=>'<option>'+v+'</option>').join('')+'</select></label>'
+for(const map of maps)for(const version of ['0.2.0','0.3.0']){
+ const candidate=version==='0.3.0'
+ const node=document.createElement('section')
+ node.dataset.version=version
+ node.dataset.map=map
+ const widgets=fields.map(([key,title,options,max])=>max?
+ '<label>'+title+'<input type="number" required name="'+key+'" min="'+options+'" max="'+max+'"></label>':select(key,title,options))
+ if(candidate)widgets.push(select('profile','Perfil gráfico',['Integrado','Equilibrado','Alto']),select('mode','Modo',['Eliminación','Baliza','Ambos']))
+ node.innerHTML='<small>'+version+' · '+(candidate?'CANDIDATA':'REFERENCIA')+'</small><h2>'+map+'</h2><div class="grid">'+widgets.join('')+'</div>'+
+ '<div class="filters">'+flag('igpu','Notebook con gráfica integrada')+flag('es','Teclado español')+flag('bots','Con bots')+'</div>'+
+ '<label class="wide">Ping en ms, separado por espacios o comas<textarea name="ms" rows="2" maxlength="6000"></textarea></label><output></output>'
+ cards.append(node)
+}
+function readCard(section){
+ const {map,version}=section.dataset
+ const data={map,version},issues=[]
+ for(const element of section.querySelectorAll('input,select')){
+   const {name,type,value}=element
+   if(type==='checkbox'){data[name]=element.checked;continue}
+   data[name]=!value||!element.validity.valid?null:type==='number'?Number(value):value
+   if(data[name]===null)issues.push(name)
+ }
+ const raw=section.querySelector('textarea').value.trim()
+ const values=raw?raw.split(/[\s,]+/):[]
+ const valid=values.every(v=>/^\d{1,5}$/.test(v))
+ data.pingMS=valid?values.map(Number):[]
+ const sorted=[...data.pingMS].sort((a,b)=>a-b)
+ data.p95=sorted[Math.ceil(sorted.length*.95)-1]??null
+ const candidate=version==='0.3.0'
+ const capacity=data.slots?Number(data.slots[0])*2:0
+ if(capacity&&data.pcs&&(data.pcs>capacity||!data.bots&&data.pcs!==capacity))issues.push('plazas')
+ if(candidate&&data.min<10)issues.push('duración')
+ if(!valid||sorted.length<(candidate?20:1))issues.push('ping')
+ if(candidate&&!data.igpu)issues.push('gráfica')
+ if(candidate&&!data.es)issues.push('teclado')
+ const tip=issues.includes('plazas')?' · Revisá formato, bots y PCs':''
+ const count=valid?sorted.length+' muestras':'Usá números enteros'
+ section.querySelector('output').textContent=count+(sorted.length?' · p95 '+data.p95+' ms':'')+tip+
+   (issues.length?' · Faltan datos o pruebas':' · Para revisar')
+ return {...data,issues}
+}
+function calculate(){
+ const rows=Array.from(cards.children,readCard)
+ const comparisons=maps.map(map=>{
+   const [old,now]=rows.filter(r=>r.map===map)
+   const changed=['pcs','slots','link','size','browser','bots','rooms','igpu'].filter(k=>old[k]!==now[k])
+   const diff=k=>old[k]===null||now[k]===null?null:now[k]-old[k]
+   return {map,changed,fps:diff('fps'),pingP95:diff('p95'),drops:diff('drops')}
+ })
+ const complete=rows.filter(r=>!r.issues.length).length
+ document.querySelector('#status').textContent=complete+' de 4 registros para revisar. La candidata requiere 10 minutos y 20 lecturas por mapa, gráfica integrada y teclado español.'
+ document.querySelector('#deltas').textContent=comparisons.filter(c=>c.fps!==null&&c.pingP95!==null)
+   .map(c=>c.map+' · Variación de FPS '+c.fps+' · Variación de p95 '+c.pingP95+' ms'+(c.changed.length?' · Condiciones diferentes':'')).join(' / ')
+ return {estado:complete===4?'requiere revisión del grupo':'borrador',rows,comparisons}
+}
+cards.addEventListener('input',calculate)
+document.querySelector('form').onsubmit=e=>e.preventDefault()
+document.querySelector('button').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(calculate(),null,2)],{type:'application/json'}))
+ a.download='Turno-Cero-campo.json'
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+calculate()
+</script>
+</body>
+</html>

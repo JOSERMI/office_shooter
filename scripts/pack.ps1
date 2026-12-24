@@ -20,7 +20,7 @@ Copy-Item -LiteralPath (Join-Path $PSScriptRoot "LEEME.txt") -Destination $stage
 foreach ($item in "models","pbr") {
     Copy-Item -LiteralPath (Join-Path $root "assets/$item") -Destination (Join-Path $stage "assets/$item") -Recurse
 }
-foreach ($item in "diagnose.js","host.example.json") {
+foreach ($item in "diagnose.js","host.example.json","Prueba-LAN.html") {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $item) -Destination $stage
 }
 $hashes=[ordered]@{}

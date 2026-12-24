@@ -79,6 +79,12 @@ En la raíz del repo ejecutá `npm ci` y `npm run build`. Para generar el ZIP en
 | `npm run soak` | Probar dos salas de 3 contra 3 con 30 minutos simulados y dos minutos de conexiones reales locales |
 | `utilero verificar` | Verificar los recursos locales con el CLI de Dicsys |
 
+## Comparar dos versiones en la oficina
+
+Abrí [Prueba-LAN.html](scripts/Prueba-LAN.html) desde la carpeta extraída en una pestaña aparte. Usá los datos reales de la referencia 0.2.0 o extraé su [ZIP](dist/Turno-Cero-LAN-0.2.0.zip) en otra carpeta y probalo antes de la 0.3.0. Si partís de un clon, la referencia se puede compilar desde el commit `b4f3677` en una copia separada. Detené cada servidor antes de iniciar el siguiente en la misma IP y puerto.
+
+Registrá la experiencia de cada lado y los FPS mínimos de la notebook más lenta. Con dos o más PCs físicas, jugá como mínimo diez minutos de la candidata por mapa y anotá el ping cada 30 segundos. Si alcanza el grupo, repetí con dos salas. Usá una ficha nueva para cada configuración. El formulario calcula el percentil 95 de las lecturas manuales y las diferencias entre versiones. Descargá el JSON antes de cerrar la pestaña. La ficha no persiste ni transmite datos. Un borrador o una prueba automática no acreditan una sesión física.
+
 ## Mediciones de la candidata
 
 El [informe de rendimiento](reports/0.3.0-budget.json) usa kB y MB decimales. El HTML pesa 957.102 bytes y el servidor lo entrega en 353.070 bytes con gzip. El servidor simula 60 pasos y publica 20 estados por segundo. Cada cliente predice su movimiento y suaviza el del resto.
