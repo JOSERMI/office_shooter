@@ -27,7 +27,7 @@ export class RemoteFrames {
     const k=clamp((t-a.now)/Math.max(1,b.now-a.now),0,1)
     const players=g.players.map((p,i)=>{
       const u=a.state.players[i],v=b.state.players[i]
-      if(i===local||!p.hp||!u.hp||!v.hp||Math.hypot(u.x-v.x,u.z-v.z)>3)return p
+      if(i===local||!(p.hp||p.seen)||!(u.hp||u.seen)||!(v.hp||v.seen)||Math.hypot(u.x-v.x,u.z-v.z)>3)return p
       return {...p,x:u.x+(v.x-u.x)*k,z:u.z+(v.z-u.z)*k,y:(u.y||0)+((v.y||0)-(u.y||0))*k,
         yaw:u.yaw+angle(v.yaw-u.yaw)*k}
     })

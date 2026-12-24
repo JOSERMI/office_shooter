@@ -44,7 +44,10 @@ function think(g,p) {
   }
   p.target=-1
   if(!foes.length) return {}
-  const q=foes[p.id%foes.length]
+  // Patrol public spawn routes instead of tracking hidden players.
+  const side=g.sides?.[p.team]??p.team
+  const route=Math.floor(g.time/10+p.id)%3
+  const q=g.map.spawns[(1-side)*3+route]
   const to=navigation(g.map)(p,q)||q
   return {yaw:Math.atan2(to.x-p.x,p.z-to.z),pitch:0,f:1,reload:p.ammo<8}
 }

@@ -1,0 +1,17 @@
+import {visible} from './maps.js'
+
+// The scoreboard is public. Transform, vitals and loadout are private.
+export function perspective(g,m) {
+  const me=g.players[m.id]
+  const eye=(!m.late&&me.hp?me:g.players.find(p=>p.team===me.team&&p.hp&&!p.off))
+  const snapshot=g.snapshot()
+  snapshot.observer=m.late
+  snapshot.players=snapshot.players.map(p=>{
+    if(p.team===me.team)return p
+    const {id,team,name,bot,kills,deaths,assists,points,damage,goals,ping,off}=p
+    const score={id,team,name,bot,kills,deaths,assists,points,damage,goals,ping,off,alive:!!p.hp}
+    if(!p.hp||!eye||!visible(g.map,eye,p))return score
+    return {...score,x:p.x,y:p.y,z:p.z,yaw:p.yaw,moving:p.moving,crouch:p.crouch,flash:p.flash,seen:true}
+  })
+  return snapshot
+}

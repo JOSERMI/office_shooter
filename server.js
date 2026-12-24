@@ -1,3 +1,4 @@
+import {perspective} from './src/view.js'
 import {pathToFileURL} from 'node:url'
 import {web,clock,start} from './src/host.js'
 import {transport} from './src/transport.js'
@@ -129,7 +130,7 @@ export function lobby(options={}) {
       if(tick%3||!r.game)continue
       for(const p of r.members.values()){
         const ws=p.peer?.ws
-        if(ws&&ws.bufferedAmount<8192)send(ws,{type:'state',tick,match:r.match,ack:p.queue.ack,...r.game.snapshot()})
+        if(ws&&ws.bufferedAmount<8192)send(ws,{type:'state',tick,match:r.match,ack:p.queue.ack,...perspective(r.game,p)})
       }
     }
   })
