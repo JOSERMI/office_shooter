@@ -31,7 +31,7 @@ export function spreadFor(p,seed,pellet){
 }
 export function cycle(p,drops,dt){
   const u=p.u,w=arms[p.weapon],press=u.fire&&!p.held
-  p.held=!!u.fire
+  if(!u.gap)p.held=!!u.fire
   p.cd=Math.max(0,p.cd-dt);p.heat=Math.max(0,p.heat-dt*.7)
   if(p.swap>0){p.swap=Math.max(0,p.swap-dt);return false}
   const i=u.take?drops.findIndex(d=>Math.hypot(d.x-p.x,d.z-p.z)<1.8):-1

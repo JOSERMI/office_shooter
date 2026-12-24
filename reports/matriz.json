@@ -1,0 +1,207 @@
+{
+  "passed": [
+    {
+      "size": 1,
+      "fill": false,
+      "beacon": false,
+      "market": false,
+      "map": 1,
+      "ok": true
+    },
+    {
+      "size": 1,
+      "fill": false,
+      "beacon": false,
+      "market": true,
+      "map": 0,
+      "ok": true
+    },
+    {
+      "size": 1,
+      "fill": false,
+      "beacon": true,
+      "market": false,
+      "map": 1,
+      "ok": true
+    },
+    {
+      "size": 1,
+      "fill": false,
+      "beacon": true,
+      "market": true,
+      "map": 0,
+      "ok": true
+    },
+    {
+      "size": 1,
+      "fill": true,
+      "beacon": false,
+      "market": false,
+      "map": 0,
+      "ok": true
+    },
+    {
+      "size": 1,
+      "fill": true,
+      "beacon": false,
+      "market": true,
+      "map": 1,
+      "ok": true
+    },
+    {
+      "size": 1,
+      "fill": true,
+      "beacon": true,
+      "market": false,
+      "map": 0,
+      "ok": true
+    },
+    {
+      "size": 1,
+      "fill": true,
+      "beacon": true,
+      "market": true,
+      "map": 1,
+      "ok": true
+    },
+    {
+      "size": 2,
+      "fill": false,
+      "beacon": false,
+      "market": false,
+      "map": 0,
+      "ok": true
+    },
+    {
+      "size": 2,
+      "fill": false,
+      "beacon": false,
+      "market": true,
+      "map": 1,
+      "ok": true
+    },
+    {
+      "size": 2,
+      "fill": false,
+      "beacon": true,
+      "market": false,
+      "map": 0,
+      "ok": true
+    },
+    {
+      "size": 2,
+      "fill": false,
+      "beacon": true,
+      "market": true,
+      "map": 1,
+      "ok": true
+    },
+    {
+      "size": 2,
+      "fill": true,
+      "beacon": false,
+      "market": false,
+      "map": 1,
+      "ok": true
+    },
+    {
+      "size": 2,
+      "fill": true,
+      "beacon": false,
+      "market": true,
+      "map": 0,
+      "ok": true
+    },
+    {
+      "size": 2,
+      "fill": true,
+      "beacon": true,
+      "market": false,
+      "map": 1,
+      "ok": true
+    },
+    {
+      "size": 2,
+      "fill": true,
+      "beacon": true,
+      "market": true,
+      "map": 0,
+      "ok": true
+    },
+    {
+      "size": 3,
+      "fill": false,
+      "beacon": false,
+      "market": false,
+      "map": 1,
+      "ok": true
+    },
+    {
+      "size": 3,
+      "fill": false,
+      "beacon": false,
+      "market": true,
+      "map": 0,
+      "ok": true
+    },
+    {
+      "size": 3,
+      "fill": false,
+      "beacon": true,
+      "market": false,
+      "map": 1,
+      "ok": true
+    },
+    {
+      "size": 3,
+      "fill": false,
+      "beacon": true,
+      "market": true,
+      "map": 0,
+      "ok": true
+    },
+    {
+      "size": 3,
+      "fill": true,
+      "beacon": false,
+      "market": false,
+      "map": 0,
+      "ok": true
+    },
+    {
+      "size": 3,
+      "fill": true,
+      "beacon": false,
+      "market": true,
+      "map": 1,
+      "ok": true
+    },
+    {
+      "size": 3,
+      "fill": true,
+      "beacon": true,
+      "market": false,
+      "map": 0,
+      "ok": true
+    },
+    {
+      "size": 3,
+      "fill": true,
+      "beacon": true,
+      "market": true,
+      "map": 1,
+      "ok": true
+    }
+  ],
+  "browserEvidence": [
+    "0.3.0-chrome.json",
+    "0.3.0-msedge.json"
+  ],
+  "notRun": [
+    "PCs físicas en la misma LAN",
+    "teclado español físico",
+    "certificado interno de la oficina"
+  ],
+  "knownBlockingFailures": [],
+  "reproduce": "npm test y npm run smoke con BROWSER=chrome y msedge sobre el directorio extraído en ZIP_ROOT"
+}

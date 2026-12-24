@@ -166,7 +166,7 @@ function body(team,style,glove) {
     box(torso,a,0,.375,z,.28,.139,.025,false)
     if(team)box(torso,black,0,.375,z+side*.02,.082,.082,.018).rotation.z=pi/4
     else for(const l of [-1,1])box(torso,black,l*.031,.375,z+side*.02,.026,.09,.018).rotation.z=l*.62
-    if(style===0)cyl(torso,coat,0,.5,.016,.221,.14,12,1.1).scale.z=.86
+    if(style===0&&side===1)cyl(torso,coat,0,.5,.016,.221,.14,12,1.1).scale.z*=.86
     if(style===1)box(torso,0xffe192,0,.136,z*.93,.409,.035,.026,false)
     if(style===2)box(torso,dark,side*.225,.278,.093,.097,.316,.202)
     if(team)box(head,a,side*.16,.124,.02,.078,.071,.223,false)

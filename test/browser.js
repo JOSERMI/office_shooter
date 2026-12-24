@@ -4,26 +4,31 @@ import {chromium} from 'playwright-core'
 import {mkdirSync} from 'node:fs'
 import {once} from 'node:events'
 import assert from 'node:assert/strict'
-import {lobby} from '../server.js'
+import {pathToFileURL} from 'node:url'
+const channel=process.env.BROWSER||'chrome'
+const root=process.env.ZIP_ROOT
+const {lobby}=await import(root?pathToFileURL(root+'/server.js'):'../server.js')
 import {connect} from './peers.js'
 
 const output=process.env.CAPTURES || '.tmp'
 mkdirSync(output,{recursive:true})
 const browser=await chromium.launch({
-  ...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{channel:'chrome'}),
+  ...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{channel}),
   headless:true,args:['--enable-unsafe-swiftshader']
 })
 const errors=[]
 const server=lobby().listen(0,'127.0.0.1')
 const links=[]
+const detailed=new Set()
 server.on('upgrade',(_,socket)=>links.push(socket))
 await once(server,'listening')
 const origin='http://127.0.0.1:'+server.address().port
 const page=async url=>{
   const p=await browser.newPage({viewport:{width:960,height:600}})
+  await p.addInitScript(()=>Object.defineProperty(navigator,'mediaDevices',{value:undefined}))
   p.on('pageerror',e=>{errors.push(e.message);console.error(e)})
   p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,200));if(['error','warning'].includes(m.type())) console.log(m.text().slice(0,200))})
-  p.on('request',r=>{if(!r.url().startsWith(origin)&&!r.url().startsWith('file:'))errors.push('External request '+r.url())})
+  p.on('request',r=>{if(r.url().includes('/v3/'))detailed.add(new URL(r.url()).pathname);if(!r.url().startsWith(origin)&&!r.url().startsWith('file:'))errors.push('External request '+r.url())})
   await p.goto(url);await p.waitForFunction(()=>document.fonts.status==='loaded')
   return p
 }
@@ -31,7 +36,26 @@ try {
   const p=await page(new URL('../dist/Turno-Cero.html',import.meta.url).href)
   const shot=async name=>p.screenshot({path:output+'/'+name+'.jpg',quality:91})
   p.setDefaultTimeout(12000)
+  await p.setViewportSize({width:1280,height:720})
   await shot('menu')
+  await p.click('#closet')
+  await p.selectOption('#previewTeam',{index:1})
+  await p.selectOption('#style',{index:1})
+  await p.selectOption('#paint',{index:1})
+  await p.selectOption('#glove',{index:2})
+  await shot('vestuario')
+  await p.click('#saveStyle')
+  await p.click('#training')
+  await p.selectOption('#gunA','4')
+  await p.click('#startRange')
+  await p.waitForFunction(()=>document.querySelector('#banner').textContent.includes('Faro'))
+  await p.keyboard.press('f')
+  await p.waitForFunction(()=>document.querySelector('#ammo').textContent.startsWith('4 '))
+  await p.keyboard.press('BracketRight')
+  await p.waitForFunction(()=>document.querySelector('#banner').textContent.includes('Bruma'))
+  await shot('galeria')
+  await p.keyboard.press('Escape');await p.click('#exit')
+  await p.setViewportSize({width:960,height:600})
   await p.click('#sound')
   assert.equal(await p.getAttribute('#sound','aria-pressed'),'true')
   await p.click('#controls')
@@ -39,6 +63,10 @@ try {
   for(const id of ['motion','hudSize','dark','contrast','subtitles'])assert.equal(await p.locator('#'+id).count(),1)
   await p.click('[data-profile=left]')
   await p.click('[data-profile=right]')
+  await p.locator('#contrast').check()
+  await p.locator('#motion').evaluate(e=>{e.value=0;e.dispatchEvent(new Event('input'))})
+  assert.ok(await p.locator('body').evaluate(el=>el.classList.contains('contrast')))
+  await p.locator('#contrast').uncheck()
   await p.click('#closeHelp')
   await p.click('.maps button:nth-child(2)');await shot('azotea')
   assert.ok(await p.locator('#play').isEnabled())
@@ -70,6 +98,7 @@ try {
   assert.deepEqual(await a.evaluate(()=>[...document.querySelectorAll('[id]')].map(e=>e.id).filter((x,i,a)=>a.indexOf(x)!==i)),[])
   await a.fill('#playerName','José')
   await a.fill('#roomName','Oficina')
+  await a.check('#beacon')
   await a.selectOption('#size','1')
   await a.uncheck('#fill')
   await a.click('#createGame')
@@ -107,6 +136,11 @@ try {
     console.log('LAN',await client.locator('#status').textContent())
   }
   await b.waitForFunction(()=>document.querySelector('#timer').textContent.startsWith('1:'))
+  assert.equal(await b.evaluate(()=>typeof navigator.mediaDevices),'undefined')
+  await b.keyboard.press('t')
+  await b.click('#wheel button:first-child')
+  await b.waitForSelector('#signal')
+  await b.keyboard.press('h')
   await b.keyboard.down('f')
   await b.waitForFunction(()=>!document.querySelector('#ammo').textContent.startsWith('24'))
   // Lose the socket with fire held. The browser must resume in place without
@@ -142,7 +176,10 @@ try {
   await a.click('#play')
   const longName='WWWWWWWWWWWWWWWW'
   await a.fill('#playerName',longName)
+  await a.setViewportSize({width:1920,height:1080})
   await a.selectOption('#size','3')
+  await a.check('#market')
+  await a.check('#standard')
   await a.click('#createGame')
   await a.waitForSelector('#roomCode')
   const second=await a.innerText('#roomCode'),peers=[]
@@ -157,7 +194,12 @@ try {
   await a.click('#ready')
   await a.click('#startMatch')
   await a.waitForSelector('#hud')
+  await a.keyboard.press('Digit5')
+  await a.waitForFunction(()=>document.querySelector('#tips').textContent.includes('Faro'))
   await a.keyboard.down('Tab')
+  await a.waitForSelector('#board table')
+  assert.ok(await a.locator('#board').isVisible())
+  await a.setViewportSize({width:1280,height:720})
   await a.waitForFunction(()=>document.querySelectorAll('#board .scoreRow').length===6)
   assert.equal(await a.locator('#board .scoreRow').count(),6)
   assert.ok(await a.evaluate(()=>{
@@ -171,7 +213,9 @@ try {
   await a.keyboard.up('Tab')
   for(const c of peers)c.ws.close()
   await a.close()
-  report('chrome',{engine:browser.version(),pagesLAN:2,reconnects:1,scoreboard:{players:6,aliasLength:16,width:1280,height:720},frames,errors})
+  assert.ok([...detailed].some(x=>x.endsWith('glb')))
+  assert.ok([...detailed].some(x=>x.endsWith('.webp')))
+  report(channel,{assets:[...detailed],fromZip:!!root,controls:true,range:true,wardrobe:true,radio:true,microphone:'sin API de dispositivos',viewports:[1280,1920],engine:browser.version(),pagesLAN:2,reconnects:1,scoreboard:{players:6,aliasLength:16,width:1280,height:720},frames,errors})
   assert.deepEqual(errors,[])
 }finally{
   await browser.close();server.close()

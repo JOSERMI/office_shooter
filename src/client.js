@@ -60,7 +60,7 @@ $('training').onclick=()=>$('rangeMenu').showModal()
 $('cancelRange').onclick=()=>$('rangeMenu').close()
 function train(i){
   previous=active&&local?.range?local.summary():''
-  $('rangeMenu').close();series=i;lan=false
+  $('rangeMenu').close();series=i;mode(false)
   resetNetwork();local=new Range(Number($(i?'gunB':'gunA').value))
   receive(local,0,0,0);lock()
 }
@@ -313,11 +313,13 @@ function renderHud(g,p,me,dir) {
   radar(g,p,dir)
   if(prefs.subtitles&&p.blind>0)set('spectate','Desorientación')
   if(g.range){
+    $('banner').classList.add('rangeReadout')
     set('timer',g.time.toFixed(1))
     set('banner',g.summary());set('spectate',previous?'Anterior · '+previous:'Blanco fijo y móvil')
     set('tips','[  Serie A    ·    ]  Serie B    ·    Enter  Reiniciar    ·    Esc  Menú')
     return
   }
+  $('banner').classList.remove('rangeReadout')
   if(g.sudden&&g.phase==='live')set('spectate','Controlá el centro · '+g.zone.map(x=>(x/60).toFixed(1)).join(' / ')+' s')
   set('tips',arms[p.weapon].name+'  ·  '+(locked?keyLabel(prefs.keys.reload.find(Boolean))+'  Recarga   ·   '+keyLabel(prefs.keys.board.find(Boolean))+'  Marcador   ·   ESC  Menú':'Clic para capturar el mouse   ·   ESC  Menú'))
 }

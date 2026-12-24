@@ -132,7 +132,10 @@ export class Room {
       const p=g.players[m.id]
       const cmd=m.queue.take()
       p.ping=m.ping
-      p.u=p.hp&&cmd?cmd:{}
+      // A brief scheduling gap should not cancel an uninterrupted hold.
+      // Never replay a shot, a reload or a movement command.
+      m.gap=cmd?0:(m.gap||0)+1
+      p.u=p.hp&&cmd?cmd:{use:!!(p.hp&&p.u.use&&m.gap<=5),gap:true}
     }
     g.tick()
     if(round!==g.round)this.seatPlayers()

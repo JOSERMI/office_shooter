@@ -18,6 +18,7 @@ test('seis uniformes con igual esqueleto y geometría identificable',()=>{
  for(let team=0;team<2;team++)for(let style=0;style<3;style++){
    const o=operator(team,style,2)
    assert.equal(o.userData.style,style)
+   assert.ok(new Box3().setFromObject(o).max.z<.38)
    let n=0;o.traverse(x=>{if(x.isMesh)n+=x.geometry.attributes.position.count})
    keys.add(n)
  }

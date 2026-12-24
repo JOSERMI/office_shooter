@@ -126,7 +126,7 @@ export class Game {
     for(const h of Array.isArray(hit)?hit:[hit])this.applyHit(p,h)
   }
   applyHit(p,hit){
-    if(!hit||!hit.victim.hp)return
+    if(!hit||!hit.victim.hp||this.phase==='end'||this.phase==='match')return
     const v=hit.victim
     if(v.team===p.team)return
     const damage=Math.min(v.hp,power(arms[p.weapon],hit.head?'head':hit.legs?'legs':'body',hit.range||0,v.vest))

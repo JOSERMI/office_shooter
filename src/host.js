@@ -5,7 +5,10 @@ import {gzipSync} from 'node:zlib'
 import {networkInterfaces} from 'node:os'
 
 export function interfaces() {
-  return [...new Set(Object.values(networkInterfaces()).flat()
+  return [...new Set(Object.entries(networkInterfaces()).sort(([a],[b])=>{
+    const virtual=name=>Number(/vmware|virtual|vEthernet|wsl|host.only|vpn|loopback/i.test(name))
+    return virtual(a)-virtual(b)
+  }).flatMap(([,addresses])=>addresses)
     .filter(i=>i.family==='IPv4'&&!i.internal).map(i=>i.address))]
 }
 export function config(args=process.argv.slice(2),env=process.env) {
