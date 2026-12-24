@@ -24,12 +24,14 @@ const src=(await build({stdin:{contents:`
       q.x=cut&&q.id===3?0:x+[-1.6,3.1,1.5,-2.9,.2][i];q.z=z-4-i%2
       q.yaw=Math.PI;q.bot=false
     }
-    if(smoke)g.clouds=[{x:x+2,z:z-6,r:2.7}]
+    if(smoke)g.clouds=[{x:x+4,z:z-6,r:2.6}]
+    view.resize()
     const draw=()=>view.frame(id,g,0,yaw,0,false,1/60,74)
     const replay=cut?scenario(g,draw):null
     draw()
     const times=[]
-    for(let j=0;j<(profile?52:9);j++){
+    for(let j=0;j<(profile?72:9);j++){
+      g.time+=1/60
       await new Promise(requestAnimationFrame)
       draw();times.push(performance.now())
     }

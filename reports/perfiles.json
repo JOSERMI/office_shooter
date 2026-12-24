@@ -1,0 +1,254 @@
+[
+  {
+    "path": "capturas/perfiles/0-0-1280-integrado.webp",
+    "map": 0,
+    "index": 0,
+    "width": 1280,
+    "profile": "integrado",
+    "replay": null,
+    "stats": {
+      "renderWidth": 960,
+      "renderHeight": 540,
+      "heap": 24116062,
+      "renderer": "WebKit WebGL",
+      "drawCalls": 82,
+      "triangles": 22326,
+      "textures": 23,
+      "geometries": 75,
+      "profile": "integrado"
+    },
+    "fps": 60.74086748224101,
+    "p95": 17.200000000186265
+  },
+  {
+    "path": "capturas/perfiles/1-0-1280-integrado.webp",
+    "map": 1,
+    "index": 0,
+    "width": 1280,
+    "profile": "integrado",
+    "replay": null,
+    "stats": {
+      "renderWidth": 960,
+      "renderHeight": 540,
+      "heap": 28711649,
+      "renderer": "WebKit WebGL",
+      "drawCalls": 59,
+      "triangles": 18492,
+      "textures": 23,
+      "geometries": 75,
+      "profile": "integrado"
+    },
+    "fps": 59.976347355969935,
+    "p95": 17.100000000093132
+  },
+  {
+    "path": "capturas/perfiles/0-0-1920-integrado.webp",
+    "map": 0,
+    "index": 0,
+    "width": 1920,
+    "profile": "integrado",
+    "replay": null,
+    "stats": {
+      "renderWidth": 960,
+      "renderHeight": 540,
+      "heap": 26452545,
+      "renderer": "WebKit WebGL",
+      "drawCalls": 82,
+      "triangles": 22326,
+      "textures": 23,
+      "geometries": 75,
+      "profile": "integrado"
+    },
+    "fps": 59.14695101633248,
+    "p95": 17.399999999906868
+  },
+  {
+    "path": "capturas/perfiles/1-0-1920-integrado.webp",
+    "map": 1,
+    "index": 0,
+    "width": 1920,
+    "profile": "integrado",
+    "replay": null,
+    "stats": {
+      "renderWidth": 960,
+      "renderHeight": 540,
+      "heap": 23505657,
+      "renderer": "WebKit WebGL",
+      "drawCalls": 59,
+      "triangles": 18492,
+      "textures": 23,
+      "geometries": 75,
+      "profile": "integrado"
+    },
+    "fps": 59.96621621621622,
+    "p95": 17.5
+  },
+  {
+    "path": "capturas/perfiles/0-0-1280-equilibrado.webp",
+    "map": 0,
+    "index": 0,
+    "width": 1280,
+    "profile": "equilibrado",
+    "replay": null,
+    "stats": {
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "heap": 16994833,
+      "renderer": "WebKit WebGL",
+      "drawCalls": 84,
+      "triangles": 31774,
+      "textures": 27,
+      "geometries": 79,
+      "profile": "equilibrado"
+    },
+    "fps": 61.11732805370458,
+    "p95": 17.699999999953434
+  },
+  {
+    "path": "capturas/perfiles/1-0-1280-equilibrado.webp",
+    "map": 1,
+    "index": 0,
+    "width": 1280,
+    "profile": "equilibrado",
+    "replay": null,
+    "stats": {
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "heap": 21643172,
+      "renderer": "WebKit WebGL",
+      "drawCalls": 61,
+      "triangles": 28172,
+      "textures": 27,
+      "geometries": 79,
+      "profile": "equilibrado"
+    },
+    "fps": 59.9864819195745,
+    "p95": 17.600000000093132
+  },
+  {
+    "path": "capturas/perfiles/0-0-1920-equilibrado.webp",
+    "map": 0,
+    "index": 0,
+    "width": 1920,
+    "profile": "equilibrado",
+    "replay": null,
+    "stats": {
+      "renderWidth": 1600,
+      "renderHeight": 900,
+      "heap": 19504883,
+      "renderer": "WebKit WebGL",
+      "drawCalls": 84,
+      "triangles": 31774,
+      "textures": 27,
+      "geometries": 79,
+      "profile": "equilibrado"
+    },
+    "fps": 60.42038975407067,
+    "p95": 17.300000000046566
+  },
+  {
+    "path": "capturas/perfiles/1-0-1920-equilibrado.webp",
+    "map": 1,
+    "index": 0,
+    "width": 1920,
+    "profile": "equilibrado",
+    "replay": null,
+    "stats": {
+      "renderWidth": 1600,
+      "renderHeight": 900,
+      "heap": 16607530,
+      "renderer": "WebKit WebGL",
+      "drawCalls": 61,
+      "triangles": 28172,
+      "textures": 27,
+      "geometries": 79,
+      "profile": "equilibrado"
+    },
+    "fps": 59.99661990874226,
+    "p95": 17.100000000093132
+  },
+  {
+    "path": "capturas/perfiles/0-0-1280-alto.webp",
+    "map": 0,
+    "index": 0,
+    "width": 1280,
+    "profile": "alto",
+    "replay": null,
+    "stats": {
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "heap": 16940481,
+      "renderer": "WebKit WebGL",
+      "drawCalls": 84,
+      "triangles": 34814,
+      "textures": 27,
+      "geometries": 79,
+      "profile": "alto"
+    },
+    "fps": 61.55713542570291,
+    "p95": 18.5
+  },
+  {
+    "path": "capturas/perfiles/1-0-1280-alto.webp",
+    "map": 1,
+    "index": 0,
+    "width": 1280,
+    "profile": "alto",
+    "replay": null,
+    "stats": {
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "heap": 21597428,
+      "renderer": "WebKit WebGL",
+      "drawCalls": 61,
+      "triangles": 31212,
+      "textures": 27,
+      "geometries": 79,
+      "profile": "alto"
+    },
+    "fps": 59.930784164769804,
+    "p95": 17.4000000001397
+  },
+  {
+    "path": "capturas/perfiles/0-0-1920-alto.webp",
+    "map": 0,
+    "index": 0,
+    "width": 1920,
+    "profile": "alto",
+    "replay": null,
+    "stats": {
+      "renderWidth": 1920,
+      "renderHeight": 1080,
+      "heap": 19445343,
+      "renderer": "WebKit WebGL",
+      "drawCalls": 84,
+      "triangles": 34814,
+      "textures": 27,
+      "geometries": 79,
+      "profile": "alto"
+    },
+    "fps": 60.28700008491365,
+    "p95": 17.199999999953434
+  },
+  {
+    "path": "capturas/perfiles/1-0-1920-alto.webp",
+    "map": 1,
+    "index": 0,
+    "width": 1920,
+    "profile": "alto",
+    "replay": null,
+    "stats": {
+      "renderWidth": 1920,
+      "renderHeight": 1080,
+      "heap": 16528806,
+      "renderer": "WebKit WebGL",
+      "drawCalls": 61,
+      "triangles": 31212,
+      "textures": 27,
+      "geometries": 79,
+      "profile": "alto"
+    },
+    "fps": 60.17969147312866,
+    "p95": 17.200000000186265
+  }
+]

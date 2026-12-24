@@ -222,6 +222,7 @@ export function world(id) {
       box(far,night?0xffb598:0xfffcf1,x+rand()*10,h+rand()*1.8,z+rand()*4,size*1.8,size*.42,size,false)
     }
   }
-  scene.add(bake(far,false),bake(g))
+  scene.skyline=bake(far,false)
+  scene.add(scene.skyline,bake(g))
   return scene
 }

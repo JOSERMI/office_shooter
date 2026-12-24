@@ -8,8 +8,14 @@ import {mixer} from './sound.js'
 const $=id=>document.getElementById(id)
 const cards=[...document.querySelectorAll('.maps button')]
 const canvas=$('game'),menu=$('menu'),hud=$('hud'),pause=$('pause'),play=$('play')
+const prefs=loadPreferences()
+$('quality').value=prefs.quality||'equilibrado'
+$('quality').onchange=()=>{
+  prefs.quality=$('quality').value;savePreferences(prefs)
+  $('qualityHint').textContent='Se aplica al volver a abrir el juego.'
+}
 let scene
-try {scene=renderer(canvas)} catch(e) {
+try {scene=renderer(canvas,prefs.quality)} catch(e) {
   $('error').textContent='No se pudo iniciar WebGL 2. Revisá la aceleración gráfica del navegador.'
   play.disabled=true
   throw e
@@ -24,7 +30,6 @@ import {network,invited} from './lan.js'
 import {order,priceList} from './shop.js'
 import {Range} from './range.js'
 import {outfit} from './skin.js'
-const prefs=loadPreferences()
 let look=outfit(prefs)
 function preview(){
   const skin={}

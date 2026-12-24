@@ -24,13 +24,18 @@ function flash(parent,x,y,z,size) {
   return light
 }
 export function renderer(canvas,profile='equilibrado') {
-  const low=profile==='integrado'
+  const low=profile==='integrado',high=profile==='alto'
   const gl=new T.WebGLRenderer({canvas,antialias:!low,alpha:false})
   gl.autoClear=false
   gl.shadowMap.enabled=!low
   gl.shadowMap.type=T.PCFShadowMap
   gl.shadowMap.autoUpdate=false
   const scenes=maps.map((_,i)=>world(i))
+  for(const s of scenes){
+    const sun=s.children.find(x=>x.isDirectionalLight)
+    if(!high)sun.shadow.mapSize.set(1024,1024)
+    s.skyline.visible=!low
+  }
   const preload=id=>location.protocol.startsWith('http')?(scenes[id].loaded??=scenes[id].detail()):Promise.resolve()
   const camera=new T.PerspectiveCamera(66,1,.04,230)
   const front=new T.PerspectiveCamera(42,1,.02,10)
@@ -84,7 +89,7 @@ export function renderer(canvas,profile='equilibrado') {
     return canvas.toDataURL('image/jpeg',.9)
   })
   function resize() {
-    const ratio=Math.min(low?.8:1.4,devicePixelRatio,Math.sqrt(1920*1080/(innerWidth*innerHeight)))
+    const ratio=Math.min(low?.78:high?1.4:1,devicePixelRatio,Math.sqrt((low?960*540:high?1920*1080:1600*900)/(innerWidth*innerHeight)))
     gl.setSize(Math.floor(innerWidth*ratio),Math.floor(innerHeight*ratio),false)
     camera.aspect=front.aspect=innerWidth/innerHeight
     front.updateProjectionMatrix()
@@ -92,13 +97,12 @@ export function renderer(canvas,profile='equilibrado') {
   resize()
   smoke=Array.from({length:6},()=>{
     const group=new T.Group()
-    const mat=new T.MeshLambertMaterial({color:0x88929b,flatShading:true})
-    for(let i=0;i<14;i++){
-      const puff=new T.Mesh(new T.IcosahedronGeometry(i?1.23:2.6,1),mat)
-      puff.material.side=T.DoubleSide
-      if(i)puff.position.set(Math.sin(i*2.4)*1.46,Math.sin(i)*.8,Math.cos(i*2.4)*1.46)
-      group.add(puff)
-    }
+    const mat=new T.MeshLambertMaterial({color:0x88929b,flatShading:true,side:T.DoubleSide})
+    const n=low?5:high?18:10
+    const core=new T.Mesh(new T.IcosahedronGeometry(2.6,2),mat)
+    const wisps=new T.InstancedMesh(new T.IcosahedronGeometry(.94,high?2:0),mat,n)
+    for(let i=0;i<n;i++)wisps.setMatrixAt(i,new T.Matrix4().makeTranslation(Math.sin(i*2.4)*1.75,Math.sin(i)*.8,Math.cos(i*2.4)*1.75))
+    group.add(core,wisps)
     return group
   })
   const markerSite=new T.Mesh(new T.RingGeometry(1.44,1.55,48),new T.MeshBasicMaterial({color:0xffd325,side:T.DoubleSide}))
@@ -186,6 +190,6 @@ export function renderer(canvas,profile='equilibrado') {
     hero=operator(team,skin.style,skin.glove);hero.equip(2,skin.paint)
     title.add(hero);panorama(map)
   }
-  const stats=()=>({drawCalls:gl.info.render.calls,triangles:gl.info.render.triangles,textures:gl.info.memory.textures,geometries:gl.info.memory.geometries,profile})
+  const stats=()=>({renderWidth:canvas.width,renderHeight:canvas.height,heap:performance.memory?.usedJSHeapSize??null,renderer:gl.getContext().getParameter(gl.getContext().RENDERER),drawCalls:gl.info.render.calls,triangles:gl.info.render.triangles,textures:gl.info.memory.textures,geometries:gl.info.memory.geometries,profile})
   return {stats,preview,preload,panorama,thumbnails,resize,frame}
 }
