@@ -1,3 +1,4 @@
+import {eye} from './maps.js'
 import * as T from 'three'
 import {world} from './world.js'
 import {operator,hands} from './models.js'
@@ -86,9 +87,11 @@ export function renderer(canvas) {
     for(const q of state.players) {
       const {actor,fire,marker}=actors[q.id]
       if(actor.parent!==scenes[map]) scenes[map].add(actor)
-      actor.visible=!!q.hp && q.id!==who
+      actor.visible=!!(q.hp||q.seen) && q.id!==who
       if(!actor.visible) continue
-      actor.position.set(q.x,0,q.z)
+      actor.position.set(q.x,q.y||0,q.z)
+      actor.scale.y=q.crouch?.66:1
+      actor.children[3].position.y=(.032-(q.y||0))/actor.scale.y
       actor.rotation.y=-q.yaw
       actor.walk(q.moving?Math.sin(state.time*13+q.id)*.51:0)
       marker.visible=q.team===p.team
@@ -96,8 +99,8 @@ export function renderer(canvas) {
     }
     const bob=p.moving?Math.sin(state.time*13)*.023:0
     const kick=Math.max(0,p.flash-.013)
-    camera.position.set(p.x,1.55+bob*.44,p.z)
-    camera.rotation.set(pitch+kick*.084,-angle(yaw),0,'YXZ')
+    camera.position.set(p.x,eye(p),p.z)
+    camera.rotation.set(pitch,-angle(yaw),0,'YXZ')
     if(who!==previous){previous=who;camera.fov=74}
     camera.fov+=((aim?50:74)-camera.fov)*Math.min(1,dt*18)
     camera.updateProjectionMatrix()

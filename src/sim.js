@@ -1,5 +1,5 @@
 import {teamNames} from './names.js'
-import {maps, blocked, ray, visible, wallDistance, navigation} from './maps.js'
+import {maps, blocked, eye, ray, visible, wallDistance, navigation} from './maps.js'
 
 export const DT=1/60, MAG=24, GOAL=4
 const totals=()=>({kills:0,deaths:0,points:0,assists:0,damage:0,goals:0,botKills:0})
@@ -16,12 +16,28 @@ export function input(data) {
 }
 
 export function move(m,p,u,dt) {
-  const f=u.f||0, r=u.r||0, yaw=u.yaw??p.yaw
-  const k=dt*(p.bot?3.15:u.slow?2.65:5.5)/Math.max(1,Math.hypot(f,r))
-  const x=p.x+k*(Math.sin(yaw)*f+Math.cos(yaw)*r)
-  const z=p.z+k*(-Math.cos(yaw)*f+Math.sin(yaw)*r)
-  if(!blocked(m,x,p.z)) p.x=x
-  if(!blocked(m,p.x,z)) p.z=z
+  const f=u.f||0,r=u.r||0,yaw=u.yaw??p.yaw
+  p.crouch=!!u.crouch
+  p.y=p.y||0
+  p.vy=p.vy||0
+  p.groundDelay=Math.max(0,(p.groundDelay||0)-dt)
+  if(!p.y&&!p.groundDelay&&u.jump&&!p.crouch&&!p.jumpHeld)p.vy=4.7
+  p.jumpHeld=!!u.jump
+  if(p.y||p.vy){
+    p.vy-=16*dt
+    p.y=Math.max(0,p.y+p.vy*dt)
+    if(!p.y){p.vy=0;p.groundDelay=.28}
+  }
+  const speed=(p.crouch?1.9:p.bot?3.15:u.slow||u.aim?2.65:5.5)/Math.max(1,Math.hypot(f,r))
+  const gain=Math.min(1,dt*(p.y?8:24))
+  const approach=(v,goal)=>{const n=(v||0)*(1-gain)+goal*gain;return Math.abs(n)<.005?0:n}
+  p.vx=approach(p.vx,speed*(Math.sin(yaw)*f+Math.cos(yaw)*r))
+  p.vz=approach(p.vz,speed*(-Math.cos(yaw)*f+Math.sin(yaw)*r))
+  if(!blocked(m,p.x+p.vx*dt,p.z))p.x+=p.vx*dt
+  else p.vx=0
+  if(!blocked(m,p.x,p.z+p.vz*dt))p.z+=p.vz*dt
+  else p.vz=0
+  p.moving=!!(p.vx||p.vz)
 }
 
 export function hitTest(m,players,p,yaw,pitch) {
@@ -29,10 +45,10 @@ export function hitTest(m,players,p,yaw,pitch) {
   let t=wallDistance(m,p,dx,dz,slope), victim=null
   for(const v of players) {
     if(v===p || v.hp<=0) continue
-    const d=ray(p.x,p.z,dx,dz,slope,v.x-.34,v.x+.34,v.z-.34,v.z+.34,1.9)
+    const d=ray(p.x,p.z,dx,dz,slope,v.x-.34,v.x+.34,v.z-.34,v.z+.34,(v.y||0)+(v.crouch?1.26:1.9),eye(p),v.y||0)
     if(d<t) { t=d; victim=v }
   }
-  return victim && victim.team!==p.team ? {victim,head:1.55+slope*t>=1.63} : null
+  return victim && victim.team!==p.team ? {victim,head:eye(p)+slope*t>=(victim.y||0)+(victim.crouch?1.03:1.63)} : null
 }
 
 function think(g,p) {
@@ -42,7 +58,7 @@ function think(g,p) {
   if(target) {
     if(p.target!==target.id) { p.target=target.id; p.ready=g.time+.65+Math.random()*.65 }
     const yaw=Math.atan2(target.x-p.x,p.z-target.z)
-    return {yaw,pitch:0,fire:g.time>p.ready, r:Math.sin(g.time*2+p.id)*.36}
+    return {yaw,pitch:Math.atan2(eye(target)-eye(p),distance(p,target)),fire:g.time>p.ready, r:Math.sin(g.time*2+p.id)*.36}
   }
   p.target=-1
   if(!foes.length) return {}
@@ -78,7 +94,7 @@ export class Game {
     this.awarded=new Set()
     this.damageLog=this.players.map(()=>new Map())
     for(const p of this.players) Object.assign(p,this.map.spawns[this.sides[p.team]*3+p.id%3],{
-      hp:100, ammo:MAG, reserve:MAG*3, reload:0, cd:0, pitch:0, u:{}, target:-1,
+      hp:100,y:0,vy:0,vx:0,vz:0,crouch:false,jumpHeld:false,groundDelay:0, ammo:MAG, reserve:MAG*3, reload:0, cd:0, pitch:0, u:{}, target:-1,
       thinkAt:0,flash:0,hit:0, hurt:0, moving:false
     })
   }
@@ -99,7 +115,7 @@ export class Game {
     p.goals++;p.points+=150
   }
   trace(p){
-    const spread=p.bot?.125:p.u.slow?.001:p.moving?.033:.005
+    const spread=p.bot?.125:p.y?.07:p.u.aim?.001:p.moving?.033:.005
     return hitTest(this.map,this.players,p,p.yaw+(Math.random()-.5)*spread*2,p.pitch)
   }
   shoot(p,hit=this.trace(p)) {

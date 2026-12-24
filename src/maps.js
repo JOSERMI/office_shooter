@@ -31,32 +31,36 @@ export const maps = [
 ]
 
 export const radius = .36
+// The two outdoor arenas have solid blocks and no low ceilings.
 export function blocked(m,x,z,r=radius) {
   return Math.abs(x)>m.width/2-r || Math.abs(z)>m.depth/2-r ||
     m.blocks.some(b => x>b.left-r && x<b.right+r && z>b.near-r && z<b.far+r)
 }
 
 // Ray vs upright box. Distances along the horizontal plane, including pitch for shots.
-export function ray(x,z,dx,dz,slope,left,right,near,far,h) {
+export const eye=p=>(p.y||0)+(p.crouch?.94:1.55)
+export function ray(x,z,dx,dz,slope,left,right,near,far,h,origin=1.55,base=0) {
   const a=(left-x)/(dx || 1e-10), b=(right-x)/(dx || 1e-10)
   const c=(near-z)/(dz || 1e-10), d=(far-z)/(dz || 1e-10)
   const entry=Math.max(Math.min(a,b), Math.min(c,d),0)
   const exit=Math.min(Math.max(a,b),Math.max(c,d))
-  if (entry>exit || 1.55+slope*entry<0) return Infinity
-  if (1.55+slope*entry<=h) return entry
-  return slope<0 && 1.55+slope*exit<=h ? (h-1.55)/slope : Infinity
+  if(entry>exit)return Infinity
+  if(!slope)return origin>=base&&origin<=h?entry:Infinity
+  const top=(h-origin)/slope,bottom=(base-origin)/slope
+  const start=Math.max(entry,Math.min(top,bottom))
+  return start<=Math.min(exit,Math.max(top,bottom))?start:Infinity
 }
 
 export function wallDistance(m,p,dx,dz,slope=0) {
   let t=80
   for(const b of m.blocks)
-    t=Math.min(t,ray(p.x,p.z,dx,dz,slope,b.left,b.right,b.near,b.far,b.h))
+    t=Math.min(t,ray(p.x,p.z,dx,dz,slope,b.left,b.right,b.near,b.far,b.h,eye(p)))
   return t
 }
 
 export function visible(m,p,q) {
   const dx=q.x-p.x,dz=q.z-p.z,dist=Math.hypot(dx,dz)
-  return dist<.01 || wallDistance(m,p,dx/dist,dz/dist)>=dist
+  return dist<.01 || wallDistance(m,p,dx/dist,dz/dist,(eye(q)-eye(p))/dist)>=dist
 }
 
 // Precompute the next waypoint for each pair of accessible metre cells.

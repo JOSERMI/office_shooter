@@ -25,3 +25,29 @@ test('predicción y reconciliación a 20, 50 y 100 ms, sin cruzar coberturas',()
     assert.equal(local.pending.length,0)
   }
 })
+
+import {hitTest} from '../src/sim.js'
+import {eye} from '../src/maps.js'
+test('la misma secuencia de pasos fijos a 30, 60 y 120 FPS llega al mismo punto',()=>{
+  const result=[]
+  for(const fps of [30,60,120]){
+    const p={x:0,z:15,yaw:0}
+    let step=0
+    for(let frame=1;frame<=fps*2;frame++){
+      while(step<Math.floor(frame*60/fps)){
+        move(maps[0],p,{f:1,jump:step===10},DT)
+        if(step===20)assert.ok(p.y>0)
+        step++
+      }
+    }
+    assert.equal(p.y,0);result.push(p.z)
+  }
+  assert.ok(Math.max(...result)-Math.min(...result)<.05)
+})
+test('al agacharse bajan la cámara y la zona de daño',()=>{
+  const a={x:0,z:9,team:0,hp:100},v={x:0,z:4,team:1,hp:100}
+  assert.ok(hitTest(maps[0],[a,v],a,0,0))
+  v.crouch=true;assert.equal(hitTest(maps[0],[a,v],a,0,0),null)
+  a.crouch=true;assert.ok(eye(a)<1)
+  assert.ok(hitTest(maps[0],[a,v],a,0,0))
+})
