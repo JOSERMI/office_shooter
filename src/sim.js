@@ -1,3 +1,4 @@
+import {teamNames} from './names.js'
 import {maps, blocked, ray, visible, wallDistance, navigation} from './maps.js'
 
 export const DT=1/60, MAG=24, GOAL=4
@@ -56,6 +57,7 @@ export class Game {
   constructor(mapId=0) {
     this.map=maps[mapId]
     this.time=0
+    this.teams=teamNames()
     this.score=[0,0]
     this.round=0
     this.players=bots.map((name,id)=>({id,team:Math.floor(id/3),name,bot:true,kills:0,deaths:0}))
@@ -63,11 +65,12 @@ export class Game {
   }
   spawn() {
     this.round++
+    this.sides=this.score[0]+this.score[1]>=3?[1,0]:[0,1]
     this.phase='ready'
     this.left=3
     this.winner=-1
     this.feed=[]
-    for(const p of this.players) Object.assign(p,this.map.spawns[p.id],{
+    for(const p of this.players) Object.assign(p,this.map.spawns[this.sides[p.team]*3+p.id%3],{
       hp:100, ammo:MAG, reserve:MAG*3, reload:0, cd:0, pitch:0, u:{}, target:-1,
       thinkAt:0,flash:0,hit:0, hurt:0, moving:false
     })
@@ -150,7 +153,7 @@ export class Game {
     }
   }
   snapshot() {
-    return {time:this.time,round:this.round,left:this.left,phase:this.phase,
+    return {teams:this.teams,sides:this.sides,time:this.time,round:this.round,left:this.left,phase:this.phase,
       score:this.score,winner:this.winner,feed:this.feed,
       players:this.players.map(({u,cd,thinkAt,target,ready,...p})=>p)}
   }
