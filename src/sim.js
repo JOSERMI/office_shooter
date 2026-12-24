@@ -1,3 +1,4 @@
+import {utility,clear} from './utility.js'
 import {allow} from './shop.js'
 import {arms,armor,supply,damage as power,cycle,spreadFor} from './arsenal.js'
 import {teamNames} from './names.js'
@@ -51,7 +52,7 @@ export function hitTest(m,players,p,yaw,pitch) {
 function think(g,p) {
   const foes=g.players.filter(q=>q.hp && q.team!==p.team)
     .sort((a,b)=>distance(p,a)-distance(p,b))
-  const target=foes.find(q=>visible(g.map,p,q))
+  const target=foes.find(q=>clear(g,p,q))
   if(target) {
     if(p.target!==target.id) { p.target=target.id; p.ready=g.time+.65+Math.random()*.65 }
     const yaw=Math.atan2(target.x-p.x,p.z-target.z)
@@ -81,7 +82,7 @@ export class Game {
   }
   spawn() {
     this.history=[]
-    this.step=0;this.drops=[]
+    this.step=0;this.drops=[];this.clouds=[];this.decoys=[]
     this.round++
     this.sides=this.score[0]+this.score[1]>=3?[1,0]:[0,1]
     this.reason=''
@@ -95,7 +96,7 @@ export class Game {
     this.awarded=new Set()
     this.damageLog=this.players.map(()=>new Map())
     for(const p of this.players) Object.assign(p,this.map.spawns[this.sides[p.team]*3+p.id%3],{
-      weapon:2,spare:supply(0),vest:0,heat:0,swap:0,burst:0,held:false,serial:0,
+      used:0,blind:0,weapon:2,spare:supply(0),vest:0,heat:0,swap:0,burst:0,held:false,serial:0,
       hp:100,y:0,vy:0,vx:0,vz:0,crouch:false,jumpHeld:false,groundDelay:0, ammo:MAG, reserve:MAG*3, reload:0, cd:0, pitch:0, u:{}, target:-1,
       thinkAt:0,flash:0,hit:0, hurt:0, moving:false
     })
@@ -181,6 +182,8 @@ export class Game {
       if(this.left<=0) { this.phase='live'; this.left=this.sudden?25:75 }
       return
     }
+    this.clouds=this.clouds.filter(c=>c.end>this.time)
+    this.decoys=this.decoys.filter(c=>c.end>this.time)
     this.step++;this.record()
     const firing=[]
     for(const p of this.players) {
@@ -190,6 +193,8 @@ export class Game {
       const u=p.u
       p.yaw=u.yaw??p.yaw
       p.pitch=u.pitch??p.pitch
+      p.blind=Math.max(0,p.blind-DT)
+      if(u.utility)utility(this,p,u.utility)
       p.moving=!!(u.f||u.r)
       move(this.map,p,u,DT)
       if(cycle(p,this.drops,DT))firing.push(p)
@@ -226,7 +231,7 @@ export class Game {
     }
   }
   snapshot() {
-    return {market:this.market,drops:this.drops,step:this.step,sudden:this.sudden,zone:this.zone,reason:this.reason,teams:this.teams,sides:this.sides,time:this.time,round:this.round,left:this.left,phase:this.phase,
+    return {clouds:this.clouds,decoys:this.decoys,market:this.market,drops:this.drops,step:this.step,sudden:this.sudden,zone:this.zone,reason:this.reason,teams:this.teams,sides:this.sides,time:this.time,round:this.round,left:this.left,phase:this.phase,
       score:this.score,winner:this.winner,feed:this.feed,
       players:this.players.map(({u,cd,thinkAt,target,ready,held,burst,spare,...p})=>p)}
   }

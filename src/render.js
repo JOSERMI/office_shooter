@@ -1,3 +1,4 @@
+import {clear} from './utility.js'
 import {eye} from './maps.js'
 import * as T from 'three'
 import {world} from './world.js'
@@ -53,6 +54,7 @@ export function renderer(canvas) {
   }
   function panorama(id,thumb=false) {
     for(const {actor} of actors) actor.visible=false
+    for(const s of smoke)s.visible=false
     if(thumb) {
       camera.position.set(id?12:-10,id?8:7,id?11:14)
       camera.lookAt(id?0:1,2.3,-3)
@@ -81,13 +83,29 @@ export function renderer(canvas) {
     front.updateProjectionMatrix()
   }
   resize()
+  const smoke=Array.from({length:6},()=>{
+    const group=new T.Group()
+    const mat=new T.MeshLambertMaterial({color:0x88929b,flatShading:true})
+    for(let i=0;i<14;i++){
+      const puff=new T.Mesh(new T.IcosahedronGeometry(i?1.23:2.6,1),mat)
+      puff.material.side=T.DoubleSide
+      if(i)puff.position.set(Math.sin(i*2.4)*1.46,Math.sin(i)*.8,Math.cos(i*2.4)*1.46)
+      group.add(puff)
+    }
+    return group
+  })
   let previous=-1
   function frame(map,state,who,yaw,pitch,aim,dt,fov=74) {
     const p=state.players[who]
+    smoke.forEach((s,i)=>{
+      const c=state.clouds?.[i]
+      s.visible=!!c
+      if(c){if(s.parent!==scenes[map])scenes[map].add(s);s.position.set(c.x,1,c.z);s.rotation.y=state.time*.12}
+    })
     for(const q of state.players) {
       const {actor,fire,marker}=actors[q.id]
       if(actor.parent!==scenes[map]) scenes[map].add(actor)
-      actor.visible=!!(q.hp||q.seen) && q.id!==who
+      actor.visible=!!(q.hp||q.seen) && q.id!==who&&(p.team===q.team||q.seen||clear(state,p,q))
       if(!actor.visible) continue
       actor.position.set(q.x,q.y||0,q.z)
       actor.scale.y=q.crouch?.66:1

@@ -182,3 +182,5 @@ dialog select{background:#071623;border:1px solid #46586d;color:white;border-rad
 dialog .subtle{background:#26394b;color:white}
 
 #supply:not(:empty){position:absolute;bottom:23%;left:10%;width:80%;padding:12px;text-align:center;background:#06111ed9;white-space:pre-wrap;font-size:16px;color:var(--sun)}
+
+#hud:after{content:'';position:absolute;inset:0;pointer-events:none;background:var(--flash,#152330);opacity:var(--veil,0);transition:opacity .12s}

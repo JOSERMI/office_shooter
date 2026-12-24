@@ -5,13 +5,14 @@ export const actions={
   lookL:['Girar a izquierda','ArrowLeft'],lookR:['Girar a derecha','ArrowRight'],
   lookU:['Mirar arriba','ArrowUp'],lookD:['Mirar abajo','ArrowDown'],
   switchGun:['Cambiar arma','KeyQ','WheelDown'],take:['Recoger','KeyG'],
+  smoke:['Humo','KeyH'],flash:['Destello','KeyV'],fake:['Señuelo','KeyB'],
   board:['Marcador','Tab'],mute:['Sonido','KeyM']
 }
 export function preset(lefty=false){
   const keys=Object.fromEntries(Object.entries(actions).map(([name,[,first,second]])=>[name,[first,second||'']]))
   if(lefty)Object.assign(keys,{
     forward:['KeyI',''],back:['KeyK',''],left:['KeyJ',''],right:['KeyL',''],
-    duck:['KeyN','ControlRight'],reload:['KeyO',''],fire:['Mouse2','KeyH'],aim:['Mouse0','']
+    smoke:['KeyU',''],duck:['KeyN','ControlRight'],reload:['KeyO',''],fire:['Mouse2','KeyH'],aim:['Mouse0','']
   })
   return keys
 }

@@ -298,6 +298,7 @@ function animate(now) {
   const me=g.players[myId]
   const p=alive?me:g.players.find(q=>q.team===me.team&&q.hp)||me
   const dir=alive?yaw:p.yaw
+  hud.style.setProperty('--veil',Math.min(.98,(p.blind||0)*2))
   effects(g.players,p)
   scene.frame(map,g,p.id,dir,alive?pitch:p.pitch,buttons.aim&&alive,dt,prefs.fov)
   renderHud(g,p,me,dir)

@@ -1,4 +1,4 @@
-import {visible} from './maps.js'
+import {clear} from './utility.js'
 
 // The scoreboard is public. Transform, vitals and loadout are private.
 export function perspective(g,m) {
@@ -13,7 +13,7 @@ export function perspective(g,m) {
     }
     const {id,team,name,bot,kills,deaths,assists,points,damage,goals,botKills,ping,off}=p
     const score={id,team,name,bot,kills,deaths,assists,points,damage,goals,botKills,ping,off,alive:!!p.hp}
-    if(!p.hp||!eye||!visible(g.map,eye,p))return score
+    if(!p.hp||!eye||!clear(g,eye,p))return score
     return {...score,x:p.x,y:p.y,z:p.z,yaw:p.yaw,moving:p.moving,crouch:p.crouch,flash:p.flash,seen:true}
   })
   return snapshot
