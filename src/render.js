@@ -82,7 +82,7 @@ export function renderer(canvas) {
   }
   resize()
   let previous=-1
-  function frame(map,state,who,yaw,pitch,aim,dt) {
+  function frame(map,state,who,yaw,pitch,aim,dt,fov=74) {
     const p=state.players[who]
     for(const q of state.players) {
       const {actor,fire,marker}=actors[q.id]
@@ -101,8 +101,8 @@ export function renderer(canvas) {
     const kick=Math.max(0,p.flash-.013)
     camera.position.set(p.x,eye(p),p.z)
     camera.rotation.set(pitch,-angle(yaw),0,'YXZ')
-    if(who!==previous){previous=who;camera.fov=74}
-    camera.fov+=((aim?50:74)-camera.fov)*Math.min(1,dt*18)
+    if(who!==previous){previous=who;camera.fov=fov}
+    camera.fov+=((aim?fov*.68:fov)-camera.fov)*Math.min(1,dt*18)
     camera.updateProjectionMatrix()
     const reload=Math.sin(p.reload/1.55*Math.PI)
     gun.position.set((aim?0:.232)+bob*.56,(aim?-.18:-.301)-reload*.155+kick*.145+bob*.37,(aim?-.51:-.6)+kick*.64)

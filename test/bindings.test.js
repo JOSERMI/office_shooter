@@ -25,3 +25,17 @@ test('tap antes de un tick, recarga una vez y estado neutro al perder el foco',(
   const q=b.read(0,0)
   assert.ok(!q.aim&&!q.fire&&!q.f)
 })
+
+import {turn} from '../src/aim.js'
+import {defaults} from '../src/bindings.js'
+test('la sensibilidad angular depende de los deltas, no de la resolución',()=>{
+  const p=defaults()
+  const [yaw,pitch]=turn(p,0,0,100,50,false)
+  const half=turn(p,0,0,50,25,false)
+  const full=turn(p,...half,50,25,false)
+  assert.ok(Math.abs(yaw-full[0])<1e-5)
+  assert.ok(pitch<0)
+  p.vertical=true
+  assert.ok(turn(p,0,0,100,50,true)[1]>0)
+  assert.ok(turn(p,0,0,100,50,true)[0]<yaw)
+})
