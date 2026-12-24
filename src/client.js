@@ -1,3 +1,4 @@
+import {scoreboard} from './board.js'
 import {renderer} from './render.js'
 import {maps} from './maps.js'
 import {Game,DT,clamp,angle} from './sim.js'
@@ -44,7 +45,7 @@ function effects(players,listener) {
 }
 const keys=new Set()
 const colors=['#65e3ff','#ff7859']
-const teams=['Azul','Coral']
+const teams=['Marea','Forja']
 const ctx=$('radar').getContext('2d')
 function select(i) {
   map=i
@@ -187,6 +188,7 @@ function radar(g,p,yaw) {
   c.fillStyle='#253548'; c.fillRect(-m.width/2,-m.depth/2,m.width,m.depth)
   c.fillStyle='#72879c'
   for(const b of m.blocks) c.fillRect(b.left,b.near,b.w,b.d)
+  if(g.sudden){c.fillStyle='#ffca2766';c.beginPath();c.arc(0,0,4.5,0,7);c.fill()}
   for(const q of g.players) if(q.hp && q.team===p.team && q!==p) {
     c.fillStyle=colors[p.team];c.beginPath();c.arc(q.x,q.z,.72,0,7);c.fill()
   }
@@ -198,11 +200,23 @@ function renderHud(g,p,me,dir) {
   const seconds=Math.ceil(g.left),ready=g.phase==='ready'
   set('round','RONDA '+g.round)
   set('timer',Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'))
-  set('blue',String(g.score[0]));set('red',String(g.score[1]))
-  set('status',teams[me.team]+'  /  '+(lan?'LAN · '+rtt+' ms':'PRÁCTICA')+' · '+(fps||'–')+' FPS')
+  for(const i of [0,1]){
+    const name=g.teams[i],total=g.players.filter(q=>!q.off&&q.team===i&&(q.alive??q.hp>0)).length
+    const side=g.sides[i]?'Norte':'Sur',b=$(i?'red':'blue')
+    const label=(i?'◆ ':'▲ ')+name
+    const desc=side+' · '+total+' en pie'
+    const key=label+desc+g.score[i]
+    if(b.dataset.key!==key){
+      b.dataset.key=key
+      const small=document.createElement('small'),span=document.createElement('span')
+      small.textContent=label;span.textContent=desc;small.append(span)
+      b.replaceChildren(small,String(g.score[i]))
+    }
+  }
+  set('status',g.teams[me.team]+'  /  '+(lan?'LAN · '+rtt+' ms':'PRÁCTICA')+' · '+(fps||'–')+' FPS')
   $('status').style.color=colors[me.team]
-  set('banner',ready?'Equipo '+teams[me.team]+'  ·  '+seconds:g.phase==='live'?'':g.winner<0?'Empate':
-    (me.team===g.winner?'Ganaste':'Perdiste')+(g.phase==='match'?' la partida':' la ronda'))
+  set('banner',ready?'Equipo '+g.teams[me.team]+'  ·  '+seconds:g.phase==='live'?'':g.winner<0?'Empate':
+    (me.team===g.winner?'Ganaste':'Perdiste')+(g.phase==='match'?' la partida':' la ronda')+' · '+g.reason)
   set('spectate',!me.hp?(p.hp?'Observando a '+p.name:'Eliminado'):p.reload?'Recargando…':!p.ammo&&!p.reserve?'Sin munición':'')
   set('hp','+  '+p.hp)
   $('hp').style.borderColor=colors[p.team]
@@ -216,21 +230,13 @@ function renderHud(g,p,me,dir) {
   const key=JSON.stringify(feed)
   if($('feed').dataset.key!==key) {
     $('feed').dataset.key=key
-    $('feed').replaceChildren(...feed.map(([a,b,t])=>{
+    $('feed').replaceChildren(...feed.map(([a,b,t,,head])=>{
       const line=document.createElement('div')
-      line.textContent=a+'   ▸   '+b;line.style.borderLeft='3px solid '+colors[t];return line
+      line.textContent=a+'  ·  Fusil '+(head?'◎ ':'')+'▸  '+b;line.style.borderLeft='3px solid '+colors[t];return line
     }))
   }
   $('board').hidden=!keys.has('Tab')
-  if(!$('board').hidden) {
-    const rows=[['JUGADOR','BAJAS','MUERTES'],...g.players.map(q=>[q.name+(q.bot?'  · BOT':q.id===myId?'  · VOS':''),q.kills,q.deaths])]
-    $('board').replaceChildren(...rows.map((row,i)=>{
-      const line=document.createElement('div')
-      if(i) line.style.color=colors[g.players[i-1].team]
-      for(const value of row) {const span=document.createElement('span');span.textContent=value;line.append(span)}
-      return line
-    }))
-  }
+  if(!$('board').hidden)scoreboard($('board'),g,myId)
   radar(g,p,dir)
   set('tips',locked?'R   Recarga   ·   TAB   Marcador   ·   ESC   Menú':'Flechas   Mirar   ·   F   Disparar   ·   ESC   Menú')
 }

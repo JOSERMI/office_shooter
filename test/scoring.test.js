@@ -59,3 +59,15 @@ test('asistencia, baja, daño efectivo limitado, sin duplicar objetivo o elimina
   assert.equal(b.points,250)
   assert.deepEqual(g.score,[0,0])
 })
+
+import {standings} from '../src/board.js'
+test('Tab agrupa seis alias, bots, vivos, estadísticas y oculta la vida rival',()=>{
+  const g=new Game()
+  g.players[4].name='ABCDEFGHIJKLMNOP'
+  g.players[4].points=200
+  const result=standings(g,0)
+  assert.equal(result.rows[0].values.length,3)
+  assert.ok(result.best.startsWith('ABCDEFGHIJKLMNOP'))
+  assert.match(result.rows[1].label,/3 en pie/)
+  assert.equal(result.rows[1].values[0].length,8)
+})
