@@ -181,6 +181,7 @@ play.onclick=()=>{
   if(lan){connection.open(map,'');return}
   resetNetwork()
   local=new Game(map,771,false,$('practiceBeacon').checked)
+  local.skill=$('practiceSkill').selectedIndex
   const id=local.join('Local')
   receive(local,id,map,0);lock()
 }

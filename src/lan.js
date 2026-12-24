@@ -157,7 +157,7 @@ export function network(handlers){
     },1500)
   }
   $('createGame').onclick=()=>send('create',{name:$('playerName').value,title:$('roomName').value,
-    beacon:$('beacon').checked,market:$('market').checked,size:Number($('size').value),map:$('arena').selectedIndex,fill:$('fill').checked,
+    skill:$('skill').selectedIndex,beacon:$('beacon').checked,market:$('market').checked,size:Number($('size').value),map:$('arena').selectedIndex,fill:$('fill').checked,
     teams:[$('teamA').value,$('teamB').value]})
   $('refresh').onclick=()=>send('list')
   $('joinGame').onclick=()=>send('join',{name:$('playerName').value,code:$('code').value})

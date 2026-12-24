@@ -19,6 +19,7 @@ export class Room {
     this.code=code
     this.map=[0,1].includes(options.map)?options.map:0
     this.size=[1,2,3].includes(options.size)?options.size:3
+    this.skill=[0,1,2].includes(options.skill)?options.skill:1
     this.beacon=options.beacon===true
     this.market=options.market===true
     this.fill=options.fill!==false
@@ -77,6 +78,7 @@ export class Room {
     this.paused=false
     this.game=new Game(this.map,randomBytes(4).readUInt32LE(),this.market,this.beacon)
     this.game.teams=this.teams
+    this.game.skill=this.skill
     this.game.emit=(type,data)=>this.publish?.(this.events.add(type,{match:this.match,...data}))
     this.seatPlayers()
   }

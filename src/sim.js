@@ -1,3 +1,4 @@
+import {think} from './bots.js'
 import {station,resolve} from './beacon.js'
 import {utility,clear} from './utility.js'
 import {allow} from './shop.js'
@@ -50,28 +51,9 @@ export function hitTest(m,players,p,yaw,pitch) {
   return victim && victim.team!==p.team ? {victim,range:t,legs:eye(p)+slope*t<(victim.y||0)+(victim.crouch?.38:.68),head:eye(p)+slope*t>=(victim.y||0)+(victim.crouch?1.03:1.63)} : null
 }
 
-function think(g,p) {
-  const foes=g.players.filter(q=>q.hp && q.team!==p.team)
-    .sort((a,b)=>distance(p,a)-distance(p,b))
-  const target=foes.find(q=>clear(g,p,q))
-  if(target) {
-    if(p.target!==target.id) { p.target=target.id; p.ready=g.time+.65+Math.random()*.65 }
-    const yaw=Math.atan2(target.x-p.x,p.z-target.z)
-    return {yaw,pitch:Math.atan2(eye(target)-eye(p),distance(p,target)),fire:g.time>p.ready, r:Math.sin(g.time*2+p.id)*.36}
-  }
-  p.target=-1
-  if(!foes.length) return {}
-  // Patrol public spawn routes instead of tracking hidden players.
-  const side=g.sides?.[p.team]??p.team
-  const route=Math.floor(g.time/10+p.id)%3
-  const q=g.map.spawns[(1-side)*3+route]
-  const to=navigation(g.map)(p,q)||q
-  return {yaw:Math.atan2(to.x-p.x,p.z-to.z),pitch:0,f:1,reload:p.ammo<8}
-}
-
 export class Game {
   constructor(mapId=0,seed=771,market=false,beacon=false) {
-    this.mode=beacon
+    this.mode=beacon;this.skill=1
     this.seed=seed;this.market=market
     this.map=maps[mapId]
     this.time=0
@@ -101,7 +83,7 @@ export class Game {
     for(const p of this.players) Object.assign(p,this.map.spawns[this.sides[p.team]*3+p.id%3],{
       used:0,blind:0,weapon:2,spare:supply(0),vest:0,heat:0,swap:0,burst:0,held:false,serial:0,
       hp:100,y:0,vy:0,vx:0,vz:0,crouch:false,jumpHeld:false,groundDelay:0, ammo:MAG, reserve:MAG*3, reload:0, cd:0, pitch:0, u:{}, target:-1,
-      thinkAt:0,flash:0,hit:0, hurt:0, moving:false
+      ai:null,thinkAt:0,flash:0,hit:0, hurt:0, moving:false
     })
     for(const p of this.players)allow(this,p)
   }
@@ -147,7 +129,7 @@ export class Game {
     if(!hit||!hit.victim.hp)return
     const v=hit.victim
     if(v.team===p.team)return
-    const damage=Math.min(v.hp,p.bot?16:power(arms[p.weapon],hit.head?'head':hit.legs?'legs':'body',hit.range||0,v.vest))
+    const damage=Math.min(v.hp,power(arms[p.weapon],hit.head?'head':hit.legs?'legs':'body',hit.range||0,v.vest))
     const ledger=this.damageLog[v.id]
     const key=p.uid||p.id
     ledger.set(key,(ledger.get(key)||0)+damage)
@@ -238,7 +220,7 @@ export class Game {
   snapshot() {
     return {beacon:this.beacon,clouds:this.clouds,decoys:this.decoys,market:this.market,drops:this.drops,step:this.step,sudden:this.sudden,zone:this.zone,reason:this.reason,teams:this.teams,sides:this.sides,time:this.time,round:this.round,left:this.left,phase:this.phase,
       score:this.score,winner:this.winner,feed:this.feed,
-      players:this.players.map(({u,cd,thinkAt,target,ready,held,burst,spare,...p})=>p)}
+      players:this.players.map(({u,ai,cd,thinkAt,target,ready,held,burst,spare,...p})=>p)}
   }
 }
 

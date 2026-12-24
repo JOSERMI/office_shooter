@@ -55,6 +55,7 @@
     <dt>Ver marcador</dt><dd>Tab</dd><dt>Alternar sonido</dt><dd>M</dd><dt>Menú</dt><dd>Esc</dd></dl>
   <label>Sensibilidad del mouse <input id="sensitivity" type="range" min="3" max="30" value="12"></label>
   <label><input type="checkbox" id="practiceBeacon"> Practicar baliza al iniciar</label>
+  <label>Bots de práctica<select id="practiceSkill"><option>Inicial</option><option selected>Normal</option><option>Experto</option></select></label>
   <button id="closeHelp">Volver</button>
 </dialog>
 <div id="hud" hidden>
@@ -97,6 +98,7 @@
         <label class="check"><input type="checkbox" id="fill" checked> Completar plazas con bots</label>
         <label class="check"><input type="checkbox" id="market"> Compra con créditos · 12 s de preparación</label>
         <label class="check"><input type="checkbox" id="beacon"> Baliza · ataque y defensa</label>
+        <label>Dificultad de bots<select id="skill"><option>Inicial</option><option selected>Normal</option><option>Experto</option></select></label>
         <button id="createGame">Crear partida</button>
       </section>
     </div>
