@@ -1,0 +1,46 @@
+import * as T from 'three'
+import {surface} from './detail.js'
+import {maps} from './maps.js'
+
+// Static contact shadows share the arena footprint. All planes are decorative.
+export function finish(scene,id){
+ const m=maps[id],c=document.createElement('canvas')
+ c.width=c.height=512
+ const ctx=c.getContext('2d')
+ ctx.fillStyle='#ffffff';ctx.fillRect(0,0,512,512)
+ ctx.scale(512/m.width,512/m.depth);ctx.translate(m.width/2,m.depth/2)
+ ctx.shadowColor='#090e19';ctx.shadowBlur=14;ctx.fillStyle='#303542'
+ for(const b of m.blocks)ctx.fillRect(b.left,b.near,b.w,b.d)
+ const light=new T.CanvasTexture(c)
+ const floor=new T.Mesh(new T.PlaneGeometry(m.width,m.depth),new T.MeshStandardMaterial({
+   color:id?0x75839b:0xc4b8a5,roughness:.88,lightMap:light,lightMapIntensity:.85
+ }))
+ floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor)
+ function apply(mesh,maps,n){
+   if(!maps)return
+   for(const tex of Object.values(maps))tex.repeat.set(n,n)
+   Object.assign(mesh.material,maps);mesh.material.normalScale.set(.58,.58);mesh.material.needsUpdate=true
+ }
+ return async()=>{
+   const ground=await surface('concrete_floor_worn_02')
+   apply(floor,ground,6)
+   if(id||!ground)return
+   const [steel,rust]=await Promise.all(['worn_corrugated_iron','rusty_metal_06'].map(surface))
+   for(const b of m.blocks.filter(b=>['red','blue'].includes(b.kind))){
+     const angle=b.w>b.d?0:Math.PI/2
+     for(const side of [-1,1]){
+       const yaw=angle+(side===1?0:Math.PI)
+       for(const strip of [false,true]){
+         const plate=new T.Mesh(new T.PlaneGeometry(5.91,strip?.19:2.42),new T.MeshStandardMaterial({
+           color:strip?0xa77e57:b.kind==='red'?0xd66a44:0x438eab,metalness:.2,roughness:.8
+         }))
+         plate.receiveShadow=true;plate.rotation.y=yaw
+         const offset=strip?1.313:1.307
+         plate.position.set(b.x+offset*Math.sin(yaw),strip?.32:1.52,b.z+offset*Math.cos(yaw))
+         apply(plate,strip?rust:steel,2)
+         scene.add(plate)
+       }
+     }
+   }
+ }
+}

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {box,bar,cyl,bake,group,pi} from './shapes.js'
+import {finish} from './finish.js'
 import {maps} from './maps.js'
 
 const gold=0xffb634, ivory=0xfff5d8, ink=0x283a49
@@ -144,7 +145,7 @@ export function world(id) {
   sun.shadow.normalBias=.022; sun.shadow.bias=-.0003
   scene.add(sun,new T.HemisphereLight(night?0xd6d6ff:0xfffcff,night?0x8a98df:0xb1c7ed,1.88))
   const g=new T.Group(),far=new T.Group(),w=m.width,d=m.depth
-  box(g,night?0x667087:0xc9b89d,0,-.21,0,w,.42,d)
+  scene.detail=finish(scene,id)
   for(let i=-14;i<17;i+=4) {
     box(g,night?0x40465a:0x908879,i,.002,0,.028,.004,d)
     box(g,night?0x40465a:0x908879,0,.002,i,w,.004,.028)

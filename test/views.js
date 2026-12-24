@@ -2,6 +2,11 @@ import {build} from 'esbuild'
 import {chromium} from 'playwright-core'
 import {mkdirSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
+import {web} from '../src/host.js'
+import {once} from 'node:events'
+const server=web().listen(0,'127.0.0.1')
+await once(server,'listening')
+const origin='http://127.0.0.1:'+server.address().port
 const tag=process.argv[2]||'actual'
 const browser=await chromium.launch({channel:process.env.BROWSER||'chrome',headless:true,args:['--enable-unsafe-swiftshader']})
 const dir='capturas/'+tag
@@ -11,6 +16,7 @@ const src=(await build({stdin:{contents:`
   import {Game} from './src/sim.js'
   const canvas=document.querySelector('canvas'),view=renderer(canvas)
   window.run=async ([id,x,z,yaw,profile,smoke])=>{
+    await view.preload?.(id)
     const g=new Game(id),p=g.players[0]
     Object.assign(p,{x,z,yaw})
     for(const [i,q] of g.players.slice(1).entries()){
@@ -35,7 +41,8 @@ try{
   for(const profile of perf?['integrado','equilibrado','alto']:['']){
     const p=await browser.newPage()
     p.on('pageerror',e=>console.error(e))
-    await p.setContent('<canvas></canvas>')
+    await p.route(origin+'/',r=>r.fulfill({contentType:'text/html',body:'<canvas></canvas>'}))
+    await p.goto(origin)
     await p.evaluate(v=>window.testProfile=v,profile)
     await p.addScriptTag({content:src})
     for(const width of perf?[1280,1920]:[1280]){
@@ -53,4 +60,4 @@ try{
   }
   writeFileSync('reports/'+tag+'.json',JSON.stringify(results,null,2)+'\n')
   console.log('Cámaras',results.length)
-}finally{await browser.close()}
+}finally{await browser.close();server.close()}

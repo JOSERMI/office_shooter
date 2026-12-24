@@ -29,6 +29,7 @@ export function renderer(canvas) {
   gl.shadowMap.type=T.PCFShadowMap
   gl.shadowMap.autoUpdate=false
   const scenes=maps.map((_,i)=>world(i))
+  const preload=id=>location.protocol.startsWith('http')?(scenes[id].loaded??=scenes[id].detail()):Promise.resolve()
   const camera=new T.PerspectiveCamera(66,1,.04,230)
   const front=new T.PerspectiveCamera(42,1,.02,10)
   const title=overlay(), hero=operator(0)
@@ -106,6 +107,7 @@ export function renderer(canvas) {
   })
   let previous=-1
   function frame(map,state,who,yaw,pitch,aim,dt,fov=74,motion=1) {
+    preload(map)
     const site=sites[map]
     site.root.visible=markerSite.visible=!!state.beacon
     if(state.beacon){
@@ -149,5 +151,5 @@ export function renderer(canvas) {
     muzzle.rotation.z=state.time*78
     draw(map,p.hp?view:null)
   }
-  return {panorama,thumbnails,resize,frame}
+  return {preload,panorama,thumbnails,resize,frame}
 }
