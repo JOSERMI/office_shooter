@@ -1,3 +1,4 @@
+import {Events} from './interpolation.js'
 import {randomBytes} from 'node:crypto'
 import {Game} from './sim.js'
 import {maps} from './maps.js'
@@ -23,6 +24,7 @@ export class Room {
     this.title=normalizeName(options.title,'Sala '+code.slice(0,4))
     this.members=new Map()
     this.match=0
+    this.events=new Events()
     this.game=null
     this.paused=false
     this.locked=false
@@ -67,6 +69,7 @@ export class Room {
     this.paused=false
     this.game=new Game(this.map)
     this.game.teams=this.teams
+    this.game.emit=(type,data)=>this.publish?.(this.events.add(type,{match:this.match,...data}))
     this.seatPlayers()
   }
   seatPlayers(){

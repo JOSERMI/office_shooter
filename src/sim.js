@@ -93,6 +93,7 @@ export class Game {
     p.hit=.18
     if(!v.hp) {
       p.kills++; v.deaths++
+      this.emit?.('kill',{from:p.name,to:v.name,team:p.team,head:hit.head})
       this.feed.unshift([p.name,v.name,p.team,this.time])
       this.feed.length=Math.min(3,this.feed.length)
     }
@@ -141,6 +142,7 @@ export class Game {
       if(this.winner!==-1) this.score[this.winner]++
       this.phase=Math.max(...this.score)>=GOAL?'match':'end'
       this.left=this.phase==='match'?6:3.5
+      this.emit?.('result',{winner:this.winner,round:this.round,score:[...this.score]})
       for(const q of this.players) {q.flash=q.hurt=q.hit=0; q.moving=false}
     }
   }

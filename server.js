@@ -61,6 +61,9 @@ export function lobby(options={}) {
             const packet=room.info()
             for(const x of room.members.values())send(x.peer?.ws,packet)
           }
+          room.publish=event=>{
+            for(const m of room.members.values())send(m.peer?.ws,{type:'event',event})
+          }
           rooms.set(room.code,room)
           return attach(room,room.join(m.name))
         }
