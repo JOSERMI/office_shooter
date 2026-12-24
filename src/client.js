@@ -1,3 +1,4 @@
+import {arms} from './arsenal.js'
 import {scoreboard} from './board.js'
 import {renderer} from './render.js'
 import {maps} from './maps.js'
@@ -211,7 +212,7 @@ function renderHud(g,p,me,dir) {
   $('status').style.color=colors[me.team]
   set('banner',ready?'Equipo '+g.teams[me.team]+'  ·  '+seconds:g.phase==='live'?'':g.winner<0?'Empate':
     (me.team===g.winner?'Ganaste':'Perdiste')+(g.phase==='match'?' la partida':' la ronda')+' · '+g.reason)
-  set('spectate',!alive?(p.hp?'Observando a '+(p.bot?'BOT · ':'')+p.name:'Eliminado'):p.reload?'Recargando…':!p.ammo&&!p.reserve?'Sin munición':'')
+  set('spectate',!alive?(p.hp?'Observando a '+(p.bot?'BOT · ':'')+p.name:'Eliminado'):p.swap?'Equipando…':g.drops?.some(d=>Math.hypot(d.x-p.x,d.z-p.z)<1.8)?'G · Recoger arma':p.reload?'Recargando…':!p.ammo&&!p.reserve?'Sin munición':'')
   set('hp','+  '+p.hp)
   $('hp').style.borderColor=colors[p.team]
   $('hp').style.color=p.hp<35?'#ff7654':'white'
@@ -224,16 +225,16 @@ function renderHud(g,p,me,dir) {
   const key=JSON.stringify(feed)
   if($('feed').dataset.key!==key) {
     $('feed').dataset.key=key
-    $('feed').replaceChildren(...feed.map(([a,b,t,,head])=>{
+    $('feed').replaceChildren(...feed.map(([a,b,t,,head,weapon])=>{
       const line=document.createElement('div')
-      line.textContent=a+'  ·  Fusil '+(head?'◎ ':'')+'▸  '+b;line.style.borderLeft='3px solid '+colors[t];return line
+      line.textContent=a+'  ·  '+arms[weapon].type+' '+(head?'◎ ':'')+'▸  '+b;line.style.borderLeft='3px solid '+colors[t];return line
     }))
   }
   $('board').hidden=!buttons.has('board')
   if(!$('board').hidden)scoreboard($('board'),g,myId)
   radar(g,p,dir)
   if(g.sudden&&g.phase==='live')set('spectate','Controlá el centro · '+g.zone.map(x=>(x/60).toFixed(1)).join(' / ')+' s')
-  set('tips',locked?keyLabel(prefs.keys.reload.find(Boolean))+'  Recarga   ·   '+keyLabel(prefs.keys.board.find(Boolean))+'  Marcador   ·   ESC  Menú':'Clic para capturar el mouse   ·   ESC  Menú')
+  set('tips',arms[p.weapon].name+'  ·  '+(locked?keyLabel(prefs.keys.reload.find(Boolean))+'  Recarga   ·   '+keyLabel(prefs.keys.board.find(Boolean))+'  Marcador   ·   ESC  Menú':'Clic para capturar el mouse   ·   ESC  Menú'))
 }
 function animate(now) {
   requestAnimationFrame(animate)

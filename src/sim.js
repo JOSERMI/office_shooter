@@ -1,3 +1,4 @@
+import {arms,armor,supply,damage as power,cycle,spreadFor} from './arsenal.js'
 import {teamNames} from './names.js'
 import {maps, blocked, eye, ray, visible, wallDistance, navigation} from './maps.js'
 
@@ -23,7 +24,7 @@ export function move(m,p,u,dt) {
     p.y=Math.max(0,p.y+p.vy*dt)
     if(!p.y){p.vy=0;p.groundDelay=.28}
   }
-  const speed=(p.crouch?1.9:p.bot?3.15:u.slow||u.aim?2.65:5.5)/Math.max(1,Math.hypot(f,r))
+  const speed=(p.crouch?1.9:p.bot?3.15:u.slow||u.aim?2.65:5.5)*armor[p.vest||0].speed/Math.max(1,Math.hypot(f,r))
   const gain=Math.min(1,dt*(p.y?8:24))
   const approach=(v,goal)=>{const n=(v||0)*(1-gain)+goal*gain;return Math.abs(n)<.005?0:n}
   p.vx=approach(p.vx,speed*(Math.sin(yaw)*f+Math.cos(yaw)*r))
@@ -43,7 +44,7 @@ export function hitTest(m,players,p,yaw,pitch) {
     const d=ray(p.x,p.z,dx,dz,slope,v.x-.34,v.x+.34,v.z-.34,v.z+.34,(v.y||0)+(v.crouch?1.26:1.9),eye(p),v.y||0)
     if(d<t) { t=d; victim=v }
   }
-  return victim && victim.team!==p.team ? {victim,head:eye(p)+slope*t>=(victim.y||0)+(victim.crouch?1.03:1.63)} : null
+  return victim && victim.team!==p.team ? {victim,range:t,legs:eye(p)+slope*t<(victim.y||0)+(victim.crouch?.38:.68),head:eye(p)+slope*t>=(victim.y||0)+(victim.crouch?1.03:1.63)} : null
 }
 
 function think(g,p) {
@@ -66,7 +67,8 @@ function think(g,p) {
 }
 
 export class Game {
-  constructor(mapId=0) {
+  constructor(mapId=0,seed=771) {
+    this.seed=seed
     this.map=maps[mapId]
     this.time=0
     this.teams=teamNames()
@@ -78,7 +80,7 @@ export class Game {
   }
   spawn() {
     this.history=[]
-    this.step=0
+    this.step=0;this.drops=[]
     this.round++
     this.sides=this.score[0]+this.score[1]>=3?[1,0]:[0,1]
     this.reason=''
@@ -91,6 +93,7 @@ export class Game {
     this.awarded=new Set()
     this.damageLog=this.players.map(()=>new Map())
     for(const p of this.players) Object.assign(p,this.map.spawns[this.sides[p.team]*3+p.id%3],{
+      weapon:2,spare:supply(0),vest:0,heat:0,swap:0,burst:0,held:false,serial:0,
       hp:100,y:0,vy:0,vx:0,vz:0,crouch:false,jumpHeld:false,groundDelay:0, ammo:MAG, reserve:MAG*3, reload:0, cd:0, pitch:0, u:{}, target:-1,
       thinkAt:0,flash:0,hit:0, hurt:0, moving:false
     })
@@ -114,27 +117,30 @@ export class Game {
   record(){
     this.history[this.step%7]={at:this.step,poses:this.players.map(({id,uid,x,y,z,crouch,hp,team})=>({id,uid,x,y,z,crouch,hp,team}))}
   }
-  trace(p){
+  trace(p,pellet=0){
     const t=p.u.tick??this.step
     if(!Number.isSafeInteger(t)||t>this.step||t<this.step-6)return null
     const past=this.history[t%7]
     if(t!==this.step&&past?.at!==t)return null
     const players=t===this.step?this.players:past.poses.map((q,i)=>i===p.id?p:q)
 
-    const spread=p.bot?.125:p.y?.07:p.u.aim?.001:p.moving?.033:.005
-    const hit=hitTest(this.map,players,p,p.yaw+(Math.random()-.5)*spread*2,p.pitch)
+    const [dx,dy]=spreadFor(p,this.seed+this.round*811,pellet)
+    const hit=hitTest(this.map,players,p,p.yaw+dx,p.pitch+dy)
     if(!hit)return null
     const victim=this.players[hit.victim.id]
     return victim.hp&&victim.uid===hit.victim.uid?{...hit,victim}:null
   }
   shoot(p,hit=this.trace(p)) {
-    p.ammo--
-    p.cd=p.bot?.47:.12
+    p.ammo--;p.serial++;p.heat=Math.min(1,p.heat+.19)
+    p.cd=p.bot?.47:arms[p.weapon].interval
     p.flash=.105
+    for(const h of Array.isArray(hit)?hit:[hit])this.applyHit(p,h)
+  }
+  applyHit(p,hit){
     if(!hit||!hit.victim.hp)return
     const v=hit.victim
     if(v.team===p.team)return
-    const damage=Math.min(v.hp,p.bot?16:hit.head?100:34)
+    const damage=Math.min(v.hp,p.bot?16:power(arms[p.weapon],hit.head?'head':hit.legs?'legs':'body',hit.range||0,v.vest))
     const ledger=this.damageLog[v.id]
     const key=p.uid||p.id
     ledger.set(key,(ledger.get(key)||0)+damage)
@@ -143,6 +149,7 @@ export class Game {
     v.hurt=.28
     p.hit=.18
     if(!v.hp) {
+      this.drops.push({id:v.weapon,ammo:v.ammo,reserve:v.reserve,x:v.x,z:v.z})
       p.kills++;p.points+=100;v.deaths++
       if(v.bot)p.botKills++
       for(const q of this.players)if(q!==p&&q.team===p.team&&(ledger.get(q.uid||q.id)||0)>=25){
@@ -150,7 +157,7 @@ export class Game {
       }
       const from=playerLabel(p),to=playerLabel(v)
       this.emit?.('kill',{from,to,team:p.team,head:hit.head})
-      this.feed.unshift([from,to,p.team,this.time,hit.head])
+      this.feed.unshift([from,to,p.team,this.time,hit.head,p.weapon])
       this.feed.length=Math.min(3,this.feed.length)
     }
   }
@@ -182,20 +189,10 @@ export class Game {
       p.pitch=u.pitch??p.pitch
       p.moving=!!(u.f||u.r)
       move(this.map,p,u,DT)
-      p.cd-=DT
-      if(p.reload>0) {
-        p.reload=Math.max(0,p.reload-DT)
-        if(!p.reload) {
-          const n=Math.min(MAG-p.ammo,p.reserve)
-          p.reserve-=n
-          p.ammo+=n
-        }
-      } else if((u.reload || !p.ammo) && p.ammo<MAG && p.reserve) {
-        p.reload=1.55
-      } else if(u.fire && p.cd<=0 && p.ammo) firing.push(p)
+      if(cycle(p,this.drops,DT))firing.push(p)
     }
     // Decide which shots hit against a single frame before resolving any eliminations.
-    const shots=firing.map(p=>[p,this.trace(p)])
+    const shots=firing.map(p=>[p,Array.from({length:arms[p.weapon].pellets},(_,j)=>this.trace(p,j))])
     for(const [p,hit] of shots)this.shoot(p,hit)
     const alive=[0,1].map(t=>this.players.filter(q=>q.team===t&&q.hp).length)
     if(this.sudden){
@@ -226,9 +223,9 @@ export class Game {
     }
   }
   snapshot() {
-    return {step:this.step,sudden:this.sudden,zone:this.zone,reason:this.reason,teams:this.teams,sides:this.sides,time:this.time,round:this.round,left:this.left,phase:this.phase,
+    return {drops:this.drops,step:this.step,sudden:this.sudden,zone:this.zone,reason:this.reason,teams:this.teams,sides:this.sides,time:this.time,round:this.round,left:this.left,phase:this.phase,
       score:this.score,winner:this.winner,feed:this.feed,
-      players:this.players.map(({u,cd,thinkAt,target,ready,...p})=>p)}
+      players:this.players.map(({u,cd,thinkAt,target,ready,held,burst,spare,...p})=>p)}
   }
 }
 

@@ -21,7 +21,7 @@ export class Buttons {
   read(yaw,pitch){
     const u={yaw,pitch,f:+this.active('forward')-this.active('back'),
       r:+this.active('right')-this.active('left'),fire:this.active('fire'),reload:this.taps.has('reload'),
-      crouch:this.active('duck'),aim:this.aim,jump:this.taps.has('jump'),slow:this.active('slow')}
+      switchGun:this.taps.has("switchGun"),take:this.taps.has("take"),crouch:this.active('duck'),aim:this.aim,jump:this.taps.has('jump'),slow:this.active('slow')}
     this.taps.clear()
     return u
   }

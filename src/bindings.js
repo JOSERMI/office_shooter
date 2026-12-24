@@ -4,6 +4,7 @@ export const actions={
   duck:['Agacharse','KeyC','ControlLeft'],jump:['Saltar','Space'],slow:['Caminar','ShiftLeft','ShiftRight'],
   lookL:['Girar a izquierda','ArrowLeft'],lookR:['Girar a derecha','ArrowRight'],
   lookU:['Mirar arriba','ArrowUp'],lookD:['Mirar abajo','ArrowDown'],
+  switchGun:['Cambiar arma','KeyQ','WheelDown'],take:['Recoger','KeyG'],
   board:['Marcador','Tab'],mute:['Sonido','KeyM']
 }
 export function preset(lefty=false){
