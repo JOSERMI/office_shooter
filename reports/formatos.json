@@ -1,0 +1,9 @@
+{
+  "model": "Blender 5.3.1 GLB, Y arriba, origen en base, 0.48 x 0.147 x 0.34 m",
+  "inspect": "glTF Transform 4.2.1, 3434 vértices, cuatro primitivas",
+  "ktx2": {
+    "transcoderJS": 57529,
+    "transcoderWasm": 527333
+  },
+  "decision": "WebP nativo para nueve texturas de 512 px. KTX2 requeriría además el transcodificador. Comparación de costes fijos, sin medir compresión KTX2."
+}

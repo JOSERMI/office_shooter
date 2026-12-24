@@ -11,6 +11,17 @@ Generado por `utilero` a partir de `utilero.lock.json`: no se edita a mano. Los 
 | concrete_floor_worn_02-nor_gl | - | - | CC0-1.0 |
 | concrete_floor_worn_02-rough | - | - | CC0-1.0 |
 | industrial-sunset | - | - | CC0-1.0 |
+| models-baliza0-glb | puesto a mano | - | Original · Turno Cero |
+| models-baliza1-glb | puesto a mano | - | Original · Turno Cero |
+| pbr-concrete_floor_worn_02_diff_1k-webp | puesto a mano | - | CC0-1.0 |
+| pbr-concrete_floor_worn_02_nor_gl_1k-webp | puesto a mano | - | CC0-1.0 |
+| pbr-concrete_floor_worn_02_rough_1k-webp | puesto a mano | - | CC0-1.0 |
+| pbr-rusty_metal_06_diff_1k-webp | puesto a mano | - | CC0-1.0 |
+| pbr-rusty_metal_06_nor_gl_1k-webp | puesto a mano | - | CC0-1.0 |
+| pbr-rusty_metal_06_rough_1k-webp | puesto a mano | - | CC0-1.0 |
+| pbr-worn_corrugated_iron_diff_1k-webp | puesto a mano | - | CC0-1.0 |
+| pbr-worn_corrugated_iron_nor_gl_1k-webp | puesto a mano | - | CC0-1.0 |
+| pbr-worn_corrugated_iron_rough_1k-webp | puesto a mano | - | CC0-1.0 |
 | pulso | puesto a mano | - | Efecto original generado con Sound para Turno Cero |
 | rusty_metal_06-diffuse | - | - | CC0-1.0 |
 | rusty_metal_06-nor_gl | - | - | CC0-1.0 |

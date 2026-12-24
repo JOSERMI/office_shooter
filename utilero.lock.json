@@ -81,6 +81,147 @@
         "variante": "tonemapped"
       }
     },
+    "models-baliza0-glb": {
+      "archivo": "assets/models/baliza0.glb",
+      "licencia": "Original · Turno Cero",
+      "sha256": "f3d3a578752e547939f6ffbe6ee7d1fb8e5a22aed43dadec65160c84dfa95e9a",
+      "bytes": 124244,
+      "manual": true,
+      "datos": {
+        "autor": "Turno Cero",
+        "bytes": "124244",
+        "sha256": "f3d3a578752e547939f6ffbe6ee7d1fb8e5a22aed43dadec65160c84dfa95e9a"
+      }
+    },
+    "models-baliza1-glb": {
+      "archivo": "assets/models/baliza1.glb",
+      "licencia": "Original · Turno Cero",
+      "sha256": "5e71a5dcacca4485468f4f0611f539b0e8bacd8765fefd2f66021f3653ace370",
+      "bytes": 124244,
+      "manual": true,
+      "datos": {
+        "autor": "Turno Cero",
+        "bytes": "124244",
+        "sha256": "5e71a5dcacca4485468f4f0611f539b0e8bacd8765fefd2f66021f3653ace370"
+      }
+    },
+    "pbr-concrete_floor_worn_02_diff_1k-webp": {
+      "archivo": "assets/pbr/concrete_floor_worn_02_diff_1k.webp",
+      "licencia": "CC0-1.0",
+      "sha256": "c1643161d8f018a5b742bf6d988b902ed0f7658a7b573bc304d7ab47234d8ed2",
+      "bytes": 20182,
+      "tipo": "webp",
+      "manual": true,
+      "datos": {
+        "autor": "Poly Haven",
+        "bytes": "20182",
+        "sha256": "c1643161d8f018a5b742bf6d988b902ed0f7658a7b573bc304d7ab47234d8ed2"
+      }
+    },
+    "pbr-concrete_floor_worn_02_nor_gl_1k-webp": {
+      "archivo": "assets/pbr/concrete_floor_worn_02_nor_gl_1k.webp",
+      "licencia": "CC0-1.0",
+      "sha256": "b5925bde2c0cad47de8cfd714a7b4e5b52eb231edb7c76a5fe599361ff323353",
+      "bytes": 66742,
+      "tipo": "webp",
+      "manual": true,
+      "datos": {
+        "autor": "Poly Haven",
+        "bytes": "66742",
+        "sha256": "b5925bde2c0cad47de8cfd714a7b4e5b52eb231edb7c76a5fe599361ff323353"
+      }
+    },
+    "pbr-concrete_floor_worn_02_rough_1k-webp": {
+      "archivo": "assets/pbr/concrete_floor_worn_02_rough_1k.webp",
+      "licencia": "CC0-1.0",
+      "sha256": "1b518be7d47658d594a1a31388b0b8fc1785c84b8db95b4ed3987eb78ade3304",
+      "bytes": 4296,
+      "tipo": "webp",
+      "manual": true,
+      "datos": {
+        "autor": "Poly Haven",
+        "bytes": "4296",
+        "sha256": "1b518be7d47658d594a1a31388b0b8fc1785c84b8db95b4ed3987eb78ade3304"
+      }
+    },
+    "pbr-rusty_metal_06_diff_1k-webp": {
+      "archivo": "assets/pbr/rusty_metal_06_diff_1k.webp",
+      "licencia": "CC0-1.0",
+      "sha256": "2b66dbd21fd03dec3506b9e984bd2f3aa9f28a6a8fb82f605df6901111163217",
+      "bytes": 78830,
+      "tipo": "webp",
+      "manual": true,
+      "datos": {
+        "autor": "Poly Haven",
+        "bytes": "78830",
+        "sha256": "2b66dbd21fd03dec3506b9e984bd2f3aa9f28a6a8fb82f605df6901111163217"
+      }
+    },
+    "pbr-rusty_metal_06_nor_gl_1k-webp": {
+      "archivo": "assets/pbr/rusty_metal_06_nor_gl_1k.webp",
+      "licencia": "CC0-1.0",
+      "sha256": "93322b2840037baf65ec626483d87bfe6789157b2aa48a37fa6a1dec0aa35087",
+      "bytes": 932,
+      "tipo": "webp",
+      "manual": true,
+      "datos": {
+        "autor": "Poly Haven",
+        "bytes": "932",
+        "sha256": "93322b2840037baf65ec626483d87bfe6789157b2aa48a37fa6a1dec0aa35087"
+      }
+    },
+    "pbr-rusty_metal_06_rough_1k-webp": {
+      "archivo": "assets/pbr/rusty_metal_06_rough_1k.webp",
+      "licencia": "CC0-1.0",
+      "sha256": "4c09230bcd51091e3af52302f1364d1e5eb16509e044983be75242e376c9cf68",
+      "bytes": 13146,
+      "tipo": "webp",
+      "manual": true,
+      "datos": {
+        "autor": "Poly Haven",
+        "bytes": "13146",
+        "sha256": "4c09230bcd51091e3af52302f1364d1e5eb16509e044983be75242e376c9cf68"
+      }
+    },
+    "pbr-worn_corrugated_iron_diff_1k-webp": {
+      "archivo": "assets/pbr/worn_corrugated_iron_diff_1k.webp",
+      "licencia": "CC0-1.0",
+      "sha256": "a257bab895b8d07c56161ef43257e7cc53cce158949f35809aaff7e883422534",
+      "bytes": 40878,
+      "tipo": "webp",
+      "manual": true,
+      "datos": {
+        "autor": "Poly Haven",
+        "bytes": "40878",
+        "sha256": "a257bab895b8d07c56161ef43257e7cc53cce158949f35809aaff7e883422534"
+      }
+    },
+    "pbr-worn_corrugated_iron_nor_gl_1k-webp": {
+      "archivo": "assets/pbr/worn_corrugated_iron_nor_gl_1k.webp",
+      "licencia": "CC0-1.0",
+      "sha256": "8bbbd741d2b0bef34b448b39db4b34a45fd0817aa3cd693fa577ea8ee231486e",
+      "bytes": 37516,
+      "tipo": "webp",
+      "manual": true,
+      "datos": {
+        "autor": "Poly Haven",
+        "bytes": "37516",
+        "sha256": "8bbbd741d2b0bef34b448b39db4b34a45fd0817aa3cd693fa577ea8ee231486e"
+      }
+    },
+    "pbr-worn_corrugated_iron_rough_1k-webp": {
+      "archivo": "assets/pbr/worn_corrugated_iron_rough_1k.webp",
+      "licencia": "CC0-1.0",
+      "sha256": "ac683680cd6952d5d05004a5edea29d0745681766759b7a7637556d120ba7106",
+      "bytes": 19628,
+      "tipo": "webp",
+      "manual": true,
+      "datos": {
+        "autor": "Poly Haven",
+        "bytes": "19628",
+        "sha256": "ac683680cd6952d5d05004a5edea29d0745681766759b7a7637556d120ba7106"
+      }
+    },
     "pulso": {
       "archivo": "assets/pulso.mp3",
       "licencia": "Efecto original generado con Sound para Turno Cero",

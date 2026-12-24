@@ -25,6 +25,16 @@ export function web(options={}) {
   const page=readFileSync(new URL('../dist/Turno-Cero.html',import.meta.url))
   const gzip=gzipSync(page,{level:9})
   const serve=(req,res)=>{
+    const path=req.url.split('?')[0]
+    if(['GET','HEAD'].includes(req.method)&&/^\/v3\/(baliza[01]\.glb|(?:concrete_floor_worn_02|rusty_metal_06|worn_corrugated_iron)_(?:diff|nor_gl|rough)_1k\.webp)$/.test(path)){
+      const model=path.endsWith('.glb')
+      try{
+        const bytes=readFileSync(new URL('../assets/'+(model?'models/':'pbr/')+path.slice(4),import.meta.url))
+        res.writeHead(200,{'Content-Type':model?'model/gltf-binary':'image/webp','Cache-Control':'private,max-age=3600','Content-Length':bytes.length})
+        res.end(bytes)
+      }catch{res.writeHead(404);res.end()}
+      return
+    }
     if(!['GET','HEAD'].includes(req.method)||req.url.split('?')[0]!=='/') {
       res.writeHead(404);res.end();return
     }

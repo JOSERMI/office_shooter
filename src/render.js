@@ -1,3 +1,4 @@
+import {loadModel} from './detail.js'
 import {clear} from './utility.js'
 import {eye} from './maps.js'
 import * as T from 'three'
@@ -97,9 +98,23 @@ export function renderer(canvas) {
   })
   const markerSite=new T.Mesh(new T.RingGeometry(1.44,1.55,48),new T.MeshBasicMaterial({color:0xffd325,side:T.DoubleSide}))
   markerSite.rotation.x=-Math.PI/2
+  const sites=scenes.map((s,i)=>{
+    const placeholder=new T.Mesh(new T.BoxGeometry(.48,.14,.34),new T.MeshStandardMaterial({color:0xf8b42e}))
+    placeholder.position.y=.07
+    const root=new T.Group();root.add(placeholder);s.add(root);root.visible=false
+    return {root,placeholder}
+  })
   let previous=-1
   function frame(map,state,who,yaw,pitch,aim,dt,fov=74,motion=1) {
-    markerSite.visible=!!state.beacon
+    const site=sites[map]
+    site.root.visible=markerSite.visible=!!state.beacon
+    if(state.beacon){
+      site.root.position.set(state.beacon.x,.03,state.beacon.z)
+      if(location.protocol!=='file:'&&!site.tried){
+        site.tried=true
+        loadModel(map).then(obj=>{if(obj){site.root.remove(site.placeholder);site.root.add(obj)}})
+      }
+    }
     if(state.beacon){scenes[map].add(markerSite);markerSite.position.set(state.beacon.x,.035,state.beacon.z)}
     const p=state.players[who]
     smoke.forEach((s,i)=>{
