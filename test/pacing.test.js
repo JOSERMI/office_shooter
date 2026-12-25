@@ -72,6 +72,10 @@ test('seis pasos juntos publican una sola vista actual y conservan el siguiente 
   for(let i=7;i<=9;i++)step(i,Date.now())
   assert.equal((await ready).players.length,10)
   assert.deepEqual(seen,[6,9])
+  const current=a.next('state',m=>m.tick===17)
+  for(let i=10;i<=17;i++)step(i,Date.now(),17-i)
+  assert.equal((await current).players.length,10)
+  assert.deepEqual(seen,[6,9,17])
 })
 
 test('tras seis pasos vacíos solo se consume movimiento vigente y disparos originales',()=>{

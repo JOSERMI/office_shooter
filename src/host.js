@@ -1,6 +1,7 @@
 import {createServer} from 'node:http'
 import {createServer as https} from 'node:https'
 import {readFileSync} from 'node:fs'
+import {readFile} from 'node:fs/promises'
 import {gzipSync} from 'node:zlib'
 import {networkInterfaces} from 'node:os'
 
@@ -27,15 +28,18 @@ export function config(args=process.argv.slice(2),env=process.env) {
 export function web(options={}) {
   const page=readFileSync(new URL('../dist/Turno-Cero.html',import.meta.url))
   const gzip=gzipSync(page,{level:9})
-  const serve=(req,res)=>{
+  const files=new Map()
+  const serve=async(req,res)=>{
     const path=req.url.split('?')[0]
     if(['GET','HEAD'].includes(req.method)&&/^\/v3\/(baliza[01]\.glb|(?:concrete_floor_worn_02|rusty_metal_06|worn_corrugated_iron)_(?:diff|nor_gl|rough)_1k\.webp)$/.test(path)){
       const model=path.endsWith('.glb')
       try{
-        const bytes=readFileSync(new URL('../assets/'+(model?'models/':'pbr/')+path.slice(4),import.meta.url))
+        // Parallel joins share a single asynchronous read per allowed path.
+        if(!files.has(path))files.set(path,readFile(new URL('../assets/'+(model?'models/':'pbr/')+path.slice(4),import.meta.url)))
+        const bytes=await files.get(path)
         res.writeHead(200,{'Content-Type':model?'model/gltf-binary':'image/webp','Cache-Control':'private,max-age=3600','Content-Length':bytes.length})
         res.end(bytes)
-      }catch{res.writeHead(404);res.end()}
+      }catch{files.delete(path);res.writeHead(404);res.end()}
       return
     }
     if(!['GET','HEAD'].includes(req.method)||req.url.split('?')[0]!=='/') {
@@ -56,12 +60,20 @@ export function advanceClock(acc,step){
 }
 export function clock(step) {
   let t=performance.now(),acc=0,n=0
-  const timer=setInterval(()=>{
+  let poll
+  function advance(){
+    poll=undefined
     const now=performance.now()
     acc+=Math.min(150,now-t); t=now
     acc=advanceClock(acc,remaining=>step(++n,Date.now(),remaining))
+  }
+  const timer=setInterval(()=>{
+    if(poll)return
+    // On resume allow a socket poll before consuming the overdue steps.
+    if(performance.now()-t>50)poll=setImmediate(advance)
+    else advance()
   },8)
-  return ()=>clearInterval(timer)
+  return ()=>{clearInterval(timer);clearImmediate(poll)}
 }
 export function start(factory) {
   const options=config()

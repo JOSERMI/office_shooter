@@ -7,12 +7,24 @@ export class RemoteFrames {
   push(state,now){
     const last=this.frames.at(-1)
     if(last&&state.tick<=last.state.tick)return
-    if(last&&last.state.match===state.match&&last.state.round===state.round){
-      this.jitter=.9*this.jitter+.1*Math.abs(now-last.now-50)
+    const gap=last?now-last.now:Infinity
+    const reset=gap>160||last.state.match!==state.match||last.state.round!==state.round||
+      last.state.phase!==state.phase||last.state.observer!==state.observer
+    if(reset){
+      this.frames=[]
+      this.jitter=0
+      this.delay=50
+    }else if(gap<10){
+      // A burst of buffered snapshots has already been decoded in order.
+      // Replace its last presentation sample instead of replaying the backlog.
+      this.frames.pop()
+    }else{
+      this.jitter=.9*this.jitter+.1*Math.abs(gap-50)
       this.delay=clamp(50+this.jitter*1.6,50,145)
-    }else this.frames=[]
+    }
     this.frames.push({state,now})
     if(this.frames.length>7)this.frames.shift()
+    return reset
   }
   sample(now,local){
     const last=this.frames.at(-1)

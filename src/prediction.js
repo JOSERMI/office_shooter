@@ -3,16 +3,19 @@ import {blocked} from './maps.js'
 import {encode,decode} from './protocol.js'
 
 // Local fixed-step movement and correction of unacknowledged input.
+export function frameSeconds(elapsed,lan){
+  return lan&&elapsed>150?DT:Math.max(0,Math.min(.12,elapsed/1000))
+}
 export class Predictor {
   seq=0
   pending=[]
   offset=[0,0]
-  sync(map,state,id){
+  sync(map,state,id,reset=false){
     const p=state.players[id],key=[state.match,state.round,id,state.phase,p.hp>0].join('/')
     const prev=this.player
     this.player={...p}
     this.map=map
-    if(this.key!==key){
+    if(reset||this.key!==key){
       this.pending=[];this.offset=[0,0];this.key=key
       return
     }

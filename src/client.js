@@ -28,7 +28,7 @@ import {loadPreferences,keyLabel,savePreferences} from './bindings.js'
 import {settings,turn} from './aim.js'
 import {listen} from './inputs.js'
 import {RemoteFrames} from './interpolation.js'
-import {Predictor} from './prediction.js'
+import {Predictor,frameSeconds} from './prediction.js'
 import {network,invited} from './lan.js'
 
 import {order,priceList} from './shop.js'
@@ -175,8 +175,8 @@ function receive(g,id,arena,ping){
   if(alive&&!nowAlive)neutral()
   alive=nowAlive
   if(lan){
-    remote.push(g,performance.now())
-    predictor.sync(maps[map],g,id)
+    const reset=remote.push(g,performance.now())
+    predictor.sync(maps[map],g,id,reset)
   }
   state=g
 }
@@ -338,7 +338,7 @@ function renderHud(g,p,me,dir) {
 }
 function animate(now) {
   requestAnimationFrame(animate)
-  const dt=Math.max(0,Math.min(.12,(now-last)/1000));last=now
+  const dt=frameSeconds(now-last,lan);last=now
   if(!running()||!state)return
   frames++
   if(now-sampleAt>=1000){fps=Math.round(1000*frames/(now-sampleAt));sampleAt=now;frames=0}

@@ -107,7 +107,7 @@ async function sockets(){
         maxQueue=Math.max(maxQueue,c.ws.bufferedAmount)
         if(c.state?.phase==='live'){
           const action=encode(seq,{f:1,yaw:Math.cos(seconds+c.seat.id),pitch:0,fire:true})
-          c.send('input',{match:c.state.match,round:c.state.round,frames:[action]})
+          c.send('input',{match:c.state.match,round:c.state.round,tick:c.state.step,frames:[action]})
         } else if(seq%20===0)c.send('ping',{at:seq})
       }
       await delay(18)

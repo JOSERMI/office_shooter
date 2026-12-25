@@ -145,14 +145,18 @@ export function lobby(options={}) {
     }
   }
   transport(server,options,connect)
+  const interval=options.sendEvery??3
+  let nextState=interval
   const stop=(options.schedule??clock)((tick,now,remaining=0)=>{
+    // Send only the final authoritative state of a catch-up run.
+    const publish=!remaining&&tick>=nextState
+    if(publish)nextState=tick+interval
     for(const peer of peers)if(now-peer.last>(options.idleMs??20000))peer.ws.terminate()
     for(const r of rooms.values()){
       if(!r.members.size&&now-r.lastActive>(options.emptyMs??60000)){dispose(r);continue}
       r.tick(now)
       r.voice?.sync()
-      const interval=options.sendEvery??3
-      if(tick%interval||remaining>=interval||!r.game)continue
+      if(!publish||!r.game)continue
       const idle=r.paused||r.game.phase==='match'
       let snapshot,prefix
       for(const p of r.members.values()){
