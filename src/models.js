@@ -266,9 +266,7 @@ function body(team,style,glove) {
   cushion(g,steel,0,.967,-.171,.101,.062,.019)
   for(let i=0;i<4;i++) box(g,steel,-.176+i*.118,.962,.211,.099,.123,.078)
   const head=group(g,0,1.674,-.101)
-  head.scale.set(.81,.92,.83)
-  head.name='head'
-  head.rotation.y=.077;head.rotation.x=.033
+  head.scale.set(.79,.89,.86)
   contour(head,0x303537,[[-.19,.075,.081,-.047],[-.145,.113,.125,-.035],[-.05,.145,.151,-.019],[.046,.15,.16],[.14,.128,.126]])
   contour(head,0x20262b,[[-.161,.09,.051,-.127],[-.125,.12,.071,-.136],[-.067,.135,.082,-.133],[-.026,.107,.096,-.124],[.008,.04,.081,-.125]])
   for(let i=0;i<4;i++)for(const s of [-1,1])
@@ -279,8 +277,7 @@ function body(team,style,glove) {
     const lens=group(head,s*.077,.011,-.192)
     lens.rotation.y=-s*.34
     cushion(lens,black,0,0,0,.166,.097,.073)
-    cushion(lens,0x643517,0,.003,-.03,.133,.071,.031)
-    cushion(lens,0xf09125,0,.016,-.043,.117,.031,.013)
+    cushion(lens,0x613418,0,.003,-.03,.14,.074,.036).userData.lens=true
     bar(lens,0xffe4b1,[-.049,.011,-.052],[.039,.024,-.052],.006)
     bar(head,black,[s*.139,.004,-.151],[s*.163,.054,.034],.029)
     cyl(head,black,s*.165,-.019,0,.092,.064,12).rotation.z=pi/2
@@ -325,7 +322,30 @@ function body(team,style,glove) {
     cushion(torso,dark,s*.123,.117,-.213,.112,.167,.085)
     box(torso,edge,s*.123,.145,-.259,.058,.027,.013)
   }
+  // Overlapping fabric pouches, pulls and contoured kneepads.
+  for(const s of [-1,1]){
+    const x=s*.173
+    for(let j=0;j<3;j++){
+      box(torso,0x645f50,x,.13+.043*j,-.236,.086,.025,.019)
+      box(torso,0x252b2c,x+.019,.13+.043*j,-.248,.012,.026,.008)
+    }
+    cushion(g,0x282e32,s*.205,.92,-.075,.088,.152,.154)
+    box(g,0x726651,s*.247,.94,-.075,.023,.034,.12)
+    bar(head,0x55534c,[s*.07,.218,.039],[s*.155,.12,.061],.013)
+    for(let k=0;k<4;k++)box(head,0x20272e,s*.092,.14,.158-k*.054,.041,.012,.032).rotation.z=-s*.58
+    for(const z of [-.041,.037]){
+      cyl(head,0x747676,s*.212,-.019,z,.009,.014,8).rotation.z=pi/2
+    }
+  }
+  // Bake around the neck pivot independently of the chest.
+  head.removeFromParent()
+  head.position.set(0,.098,0)
+  head.rotation.set(0,0,0)
+  const helmet=bake(head,false,true)
+  helmet.position.set(0,1.576,-.101)
+  helmet.name='helmet'
   const torsoMesh=bake(g,false,true)
+  torsoMesh.add(helmet)
   return [torsoMesh,armPose(team,style,glove,false)]
 }
 function armPose(team,style,glove,short){
@@ -366,6 +386,11 @@ function leg(team,s) {
   contour(lower,color,[[-.799,.084,.106],[-.74,.088,.106],[-.692,.107,.118],[-.66,.097,.114],[-.634,.103,.118],[-.575,.096,.103,-.025],[-.526,.099,.096,-.051],[-.437,.086,.088,-.063]])
   cushion(lower,0x303538,0,-.465,-.151,.174,.197,.095)
   cushion(lower,steel,0,-.468,-.188,.14,.122,.049)
+  for(const y of [-.385,-.54])cyl(lower,0x2b2a26,0,y,-.059,.107,.035,12)
+  for(const side of [-1,1]){
+    bar(lower,0x685d4b,[side*.07,-.801,-.157],[-side*.067,-.758,-.121],.009)
+    box(lower,0x4c4943,side*.089,-.842,-.102,.022,.026,.159)
+  }
   contour(lower,0x252423,[[-.888,.101,.171,-.058],[-.83,.103,.181,-.058],[-.79,.098,.159,-.043],[-.759,.09,.109],[-.674,.091,.108]])
   cushion(lower,black,0,-.877,-.06,.204,.046,.353)
   for(let j=0;j<4;j++)box(lower,0x62594c,0,-.718-.025*j,-.107-.015*j,.116,.008,.016)
@@ -388,7 +413,7 @@ export function operator(team,style=0,glove=0) {
   right.position.set(.128,.9,.08)
   left.rotation.y=.134;right.rotation.y=-.25
   actor.add(left,right)
-  actor.userData={team,style,glove};actor.bones={upper,shoulders,left,right,kneeL:left.children[0],kneeR:right.children[0]}
+  actor.userData={team,style,glove};actor.bones={upper,head:vest.getObjectByName('helmet'),shoulders,left,right,kneeL:left.children[0],kneeR:right.children[0]}
   let current,mesh,far=false,closeGrip
   actor.detail=value=>{
     if(far!==value){far=value;distanceDetail(actor,far)}

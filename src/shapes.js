@@ -1,3 +1,4 @@
+import {surface} from './swatch.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
@@ -64,6 +65,14 @@ function sections(rings,n){
     a.setXYZ(i,a.getX(i)*w,y,z+a.getZ(i)*d)
   }
   shape.computeVertexNormals()
+  // Join normals at the vertical UV seam, leaving both cap edges sharp.
+  const normals=shape.attributes.normal
+  for(let j=0;j<rings.length;j++){
+    const a=j*(n+1),b=a+n
+    const v=new T.Vector3().fromBufferAttribute(normals,a)
+      .add(new T.Vector3().fromBufferAttribute(normals,b)).normalize()
+    normals.setXYZ(a,v.x,v.y,v.z);normals.setXYZ(b,v.x,v.y,v.z)
+  }
   return shape
 }
 export function bar(parent,color,a,b,w,d=w) {
@@ -77,16 +86,29 @@ export function bar(parent,color,a,b,w,d=w) {
 const simplified=new WeakMap(),full=new WeakMap()
 const gear=new T.MeshLambertMaterial({vertexColors:true})
 gear.onBeforeCompile=shader=>{
+  surface(shader)
   shader.vertexShader='attribute float insignia; varying float marking; varying vec2 threadUV;\n'+shader.vertexShader
     .replace('#include <color_vertex>','#include <color_vertex>\nmarking=insignia; threadUV=position.xy+position.z*vec2(.69,-.42);')
   shader.fragmentShader='varying float marking; varying vec2 threadUV;\n'+shader.fragmentShader
+    .replace('#include <normal_fragment_maps>',`
+      #include <normal_fragment_maps>
+      vec4 textile=texture2D(swatch,threadUV*2.2);
+      if(marking>1.5&&marking<2.5){
+        vec3 grain=vec3(textile.g-.45,textile.a-.5,0.);
+        normal=normalize(normal+.16*grain);
+      }`)
     .replace('#include <opaque_fragment>',`
-      if(marking>1.5){
-        vec2 st=floor(threadUV*95.);
-        float blot=sin(st.x*.29+sin(st.y*.59))*cos(st.y*.23-st.x*.08);
-        float weave=fract(52.982*fract(dot(st,vec2(.06711,.005837))));
-        outgoingLight*=.92+.27*step(.22,blot)-.19*step(blot,-.45)+.18*weave;
+      vec3 eye=normalize(vViewPosition);
+      float rim=1.-clamp(dot(eye,normal),0.,1.);
+      if(marking>2.5){
+        vec3 sky=reflect(-eye,normal);
+        outgoingLight+=mix(vec3(.046,.014,.005),vec3(.66,.32,.08),smoothstep(-.1,.29,sky.y));
+        outgoingLight+=vec3(.36,.56,.74)*rim*rim+vec3(.38)*smoothstep(.95,1.,sky.x);
+      }else if(marking>1.5){
+        outgoingLight*=.51+.89*textile.r+.29*(textile.g-.45);
+        outgoingLight+=vec3(.026,.032,.044)*rim*rim;
       }else if(marking>.5)outgoingLight=diffuseColor.rgb;
+      else outgoingLight+=.038*rim*rim;
       #include <opaque_fragment>`)
 }
 export function distanceDetail(actor,far){
@@ -112,7 +134,7 @@ export function bake(group,shadows=true,wearable=false) {
           attr.setXYZ(i,c.r*shade,c.g*shade,c.b*shade)
         }
         geo.setAttribute('color',attr)
-        if(wearable)geo.setAttribute('insignia',new T.BufferAttribute(new Uint8Array(attr.count).fill(obj.userData.fabric?2:+patch),1))
+        if(wearable)geo.setAttribute('insignia',new T.BufferAttribute(new Uint8Array(attr.count).fill(obj.userData.lens?3:obj.userData.fabric?2:+patch),1))
         return geo
       }
       const item=painted(obj.geometry)

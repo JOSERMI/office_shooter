@@ -7,7 +7,7 @@ const host=web().listen(0,'127.0.0.1')
 await once(host,'listening')
 const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
 try{
- const page=await browser.newPage({viewport:{width:448,height:252}})
+ const page=await browser.newPage({viewport:{width:320,height:180}})
  const origin='http://127.0.0.1:'+host.address().port
  await page.route(origin+'/',r=>r.fulfill({contentType:'text/html',body:'<canvas></canvas>'}))
  await page.goto(origin)
@@ -17,7 +17,7 @@ try{
    window.shot=async id=>{
      await r.preload(id)
      r.panorama(id,true)
-     return canvas.toDataURL('image/webp',.76)
+     return canvas.toDataURL('image/webp',.69)
    }`,resolveDir:process.cwd()},bundle:true,write:false})
  await page.addScriptTag({content:result.outputFiles[0].text})
  mkdirSync('assets/maps',{recursive:true})

@@ -34,3 +34,20 @@ test('cinco longitudes, cargador y retroceso al cambiar de arma',()=>{
  }
  assert.equal(lengths.size,5)
 })
+
+import {grain} from '../src/swatch.js'
+test('tejido compartido sin descarga, visor y pivote de cuello independientes',()=>{
+  assert.equal(grain.image.data.length,256*256*4)
+  assert.equal(grain.generateMipmaps,true)
+  for(let k=0;k<4;k++){
+    const data=grain.image.data.filter((_,i)=>i%4===k)
+    assert.ok(new Set(data).size>=4)
+  }
+  const a=operator(1),b=operator(1)
+  const face=a.bones.head.children[0],other=b.bones.head.children[0]
+  assert.ok(face.geometry.attributes.insignia.array.includes(3))
+  assert.equal(face.geometry,other.geometry)
+  a.bones.head.rotation.x=.2
+  assert.equal(Math.abs(b.bones.head.rotation.x),0)
+  assert.ok(Math.abs(a.bones.head.getWorldPosition(new Vector3()).y-1.576)<.01)
+})
