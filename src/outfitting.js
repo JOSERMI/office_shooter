@@ -1,0 +1,103 @@
+import * as T from 'three'
+import {grain} from './swatch.js'
+import {gloves,finishes} from './models.js'
+
+const colors=[[0x3c6e97,0x447e89,0x354966],[0xae4333,0xba683c,0x812d32]]
+const cache=new WeakMap(),surfaces=new Map()
+const byte=x=>Math.min(255,Math.max(0,Math.round(x)))
+function texture(data){
+  const map=new T.DataTexture(data,256,256)
+  map.wrapS=map.wrapT=T.RepeatWrapping
+  map.generateMipmaps=true
+  map.minFilter=T.LinearMipmapLinearFilter
+  map.magFilter=T.LinearFilter
+  map.needsUpdate=true
+  return map
+}
+// Tileable linear data. ORM stores occlusion, roughness and metalness in
+// RGB order. Central differences yield a tangent-space normal map.
+function maps(name,style){
+  const src=grain.image.data
+  const steel=name==='steel'||name==='hardware',fabric=name==='fabric'
+  const albedo=new Uint8Array(src.length),orm=new Uint8Array(src.length),normal=new Uint8Array(src.length)
+  const height=i=>steel?src[i+2]*.57+src[i+3]*.19:src[i+1]*.65+src[i+3]*.23
+  for(let i=0;i<src.length;i+=4){
+    const x=i/4%256,y=i>>10
+    const sample=(a,b)=>height(4*((a&255)+256*(b&255)))
+    const nx=(sample(x-1,y)-sample(x+1,y))/255,ny=(sample(x,y-1)-sample(x,y+1))/255
+    const k=127/Math.hypot(nx,ny,1)
+    normal.set([byte(128+nx*k),byte(128+ny*k),byte(128+k),255],i)
+    const scuff=steel&&src[i+3]>244&&src[i]>125
+    const dye=fabric?[.49,.18,.67][style]:.05
+    const value=byte(228+(src[i]-130)*dye+(height(i)-128)*.19+(scuff?34:0))
+    albedo.set([value,value,value,255],i)
+    const rough=steel?(scuff?60:111):fabric?226:172
+    orm.set([byte(233+nx*25),byte(rough+.22*(src[i+2]-128)),steel?(scuff?245:193):13,255],i)
+  }
+  return {map:texture(albedo),normalMap:texture(normal),roughnessMap:texture(orm)}
+}
+function surface(base,style){
+  const name=base.name
+  const key=name+(name==='fabric'?style:0)
+  if(!surfaces.has(key)){
+    const m=base.clone()
+    m.vertexColors=true
+    m.envMapIntensity=name==='glass'?1.65:name==='steel'?.82:.43
+    if(name!=='glass'){
+      Object.assign(m,maps(name,style))
+      m.aoMap=m.metalnessMap=m.roughnessMap
+      m.roughness=m.metalness=1
+      m.normalScale.setScalar(name==='steel'?.24:.54)
+    }
+    surfaces.set(key,m)
+  }
+  return surfaces.get(key)
+}
+function dyed(geo,team,style,glove,paint){
+  const zone=geo.attributes._zone
+  if(!zone)return geo
+  if(!cache.has(geo))cache.set(geo,new Map())
+  const key=team*27+style*9+glove*3+paint
+  const variants=cache.get(geo)
+  if(!variants.has(key)){
+    const palette=[null,colors[team][style],team?0xff4825:0x3bf5ff,gloves[glove],finishes[paint]]
+    const c=geo.attributes.color.clone(),ink=new T.Color()
+    for(let i=0;i<c.count;i++){
+      const id=zone.getX(i)
+      if(!id)continue
+      ink.setHex(palette[id]).multiplyScalar(id===2?2.2:1)
+      c.setXYZ(i,ink.r,ink.g,ink.b)
+    }
+    // Share indices, skin weights, normals and UVs even across uniforms.
+    const result=new T.BufferGeometry()
+    result.setIndex(geo.index)
+    for(const [k,v] of Object.entries(geo.attributes))result.setAttribute(k,k==='color'?c:v)
+    variants.set(key,result)
+  }
+  return variants.get(key)
+}
+export function dress(root,{team=0,style=0,glove=0,paint=0}={}){
+  root.traverse(m=>{
+    if(!m.isMesh)return
+    m.geometry=dyed(m.geometry,team,style,glove,paint)
+    m.material=surface(m.material,style)
+    m.receiveShadow=true
+  })
+  return root
+}
+
+// A small HDR studio with broad overhead light, horizon and soft panels.
+// WebGLRenderer prefilters this once for rough and polished reflections.
+export function reflections(){
+  const data=new Float32Array(256*128*4)
+  for(let y=0;y<128;y++)for(let x=0;x<256;x++){
+    const sky=T.MathUtils.smoothstep(y,60,88)
+    const strip=Math.exp(-((y-79)**2)/24)*(.24+Math.max(0,Math.cos(x*Math.PI/32))**8)*2.6
+    const sun=Math.exp(-((x-153)**2+(y-94)**2)/38)*5
+    data.set([.15+sky*.28+strip+sun,.136+sky*.39+strip+sun*.85,.134+sky*.54+strip+sun*.66,1],4*(y*256+x))
+  }
+  const env=new T.DataTexture(data,256,128,T.RGBAFormat,T.FloatType)
+  env.mapping=T.EquirectangularReflectionMapping
+  env.needsUpdate=true
+  return env
+}

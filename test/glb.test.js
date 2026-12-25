@@ -77,3 +77,23 @@ test('cinco GLB comparten las piezas animadas entre primera y tercera persona',a
     assert.ok(Math.abs(b.getObjectByName('Receiver').position.y)<1e-6)
   }
 })
+
+import {dress,reflections} from '../src/outfitting.js'
+test('las variantes PBR conservan buffers y cambian tela, equipo y metal',async()=>{
+  const file=await readRig('guardia')
+  const a=dress(animateGuard(file)),b=dress(animateGuard(file),{team:1,style:2,glove:1})
+  const fabric=a.getObjectByName('Guard_fabric'),red=b.getObjectByName('Guard_fabric')
+  assert.equal(fabric.geometry.index,red.geometry.index)
+  assert.notDeepEqual(fabric.geometry.attributes.color.array,red.geometry.attributes.color.array)
+  assert.notEqual(fabric.material.map,red.material.map)
+  assert.equal(fabric.material.metalnessMap,fabric.material.roughnessMap)
+  assert.ok(fabric.material.normalMap.isDataTexture)
+  assert.ok(a.getObjectByName('Guard_glass').material.roughness<.2)
+  const arm=await readRig('pulso')
+  const gun=paint=>dress(animatedArm(arm,2),{paint}).getObjectByName('Receiver').children[0]
+  const x=gun(0),y=gun(1)
+  assert.ok(x.material.isMeshStandardMaterial)
+  assert.notDeepEqual(x.geometry.attributes.color.array,y.geometry.attributes.color.array)
+  assert.equal(x.material,y.material)
+  assert.ok(reflections().image.data.some(v=>v>1))
+})
