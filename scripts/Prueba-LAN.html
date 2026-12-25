@@ -44,7 +44,7 @@ button:hover{background:#ffce7f}
 <li>Si hay equipos suficientes, repetí con dos salas simultáneas. Marcá solo lo que efectivamente probaron. Guardá una ficha por grupo. El archivo refleja observaciones del grupo y requiere revisión.</li>
 </ol></details>
 <form>
-<label>Versión de la candidata<select id="candidate"><option>0.4.0</option><option>0.3.0</option></select></label>
+<label>Versión de la candidata<select id="candidate"><option>0.5.0</option><option>0.4.0</option><option>0.3.0</option></select></label>
 <div id="cards"></div>
 <aside id="status" role="status"></aside>
 <output id="deltas"></output>
@@ -58,8 +58,8 @@ const maps=['Dársena','Azotea']
 const reactions=['Fluido','Demora al mover','Demora al disparar','Ambas demoras','Problemas de control']
 const changes=['Mantener el ajuste','Revisar cobertura','Bajar calidad gráfica','Revisar conexión','Ajustar puntería','Revisar aparición','Mejorar legibilidad','Revisar audio']
 const fields=[
- ['pcs','PCs con jugadores',2,6],['min','Minutos jugados',1,1440],['fps','FPS mínimos',0,2000],['drops','Cortes',0,10000],
- ['slots','Formato',['1 vs 1','2 vs 2','3 vs 3']],['link','Conexión',['Cable','Wi-Fi','Mixta']],
+ ['pcs','PCs con jugadores',2,10],['min','Minutos jugados',1,1440],['fps','FPS mínimos',0,2000],['drops','Cortes',0,10000],
+ ['slots','Formato',['1 vs 1','2 vs 2','3 vs 3','4 vs 4','5 vs 5']],['link','Conexión',['Cable','Wi-Fi','Mixta']],
  ['browser','Navegador',['Chrome','Edge','Ambos']],['size','Resolución',['1280 × 720','1366 × 768','1600 × 900','1920 × 1080','Otra']],
  ['a','Lado inicial',reactions],['b','Tras cambiar de lado',reactions],['change','Recomendación',changes],
  ['rooms','Salas en paralelo',['Una','Dos o más']]
@@ -75,13 +75,21 @@ for(const map of maps)for(const version of ['0.2.0',candidateVersion.value]){
  '<label>'+title+'<input type="number" required name="'+key+'" min="'+options+'" max="'+max+'"></label>':select(key,title,options))
  if(candidate)widgets.push(select('profile','Perfil gráfico',['Integrado','Equilibrado','Alto']),select('mode','Modo',['Eliminación','Baliza','Ambos']))
  node.innerHTML='<small>'+version+' · '+(candidate?'CANDIDATA':'REFERENCIA')+'</small><h2>'+map+'</h2><div class="grid">'+widgets.join('')+'</div>'+
- '<div class="filters">'+flag('igpu','Notebook con gráfica integrada')+flag('es','Teclado español')+flag('bots','Con bots')+'</div>'+
+ '<div class="filters">'+flag('igpu','Notebook con gráfica integrada')+flag('es','Teclado español')+flag('bots','Con bots')+(candidate?flag('voice','Con voz de equipo'):'')+'</div>'+
  '<label class="wide">Ping en ms, separado por espacios o comas<textarea name="ms" rows="2" maxlength="6000"></textarea></label><output></output>'
  cards.append(node)
 }
+function limits(section){
+ const max=section.dataset.version==='0.5.0'?10:6
+ section.querySelector('[name=pcs]').max=max
+ const slots=section.querySelector('[name=slots]')
+ for(const option of slots.options)option.disabled=option.index>max/2
+ if(slots.selectedIndex>max/2)slots.value=''
+}
+for(const card of cards.children)limits(card)
 function readCard(section){
  const {map,version}=section.dataset
- const data={map,version},issues=[]
+ const data={map,version,voice:false},issues=[]
  for(const element of section.querySelectorAll('input,select')){
    const {name,type,value}=element
    if(type==='checkbox'){data[name]=element.checked;continue}
@@ -111,7 +119,7 @@ function calculate(){
  const rows=Array.from(cards.children,readCard)
  const comparisons=maps.map(map=>{
    const [old,now]=rows.filter(r=>r.map===map)
-   const changed=['pcs','slots','link','size','browser','bots','rooms','igpu'].filter(k=>old[k]!==now[k])
+   const changed=['pcs','slots','link','size','browser','bots','rooms','igpu','voice'].filter(k=>old[k]!==now[k])
    const diff=k=>old[k]===null||now[k]===null?null:now[k]-old[k]
    return {map,changed,fps:diff('fps'),pingP95:diff('p95'),drops:diff('drops')}
  })
@@ -124,6 +132,7 @@ function calculate(){
 candidateVersion.onchange=()=>{
  for(const section of cards.children)if(section.dataset.version!=='0.2.0'){
    section.dataset.version=candidateVersion.value
+   limits(section)
    section.querySelector('small').textContent=candidateVersion.value+' · CANDIDATA'
  }
  calculate()

@@ -20,12 +20,23 @@ try{
     await a.click('#createGame')
     await a.waitForSelector('#roomCode')
     const code=await a.innerText('#roomCode'),peers=[]
+    const names=['Vega','Cobre','Alba','Eco','Norte','Prisma','Río','Faro','Sur']
     for(let i=1;i<size*2;i++){
       const c=await connect(host)
       peers.push(c)
-      c.send('join',{code,name:'WWWWWWWWWWWWWWWW'})
+      c.send('join',{code,name:size===5&&map===0?names[i-1]:'WWWWWWWWWWWWWWWW'})
       await c.next('seat')
       c.send('ready',{value:true})
+    }
+    if(size===5){
+      await a.click('#trade summary')
+      await a.selectOption('#tradeA',{label:'Agente'})
+      await a.selectOption('#tradeB',{index:0})
+      await a.click('#swapSeats')
+      await a.waitForFunction(()=>[...document.querySelector('#tradeB').options].some(o=>o.text==='Agente'))
+      assert.equal(await a.locator('#tradeA option').count(),5)
+      assert.equal(await a.locator('#tradeB option').count(),5)
+      for(const c of peers)c.send('ready',{value:true})
     }
     await a.click('#ready')
     await a.click('#startMatch')
@@ -44,7 +55,8 @@ try{
     if(size===5&&map===0)await a.screenshot({path:'capturas/lan-5v5.jpg',quality:90})
     await a.keyboard.up('Tab')
     const sample=await sampleFrames(a,map)
-    views.push({size,teamRows,fits,...sample})
+    if(size===5&&map===0)await a.screenshot({path:'capturas/partida-5v5.jpg',quality:92})
+    views.push({size,teamRows,fits,swapped:size===5,...sample})
     await a.keyboard.press('Escape')
     await a.click('#roomMenu');await a.click('#endRoom')
     await a.waitForSelector('#roomPanel',{state:'hidden'})

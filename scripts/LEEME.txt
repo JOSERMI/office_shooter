@@ -1,4 +1,4 @@
-TURNO CERO    /    CANDIDATA 0.4
+TURNO CERO    /    CANDIDATA 0.5.0
 
 PRÁCTICA SIN RED
 Abrí dist/Turno-Cero.html en Chrome o Edge de escritorio con WebGL 2.
@@ -62,8 +62,18 @@ omite alias y nombres de equipos. Cerrar la sala borra el historial del
 servidor. Las descargas locales se conservan hasta que las borres.
 
 FORMATOS
-La sala de oficina admite de 1v1 a 3v3. El ensayo de más plazas se
-ejecuta solo en la PC de desarrollo y se excluye del lanzador LAN.
+Elegí de 1v1 a 5v5. El valor inicial es 3v3. Para diez personas elegí 5v5
+al crear la sala. Se puede completar con bots. Si los equipos están llenos,
+el anfitrión puede intercambiar puestos antes de iniciar. Revisen el equipo
+y la voz tras cambiar de lado. Todos deben usar la misma versión del servidor.
+En el HUD, kB/s mide la bajada del juego sin voz. El p95 mide el tiempo de
+ida y vuelta en ms. El símbolo Δ indica la variación entre estados.
+
+DISPARO
+Al apuntar con Faro usás la mira telescópica. Trueno se recarga cartucho
+a cartucho. Podés interrumpir la recarga al disparar si ya hay munición.
+El retroceso se acumula en ráfagas. Dejá recuperar la puntería o agachate.
+Para una notebook lenta elegí Integrado y reducí el movimiento del arma.
 
 PRUEBA DE OFICINA
 Abrí Prueba-LAN.html en una pestaña aparte para comparar la referencia

@@ -8,11 +8,11 @@ import assert from 'node:assert/strict'
 import {report} from './report.js'
 
 const duration=Number(process.env.SOAK_SECONDS||120)
-const results={mode:'2 salas 3v3, reloj fijo y sockets en loopback',simulatedSeconds:1800,realSeconds:duration}
+const results={mode:'2 salas 5v5, reloj fijo y sockets en loopback',simulatedSeconds:1800,realSeconds:duration}
 function fixed(){
   const rooms=[0,1].map(map=>{
-    const r=new Room('R'+map,{map,fill:false})
-    for(let i=0;i<6;i++)r.join(map+'-J'+i).ready=true
+    const r=new Room('R'+map,{map,size:5,fill:false})
+    for(let i=0;i<10;i++)r.join(map+'-J'+i).ready=true
     r.start()
     return r
   })
@@ -44,7 +44,7 @@ function fixed(){
       if(tick%30===0)for(const m of room.members.values()){
         const view=perspective(room.game,m)
         assert.ok(view.players.every(p=>p.name.startsWith(room.map+'-')))
-        assert.ok(view.players.every(p=>p.team===Math.floor(m.id/3)||!('ammo' in p)))
+        assert.ok(view.players.every(p=>p.team===Math.floor(m.id/5)||!('ammo' in p)))
       }
     }
     if(tick%18000===0){
@@ -72,15 +72,15 @@ async function sockets(){
   try{
     for(const map of [0,1]){
       let code
-      for(let i=0;i<6;i++){
+      for(let i=0;i<10;i++){
         const c=observe(await connect(host,i===0),map)
-        c.send(i===0?'create':'join',{map,code,name:map+'-J'+i,fill:false})
+        c.send(i===0?'create':'join',{map,code,size:5,name:map+'-J'+i,fill:false})
         c.seat=await c.next('seat');code=c.seat.code
         c.send('ready',{value:true})
         clients.push(c)
       }
-      const a=clients[map*6]
-      await a.next('room',r=>r.members.length===6&&r.members.every(m=>m.ready))
+      const a=clients[map*10]
+      await a.next('room',r=>r.members.length===10&&r.members.every(m=>m.ready))
       a.send('start')
     }
     const cpu=process.cpuUsage(),start=performance.now(),memory=[]
@@ -93,10 +93,10 @@ async function sockets(){
         sample+=10
       }
       if(seconds>=next){
-        const i=resumes%2?10:4,old=clients[i]
+        const i=resumes%2?19:4,old=clients[i]
         old.ws.terminate()
         await delay(350)
-        const c=observe(await connect(host),Math.floor(i/6))
+        const c=observe(await connect(host),Math.floor(i/10))
         c.send('resume',old.seat)
         c.seat=await c.next('seat')
         assert.equal(c.seat.uid,old.seat.uid)

@@ -1,0 +1,113 @@
+{
+  "version": "0.5.0",
+  "node": "v24.12.0",
+  "test": "capacity-render",
+  "bytes": 985727,
+  "gzip": 364287,
+  "scope": "Local. Medir RTT y GPU reales en las PCs de la oficina.",
+  "views": [
+    {
+      "size": 3,
+      "teamRows": 6,
+      "fits": true,
+      "swapped": false,
+      "map": 0,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "fps": 163.469,
+      "frameMS": {
+        "samples": 213,
+        "p50": 6.1,
+        "p95": 6.2
+      }
+    },
+    {
+      "size": 3,
+      "teamRows": 6,
+      "fits": true,
+      "swapped": false,
+      "map": 1,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "fps": 140.434,
+      "frameMS": {
+        "samples": 183,
+        "p50": 6.1,
+        "p95": 12.2
+      }
+    },
+    {
+      "size": 4,
+      "teamRows": 8,
+      "fits": true,
+      "swapped": false,
+      "map": 0,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "fps": 135.961,
+      "frameMS": {
+        "samples": 178,
+        "p50": 6.1,
+        "p95": 12.2
+      }
+    },
+    {
+      "size": 4,
+      "teamRows": 8,
+      "fits": true,
+      "swapped": false,
+      "map": 1,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "fps": 161.934,
+      "frameMS": {
+        "samples": 211,
+        "p50": 6.1,
+        "p95": 6.3
+      }
+    },
+    {
+      "size": 5,
+      "teamRows": 10,
+      "fits": true,
+      "swapped": true,
+      "map": 0,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "fps": 161.167,
+      "frameMS": {
+        "samples": 210,
+        "p50": 6.1,
+        "p95": 6.2
+      }
+    },
+    {
+      "size": 5,
+      "teamRows": 10,
+      "fits": true,
+      "swapped": true,
+      "map": 1,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "fps": 153.492,
+      "frameMS": {
+        "samples": 200,
+        "p50": 6.1,
+        "p95": 12.1
+      }
+    }
+  ],
+  "errors": []
+}

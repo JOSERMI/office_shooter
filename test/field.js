@@ -15,10 +15,10 @@ try{
   assert.equal(await page.locator('section').count(),4)
   const read=()=>page.evaluate(()=>window.calculate())
   assert.equal((await read()).estado,'borrador')
-  assert.equal((await read()).rows[1].version,'0.4.0')
+  assert.equal((await read()).rows[1].version,'0.5.0')
   await page.selectOption('#candidate','0.3.0')
   assert.equal((await read()).rows[3].version,'0.3.0')
-  await page.selectOption('#candidate','0.4.0')
+  await page.selectOption('#candidate','0.5.0')
   await page.evaluate(()=>{
     for(const card of document.querySelectorAll('section')){
       for(const s of card.querySelectorAll('select'))s.selectedIndex=1
@@ -33,6 +33,15 @@ try{
   assert.equal(sample.rows[1].p95,19)
   assert.equal(sample.comparisons[0].fps,-7)
   assert.match(sample.estado,/revisión/)
+  await row.locator('[name=slots]').selectOption('5 vs 5')
+  await row.locator('[name=pcs]').fill('10')
+  assert.deepEqual((await read()).rows[1].issues,[])
+  assert.equal((await read()).rows[1].voice,true)
+  await page.selectOption('#candidate','0.4.0')
+  assert.equal((await read()).estado,'borrador')
+  assert.equal((await read()).rows[1].slots,null)
+  await page.selectOption('#candidate','0.5.0')
+  await row.locator('[name=slots]').selectOption('1 vs 1')
   await row.locator('[name=pcs]').fill('1')
   assert.equal((await read()).estado,'borrador')
   await row.locator('[name=pcs]').fill('2')

@@ -23,9 +23,9 @@
         1
       ]
     },
-    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "gpuSamples": 18,
-    "gpuP95": 1.964032,
+    "gpuP95": 7.08024,
     "resources": [
       {
         "name": "concrete_floor_worn_02_diff_1k.webp",
@@ -64,21 +64,21 @@
         "bytes": 13146
       }
     ],
-    "heapPeak": 31462248,
-    "peakMS": 18.100000000093132,
+    "heapPeak": 45345519,
+    "peakMS": 14.5,
     "stats": {
       "renderWidth": 960,
       "renderHeight": 540,
-      "heap": 28959691,
+      "heap": 35549943,
       "renderer": "WebKit WebGL",
       "drawCalls": 31,
-      "triangles": 12804,
-      "textures": 17,
+      "triangles": 24824,
+      "textures": 18,
       "geometries": 47,
       "profile": "integrado"
     },
-    "fps": 61.064763051520465,
-    "p95": 17.699999999953434
+    "fps": 165.7329598497422,
+    "p95": 9.099999997764826
   },
   {
     "path": "capturas/corte/0-0-1280-alto.webp",
@@ -104,9 +104,9 @@
         1
       ]
     },
-    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "gpuSamples": 18,
-    "gpuP95": 14.021632,
+    "gpuP95": 7.43699,
     "resources": [
       {
         "name": "concrete_floor_worn_02_diff_1k.webp",
@@ -145,20 +145,20 @@
         "bytes": 13146
       }
     ],
-    "heapPeak": 29136836,
-    "peakMS": 18.300000000046566,
+    "heapPeak": 44826766,
+    "peakMS": 48.900000002235174,
     "stats": {
       "renderWidth": 1280,
       "renderHeight": 720,
-      "heap": 16192253,
+      "heap": 33200311,
       "renderer": "WebKit WebGL",
-      "drawCalls": 33,
-      "triangles": 22152,
-      "textures": 19,
-      "geometries": 49,
+      "drawCalls": 32,
+      "triangles": 32876,
+      "textures": 20,
+      "geometries": 48,
       "profile": "alto"
     },
-    "fps": 61.03851444290632,
-    "p95": 17.300000000046566
+    "fps": 132.21601489757916,
+    "p95": 15.399999998509884
   }
 ]

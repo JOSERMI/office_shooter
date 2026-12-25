@@ -1,4 +1,5 @@
 import {connect} from './peers.js'
+import {monitorEventLoopDelay} from 'node:perf_hooks'
 import {fork} from 'node:child_process'
 import {once} from 'node:events'
 import {encode} from '../src/protocol.js'
@@ -44,6 +45,8 @@ try{
     const first=await owner.next('state',m=>m.phase==='live')
     assert.equal(first.players.length,count)
     await measure('begin')
+    const loop=monitorEventLoopDelay({resolution:5})
+    loop.enable()
     const start=performance.now()
     let seq=0
     measuring=true
@@ -60,8 +63,9 @@ try{
     }
     measuring=false
     const s=(performance.now()-start)/1000
+    loop.disable()
     const server=await measure('end')
-    maps.push({map,server,rttMS:distribution(pings),betweenMS:distribution(gaps),seconds:s,players:count,
+    maps.push({map,server,clientLoopP95MS:loop.percentile(95)/1e6,clientLoopMaxMS:loop.max/1e6,rttMS:distribution(pings),betweenMS:distribution(gaps),seconds:s,players:count,
       snapshotsPerSecond:ticks/count/s,bytesPerSnapshot:rx/ticks,
       downstreamKBpsPlayer:rx/(count*1000)/s,upstreamKBpsPlayer:tx/(count*1000)/s,serverOutboundMbps:rx*8/1e6/s})
     owner.send('close');await owner.next('closed')
@@ -70,4 +74,11 @@ try{
   console.table(maps)
   report(capacity?'capacity':'sockets',{maps,errors})
   assert.deepEqual(errors,[])
+  if(capacity){
+    report('sockets',{maps:maps.filter(m=>m.players===6),errors})
+    for(const row of maps){
+      assert.ok(row.snapshotsPerSecond>=19,'Menos de 19 estados por segundo')
+      assert.ok(row.downstreamKBpsPlayer<50,'Se excedió la bajada por jugador')
+    }
+  }
 }finally{child.disconnect()}
