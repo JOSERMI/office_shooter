@@ -51,29 +51,58 @@ export function bar(parent,color,a,b,w,d=w) {
   mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),u.sub(v).normalize())
   return mesh
 }
-export function bake(group,shadows=true) {
+// The same baked part shares its geometry across all matching uniforms.
+// At distance keep equipment silhouettes, sights, barrels and faction patches.
+const simplified=new WeakMap(),full=new WeakMap()
+const gear=new T.MeshLambertMaterial({vertexColors:true})
+gear.onBeforeCompile=shader=>{
+  shader.vertexShader='attribute float insignia; varying float marking;\n'+shader.vertexShader
+    .replace('#include <color_vertex>','#include <color_vertex>\nmarking=insignia;')
+  shader.fragmentShader='varying float marking;\n'+shader.fragmentShader
+    .replace('#include <opaque_fragment>','outgoingLight=mix(outgoingLight,diffuseColor.rgb,marking);\n#include <opaque_fragment>')
+}
+export function distanceDetail(actor,far){
+  actor.traverse(o=>{
+    const geometry=(far?simplified:full).get(o.geometry)
+    if(geometry)o.geometry=geometry
+  })
+}
+export function bake(group,shadows=true,wearable=false) {
   const out=new T.Group()
   group.updateMatrixWorld(true)
-  for(const mat of [material,basic]) {
-    const list=[]
+  for(const mat of wearable?[gear]:[material,basic]) {
+    const list=[],coarse=[]
     group.traverse(obj=>{
-      if(obj.material!==mat) return
-      const geo=obj.geometry.clone()
-      geo.applyMatrix4(obj.matrixWorld)
-      const attr=new T.BufferAttribute(new Float32Array(geo.attributes.position.count*3),3)
-      const c=new T.Color(obj.userData.tint)
-      for(let i=0;i<attr.count;i++){
-        const shade=mat===basic?1:.82+.18*Math.min(1,Math.max(0,obj.geometry.attributes.position.getY(i)+.5))
-        attr.setXYZ(i,c.r*shade,c.g*shade,c.b*shade)
+      if(!obj.isMesh||(!wearable&&obj.material!==mat))return
+      const patch=obj.material===basic
+      function painted(shape){
+        const geo=shape.clone().applyMatrix4(obj.matrixWorld)
+        const attr=new T.BufferAttribute(new Float32Array(geo.attributes.position.count*3),3)
+        const c=new T.Color(obj.userData.tint)
+        for(let i=0;i<attr.count;i++){
+          const shade=patch?1:.82+.18*Math.min(1,Math.max(0,shape.attributes.position.getY(i)+.5))
+          attr.setXYZ(i,c.r*shade,c.g*shade,c.b*shade)
+        }
+        geo.setAttribute('color',attr)
+        if(wearable)geo.setAttribute('insignia',new T.BufferAttribute(new Uint8Array(attr.count).fill(+patch),1))
+        return geo
       }
-      geo.setAttribute('color',attr)
-      list.push(geo)
+      const item=painted(obj.geometry)
+      list.push(item)
+      if(wearable&&(patch||Math.max(...obj.scale.toArray())>=.119)){
+        coarse.push(obj.geometry===pad?painted(cube):item)
+      }
     })
-    if(list.length) {
-      const mesh=new T.Mesh(mergeGeometries(list),mat)
-      mesh.castShadow=mesh.receiveShadow=shadows && mat===material
-      out.add(mesh)
+    if(!list.length)continue
+    const geometry=mergeGeometries(list)
+    const mesh=new T.Mesh(geometry,mat)
+    if(coarse.length){
+      const reduced=mergeGeometries(coarse)
+      simplified.set(geometry,reduced);full.set(reduced,geometry)
     }
+    mesh.castShadow=mesh.receiveShadow=shadows&&mat===material
+    mesh.matrixAutoUpdate=!shadows
+    out.add(mesh)
   }
   return out
 }

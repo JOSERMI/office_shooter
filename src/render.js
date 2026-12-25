@@ -1,3 +1,4 @@
+import {Resolution,distant} from './resolution.js'
 import {effects} from './effects.js'
 import {handlingFor} from './arsenal.js'
 import {pose} from './pose.js'
@@ -79,7 +80,7 @@ export function renderer(canvas,profile='equilibrado') {
     marker.position.y=2.19;actor.add(marker)
     return {actor,fire,marker,team}
   }
-  const actors=Array.from({length:6},(_,i)=>bot(i<3?0:1))
+  const actors=[]
   const baked=new Set()
   function draw(map,top) {
     if(!baked.has(map)){gl.shadowMap.needsUpdate=true;baked.add(map)}
@@ -90,7 +91,7 @@ export function renderer(canvas,profile='equilibrado') {
   let smoke=[]
   function panorama(id,thumb=false) {
     fx.reset()
-    for(const {actor} of actors) actor.visible=false
+    for(const {actor} of actors)actor.visible=false
     for(const s of smoke)s.visible=false
     if(thumb) {
       camera.position.set(id?12:-10,id?8:7,id?11:14)
@@ -106,8 +107,9 @@ export function renderer(canvas,profile='equilibrado') {
     hero.rotation.y=1
     draw(id,thumb?null:title)
   }
+  const resolution=new Resolution()
   function resize() {
-    const ratio=Math.min(low?.78:high?1.4:1,devicePixelRatio,Math.sqrt((low?960*540:high?1920*1080:1600*900)/(innerWidth*innerHeight)))
+    const ratio=resolution.scale*Math.min(low?.78:high?1.4:1,devicePixelRatio,Math.sqrt((low?960*540:high?1920*1080:1600*900)/(innerWidth*innerHeight)))
     gl.setSize(Math.floor(innerWidth*ratio),Math.floor(innerHeight*ratio),false)
     camera.aspect=front.aspect=innerWidth/innerHeight
     front.updateProjectionMatrix()
@@ -133,6 +135,7 @@ export function renderer(canvas,profile='equilibrado') {
   })
   let previous=-1
   function frame(map,state,who,yaw,pitch,aim,dt,fov=74,motion=1) {
+    if(!document.hidden&&resolution.update(dt))resize()
     preload(map)
     const site=sites[map]
     site.root.visible=markerSite.visible=!!state.beacon
@@ -177,7 +180,13 @@ export function renderer(canvas,profile='equilibrado') {
         continue
       }
       actor.visible=!!(q.hp||q.seen) && q.id!==who&&(p.team===q.team||q.seen||clear(state,p,q))
-      slot.last=actor.visible?{...q}:null
+      if(actor.visible){
+        const last=slot.last??={}
+        last.x=q.x;last.z=q.z;last.y=q.y;last.yaw=q.yaw;last.crouch=q.crouch
+        const limit=(high?11:profile==='integrado'?3.8:5)/(aim?handlingFor(p.weapon??2).zoom:1)
+        slot.far=distant(Math.hypot(q.x-p.x,q.z-p.z),slot.far,limit)
+        actor.detail(slot.far)
+      }else slot.last=null
       if(!actor.visible) continue
       actor.equip(q.weapon,q.paint)
       fire.position.z=-.44-[.37,.65,.92,.99,1.17][q.weapon??2]
@@ -219,6 +228,6 @@ export function renderer(canvas,profile='equilibrado') {
     hero=operator(team,skin.style,skin.glove);hero.equip(2,skin.paint)
     title.add(hero);panorama(map)
   }
-  const stats=()=>({renderWidth:canvas.width,renderHeight:canvas.height,heap:performance.memory?.usedJSHeapSize??null,renderer:gl.getContext().getParameter(gl.getContext().RENDERER),drawCalls:gl.info.render.calls,triangles:gl.info.render.triangles,textures:gl.info.memory.textures,geometries:gl.info.memory.geometries,profile})
+  const stats=()=>({scale:resolution.scale,renderWidth:canvas.width,renderHeight:canvas.height,heap:performance.memory?.usedJSHeapSize??null,renderer:gl.getContext().getParameter(gl.getContext().RENDERER),drawCalls:gl.info.render.calls,triangles:gl.info.render.triangles,textures:gl.info.memory.textures,geometries:gl.info.memory.geometries,profile})
   return {stats,preview,preload,panorama,resize,frame}
 }

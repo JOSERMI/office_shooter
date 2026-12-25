@@ -150,7 +150,7 @@ function lock() {
 function resetNetwork() {
   remote=new RemoteFrames();predictor=new Predictor()
   state=null;round=match=-1;alive=false
-  frames=fps=0;last=sampleAt=performance.now();accum=0
+  frames=fps=0;last=sampleAt=performance.now();accum=0;nextRadar=nextBoard=frames=0
   soundscape.reset()
 }
 function lobbyScreen(i){
@@ -267,10 +267,14 @@ function radar(g,p,yaw) {
   c.beginPath();c.moveTo(0,-1.52);c.lineTo(1.02,1);c.lineTo(0,.57);c.lineTo(-1.02,1);c.fill()
 }
 function set(id,text) {if($(id).textContent!==text) $(id).textContent=text}
+let nextRadar=0,nextBoard=0
 function renderHud(g,p,me,dir) {
   const seconds=Math.ceil(g.left),ready=g.phase==='ready'
   $('guide').hidden=!ready
-  if(ready)$('guide').lastElementChild.textContent=sectors[map].join('   /   ')+'     ·     Q Arma   H Humo   V Destello   B Señuelo   G Recoger'
+  if(ready&&$('guide').dataset.map!==String(map)){
+    $('guide').dataset.map=map
+    $('guide').lastElementChild.textContent=sectors[map].join('   /   ')+'     ·     Q Arma   H Humo   V Destello   B Señuelo   G Recoger'
+  }
   const b=g.beacon
   set('mission',b?(b.active?'BALIZA ACTIVA':'BALIZA')+' · '+((b.attack===me.team)!==b.active?'Mantené E para '+(b.active?'detener':'activar'):'Defendé la zona')+'  '+Math.floor(100*b.progress/(b.active?180:120))+'%':'')
   set('supply',ready&&!g.observer?((g.market?'CR '+p.balance+' · ':'KITS  ')+priceList(g.market)):'')
@@ -314,9 +318,12 @@ function renderHud(g,p,me,dir) {
       line.textContent=a+'  ·  '+arms[weapon].type+' '+(head?'◎ ':'')+'▸  '+b;line.style.borderLeft='3px solid '+colors[t];return line
     }))
   }
-  $('board').hidden=!buttons.has('board')
-  if(!$('board').hidden)scoreboard($('board'),g,myId)
-  radar(g,p,dir)
+  const now=performance.now(),board=$('board')
+  if(buttons.has('board')&&(board.hidden||now>=nextBoard)){
+    scoreboard(board,g,myId);nextBoard=now+100
+  }
+  board.hidden=!buttons.has('board')
+  if(now>=nextRadar){radar(g,p,dir);nextRadar=now+1000/30}
   if(prefs.subtitles&&p.blind>0)set('spectate','Desorientación')
   if(g.range){
     $('banner').classList.add('rangeReadout')

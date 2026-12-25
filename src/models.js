@@ -1,6 +1,6 @@
 import {reloadTime} from './arsenal.js'
 import * as T from 'three'
-import {box,bar,cyl,bake,group,pi,cushion,sleeve} from './shapes.js'
+import {box,bar,cyl,bake,group,pi,cushion,sleeve,distanceDetail} from './shapes.js'
 
 const dark=0x111924, black=0x0b111b, steel=0x404e5f, edge=0x738393, sand=0xffb51d
 const accent=[0x39dcff,0xff5432], armor=[0x315776,0xa53c29]
@@ -231,7 +231,7 @@ function body(team,style,glove) {
   cushion(head,black,0,.162,-.188,.102,.116,.058)
   box(head,steel,0,.163,-.221,.064,.053,.017)
   for(const s of [-1,1])box(head,dark,s*.019,.162,-.231,.012,.024,.012)
-  const torsoMesh=bake(g,false)
+  const torsoMesh=bake(g,false,true)
   const arms=new T.Group()
   // Weapon pivots are shared by all five models.
   for(const s of [-1,1]) {
@@ -252,20 +252,20 @@ function body(team,style,glove) {
     cushion(arms,steel,...elbow,.193,.166,.171)
     cushion(arms,gloves[glove],...hand,.127,.141,.162)
   }
-  return [torsoMesh,bake(arms,false)]
+  return [torsoMesh,bake(arms,false,true)]
 }
 function leg(team,s) {
   const g=new T.Group(),color=team?0x53373a:0x263949
   sleeve(g,color,[0,0,0],[0,-.47,-.067],.127,.75)
   box(g,black,0,-.196,-.027,.214,.065,.234)
   box(g,steel,s*.096,-.232,-.034,.127,.197,.174)
-  const thigh=bake(g,false),lower=new T.Group()
+  const thigh=bake(g,false,true),lower=new T.Group()
   sleeve(lower,color,[0,-.46,-.063],[0,-.793,.005],.099,.88)
   cushion(lower,dark,0,-.476,-.143,.175,.194,.113)
   cushion(lower,black,0,-.808,-.04,.191,.181,.29)
   box(lower,0x16181c,0,-.886,-.049,.194,.039,.318)
   for(let j=0;j<3;j++)box(lower,steel,0,-.43-.038*j,-.196,.104,.013,.012)
-  const leg=new T.Group(),knee=group(leg,0,-.46,-.063),shin=bake(lower,false)
+  const leg=new T.Group(),knee=group(leg,0,-.46,-.063),shin=bake(lower,false,true)
   shin.position.set(0,.46,.063);knee.add(shin);leg.add(thigh)
   return leg
 }
@@ -283,7 +283,10 @@ export function operator(team,style=0,glove=0) {
   right.position.set(.127,.9,0)
   actor.add(left,right)
   actor.userData={team,style,glove};actor.bones={upper,shoulders,left,right,kneeL:left.children[0],kneeR:right.children[0]}
-  let current,mesh
+  let current,mesh,far=false
+  actor.detail=value=>{
+    if(far!==value){far=value;distanceDetail(actor,far)}
+  }
   actor.equip=(id=2,paint=0)=>{
     const key=id*3+paint
     if(current===key)return
@@ -291,10 +294,11 @@ export function operator(team,style=0,glove=0) {
     if(!third.has(key)){
       const h=new T.Group();gun(h,id,paint)
       if(id!==3)box(h,steel,0,-.15,id===0?-.04:-.24,.08,.21,.12)
-      third.set(key,bake(h,false))
+      third.set(key,bake(h,false,true))
     }
     mesh=third.get(key).clone();mesh.position.set(.106,-.03,-.44);mesh.rotation.x=.033
     shoulders.add(mesh);current=key
+    if(far)distanceDetail(mesh,true)
   }
   actor.equip()
   actor.walk=phase=>{left.rotation.x=phase;right.rotation.x=-phase;upper.position.y=.92+Math.abs(phase)*.045}
