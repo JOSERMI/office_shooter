@@ -9,7 +9,7 @@ export function perspective(g,m,source=g.snapshot()) {
   snapshot.drops=snapshot.drops.filter(d=>eye&&clear(g,eye,d))
   snapshot.players=snapshot.players.map(p=>{
     if(p.team===me.team){
-      if(p.id!==m.id||m.late){const {balance,receipt,spent,...ally}=p;return ally}
+      if(p.id!==m.id||m.late){const {balance,receipt,spent,impact,...ally}=p;return ally}
       return p
     }
     const {id,team,name,bot,kills,deaths,assists,points,damage,goals,botKills,ping,off}=p

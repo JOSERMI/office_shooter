@@ -16,7 +16,7 @@ const src=(await build({stdin:{contents:`
   import {Game} from './src/sim.js'
   import {scenario} from './test/scenario.js'
   const canvas=document.querySelector('canvas'),view=renderer(canvas,window.testProfile||'equilibrado')
-  window.run=async ([id,x,z,yaw,profile,smoke,cut])=>{
+  window.run=async ([id,x,z,yaw,profile,smoke,cut,fx])=>{
     performance.clearResourceTimings()
     const gl=canvas.getContext('webgl2')
     const timer=gl.getExtension('EXT_disjoint_timer_query_webgl2')
@@ -36,9 +36,15 @@ const src=(await build({stdin:{contents:`
     const draw=()=>view.frame(id,g,0,yaw,0,false,1/60,74)
     const replay=cut?scenario(g,draw):null
     draw()
+    if(fx){
+      p.bot=false
+      for(const q of g.players.slice(1))q.hp=0
+      g.shoot(p)
+      if(!p.impact)throw Error('Falta impacto de prueba')
+    }
     const times=[],queries=[]
     let heapPeak=0
-    for(let j=0;j<(profile?72:9);j++){
+    for(let j=0;j<(fx?4:profile?72:9);j++){
       g.time+=1/60
       await new Promise(requestAnimationFrame)
       const q=timer&&profile&&j%4===2?gl.createQuery():null
@@ -74,8 +80,8 @@ try{
     await p.addScriptTag({content:src})
     for(const width of perf?[1280,1920]:[1280]){
       await p.setViewportSize({width,height:width*9/16})
-      for(const map of cut?[0]:[0,1])for(const [index,pos] of (cut||perf?[[0,map?13:16,0]]:[[0,map?13:16,0],[map?2:0,6,map?-.12:.04],[map?13:-13,9,map?-.25:.18]]).entries()){
-        const {url,...metrics}=await p.evaluate(args=>window.run(args),[map,...pos,profile,perf,cut])
+      for(const map of cut?[0]:[0,1])for(const [index,pos] of (tag==='impactos'?[[0,map?12:4.4,0]]:cut||perf?[[0,map?13:16,0]]:[[0,map?13:16,0],[map?2:0,6,map?-.12:.04],[map?13:-13,9,map?-.25:.18]]).entries()){
+        const {url,...metrics}=await p.evaluate(args=>window.run(args),[map,...pos,profile,perf,cut,tag==='impactos'])
         const data=Buffer.from(url.split(',')[1],'base64')
         assert.ok(data.length>4000)
         const path=dir+'/'+[map,index,width,profile||'base'].join('-')+'.webp'

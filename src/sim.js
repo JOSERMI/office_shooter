@@ -4,7 +4,7 @@ import {utility,clear} from './utility.js'
 import {allow} from './shop.js'
 import {arms,armor,handlingFor,supply,damage as power,cycle,spreadFor} from './arsenal.js'
 import {teamNames} from './names.js'
-import {maps, blocked, eye, base, ray, visible, wallDistance, navigation} from './maps.js'
+import {maps, blocked, contact, eye, base, ray, visible, wallDistance, navigation} from './maps.js'
 
 export const DT=1/60, MAG=24, GOAL=4
 const totals=()=>({kills:0,deaths:0,points:0,assists:0,damage:0,goals:0,botKills:0})
@@ -40,7 +40,7 @@ export function move(m,p,u,dt) {
   p.moving=!!(p.vx||p.vz)
 }
 
-export function hitTest(m,players,p,yaw,pitch) {
+export function hitTest(m,players,p,yaw,pitch,onMiss) {
   const dx=Math.sin(yaw),dz=-Math.cos(yaw),slope=Math.tan(pitch)
   let t=wallDistance(m,p,dx,dz,slope), victim=null
   for(const v of players) {
@@ -48,6 +48,7 @@ export function hitTest(m,players,p,yaw,pitch) {
     const d=ray(p.x,p.z,dx,dz,slope,v.x-.34,v.x+.34,v.z-.34,v.z+.34,base(v)+(v.crouch?1.26:1.9),eye(p),base(v))
     if(d<t) { t=d; victim=v }
   }
+  if(!victim)onMiss?.(dx,dz,slope,t)
   return victim && victim.team!==p.team ? {victim,range:t,legs:eye(p)+slope*t<base(victim)+(victim.crouch?.38:.68),head:eye(p)+slope*t>=base(victim)+(victim.crouch?1.03:1.63)} : null
 }
 
@@ -87,7 +88,7 @@ export class Game {
     this.awarded=new Set()
     this.damageLog=this.players.map(()=>new Map())
     for(const p of this.players) Object.assign(p,this.spawnPoint(p),{
-      used:0,blind:0,weapon:2,spare:supply(0),vest:0,heat:0,swap:0,burst:0,held:false,serial:0,
+      used:0,blind:0,weapon:2,spare:supply(0),vest:0,heat:0,swap:0,burst:0,held:false,serial:0,impact:null,
       hp:100,y:0,vy:0,vx:0,vz:0,crouch:false,jumpHeld:false,groundDelay:0, ammo:MAG, reserve:MAG*3, reload:0, cd:0, pitch:0, u:{}, target:-1,
       ai:null,thinkAt:0,flash:0,hit:0, hurt:0, moving:false
     })
@@ -113,6 +114,7 @@ export class Game {
     this.history[this.step%7]={at:this.step,poses:this.players.map(({id,uid,x,y,z,crouch,hp,team})=>({id,uid,x,y,z,crouch,hp,team}))}
   }
   trace(p,pellet=0){
+    if(!pellet)p.impact=null
     const t=p.u.tick??this.step
     if(!Number.isSafeInteger(t)||t>this.step||t<this.step-6)return null
     const past=this.history[t%7]
@@ -120,7 +122,11 @@ export class Game {
     const players=t===this.step?this.players:past.poses.map((q,i)=>i===p.id?p:q)
 
     const [dx,dy]=spreadFor(p,this.seed+this.round*811,pellet)
-    const hit=hitTest(this.map,players,p,p.yaw+dx,p.pitch+dy)
+    const onMiss=pellet||p.bot?null:(x,z,slope,t)=>{
+      const mark=contact(this.map,p,x,z,slope,t)
+      if(mark&&clear(this,p,{x:mark[0],z:mark[2],y:mark[1]-1.55}))p.impact=mark
+    }
+    const hit=hitTest(this.map,players,p,p.yaw+dx,p.pitch+dy,onMiss)
     if(!hit)return null
     const victim=this.players[hit.victim.id]
     return victim.hp&&victim.uid===hit.victim.uid?{...hit,victim}:null

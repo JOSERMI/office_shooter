@@ -1,0 +1,93 @@
+[
+  {
+    "path": "capturas/impactos/0-0-1280-base.webp",
+    "map": 0,
+    "index": 0,
+    "width": 1280,
+    "profile": "",
+    "replay": null,
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "gpuSamples": 0,
+    "gpuP95": null,
+    "resources": [
+      {
+        "name": "concrete_floor_worn_02_diff_1k.webp",
+        "bytes": 20182
+      },
+      {
+        "name": "concrete_floor_worn_02_nor_gl_1k.webp",
+        "bytes": 66742
+      },
+      {
+        "name": "concrete_floor_worn_02_rough_1k.webp",
+        "bytes": 4296
+      },
+      {
+        "name": "worn_corrugated_iron_diff_1k.webp",
+        "bytes": 40878
+      },
+      {
+        "name": "worn_corrugated_iron_nor_gl_1k.webp",
+        "bytes": 37516
+      },
+      {
+        "name": "worn_corrugated_iron_rough_1k.webp",
+        "bytes": 19628
+      },
+      {
+        "name": "rusty_metal_06_diff_1k.webp",
+        "bytes": 78830
+      },
+      {
+        "name": "rusty_metal_06_nor_gl_1k.webp",
+        "bytes": 932
+      },
+      {
+        "name": "rusty_metal_06_rough_1k.webp",
+        "bytes": 13146
+      }
+    ],
+    "heapPeak": 39045683,
+    "peakMS": 30.5,
+    "stats": {
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "heap": 39494300,
+      "renderer": "WebKit WebGL",
+      "drawCalls": 52,
+      "triangles": 43067,
+      "textures": 20,
+      "geometries": 45,
+      "profile": "equilibrado"
+    },
+    "fps": 49.83388704380613,
+    "p95": 30.5
+  },
+  {
+    "path": "capturas/impactos/1-0-1280-base.webp",
+    "map": 1,
+    "index": 0,
+    "width": 1280,
+    "profile": "",
+    "replay": null,
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "gpuSamples": 0,
+    "gpuP95": null,
+    "resources": [],
+    "heapPeak": 40316500,
+    "peakMS": 63.899999998509884,
+    "stats": {
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "heap": 40394623,
+      "renderer": "WebKit WebGL",
+      "drawCalls": 51,
+      "triangles": 47915,
+      "textures": 28,
+      "geometries": 67,
+      "profile": "equilibrado"
+    },
+    "fps": 41.8410041845352,
+    "p95": 63.899999998509884
+  }
+]

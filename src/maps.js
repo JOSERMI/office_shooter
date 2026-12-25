@@ -63,6 +63,28 @@ export function wallDistance(m,p,dx,dz,slope=0) {
   return t
 }
 
+
+// Cosmetic contact of the first pellet only. The caller has already ruled
+// out players. Nothing about a blocked shot is sent to other seats.
+export function contact(m,p,dx,dz,slope,distance){
+  const h=eye(p)
+  const floor=slope<0?-h/slope:Infinity
+  const t=Math.min(floor,distance)
+  const x=p.x+t*dx,z=p.z+t*dz,y=h+t*slope
+  if(Math.abs(x)>m.width/2||Math.abs(z)>m.depth/2)return null
+  if(t===floor)return [x,level(x,z)+.025,z,0,1,0,0]
+  for(const b of m.blocks){
+    if(x<b.left-.001||x>b.right+.001||z<b.near-.001||z>b.far+.001||y>b.h+.001)continue
+    const kind=b.kind==='house'?0:b.kind==='box'||b.kind==='pallet'?1:2
+    const top=Math.abs(y-b.h)<.001
+    const side=!top&&Math.abs(Math.abs(x-b.x)-b.w/2)<.001
+    const nx=side?Math.sign(x-b.x):0,nz=side||top?0:Math.sign(z-b.z)
+    const offset=kind===2?.075:.039
+    return [x+nx*offset,y+(top?.025:0),z+nz*offset,nx,+top,nz,kind]
+  }
+  return null
+}
+
 export function visible(m,p,q) {
   const dx=q.x-p.x,dz=q.z-p.z,dist=Math.hypot(dx,dz)
   return dist<.01 || wallDistance(m,p,dx/dist,dz/dist,(eye(q)-eye(p))/dist)>=dist

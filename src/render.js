@@ -1,3 +1,4 @@
+import {effects} from './effects.js'
 import {handlingFor} from './arsenal.js'
 import {pose} from './pose.js'
 import {loadModel} from './detail.js'
@@ -18,9 +19,28 @@ function overlay() {
   scene.add(new T.HemisphereLight(0xe0edff,0xb3c1d8,1.67),sun,rim)
   return scene
 }
+let flare
 function flash(parent,x,y,z,size) {
-  const light=new T.Mesh(new T.OctahedronGeometry(size),new T.MeshBasicMaterial({color:0xffec87}))
-  light.position.set(x,y,z); light.scale.z=2.1;light.visible=false
+  if(!flare){
+    const c=document.createElement('canvas')
+    c.width=c.height=128
+    const ctx=c.getContext('2d')
+    ctx.translate(64,64)
+    const glow=ctx.createRadialGradient(0,0,1,0,0,63)
+    for(const [stop,color] of [[0,'#fff'],[.15,'#ffffd2'],[.32,'#ffbf52db'],[.55,'#ff80173d'],[1,'#ff5e0000']])
+      glow.addColorStop(stop,color)
+    ctx.fillStyle=glow;ctx.fillRect(-64,-64,128,128)
+    ctx.globalCompositeOperation='lighter'
+    for(let i=0;i<9;i++){
+      ctx.rotate(.698)
+      ctx.beginPath()
+      ctx.moveTo(-6,0);ctx.lineTo(0,i%3===0?-62:-39);ctx.lineTo(6,0)
+      ctx.closePath();ctx.fill()
+    }
+    flare=new T.CanvasTexture(c);flare.colorSpace=T.SRGBColorSpace
+  }
+  const light=new T.Sprite(new T.SpriteMaterial({map:flare,blending:T.AdditiveBlending,depthWrite:false}))
+  light.position.set(x,y,z);light.scale.setScalar(4*size);light.visible=false
   parent.add(light)
   return light
 }
@@ -46,6 +66,7 @@ export function renderer(canvas,profile='equilibrado') {
   const view=overlay()
   let gun=hands(),gunKey=18
   view.add(gun)
+  const fx=effects(low,high)
   const muzzle=flash(gun,0,.02,-.998,.087)
   function bot(team) {
     const actor=operator(team)
@@ -68,6 +89,7 @@ export function renderer(canvas,profile='equilibrado') {
   }
   let smoke=[]
   function panorama(id,thumb=false) {
+    fx.reset()
     for(const {actor} of actors) actor.visible=false
     for(const s of smoke)s.visible=false
     if(thumb) {
@@ -165,9 +187,12 @@ export function renderer(canvas,profile='equilibrado') {
       actor.rotation.y=-q.yaw
       pose(actor,q,dt,state.beacon?.user===q.id,false)
       marker.visible=q.team===p.team
-      fire.visible=q.flash>.05
+      fire.visible=!!motion&&q.flash>.05
     }
-    const bob=p.moving?motion*Math.sin(state.time*13)*.023:0
+    const sway=fx.step(scenes[map],state,p,yaw,pitch,dt,motion)
+    const scale=motion*(aim?.09:1)
+    const strafe=((p.vx||0)*Math.cos(yaw)+(p.vz||0)*Math.sin(yaw))*.006*scale
+    const bob=scale*(p.moving?Math.sin(state.time*13)*.023:Math.sin(state.time*2.2)*.006)
     const kick=motion*Math.max(0,p.flash-.013)
     camera.position.set(p.x,eye(p),p.z)
     camera.rotation.set(pitch,-angle(yaw),0,'YXZ')
@@ -182,10 +207,11 @@ export function renderer(canvas,profile='equilibrado') {
     }
     const reload=gun.animate(p)+Math.sin(Math.PI*(p.swap||0)/.38)
     const low=id===4?.29:id===0?.153:.218
-    gun.position.set((aim?0:.232)+bob*.56,(aim?-low:id===4?-.34:-.301)-reload*.155+kick*.145+bob*.37,(aim?-.51:-.6)+kick*.64)
-    gun.rotation.set(.016+kick*.35+reload*.58,aim?0:.148,-reload*1.08)
+    gun.position.set((aim?0:.232)+bob*.56-sway.turn*scale,(aim?-low:id===4?-.34:-.301)-reload*.155+kick*.145+bob*.37-sway.lift*scale,(aim?-.51:-.6)+kick*.64)
+    gun.rotation.set(.016+kick*.35+reload*.58-sway.lift*scale,(aim?0:.148)+sway.turn*scale,-reload*1.08-strafe-sway.turn*scale)
     muzzle.visible=kick>.048
-    muzzle.rotation.z=state.time*78
+    muzzle.material.rotation=state.time*78
+    muzzle.scale.setScalar(.17+kick*2.45)
     draw(map,p.hp&&!(aim&&id===4)?view:null)
   }
   function preview(map,team,skin){
