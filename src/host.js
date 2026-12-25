@@ -48,12 +48,18 @@ export function web(options={}) {
   }
   return options.tls?https(options.tls,serve):createServer(serve)
 }
+export function advanceClock(acc,step){
+  const interval=1000/60
+  const count=Math.floor(acc/interval)
+  for(let i=0;i<count;i++)step(count-i-1)
+  return acc-count*interval
+}
 export function clock(step) {
   let t=performance.now(),acc=0,n=0
   const timer=setInterval(()=>{
     const now=performance.now()
     acc+=Math.min(150,now-t); t=now
-    while(acc>=1000/60){acc-=1000/60;step(++n,Date.now())}
+    acc=advanceClock(acc,remaining=>step(++n,Date.now(),remaining))
   },8)
   return ()=>clearInterval(timer)
 }

@@ -15,6 +15,7 @@ export function encode(seq,u) {
 }
 export class InputQueue {
   ack=0
+  applied=null
   pending=[]
   push(batch,tick){
     if(!Array.isArray(batch)||!batch.length||batch.length>8)return false
@@ -25,14 +26,26 @@ export class InputQueue {
       if(!u)return false
       if(u.seq>last){if(tick!==undefined)u.tick=tick;fresh.push(u);last=u.seq}
     }
+    // A new stamped batch has overtaken an old one. Keep button edges
+    // and discrete actions, but don't replay redundant steering forever.
+    // A slow client that sends once every few ticks keeps its whole batch.
+    if(fresh.length&&tick!==undefined&&this.pending.length>1){
+      let before=this.applied
+      this.pending=this.pending.filter(u=>{
+        const preserve=u.switchGun||u.take||u.utility||u.reload||
+          u.fire!==!!before?.fire||u.jump!==!!before?.jump||u.use!==!!before?.use
+        before=u
+        return preserve
+      })
+    }
     this.pending.push(...fresh)
     if(this.pending.length>12)this.pending.splice(0,this.pending.length-12)
     return true
   }
   take(){
     const next=this.pending.shift()
-    if(next)this.ack=next.seq
+    if(next){this.ack=next.seq;this.applied=next}
     return next
   }
-  clear(){this.pending.length=0}
+  clear(){this.pending.length=0;this.applied=null}
 }
