@@ -25,7 +25,7 @@
     },
     "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "gpuSamples": 18,
-    "gpuP95": 16.627712,
+    "gpuP95": 16.656384,
     "resources": [
       {
         "name": "concrete_floor_worn_02_diff_1k.webp",
@@ -52,34 +52,34 @@
         "bytes": 19628
       },
       {
+        "name": "rusty_metal_06_nor_gl_1k.webp",
+        "bytes": 932
+      },
+      {
         "name": "rusty_metal_06_diff_1k.webp",
         "bytes": 78830
       },
       {
         "name": "rusty_metal_06_rough_1k.webp",
         "bytes": 13146
-      },
-      {
-        "name": "rusty_metal_06_nor_gl_1k.webp",
-        "bytes": 932
       }
     ],
-    "heapPeak": 46316333,
-    "peakMS": 18.100000000093132,
+    "heapPeak": 44202937,
+    "peakMS": 71.20000000018626,
     "stats": {
       "scale": 1,
       "renderWidth": 960,
       "renderHeight": 540,
-      "heap": 19173803,
+      "heap": 20778881,
       "renderer": "WebKit WebGL",
-      "drawCalls": 21,
-      "triangles": 28412,
-      "textures": 19,
-      "geometries": 30,
+      "drawCalls": 23,
+      "triangles": 30960,
+      "textures": 20,
+      "geometries": 32,
       "profile": "integrado"
     },
-    "fps": 61.62659491363721,
-    "p95": 17.100000000093132
+    "fps": 58.72136299728879,
+    "p95": 18.399999999906868
   },
   {
     "path": "capturas/corte/0-0-1280-alto.webp",
@@ -107,7 +107,7 @@
     },
     "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "gpuSamples": 18,
-    "gpuP95": 15.270912,
+    "gpuP95": 15.731712,
     "resources": [
       {
         "name": "concrete_floor_worn_02_diff_1k.webp",
@@ -146,21 +146,21 @@
         "bytes": 13146
       }
     ],
-    "heapPeak": 47255693,
-    "peakMS": 30.099999999976717,
+    "heapPeak": 43634769,
+    "peakMS": 32.89999999990687,
     "stats": {
       "scale": 1,
       "renderWidth": 1280,
       "renderHeight": 720,
-      "heap": 19327785,
+      "heap": 20718863,
       "renderer": "WebKit WebGL",
-      "drawCalls": 23,
-      "triangles": 37436,
-      "textures": 21,
-      "geometries": 32,
+      "drawCalls": 25,
+      "triangles": 39984,
+      "textures": 22,
+      "geometries": 34,
       "profile": "alto"
     },
-    "fps": 61.477184171794725,
-    "p95": 18
+    "fps": 60.63193851409052,
+    "p95": 19.100000000093132
   }
 ]

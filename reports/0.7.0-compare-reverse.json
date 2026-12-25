@@ -1,0 +1,181 @@
+{
+  "version": "0.7.0",
+  "node": "v24.12.0",
+  "test": "compare-reverse",
+  "bytes": 993778,
+  "gzip": 364009,
+  "scope": "Local. Medir RTT y GPU reales en las PCs de la oficina.",
+  "results": [
+    {
+      "map": 0,
+      "server": {
+        "pauses": [],
+        "loopP95MS": 17.76,
+        "loopMaxMS": 20.136,
+        "userUS": 485000,
+        "systemUS": 297000,
+        "percentOneCore": 9.773,
+        "peakBytes": {
+          "heap": 14862328,
+          "rss": 72880128
+        }
+      },
+      "clientPauses": [],
+      "peaks": [],
+      "recoveryMS": null,
+      "clientLoopMaxMS": 20.824,
+      "clientLoopP95MS": 16.81,
+      "version": "0.7.0",
+      "lastAckMS": {
+        "n": 1590,
+        "p50": 28.556,
+        "p95": 35.907,
+        "p99": 111.617,
+        "max": 123.871
+      },
+      "rttMS": {
+        "n": 760,
+        "p50": 0.717,
+        "p95": 2.1,
+        "p99": 2.671,
+        "max": 2.985
+      },
+      "gapMS": {
+        "n": 1580,
+        "p50": 49.985,
+        "p95": 61.769,
+        "p99": 65.167,
+        "max": 67.476
+      }
+    },
+    {
+      "map": 0,
+      "server": {
+        "pauses": [],
+        "loopP95MS": 17.629,
+        "loopMaxMS": 23.658,
+        "userUS": 359000,
+        "systemUS": 140000,
+        "percentOneCore": 6.234,
+        "peakBytes": {
+          "heap": 15521632,
+          "rss": 73711616
+        }
+      },
+      "clientPauses": [],
+      "peaks": [],
+      "recoveryMS": null,
+      "clientLoopMaxMS": 22.069,
+      "clientLoopP95MS": 16.99,
+      "version": "0.6.0",
+      "lastAckMS": {
+        "n": 1600,
+        "p50": 26.814,
+        "p95": 46.533,
+        "p99": 111.214,
+        "max": 131.561
+      },
+      "rttMS": {
+        "n": 760,
+        "p50": 0.708,
+        "p95": 1.783,
+        "p99": 2.601,
+        "max": 3.293
+      },
+      "gapMS": {
+        "n": 1590,
+        "p50": 49.965,
+        "p95": 59.161,
+        "p99": 60.385,
+        "max": 62.017
+      }
+    },
+    {
+      "map": 1,
+      "server": {
+        "pauses": [],
+        "loopP95MS": 17.433,
+        "loopMaxMS": 21.103,
+        "userUS": 453000,
+        "systemUS": 297000,
+        "percentOneCore": 9.374,
+        "peakBytes": {
+          "heap": 15523888,
+          "rss": 74248192
+        }
+      },
+      "clientPauses": [],
+      "peaks": [],
+      "recoveryMS": null,
+      "clientLoopMaxMS": 20.529,
+      "clientLoopP95MS": 16.777,
+      "version": "0.6.0",
+      "lastAckMS": {
+        "n": 1590,
+        "p50": 28.018,
+        "p95": 43.383,
+        "p99": 112.3,
+        "max": 128.135
+      },
+      "rttMS": {
+        "n": 760,
+        "p50": 1.099,
+        "p95": 2.391,
+        "p99": 2.792,
+        "max": 2.971
+      },
+      "gapMS": {
+        "n": 1580,
+        "p50": 49.935,
+        "p95": 60.222,
+        "p99": 62.316,
+        "max": 65.412
+      }
+    },
+    {
+      "map": 1,
+      "server": {
+        "pauses": [],
+        "loopP95MS": 17.498,
+        "loopMaxMS": 20.529,
+        "userUS": 453000,
+        "systemUS": 203000,
+        "percentOneCore": 8.189,
+        "peakBytes": {
+          "heap": 14805392,
+          "rss": 72912896
+        }
+      },
+      "clientPauses": [],
+      "peaks": [],
+      "recoveryMS": null,
+      "clientLoopMaxMS": 20.857,
+      "clientLoopP95MS": 16.597,
+      "version": "0.7.0",
+      "lastAckMS": {
+        "n": 1570,
+        "p50": 26.151,
+        "p95": 43.444,
+        "p99": 102.989,
+        "max": 132.941
+      },
+      "rttMS": {
+        "n": 760,
+        "p50": 0.693,
+        "p95": 2.535,
+        "p99": 4.664,
+        "max": 4.921
+      },
+      "gapMS": {
+        "n": 1560,
+        "p50": 49.918,
+        "p95": 62.075,
+        "p99": 66.092,
+        "max": 68.881
+      }
+    }
+  ],
+  "injectedHostPauseMS": 0,
+  "recovery": "Desde el primer estado tras un hueco >300 ms hasta ver ACK con edad <60 ms. Pausas del proceso >25 ms y huecos >90 ms en reloj de época.",
+  "method": "Dos procesos locales. 10 jugadores, 8 s por mapa y versión, movimiento y disparos, entradas retenidas seis pasos cada dos segundos por cliente. Edad de la última entrada confirmada al recibir cada estado en el cliente, ping WS y separación entre estados."
+}

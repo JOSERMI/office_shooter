@@ -1,0 +1,298 @@
+{
+  "version": "0.7.0",
+  "node": "v24.12.0",
+  "test": "budget",
+  "bytes": 12186,
+  "gzip": 4237,
+  "scope": "Local. Medir RTT y GPU reales en las PCs de la oficina.",
+  "html": {
+    "bytes": 4237,
+    "cache": "no-store"
+  },
+  "shared": {
+    "motor-bef246e3366bfc9d.js": {
+      "bytes": 164334,
+      "cache": "private,max-age=31536000,immutable"
+    },
+    "juego-49e1b2a65af256f4.js": {
+      "bytes": 67987,
+      "cache": "private,max-age=31536000,immutable"
+    },
+    "estilos-4e46ac7130ae170a.css": {
+      "bytes": 52592,
+      "cache": "private,max-age=31536000,immutable"
+    }
+  },
+  "initial": 289150,
+  "audio": 72680,
+  "unit": "Bytes de cuerpo HTTP con gzip. El primer acceso incluye página, motor, juego y estilos. El total en frío suma audio, baliza y texturas. Caché ideal de recursos compartidos y opcionales. Sin cabeceras ni voz.",
+  "browserGPU": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "optional": {
+    "baliza0.glb": {
+      "bytes": 124244,
+      "cache": "private,max-age=3600"
+    },
+    "baliza1.glb": {
+      "bytes": 124244,
+      "cache": "private,max-age=3600"
+    },
+    "concrete_floor_worn_02_diff_1k.webp": {
+      "bytes": 20182,
+      "cache": "private,max-age=3600"
+    },
+    "concrete_floor_worn_02_nor_gl_1k.webp": {
+      "bytes": 66742,
+      "cache": "private,max-age=3600"
+    },
+    "concrete_floor_worn_02_rough_1k.webp": {
+      "bytes": 4296,
+      "cache": "private,max-age=3600"
+    },
+    "rusty_metal_06_diff_1k.webp": {
+      "bytes": 78830,
+      "cache": "private,max-age=3600"
+    },
+    "rusty_metal_06_nor_gl_1k.webp": {
+      "bytes": 932,
+      "cache": "private,max-age=3600"
+    },
+    "rusty_metal_06_rough_1k.webp": {
+      "bytes": 13146,
+      "cache": "private,max-age=3600"
+    },
+    "worn_corrugated_iron_diff_1k.webp": {
+      "bytes": 40878,
+      "cache": "private,max-age=3600"
+    },
+    "worn_corrugated_iron_nor_gl_1k.webp": {
+      "bytes": 37516,
+      "cache": "private,max-age=3600"
+    },
+    "worn_corrugated_iron_rough_1k.webp": {
+      "bytes": 19628,
+      "cache": "private,max-age=3600"
+    }
+  },
+  "maps": [
+    {
+      "map": 0,
+      "players": 10,
+      "textures": 282150,
+      "beacon": 124244,
+      "cold": 768224,
+      "ifCached": 4237,
+      "downstreamKBpsPlayer": 15.764,
+      "loopbackP95MS": 3.091,
+      "server": {
+        "pauses": [],
+        "loopP95MS": 18.285,
+        "loopMaxMS": 25.674,
+        "userUS": 297000,
+        "systemUS": 203000,
+        "percentOneCore": 6.24,
+        "peakBytes": {
+          "heap": 17768120,
+          "rss": 90382336
+        }
+      },
+      "render": [
+        {
+          "profile": "integrado",
+          "width": 1280,
+          "render": [
+            960,
+            540
+          ],
+          "fps": 61.498,
+          "frameP95MS": 18.1,
+          "framePeakMS": 20.2,
+          "gpuP95MS": 16.395,
+          "jsPeakBytes": 52840473
+        },
+        {
+          "profile": "integrado",
+          "width": 1920,
+          "render": [
+            960,
+            540
+          ],
+          "fps": 57.803,
+          "frameP95MS": 20.1,
+          "framePeakMS": 63.1,
+          "gpuP95MS": 7.135,
+          "jsPeakBytes": 30609513
+        },
+        {
+          "profile": "equilibrado",
+          "width": 1280,
+          "render": [
+            1280,
+            720
+          ],
+          "fps": 61.573,
+          "frameP95MS": 19,
+          "framePeakMS": 21,
+          "gpuP95MS": 16.625,
+          "jsPeakBytes": 51669161
+        },
+        {
+          "profile": "equilibrado",
+          "width": 1920,
+          "render": [
+            1600,
+            900
+          ],
+          "fps": 60.379,
+          "frameP95MS": 17.2,
+          "framePeakMS": 17.9,
+          "gpuP95MS": 2.858,
+          "jsPeakBytes": 30362699
+        },
+        {
+          "profile": "alto",
+          "width": 1280,
+          "render": [
+            1280,
+            720
+          ],
+          "fps": 61.35,
+          "frameP95MS": 20.4,
+          "framePeakMS": 23.3,
+          "gpuP95MS": 18.834,
+          "jsPeakBytes": 53552829
+        },
+        {
+          "profile": "alto",
+          "width": 1920,
+          "render": [
+            1920,
+            1080
+          ],
+          "fps": 59.981,
+          "frameP95MS": 19.8,
+          "framePeakMS": 23.5,
+          "gpuP95MS": 7.98,
+          "jsPeakBytes": 30627703
+        }
+      ],
+      "goals": {
+        "separate": true,
+        "cold": true,
+        "frame": true,
+        "fps": true,
+        "downstream": true,
+        "physicalLanP95": null
+      }
+    },
+    {
+      "map": 1,
+      "players": 10,
+      "textures": 91220,
+      "beacon": 124244,
+      "cold": 577294,
+      "ifCached": 4237,
+      "downstreamKBpsPlayer": 14.744,
+      "loopbackP95MS": 3.3,
+      "server": {
+        "pauses": [],
+        "loopP95MS": 18.366,
+        "loopMaxMS": 23.446,
+        "userUS": 453000,
+        "systemUS": 250000,
+        "percentOneCore": 8.778,
+        "peakBytes": {
+          "heap": 18083368,
+          "rss": 90423296
+        }
+      },
+      "render": [
+        {
+          "profile": "integrado",
+          "width": 1280,
+          "render": [
+            960,
+            540
+          ],
+          "fps": 59.709,
+          "frameP95MS": 20.7,
+          "framePeakMS": 40.2,
+          "gpuP95MS": 3.99,
+          "jsPeakBytes": 26371566
+        },
+        {
+          "profile": "integrado",
+          "width": 1920,
+          "render": [
+            960,
+            540
+          ],
+          "fps": 60.002,
+          "frameP95MS": 17.2,
+          "framePeakMS": 19.7,
+          "gpuP95MS": 0.799,
+          "jsPeakBytes": 32605276
+        },
+        {
+          "profile": "equilibrado",
+          "width": 1280,
+          "render": [
+            1280,
+            720
+          ],
+          "fps": 60.068,
+          "frameP95MS": 19.1,
+          "framePeakMS": 34.9,
+          "gpuP95MS": 14.556,
+          "jsPeakBytes": 26064744
+        },
+        {
+          "profile": "equilibrado",
+          "width": 1920,
+          "render": [
+            1600,
+            900
+          ],
+          "fps": 60.611,
+          "frameP95MS": 17.6,
+          "framePeakMS": 18.7,
+          "gpuP95MS": 7.215,
+          "jsPeakBytes": 33133958
+        },
+        {
+          "profile": "alto",
+          "width": 1280,
+          "render": [
+            1280,
+            720
+          ],
+          "fps": 59.815,
+          "frameP95MS": 18.6,
+          "framePeakMS": 32.4,
+          "gpuP95MS": 15.781,
+          "jsPeakBytes": 26331516
+        },
+        {
+          "profile": "alto",
+          "width": 1920,
+          "render": [
+            1920,
+            1080
+          ],
+          "fps": 59.992,
+          "frameP95MS": 19.6,
+          "framePeakMS": 24,
+          "gpuP95MS": 4.215,
+          "jsPeakBytes": 33197142
+        }
+      ],
+      "goals": {
+        "separate": true,
+        "cold": true,
+        "frame": true,
+        "fps": true,
+        "downstream": true,
+        "physicalLanP95": null
+      }
+    }
+  ]
+}

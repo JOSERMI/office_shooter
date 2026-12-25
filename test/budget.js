@@ -40,7 +40,10 @@ try{
     optional[file]=await size('/v3/'+file)
     assert.match(optional[file].cache,/max-age=3600/)
   }
-  const maps=net.maps.map(({map,downstreamKBpsPlayer,rttMS,server})=>{
+  const capacity=load(version+'-capacity')
+  const ten=capacity.maps.filter(m=>m.players===10)
+  assert.equal(ten.length,2)
+  const maps=ten.map(({map,downstreamKBpsPlayer,rttMS,server})=>{
     const items=Object.entries(optional).filter(([key])=>key.endsWith('.webp')&&(!map||key.startsWith('concrete')))
     const textures=items.reduce((sum,[,file])=>sum+file.bytes,0)
     const beacon=optional['baliza'+map+'.glb'].bytes
@@ -52,7 +55,7 @@ try{
       fps:v.fps,frameP95MS:v.p95,framePeakMS:v.peakMS,gpuP95MS:v.gpuP95,jsPeakBytes:v.heapPeak
     }))
     const integrated=render.find(v=>v.width===1280&&v.profile==='integrado')
-    return {map,textures,beacon,cold,ifCached:html.bytes,downstreamKBpsPlayer,loopbackP95MS:rttMS.p95,
+    return {map,players:10,textures,beacon,cold,ifCached:html.bytes,downstreamKBpsPlayer,loopbackP95MS:rttMS.p95,
       server,render,goals:{separate:html.bytes<initial&&Object.keys(shared).length>0,cold:cold<=8e6,frame:integrated.frameP95MS<33.3,
         fps:Math.round(integrated.fps)>=60,downstream:downstreamKBpsPlayer<50,physicalLanP95:null}}
   })

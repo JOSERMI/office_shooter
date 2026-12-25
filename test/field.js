@@ -15,10 +15,10 @@ try{
   assert.equal(await page.locator('section').count(),4)
   const read=()=>page.evaluate(()=>window.calculate())
   assert.equal((await read()).estado,'borrador')
-  assert.equal((await read()).rows[1].version,'0.6.0')
+  assert.equal((await read()).rows[1].version,'0.7.0')
   await page.selectOption('#candidate','0.3.0')
   assert.equal((await read()).rows[3].version,'0.3.0')
-  await page.selectOption('#candidate','0.6.0')
+  await page.selectOption('#candidate','0.7.0')
   await page.evaluate(()=>{
     for(const card of document.querySelectorAll('section')){
       for(const s of card.querySelectorAll('select'))s.selectedIndex=1
@@ -40,7 +40,7 @@ try{
   await page.selectOption('#candidate','0.4.0')
   assert.equal((await read()).estado,'borrador')
   assert.equal((await read()).rows[1].slots,null)
-  await page.selectOption('#candidate','0.6.0')
+  await page.selectOption('#candidate','0.7.0')
   await row.locator('[name=slots]').selectOption('1 vs 1')
   await row.locator('[name=pcs]').fill('1')
   assert.equal((await read()).estado,'borrador')
