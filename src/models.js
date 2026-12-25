@@ -6,8 +6,60 @@ const dark=0x111924, black=0x0b111b, steel=0x404e5f, edge=0x738393, sand=0xffb51
 const accent=[0x39dcff,0xff5432], armor=[0x315776,0xa53c29]
 export const finishes=[0x334052,0xd17b24,0x827457]
 const lengths=[.37,.65,.92,.99,1.17]
-function gun(g,id=2,finish=0) {
+// One shared first-person finish. Scratches follow the receiver as it moves.
+const alloy=new T.MeshStandardMaterial({vertexColors:true,metalness:.39,roughness:.46})
+alloy.onBeforeCompile=s=>{
+  s.vertexShader='varying vec3 forged;\n'+s.vertexShader.replace('#include <begin_vertex>',
+    '#include <begin_vertex>\nforged=position;')
+  s.fragmentShader='varying vec3 forged;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+    #include <color_fragment>
+    vec2 uvSteel=vec2(forged.z+forged.x*.31,forged.y+forged.x*.59);
+    vec2 cell=floor(uvSteel*vec2(220.,820.));
+    float scuff=fract(52.982*fract(dot(cell,vec2(.06711,.005837))));
+    float fres=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),3.);
+    diffuseColor.rgb=diffuseColor.rgb*(.82+.35*scuff)+vec3(.11,.14,.17)*(fres+.28*step(.986,scuff));
+  `)
+}
+function machined(g){
+  const result=bake(g,false)
+  result.children[0].material=alloy
+  return result
+}
+function aperture(g,x,y,z,r,w,color){
+  const at=i=>[x+r*Math.sin(i*pi/8),y+r*Math.cos(i*pi/8),z]
+  for(let i=0;i<16;i++)bar(g,color,at(i),at(i+1),w,w*1.3)
+}
+function gun(g,id=2,finish=0,near=false) {
   const metal=finishes[finish]
+  // Side controls, extractor port and a bevelled rear cap are visible
+  // from the player's perspective even at normal field of view.
+  if(near){
+    cushion(g,metal,0,.029,.004,.119,.119,.074)
+    box(g,black,0,.039,.043,.084,.074,.012)
+    for(const x of [-.032,.032]){
+      cyl(g,edge,x,.047,.053,.012,.009,12).rotation.x=pi/2
+      box(g,dark,x,.047,.059,.018,.004,.007).rotation.z=-.5
+    }
+    for(let k=0;k<4;k++)box(g,steel,0,.012+k*.009,.052,.043,.004,.008)
+    for(const s of [-1,1]){
+      cushion(g,black,s*.058,.035,-.212,.022,.053,.162)
+      box(g,edge,s*.071,.042,-.193,.006,.012,.103)
+      box(g,0xb07937,s*.072,.028,-.221,.004,.008,.086)
+      cyl(g,steel,s*.064,-.023,-.101,.018,.021,14).rotation.z=pi/2
+      bar(g,dark,[s*.079,-.018,-.103],[s*.079,.003,-.152],.016)
+      for(let j=0;j<4;j++)box(g,0xb9b9a9,s*.069,.073,-.115-j*.018,.004,.014,.009)
+    }
+    if(id===4){
+      aperture(g,0,.191,.102,.062,.012,black)
+      bar(g,0x6bbad7,[-.035,.215,.103],[.022,.234,.103],.004)
+      for(let i=0;i<16;i++)box(g,edge,.042*Math.sin(i*pi/8),.263,-.18+.042*Math.cos(i*pi/8),.006,.05,.006)
+    }
+    if(id===1||id===3){
+      cushion(g,steel,0,.133,-.061,.077,.061,.056)
+      for(const s of [-1,1])box(g,black,s*.031,.172,-.065,.017,.038,.06)
+      box(g,sand,0,.152,id===3?-.87:-.573,.009,.038,.015)
+    }
+  }
   // Receiver controls, machined rails, sling loops and front crown.
   const length=lengths[id],rear=id===0?0:.17
   for(const s of [-1,1]){
@@ -40,7 +92,7 @@ function gun(g,id=2,finish=0) {
   if(id!==2){
     const length=lengths[id],short=id===0
     box(g,dark,0,0,-.15,.105,.116,short?.35:.48)
-    box(g,metal,0,.071,-.142,.115,.057,short?.37:.49)
+    cushion(g,metal,0,.071,-.142,.115,.057,short?.37:.49)
     box(g,black,0,-.119,-.036,.089,.207,.132).rotation.x=-.21
     for(let j=0;j<6;j++)box(g,edge,0,.065,-.02-j*.02,.122,.045,.007)
     for(let s of [-1,1])box(g,sand,s*.042,.123,-.055,.016,.041,.047)
@@ -52,7 +104,7 @@ function gun(g,id=2,finish=0) {
     box(g,dark,0,-.015,.194,.088,.124,.26)
     box(g,steel,0,-.036,.3,.105,.162,.056)
     const grip=id===3?0x83462b:metal
-    box(g,grip,0,-.014,-.457,.109,.124,id===1?.216:.37)
+    cushion(g,grip,0,-.014,-.457,.109,.124,id===1?.216:.37)
     for(let i=0;i<8;i++)box(g,black,0,.003,-.38-.023*i,.119,.076,.009)
     if(id===3){
       cyl(g,steel,0,-.047,-.672,.037,.56,16).rotation.x=pi/2
@@ -69,10 +121,10 @@ function gun(g,id=2,finish=0) {
     return
   }
   box(g,dark,0,0,-.16,.11,.132,.4)
-  box(g,metal,0,.055,-.18,.112,.06,.37)
+  cushion(g,metal,0,.055,-.18,.112,.06,.37)
   box(g,black,0,.098,-.29,.085,.034,.53)
   for(let i=0;i<17;i++) box(g,steel,0,.118,-.04-.03*i,.095,.012,.017)
-  box(g,dark,0,.024,-.495,.095,.114,.3)
+  cushion(g,dark,0,.024,-.495,.095,.114,.3)
   for(let i=0;i<8;i++) box(g,steel,0,.034,-.37-.034*i,.12,.092,.018)
   for(const s of [-1,1]) {
     box(g,edge,s*.059,.036,-.214,.01,.025,.13)
@@ -86,15 +138,28 @@ function gun(g,id=2,finish=0) {
   box(g,black,0,.095,-.614,.036,.118,.04)
   box(g,sand,0,.15,-.612,.015,.024,.045)
   box(g,black,0,.13,-.145,.107,.044,.121)
-  for(const s of [-1,1]) box(g,steel,s*.048,.18,-.15,.019,.097,.08)
-  box(g,edge,0,.227,-.15,.115,.016,.08)
+  if(near){
+    aperture(g,0,.191,-.166,.054,.014,steel)
+    aperture(g,0,.191,-.142,.05,.009,black)
+    for(const s of [-1,1]){
+      bar(g,dark,[s*.043,.114,-.147],[s*.051,.176,-.151],.019,.076)
+      cyl(g,black,s*.055,.148,-.155,.029,.027,18).rotation.z=pi/2
+      cyl(g,edge,s*.068,.148,-.155,.021,.006,18).rotation.z=pi/2
+      box(g,black,s*.073,.148,-.155,.005,.006,.029).rotation.x=.7
+      box(g,0xffda75,s*.04,.192,-.133,.008,.009,.004,false)
+    }
+    for(let i=0;i<5;i++)box(g,black,0,.119,-.385-.041*i,.063,.01,.014)
+  }else{
+    for(const s of [-1,1])box(g,steel,s*.048,.18,-.15,.019,.097,.08)
+    box(g,edge,0,.227,-.15,.115,.016,.08)
+  }
   box(g,black,0,.005,.145,.079,.079,.24)
   box(g,steel,0,-.014,.233,.104,.14,.15)
   box(g,black,0,-.015,.31,.11,.16,.042)
 }
 function makeHands(id,glove,finish) {
   const g=new T.Group()
-  gun(g,id,finish)
+  gun(g,id,finish,true)
   const support=new T.Group()
   const shift=id===0?.346:id===1?.066:0
   sleeve(support,0x34526a,[-.43,-.47,.03],[-.118,-.13,-.405],.107,.74)
@@ -111,13 +176,27 @@ function makeHands(id,glove,finish) {
   }
   bar(g,0x385574,[.32,-.36,.28],[.05,-.135,0],.142,.16)
   box(g,gloves[glove],.018,-.105,-.052,.136,.15,.132)
-  const root=bake(g,false),hand=bake(support,false)
+  sleeve(support,gloves[glove],[-.095,-.076,-.399],[-.075,.038,-.49],.032,.78)
+  for(let i=0;i<4;i++){
+    const z=-.517+i*.036
+    cushion(support,gloves[glove],-.067,.019,z,.041,.042,.031).rotation.z=-.69
+    box(support,0x70695a,-.108,-.043,z,.008,.009,.024)
+  }
+  const root=machined(g),hand=bake(support,false)
   const mag=new T.Group(),bolt=new T.Group()
   box(mag,steel,0,-.156,0,.081,.225,.116)
   box(mag,black,0,-.272,0,.089,.052,.129)
   for(let i=0;i<3;i++)box(mag,dark,0,-.16,-.04+i*.031,.083,.181,.013)
   box(bolt,edge,.056,.069,-.18,.032,.048,.132)
-  const magazine=bake(mag,false),slide=bake(bolt,false)
+  if(id===3){
+    cyl(bolt,0xab3321,0,-.152,-.27,.026,.136,12).rotation.x=pi/2
+    cyl(bolt,0xd69c49,0,-.152,-.193,.029,.025,12).rotation.x=pi/2
+  }
+  if(id===4){
+    bar(bolt,steel,[.052,.035,-.087],[.116,-.012,-.034],.022)
+    cyl(bolt,black,.118,-.012,-.034,.027,.047,14)
+  }
+  const magazine=machined(mag),slide=machined(bolt)
   root.add(hand,magazine,slide)
   root.userData={id,shift}
   return root
@@ -136,7 +215,14 @@ export function hands(id=2,glove=0,finish=0){
     mag.scale.y=id===1?1.32:id===0?.7:1
     mag.rotation.x=id===2?.19:0
     slide.position.z=(p.flash||0)*.65+(p.ammo===0?.04:0)+(!p.ammo&&t<.18?drop*.13:0)
-    hand.position.set(-drop*.05,-drop*.22,root.userData.shift+drop*.18)
+    const cycle=Math.sin(Math.min(1,(p.flash||0)/.105)*pi)
+    if(id===3){
+      slide.visible=t>.14&&t<.86
+      slide.position.set(0,.088*drop,.046*(1-t))
+    }else if(id===4)slide.rotation.z=cycle*.66
+    const pump=id===3?cycle*.089:0
+    hand.position.set(-drop*.05,-drop*(id===3?.104:.22),root.userData.shift+drop*(id===3?.232:.18)+pump)
+    hand.rotation.z=drop*(id===3?.65:-.21)
     return drop
   }
   root.animate({reload:0})
@@ -240,11 +326,14 @@ function body(team,style,glove) {
     box(torso,edge,s*.123,.145,-.259,.058,.027,.013)
   }
   const torsoMesh=bake(g,false,true)
-  const arms=new T.Group()
+  return [torsoMesh,armPose(team,style,glove,false)]
+}
+function armPose(team,style,glove,short){
+  const a=accent[team],coat=fabrics[team][style],arms=new T.Group()
   // Weapon pivots are shared by all five models.
   for(const s of [-1,1]) {
     const elbow=s<0?[-.284,1.086,-.447]:[.32,1.091,-.244]
-    const hand=s<0?[.045,1.287,-.894]:[.146,1.278,-.497]
+    const hand=s<0?(short?[.05,1.266,-.569]:[.045,1.287,-.894]):[.146,1.278,-.497]
     const shoulder=[s*.251,1.4,-.066]
     sleeve(arms,coat,shoulder,elbow,.123,.8)
     for(let i=1;i<5;i++){
@@ -265,7 +354,7 @@ function body(team,style,glove) {
     cushion(arms,steel,...elbow,.193,.166,.171)
     cushion(arms,gloves[glove],...hand,.127,.141,.162)
   }
-  return [torsoMesh,bake(arms,false,true)]
+  return bake(arms,false,true)
 }
 function leg(team,s) {
   const g=new T.Group(),color=team?0x53373a:0x263949
@@ -290,7 +379,7 @@ export function operator(team,style=0,glove=0) {
   const key=team*9+style*3+glove
   if(!templates.has(key))templates.set(key,[...body(team,style,glove),leg(team,-1),leg(team,1)])
   const actor=new T.Group()
-  const [vest,arms,left,right]=templates.get(key).map(mesh=>mesh.clone())
+  const [vest,arms,left,right]=templates.get(key).slice(0,4).map(mesh=>mesh.clone())
   const upper=group(actor,0,.92,0)
   vest.position.y=-.92;upper.add(vest)
   const shoulders=group(upper,0,.48,0)
@@ -300,7 +389,7 @@ export function operator(team,style=0,glove=0) {
   left.rotation.y=.134;right.rotation.y=-.25
   actor.add(left,right)
   actor.userData={team,style,glove};actor.bones={upper,shoulders,left,right,kneeL:left.children[0],kneeR:right.children[0]}
-  let current,mesh,far=false
+  let current,mesh,far=false,closeGrip
   actor.detail=value=>{
     if(far!==value){far=value;distanceDetail(actor,far)}
   }
@@ -308,6 +397,18 @@ export function operator(team,style=0,glove=0) {
     const key=id*3+paint
     if(current===key)return
     if(mesh)shoulders.remove(mesh)
+    if(id===0&&!closeGrip){
+      const parts=templates.get(team*9+style*3+glove)
+      closeGrip=(parts[4]??=armPose(team,style,glove,true)).clone()
+      closeGrip.position.y=-1.4
+    }
+    if(id===0){
+      shoulders.remove(arms);shoulders.add(closeGrip)
+      distanceDetail(closeGrip,far)
+    }else if(closeGrip?.parent){
+      shoulders.remove(closeGrip);shoulders.add(arms)
+      distanceDetail(arms,far)
+    }
     if(!third.has(key)){
       const h=new T.Group();gun(h,id,paint)
       if(id!==3)box(h,steel,0,-.15,id===0?-.04:-.24,.08,.21,.12)

@@ -16,7 +16,7 @@ const src=(await build({stdin:{contents:`
   import {Game} from './src/sim.js'
   import {scenario} from './test/scenario.js'
   const canvas=document.querySelector('canvas'),view=renderer(canvas,window.testProfile||'equilibrado')
-  window.run=async ([id,x,z,yaw,profile,smoke,cut,fx])=>{
+  window.run=async ([id,x,z,yaw,profile,smoke,cut,fx,weapon])=>{
     performance.clearResourceTimings()
     const gl=canvas.getContext('webgl2')
     const timer=gl.getExtension('EXT_disjoint_timer_query_webgl2')
@@ -27,7 +27,9 @@ const src=(await build({stdin:{contents:`
       .map(r=>({name:r.name.split('/').pop(),bytes:r.encodedBodySize}))
     const g=new Game(id,771,false,cut),p=g.players[0]
     Object.assign(p,{x,z,yaw})
+    if(weapon!=null)p.weapon=weapon
     for(const [i,q] of g.players.slice(1).entries()){
+      if(weapon!=null)q.weapon=weapon
       q.x=cut&&q.id===3?0:x+[-1.6,3.1,1.5,-2.9,.2][i];q.z=z-4-i%2
       q.yaw=Math.PI;q.bot=false
     }
@@ -70,7 +72,7 @@ const src=(await build({stdin:{contents:`
   }`,resolveDir:process.cwd()},bundle:true,write:false})).outputFiles[0].text
 const results=[]
 try{
-  const perf=tag==='perfiles',cut=tag==='corte'
+  const perf=tag==='perfiles',cut=tag==='corte',guns=tag==='armas'
   for(const profile of cut?['integrado','alto']:perf?['integrado','equilibrado','alto']:['']){
     const p=await browser.newPage()
     p.on('pageerror',e=>console.error(e))
@@ -80,8 +82,8 @@ try{
     await p.addScriptTag({content:src})
     for(const width of perf?[1280,1920]:[1280]){
       await p.setViewportSize({width,height:width*9/16})
-      for(const map of cut?[0]:[0,1])for(const [index,pos] of (tag==='impactos'?[[0,map?12:4.4,0]]:cut||perf?[[0,map?13:16,0]]:[[0,map?13:16,0],[map?2:0,6,map?-.12:.04],[map?13:-13,9,map?-.25:.18]]).entries()){
-        const {url,...metrics}=await p.evaluate(args=>window.run(args),[map,...pos,profile,perf,cut,tag==='impactos'])
+      for(const map of cut||guns?[0]:[0,1])for(const [index,pos] of (guns?Array(5).fill([0,16,0]):tag==='impactos'?[[0,map?12:4.4,0]]:cut||perf?[[0,map?13:16,0]]:[[0,map?13:16,0],[map?2:0,6,map?-.12:.04],[map?13:-13,9,map?-.25:.18]]).entries()){
+        const {url,...metrics}=await p.evaluate(args=>window.run(args),[map,...pos,profile,perf,cut,tag==='impactos',guns?index:null])
         const data=Buffer.from(url.split(',')[1],'base64')
         assert.ok(data.length>4000)
         const path=dir+'/'+[map,index,width,profile||'base'].join('-')+'.webp'

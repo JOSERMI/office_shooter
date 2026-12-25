@@ -215,7 +215,7 @@ export function renderer(canvas,profile='equilibrado') {
       gun.add(muzzle);muzzle.position.z=gun.muzzle;gunKey=key
     }
     const reload=gun.animate(p)+Math.sin(Math.PI*(p.swap||0)/.38)
-    const low=id===4?.29:id===0?.153:.218
+    const low=id===4?.29:id===0?.136:id===2?.193:.169
     gun.position.set((aim?0:.232)+bob*.56-sway.turn*scale,(aim?-low:id===4?-.34:-.301)-reload*.155+kick*.145+bob*.37-sway.lift*scale,(aim?-.51:-.6)+kick*.64)
     gun.rotation.set(.016+kick*.35+reload*.58-sway.lift*scale,(aim?0:.148)+sway.turn*scale,-reload*1.08-strafe-sway.turn*scale)
     muzzle.visible=kick>.048
