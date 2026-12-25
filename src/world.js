@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {grain,fittings} from './scenery.js'
 import {box,bar,cyl,bake,group,pi} from './shapes.js'
+import {panels} from './panels.js'
 import {finish} from './finish.js'
 import {maps,level,sectors} from './maps.js'
 
@@ -101,7 +102,7 @@ function hvac(root,b) {
   box(g,0x8996ac,0,b.h/2,0,b.w,b.h,b.d)
   for(const s of [-1,1]) {
     box(g,ink,0,b.h*.51,s*b.d/2,b.w*.89,b.h*.68,.03)
-    for(let k=0;k<8;k++) box(g,0x657083,0,b.h*(.2+k*.085),s*(b.d/2+.018),b.w*.9,.09,.085)
+    for(const k of [-1,1])box(g,0x697280,0,b.h*(.5+k*.38),s*(b.d/2+.026),b.w*.9,.064,.105)
     box(g,gold,s*b.w/2,b.h-.26,0,.04,.23,b.d,false)
     cyl(g,ink,s*b.w*.24,b.h,0,b.w*.17,.15,16)
   }
@@ -144,14 +145,15 @@ export function world(id) {
   sky(scene,night)
   scene.fog=new T.FogExp2(night?0xba88a5:0xf8e4c4,night?.017:.013)
   const sun=new T.DirectionalLight(night?0xff9066:0xffdbad,night?1.7:2.1)
-  sun.position.set(-25,night?18:23,-18)
+  sun.position.set(-25,night?13:19,-18)
   Object.assign(sun.shadow.camera,{left:-27,right:27,top:27,bottom:-27,far:80})
   sun.castShadow=true; sun.shadow.mapSize.set(2048,2048)
   sun.shadow.normalBias=.022; sun.shadow.bias=-.0003
-  scene.add(sun,new T.HemisphereLight(night?0xb4bfd3:0xfffcff,night?0x484747:0xb1c7ed,1.88))
+  scene.add(sun,new T.HemisphereLight(night?0xb4bfd3:0xfffcff,night?0x62526a:0xb1c7ed,2.09))
   const g=new T.Group(),far=new T.Group(),w=m.width,d=m.depth
   scene.detail=finish(scene,id)
   fittings(g,m,night)
+  panels(scene,m,night)
   for(let i=-14;i<17;i+=4) {
     box(g,night?0x40465a:0x908879,i,.002,0,.028,.004,d)
     box(g,night?0x40465a:0x908879,0,.002,i,w,.004,.028)
@@ -216,6 +218,10 @@ export function world(id) {
     const col=night?[0x222550,0x3c4063,0x414970][i%3]:0x9cbac0
     box(far,col,x,ht/2-2,z,5,ht+4,5)
     box(far,col,x,ht+.55,z,3,1.1,3)
+    if(i%3===0){
+      cyl(far,ink,x,ht+1.45,z,.074,3.2,6)
+      box(far,night?0xff7043:ivory,x,ht+3.04,z,.18,.24,.18,false)
+    }
     if(night) for(let y=ht-1;y>0;y-=1.8) {
       if(rand()>.35) box(far,rand()>.5?0xffc277:0x9ce4ff,x,y,z-Math.sign(z)*2.51,4,.25,.02,false)
       if(rand()>.5) box(far,0xffc996,x-Math.sign(x)*2.51,y,z,.02,.26,4,false)

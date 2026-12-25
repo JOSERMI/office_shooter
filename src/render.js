@@ -65,15 +65,21 @@ export function renderer(canvas,profile='equilibrado') {
   let hero=operator(0)
   title.add(hero)
   const view=overlay()
+  let lightMap=-1
   let gun=hands(),gunKey=18
   view.add(gun)
   const fx=effects(low,high)
   const muzzle=flash(gun,0,.02,-.998,.087)
+  const contact=document.createElement('canvas')
+  contact.width=contact.height=64
+  const ink=contact.getContext('2d'),fade=ink.createRadialGradient(32,32,3,32,32,32)
+  fade.addColorStop(0,'#000b');fade.addColorStop(.44,'#0006');fade.addColorStop(1,'#0000')
+  ink.fillStyle=fade;ink.fillRect(0,0,64,64)
+  const footprint=new T.PlaneGeometry(1.28,1.49)
+  const shadow=new T.MeshBasicMaterial({map:new T.CanvasTexture(contact),transparent:true,depthWrite:false})
   function bot(team) {
     const actor=operator(team)
-    const shade=new T.Mesh(new T.CircleGeometry(.5,20),new T.MeshBasicMaterial({
-      color:0x060e20,transparent:true,opacity:.34,depthWrite:false
-    }))
+    const shade=new T.Mesh(footprint,shadow)
     shade.rotation.x=-Math.PI/2; shade.position.y=.032; actor.add(shade)
     const fire=flash(actor,.106,1.42,-1.445,.117)
     const marker=new T.Mesh(new T.OctahedronGeometry(.085),new T.MeshBasicMaterial({color:0x51faff}))
@@ -137,6 +143,16 @@ export function renderer(canvas,profile='equilibrado') {
   function frame(map,state,who,yaw,pitch,aim,dt,fov=74,motion=1) {
     if(!document.hidden&&resolution.update(dt))resize()
     preload(map)
+    if(map!==lightMap){
+      lightMap=map
+      const [fill,key,rim]=view.children
+      fill.color.setHex(map?0xa6bce4:0xe0edff)
+      fill.intensity=map?1.3:1.69
+      key.color.setHex(map?0xff9777:0xffdfb3)
+      key.intensity=map?2.18:2.76
+      rim.color.setHex(map?0xa696ff:0xc7ddf9)
+      rim.intensity=map?1.74:1.82
+    }
     const site=sites[map]
     site.root.visible=markerSite.visible=!!state.beacon
     if(state.beacon){

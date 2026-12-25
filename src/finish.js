@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {pavement} from './scenery.js'
 import {surface} from './detail.js'
 import {maps} from './maps.js'
@@ -18,6 +19,14 @@ export function finish(scene,id){
    ctx.shadowOffsetX=b.h*4;ctx.shadowOffsetY=b.h*3
    ctx.fillRect(b.left,b.near,b.w,b.d)
  }
+ ctx.shadowBlur=0;ctx.shadowColor='transparent'
+ ctx.strokeStyle='#1f130e42'
+ for(const side of [-1,1])for(let j=0;j<13;j++){
+   const shift=side*1.04+j*.026
+   ctx.beginPath();ctx.moveTo(shift-3,18)
+   ctx.bezierCurveTo(shift-3,12,shift+3,14,shift+3,3)
+   ctx.lineWidth=.017+j%3*.014;ctx.stroke()
+ }
  const light=new T.CanvasTexture(c)
  const floor=new T.Mesh(new T.PlaneGeometry(m.width,m.depth),new T.MeshStandardMaterial({
    color:id?0x8792ac:0xcdbfa6,map:pavement(id),roughness:.93,aoMap:light,aoMapIntensity:.81
@@ -33,6 +42,7 @@ export function finish(scene,id){
    apply(floor,ground,6)
    if(id||!ground)return
    const [steel,rust]=await Promise.all(['worn_corrugated_iron','rusty_metal_06'].map(surface))
+   const batches=new Map()
    for(const b of m.blocks.filter(b=>['red','blue'].includes(b.kind))){
      const angle=b.w>b.d?0:Math.PI/2
      for(const side of [-1,1]){
@@ -45,9 +55,17 @@ export function finish(scene,id){
          const offset=strip?1.313:1.307
          plate.position.set(b.x+offset*Math.sin(yaw),strip?.32:1.52,b.z+offset*Math.cos(yaw))
          apply(plate,strip?rust:steel,2)
-         scene.add(plate)
+         const shade=plate.material.color.getHex()
+         if(!batches.has(shade))batches.set(shade,{mat:plate.material,parts:[]})
+         plate.updateMatrix()
+         batches.get(shade).parts.push(plate.geometry.applyMatrix4(plate.matrix))
        }
      }
+   }
+   for(const {mat,parts} of batches.values()){
+     const mesh=new T.Mesh(mergeGeometries(parts),mat)
+     mesh.receiveShadow=true
+     scene.add(mesh)
    }
  }
 }

@@ -1,0 +1,207 @@
+[
+  {
+    "path": "capturas/escenarios/0-0-1280-base.webp",
+    "map": 0,
+    "index": 0,
+    "width": 1280,
+    "profile": "",
+    "replay": null,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "gpuSamples": 0,
+    "gpuP95": null,
+    "resources": [
+      {
+        "name": "concrete_floor_worn_02_diff_1k.webp",
+        "bytes": 20182
+      },
+      {
+        "name": "concrete_floor_worn_02_nor_gl_1k.webp",
+        "bytes": 66742
+      },
+      {
+        "name": "concrete_floor_worn_02_rough_1k.webp",
+        "bytes": 4296
+      },
+      {
+        "name": "worn_corrugated_iron_diff_1k.webp",
+        "bytes": 40878
+      },
+      {
+        "name": "worn_corrugated_iron_nor_gl_1k.webp",
+        "bytes": 37516
+      },
+      {
+        "name": "worn_corrugated_iron_rough_1k.webp",
+        "bytes": 19628
+      },
+      {
+        "name": "rusty_metal_06_diff_1k.webp",
+        "bytes": 78830
+      },
+      {
+        "name": "rusty_metal_06_nor_gl_1k.webp",
+        "bytes": 932
+      },
+      {
+        "name": "rusty_metal_06_rough_1k.webp",
+        "bytes": 13146
+      }
+    ],
+    "heapPeak": 51594023,
+    "peakMS": 17.300000000046566,
+    "stats": {
+      "scale": 1,
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "heap": 37767664,
+      "renderer": "WebKit WebGL",
+      "drawCalls": 59,
+      "triangles": 66858,
+      "textures": 22,
+      "geometries": 48,
+      "profile": "equilibrado"
+    },
+    "fps": 71.81328545779469,
+    "p95": 17.300000000046566
+  },
+  {
+    "path": "capturas/escenarios/0-1-1280-base.webp",
+    "map": 0,
+    "index": 1,
+    "width": 1280,
+    "profile": "",
+    "replay": null,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "gpuSamples": 0,
+    "gpuP95": null,
+    "resources": [],
+    "heapPeak": 18419158,
+    "peakMS": 17.5,
+    "stats": {
+      "scale": 1,
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "heap": 18514921,
+      "renderer": "WebKit WebGL",
+      "drawCalls": 56,
+      "triangles": 66792,
+      "textures": 22,
+      "geometries": 48,
+      "profile": "equilibrado"
+    },
+    "fps": 59.479553903345725,
+    "p95": 17.5
+  },
+  {
+    "path": "capturas/escenarios/0-2-1280-base.webp",
+    "map": 0,
+    "index": 2,
+    "width": 1280,
+    "profile": "",
+    "replay": null,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "gpuSamples": 0,
+    "gpuP95": null,
+    "resources": [],
+    "heapPeak": 19288849,
+    "peakMS": 17.5,
+    "stats": {
+      "scale": 1,
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "heap": 19389660,
+      "renderer": "WebKit WebGL",
+      "drawCalls": 66,
+      "triangles": 69550,
+      "textures": 22,
+      "geometries": 54,
+      "profile": "equilibrado"
+    },
+    "fps": 61.02212051864468,
+    "p95": 17.5
+  },
+  {
+    "path": "capturas/escenarios/1-0-1280-base.webp",
+    "map": 1,
+    "index": 0,
+    "width": 1280,
+    "profile": "",
+    "replay": null,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "gpuSamples": 0,
+    "gpuP95": null,
+    "resources": [],
+    "heapPeak": 20466552,
+    "peakMS": 16.79999999993015,
+    "stats": {
+      "scale": 1,
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "heap": 20586315,
+      "renderer": "WebKit WebGL",
+      "drawCalls": 53,
+      "triangles": 64460,
+      "textures": 30,
+      "geometries": 68,
+      "profile": "equilibrado"
+    },
+    "fps": 59.970014992545615,
+    "p95": 16.79999999993015
+  },
+  {
+    "path": "capturas/escenarios/1-1-1280-base.webp",
+    "map": 1,
+    "index": 1,
+    "width": 1280,
+    "profile": "",
+    "replay": null,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "gpuSamples": 0,
+    "gpuP95": null,
+    "resources": [],
+    "heapPeak": 21194851,
+    "peakMS": 17,
+    "stats": {
+      "scale": 1,
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "heap": 21267458,
+      "renderer": "WebKit WebGL",
+      "drawCalls": 53,
+      "triangles": 64460,
+      "textures": 30,
+      "geometries": 68,
+      "profile": "equilibrado"
+    },
+    "fps": 59.9250936329588,
+    "p95": 17
+  },
+  {
+    "path": "capturas/escenarios/1-2-1280-base.webp",
+    "map": 1,
+    "index": 2,
+    "width": 1280,
+    "profile": "",
+    "replay": null,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "gpuSamples": 0,
+    "gpuP95": null,
+    "resources": [],
+    "heapPeak": 21887946,
+    "peakMS": 16.800000000046566,
+    "stats": {
+      "scale": 1,
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "heap": 21996981,
+      "renderer": "WebKit WebGL",
+      "drawCalls": 54,
+      "triangles": 64492,
+      "textures": 30,
+      "geometries": 69,
+      "profile": "equilibrado"
+    },
+    "fps": 59.97001499249328,
+    "p95": 16.800000000046566
+  }
+]
