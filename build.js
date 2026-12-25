@@ -1,6 +1,8 @@
 import {build,transform} from 'esbuild'
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
+import {gzipSync} from 'node:zlib'
+import {arms} from './src/arsenal.js'
 import * as engine from './src/engine.js'
 
 const read=f=>readFileSync(f,'utf8')
@@ -37,14 +39,21 @@ const style=(await transform(read('src/style.css'),{loader:'css',minify:true})).
 const css=asset('estilos','css',style)
 const licenses=['node_modules/three/LICENSE','assets/OFL.txt','assets/CREDITOS.md'].map(read).join('\n\n')
 const notices=asset('creditos','txt',licenses)
+const rigs=[],local={}
+for(const name of ['guardia',...arms.map(a=>a.name.toLowerCase())]){
+  const bytes=readFileSync('assets/rig/'+name+'.glb')
+  rigs.push(asset(name,'glb',bytes))
+  local[name]=gzipSync(bytes,{level:9}).toString('base64')
+}
+const offline=asset('offline','js','window.TurnoGLB='+JSON.stringify(local))
 const page=read('src/index.html')
   .replace('<style>/* styles */</style>','<link rel="stylesheet" href="'+css+'">')
   .replace('<script>/* client */</script>','<script src="'+motor+'"></script>\n<script src="'+game+'"></script>')
   .replace('<!-- licenses -->','<a hidden href="'+notices+'">Licencias</a>')
-  .replace('<html lang="es">','<html lang="es" data-audio="'+audio+'">')
+  .replace('<html lang="es">','<html lang="es" data-local-models="'+offline+'" data-audio="'+audio+'">')
 const pages=['Turno-Cero.html','LAN.html']
 writeFileSync('dist/'+pages[0],page)
 writeFileSync('dist/'+pages[1],page.replace('<html ','<html data-lan="1" ').replace('FPS táctico</title>','LAN</title>'))
-const manifest={pages,shared:[motor,game,css],audio,notices}
+const manifest={pages,shared:[motor,game,css],audio,notices,rigs,offline}
 writeFileSync('dist/manifest.json',JSON.stringify(manifest,null,2)+'\n')
 for(const file of Object.values(manifest).flat())console.log(file,readFileSync('dist/'+file).length,'bytes')

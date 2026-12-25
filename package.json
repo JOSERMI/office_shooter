@@ -15,7 +15,7 @@
     "test": "node --test test/*.test.js",
     "smoke": "node test/browser.js",
     "soak": "node --expose-gc test/soak.js",
-    "pressure": "node test/pressure.js p5",
+    "pressure": "node test/pressure.js p6",
     "compare": "node test/compare.js",
     "bench": "node test/bench.js",
     "capacity": "node test/bench.js --capacity && node test/capacity-bots.js",

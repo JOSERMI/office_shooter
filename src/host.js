@@ -28,15 +28,17 @@ export function config(args=process.argv.slice(2),env=process.env) {
 export function web(options={}) {
   const manifest=JSON.parse(readFileSync(new URL('../dist/manifest.json',import.meta.url)))
   const routes=new Map()
-  const mime={html:'text/html',js:'text/javascript',css:'text/css',txt:'text/plain'}
+  const mime={glb:'model/gltf-binary',html:'text/html',js:'text/javascript',css:'text/css',txt:'text/plain'}
   // Only serve generated files listed in this build. Never expose ZIPs,
   // server config or an arbitrary path under dist.
-  for(const file of [...manifest.pages,...manifest.shared,manifest.audio,manifest.notices]){
-    if(!/^[\w-]+\.(html|js|css|txt)$/.test(file))throw Error('Archivo no válido en manifest')
+  for(const file of [...manifest.pages,...manifest.shared,...manifest.rigs,manifest.audio,manifest.notices]){
+    if(!/^[\w-]+\.(html|js|css|txt|glb)$/.test(file))throw Error('Archivo no válido en manifest')
     const data=readFileSync(new URL('../dist/'+file,import.meta.url))
     const type=file.split('.').at(-1)
     routes.set('/'+file,{data,gzip:gzipSync(data,{level:9}),type:mime[type],page:type==='html'})
   }
+  const catalog=Buffer.from(JSON.stringify(Object.fromEntries(manifest.rigs.map(f=>[f.split('-')[0],f]))))
+  routes.set('/v4/catalog.json',{data:catalog,gzip:gzipSync(catalog),type:'application/json',page:true})
   routes.set('/',routes.get('/Turno-Cero.html'))
   const files=new Map()
   const serve=async(req,res)=>{
@@ -57,7 +59,7 @@ export function web(options={}) {
     }
     const file=routes.get(path)
     const zip=/\bgzip\b/.test(req.headers['accept-encoding'])
-    res.writeHead(200,{'Content-Type':file.type+'; charset=utf-8',
+    res.writeHead(200,{'Content-Type':file.type+(file.type===mime.glb?'':'; charset=utf-8'),
       'Cache-Control':file.page?'no-store':'private,max-age=31536000,immutable',
       'X-Frame-Options':'DENY','Referrer-Policy':'no-referrer',Vary:'Accept-Encoding',...(zip?{'Content-Encoding':'gzip'}:{})})
     res.end(zip?file.gzip:file.data)

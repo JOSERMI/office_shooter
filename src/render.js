@@ -1,3 +1,5 @@
+import {collection} from './rig-library.js'
+import {reflections} from './outfitting.js'
 import {Resolution,distant} from './resolution.js'
 import {effects} from './effects.js'
 import {handlingFor} from './arsenal.js'
@@ -58,7 +60,21 @@ export function renderer(canvas,profile='equilibrado') {
     if(!high)sun.shadow.mapSize.set(1024,1024)
     s.skyline.visible=!low
   }
-  const preload=id=>location.protocol.startsWith('http')?(scenes[id].loaded??=scenes[id].detail()):Promise.resolve()
+  let library,menuSkin,playing=false
+  const status=document.documentElement.dataset
+  status.rigState=low?'ligero':'cargando'
+  const ready=low?Promise.resolve():collection().then(data=>{
+    library=data
+    const env=reflections()
+    for(const stage of [...scenes,title,view])stage.environment=env
+    gunKey=-1
+    status.rigState='glb'
+    if(!playing&&menuSkin)preview(...menuSkin)
+  }).catch(err=>{
+    library=null;status.rigState='reserva'
+    console.warn('Modelos ligeros de reserva',err)
+  })
+  const preload=id=>scenes[id].loading??=Promise.all([ready,location.protocol.startsWith('http')?scenes[id].detail():null])
   const camera=new T.PerspectiveCamera(66,1,.04,230)
   const front=new T.PerspectiveCamera(42,1,.02,10)
   const title=overlay()
@@ -84,7 +100,7 @@ export function renderer(canvas,profile='equilibrado') {
     const fire=flash(actor,.106,1.42,-1.445,.117)
     const marker=new T.Mesh(new T.OctahedronGeometry(.085),new T.MeshBasicMaterial({color:0x51faff}))
     marker.position.y=2.19;actor.add(marker)
-    return {actor,fire,marker,team}
+    return {actor,lite:actor,fire,shade,marker,team}
   }
   const actors=[]
   const baked=new Set()
@@ -96,6 +112,7 @@ export function renderer(canvas,profile='equilibrado') {
   }
   let smoke=[]
   function panorama(id,thumb=false) {
+    playing=false
     fx.reset()
     for(const {actor} of actors)actor.visible=false
     for(const s of smoke)s.visible=false
@@ -141,10 +158,12 @@ export function renderer(canvas,profile='equilibrado') {
   })
   let previous=-1,sight=0
   function warm(id,skin){
+    if(library)return
     hands(id,skin.glove,skin.paint)
     operator(0,skin.style,skin.glove).equip(id,skin.paint)
   }
   function frame(map,state,who,yaw,pitch,aim,dt,fov=74,motion=1) {
+    playing=true
     if(!document.hidden&&resolution.update(dt))resize()
     preload(map)
     if(map!==lightMap){
@@ -181,11 +200,21 @@ export function renderer(canvas,profile='equilibrado') {
         actors[q.id]=bot(q.team)
       }
       const data=actors[q.id]
-      if((q.hp||q.seen)&&(data.actor.userData.style!==(q.style||0)||data.actor.userData.glove!==(q.glove||0))){
-        const old=data.actor
-        old.removeFromParent()
-        data.actor=operator(q.team,q.style,q.glove)
-        data.actor.add(...old.children.slice(3))
+      if((q.hp||q.seen)&&q.id!==who){
+        const limit=(high?11:low?3.8:5)/(aim?handlingFor(p.weapon??2).zoom:1)
+        data.far=distant(Math.hypot(q.x-p.x,q.z-p.z),data.far,limit)
+        const full=library&&!data.far
+        const key=full?'rig':'lite'
+        const style=q.style||0,glove=q.glove||0
+        const old=data[key]
+        if(!old||old.userData.style!==style||old.userData.glove!==glove){
+          data[key]=(full?library.soldier:operator)(q.team,style,glove)
+        }
+        if(data.actor!==data[key]){
+          data.actor.removeFromParent()
+          data.actor=data[key]
+          data.actor.add(data.shade,data.fire,data.marker)
+        }
       }
       const {actor,fire,marker}=data
       if(actor.parent!==scenes[map]) scenes[map].add(actor)
@@ -195,7 +224,7 @@ export function renderer(canvas,profile='equilibrado') {
       if(dead&&slot.last&&q.id!==who){
         const last=slot.last
         actor.position.set(last.x,base(last),last.z)
-        actor.visible=pose(actor,last,dt,false,true)
+        actor.visible=actor.advance?actor.advance(last,dt,false,true):pose(actor,last,dt,false,true)
         fire.visible=marker.visible=false
         continue
       }
@@ -203,17 +232,17 @@ export function renderer(canvas,profile='equilibrado') {
       if(actor.visible){
         const last=slot.last??={}
         last.x=q.x;last.z=q.z;last.y=q.y;last.yaw=q.yaw;last.crouch=q.crouch
-        const limit=(high?11:profile==='integrado'?3.8:5)/(aim?handlingFor(p.weapon??2).zoom:1)
-        slot.far=distant(Math.hypot(q.x-p.x,q.z-p.z),slot.far,limit)
         actor.detail(slot.far)
       }else slot.last=null
       if(!actor.visible) continue
       actor.equip(q.weapon,q.paint)
       actor.position.set(q.x,base(q),q.z)
       actor.scale.y=1
-      actor.children[3].position.y=(.032-(q.y||0))/actor.scale.y
+      data.shade.position.y=(.032-(q.y||0))/actor.scale.y
       actor.rotation.y=-q.yaw
-      pose(actor,q,dt,state.beacon?.user===q.id,false)
+      const using=state.beacon?.user===q.id
+      if(actor.advance)actor.advance(q,dt,using,false)
+      else pose(actor,q,dt,using,false)
       marker.visible=q.team===p.team
       fire.visible=!!motion&&q.flash>.05
       if(fire.visible)actor.muzzle(fire.position)
@@ -230,14 +259,14 @@ export function renderer(canvas,profile='equilibrado') {
     camera.updateProjectionMatrix()
     const id=p.weapon??2,key=id*9+(p.glove||0)*3+(p.paint||0)
     if(key!==gunKey){
-      view.remove(gun);gun=hands(id,p.glove,p.paint);view.add(gun)
+      view.remove(gun);gun=(library?.weapon??hands)(id,p.glove,p.paint);view.add(gun)
       gun.add(muzzle);muzzle.position.z=gun.muzzle;gunKey=key
     }
-    const reload=gun.animate(p,dt,motion)+Math.sin(Math.PI*(p.swap||0)/.38)
+    const reload=gun.animate(p,dt,motion)+(library?0:Math.sin(Math.PI*(p.swap||0)/.38))
     sight+=(+!!aim-sight)*(motion?1-Math.exp(-dt*22):1)
     const kick=gun.kick*(1-sight*.52)
-    const low=id===4?.29:id===0?.136:id===2?.193:.169
-    gun.position.set((1-sight)*.225+bob*.56-sway.turn*scale,-low*sight-(1-sight)*(id===4?.34:.286)-reload*.116+kick*.145+bob*.37-sway.lift*scale,-.625+sight*.115+kick*.72)
+    const sightHeight=id===4?.29:id===0?.136:id===2?.193:.169
+    gun.position.set((1-sight)*.225+bob*.56-sway.turn*scale,-sightHeight*sight-(1-sight)*(id===4?.34:.286)-reload*.116+kick*.145+bob*.37-sway.lift*scale,-.625+sight*.115+kick*.72)
     gun.rotation.set(.016+kick*.57+reload*.39-sway.lift*scale,(1-sight)*.139+sway.turn*scale+kick*.068,-reload*.85-strafe-sway.turn*scale-kick*.22)
     muzzle.visible=!!motion&&p.flash>.065
     muzzle.material.rotation=state.time*78
@@ -245,10 +274,12 @@ export function renderer(canvas,profile='equilibrado') {
     draw(map,p.hp&&!(aim&&id===4)?view:null)
   }
   function preview(map,team,skin){
+    menuSkin=[map,team,skin]
     title.remove(hero)
-    hero=operator(team,skin.style,skin.glove);hero.equip(2,skin.paint)
+    hero=(library?.soldier??operator)(team,skin.style,skin.glove);hero.equip(2,skin.paint)
+    hero.advance?.({weapon:2},.1)
     title.add(hero);panorama(map)
   }
-  const stats=()=>({scale:resolution.scale,renderWidth:canvas.width,renderHeight:canvas.height,heap:performance.memory?.usedJSHeapSize??null,renderer:gl.getContext().getParameter(gl.getContext().RENDERER),drawCalls:gl.info.render.calls,triangles:gl.info.render.triangles,textures:gl.info.memory.textures,geometries:gl.info.memory.geometries,profile})
-  return {stats,warm,preview,preload,panorama,resize,frame}
+  const stats=()=>({rig:status.rigState,skinned:actors.filter(a=>a.actor.visible&&a.actor.advance).length,scale:resolution.scale,renderWidth:canvas.width,renderHeight:canvas.height,heap:performance.memory?.usedJSHeapSize??null,renderer:gl.getContext().getParameter(gl.getContext().RENDERER),drawCalls:gl.info.render.calls,triangles:gl.info.render.triangles,textures:gl.info.memory.textures,geometries:gl.info.memory.geometries,profile})
+  return {stats,ready,warm,preview,preload,panorama,resize,frame}
 }

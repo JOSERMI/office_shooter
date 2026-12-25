@@ -232,7 +232,7 @@ export class Game {
   snapshot() {
     return {beacon:this.beacon,clouds:this.clouds,decoys:this.decoys,market:this.market,drops:this.drops,step:this.step,sudden:this.sudden,zone:this.zone,reason:this.reason,teams:this.teams,sides:this.sides,time:this.time,round:this.round,left:this.left,phase:this.phase,
       score:this.score,winner:this.winner,feed:this.feed,
-      players:this.players.map(({u,ai,cd,thinkAt,target,ready,held,burst,spare,...p})=>p)}
+      players:this.players.map(({u,ai,cd,thinkAt,target,ready,held,burst,spare,...p})=>({...p,aim:!!u?.aim}))}
   }
 }
 

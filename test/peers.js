@@ -9,7 +9,7 @@ export async function startHost(options={}){
   const base='127.0.0.1:'+server.address().port
   return {server,base,origin:'http://'+base}
 }
-export async function connect(host,admin=false) {
+export async function connect(host,admin=false,hello=HELLO) {
   const ws=new WebSocket('ws://'+host.base+'/play',{origin:host.origin})
   const queue=[],pending=[],read=stateReader()
   ws.on('message',raw=>{
@@ -31,7 +31,7 @@ export async function connect(host,admin=false) {
   }
   const send=(type,args={})=>ws.send(JSON.stringify({...args,type}))
   await once(ws,'open')
-  send('hello',{...HELLO,host:admin?host.server.admin:undefined})
+  send('hello',{...hello,host:admin?host.server.admin:undefined})
   const welcome=await next('welcome')
   return {ws,send,next,welcome}
 }

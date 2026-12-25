@@ -15,7 +15,7 @@ export function perspective(g,m,source=g.snapshot()) {
     const {id,team,name,bot,kills,deaths,assists,points,damage,goals,botKills,ping,off}=p
     const score={id,team,name,bot,kills,deaths,assists,points,damage,goals,botKills,ping,off,alive:!!p.hp}
     if(!p.hp||!eye||!clear(g,eye,p))return score
-    return {...score,style:p.style,glove:p.glove,paint:p.paint,weapon:p.weapon,x:p.x,y:p.y,z:p.z,yaw:p.yaw,vx:p.vx,vz:p.vz,pitch:p.pitch,reload:!!p.reload,moving:p.moving,crouch:p.crouch,flash:p.flash,seen:true}
+    return {...score,style:p.style,glove:p.glove,paint:p.paint,weapon:p.weapon,x:p.x,y:p.y,z:p.z,yaw:p.yaw,vx:p.vx,vz:p.vz,pitch:p.pitch,aim:p.aim,reload:!!p.reload,moving:p.moving,crouch:p.crouch,flash:p.flash,seen:true}
   })
   return snapshot
 }

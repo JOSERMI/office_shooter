@@ -1,4 +1,6 @@
 // Identical synthetic input stalls and poses across versions. No physical LAN.
+import {web} from '../src/host.js'
+import {once} from 'node:events'
 import {build} from 'esbuild'
 import {chromium} from 'playwright-core'
 import {InputQueue,encode} from '../src/protocol.js'
@@ -36,15 +38,19 @@ assert.equal(presses,delivered)
 assert.ok(queue.ageMS.p99<=17&&queue.ageMS.max<=84)
 console.log(queue)
 if(process.argv.includes('--input'))process.exit()
-assert.equal(JSON.parse(readFileSync('package.json')).version,'0.7.0')
-assert.equal(process.argv[2],'p5')
+assert.equal(JSON.parse(readFileSync('package.json')).version,'0.8.0')
+assert.equal(process.argv[2],'p6')
 assert.ok(tail(ages).p95<34)
+const host=web().listen(0,'127.0.0.1')
+await once(host,'listening')
+const origin='http://127.0.0.1:'+host.address().port
 const browser=await chromium.launch({channel:'chrome',headless:true})
 const src=(await build({stdin:{contents:`
   import {renderer} from './src/render.js'
   import {Game} from './src/sim.js'
   const v=renderer(document.querySelector('canvas'),'equilibrado')
   window.run=async id=>{
+    await v.ready
     const g=new Game(id,711,false,false,5),p=g.players[0]
     p.z=id?14:17
     for(const [i,q] of g.players.slice(1).entries()){
@@ -66,7 +72,7 @@ const src=(await build({stdin:{contents:`
     }
     v.frame(id,g,0,0,0,false,1/60,74)
     preview=document.querySelector('canvas').toDataURL('image/webp',.92)
-    return {gaps,draw,calls,tri,preview}
+    return {gaps,draw,calls,tri,preview,stats:v.stats()}
   }
 `,resolveDir:process.cwd()},bundle:true,write:false})).outputFiles[0].text
 const views=[],errors=[]
@@ -77,17 +83,19 @@ try{
   const page=await browser.newPage({viewport:{width:1280,height:720}})
   page.on('pageerror',e=>errors.push(e.message))
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
-  await page.setContent('<canvas></canvas>')
+  await page.route(origin+'/',r=>r.fulfill({contentType:'text/html',body:'<canvas></canvas>'}))
+  await page.goto(origin)
   await page.addScriptTag({content:src})
   for(const id of [0,1]){
-    const {gaps,draw,calls,tri,preview}=await page.evaluate(id=>window.run(id),id)
+    const {gaps,draw,calls,tri,preview,stats}=await page.evaluate(id=>window.run(id),id)
     assert.ok(tri.every(t=>t>0))
     const fps=1000*gaps.length/gaps.reduce((x,y)=>x+y)
-    views.push({id,fps,gapsMS:tail(gaps),submitMS:tail(draw),calls:tail(calls),triangles:tail(tri)})
+    assert.ok(stats.rig==='glb'&&stats.skinned>=3)
+    views.push({id,stats,fps,gapsMS:tail(gaps),submitMS:tail(draw),calls:tail(calls),triangles:tail(tri)})
     writeFileSync(dir+'/grupo-'+id+'.webp',Buffer.from(preview.split(',')[1],'base64'))
   }
   assert.deepEqual(errors,[])
   for(const v of views)assert.ok(v.calls.p95<baseline.views[v.id].calls.p95)
   report('pressure',{queue,views,method:'10 colas, pausas de 6 pasos cada 120. Chrome local, 720p Equilibrado, 9 operadores, 30 cuadros de preparación y 180 de muestra sin red.'})
   console.log(views)
-}finally{await browser.close()}
+}finally{await browser.close();host.close()}

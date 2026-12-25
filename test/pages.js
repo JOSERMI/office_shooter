@@ -20,6 +20,8 @@ try{
   const load=async(url,lan)=>{
     await p.goto(url)
     await p.waitForFunction(()=>!document.getElementById('loading'))
+    await p.waitForFunction(()=>['glb','reserva'].includes(document.documentElement.dataset.rigState))
+    assert.equal(await p.getAttribute('html','data-rig-state'),'glb')
     assert.equal(await p.getAttribute('#network','aria-pressed'),String(lan))
   }
   const audio=async()=>{
@@ -30,12 +32,19 @@ try{
   await load(origin+'/',false)
   await load(origin+'/LAN.html',true)
   assert.ok(!requests.includes('/'+manifest.audio))
-  for(const name of manifest.shared)assert.equal(requests.filter(p=>p==='/'+name).length,1,name)
+  for(const name of [...manifest.shared,...manifest.rigs])assert.equal(requests.filter(p=>p==='/'+name).length,1,name)
   await audio()
   assert.equal(requests.filter(p=>p==='/'+manifest.audio).length,1)
   await load(origin+'/?s=TEST',true)
   await load(pathToFileURL(resolve('dist/Turno-Cero.html')).href,false)
   await audio()
+  const missing=await browser.newPage()
+  await missing.route('**/v4/catalog.json',r=>r.fulfill({contentType:'application/json',body:'{}'}))
+  await missing.goto(origin+'/')
+  await missing.waitForFunction(()=>document.documentElement.dataset.rigState==='reserva')
+  await missing.click('#play')
+  await missing.waitForSelector('#hud')
+  await missing.close()
   for(const path of ['/manifest.json','/Turno-Cero-LAN.zip','/juego-0.js','/src/engine.js']){
     assert.equal((await fetch(origin+path)).status,404)
   }
