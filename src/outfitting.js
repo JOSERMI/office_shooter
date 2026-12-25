@@ -47,7 +47,7 @@ function surface(base,style){
       clearcoat:.85,clearcoatRoughness:.12,emissive:0x020b10
     }):base.clone()
     m.vertexColors=true
-    m.envMapIntensity=name==='glass'?1.65:name==='steel'?.82:.43
+    m.envMapIntensity=name==='glass'?1.65:name==='steel'?.66:.43
     if(name!=='glass'){
       Object.assign(m,maps(name,style))
       m.aoMap=m.metalnessMap=m.roughnessMap
@@ -63,6 +63,29 @@ function surface(base,style){
           float sky=smoothstep(.01,.23,mirrorDir.y+.11*mirrorDir.x);
           float strip=exp(-44.*abs(mirrorDir.y+.16*mirrorDir.x-.27));
           outgoingLight=outgoingLight*.62+vec3(.018,.118,.174)*sky+vec3(.22,.36,.39)*strip;
+          #include <opaque_fragment>
+        `)
+      }
+    }
+    if(name==='steel'){
+      // Brushed metal, worn edges and a coated ocular use object space,
+      // keeping the wear fixed to each animated piece.
+      m.onBeforeCompile=s=>{
+        s.vertexShader='varying vec3 localSteel;\n'+s.vertexShader.replace('#include <begin_vertex>',
+          '#include <begin_vertex>\nlocalSteel=position;')
+        s.fragmentShader='varying vec3 localSteel;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+          float rim=pow(clamp(1.-abs(dot(normal,normalize(vViewPosition))),0.,1.),3.);
+          vec3 p=localSteel;
+          float scores=smoothstep(.69,.98,texture2D(roughnessMap,vRoughnessMapUv*vec2(.46,2.8)).r);
+          outgoingLight=outgoingLight*.78+vec3(.065,.071,.075)*rim*scores;
+          vec2 lens=(p.xy-vec2(0.,.191))/.053;
+          float r=length(lens);
+          if(p.z>.095 && p.z<.099 && r<1.){
+            float sky=smoothstep(-.19,.2,lens.y-.22*lens.x+.18*r);
+            outgoingLight=mix(vec3(.003,.008,.021),vec3(.024,.153,.192),sky)*(1.2-r);
+            outgoingLight+=vec3(.06,.185,.22)*smoothstep(.71,.96,r);
+            outgoingLight+=vec3(.27,.43,.55)*(1.-smoothstep(.0,.17,length(lens-vec2(-.37,.37))));
+          }
           #include <opaque_fragment>
         `)
       }

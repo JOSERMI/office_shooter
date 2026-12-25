@@ -114,6 +114,52 @@ function gun(g,id=2,finish=0,near=false,moving,pump) {
       box(g,sand,0,.152,id===3?-.87:-.573,.009,.038,.015)
     }
   }
+  if(near){
+    // Knurled adjustments, witness marks, serial plate, cast seams.
+    const blued=0x212d37,etched=0x939b97
+    for(const s of [-1,1]){
+      const rail=id===0?top:g
+      cushion(rail,blued,.061*s,.057,-.202,.009,.033,.125)
+      for(let j=0;j<9;j++){
+        const z=-.244+j*.01
+        box(rail,etched,.066*s,.058,z,.002,j%3?.008:.013,j%2?.003:.005)
+      }
+      cyl(rail,black,.06*s,.058,-.105,.016,.018,16).rotation.z=pi/2
+      cyl(rail,edge,.07*s,.058,-.105,.01,.005,8).rotation.z=pi/2
+      box(rail,black,.074*s,.058,-.105,.003,.004,.015).rotation.x=-.5
+      box(rail,blued,s*.055,.044,-.156,.007,.004,.333)
+      if(id===0){
+        for(let j=0;j<6;j++)box(rail,blued,.058*s,.072,-.025+j*.011,.006,.043,.006).rotation.x=-.25
+      }else{
+        const x=.063*s
+        for(let j=0;j<6;j++){
+          box(gripRoot,black,x,.028,-.357-j*.037,.007,.018,.024).rotation.x=-.15
+          box(gripRoot,blued,x,.019,-.357-j*.037,.009,.004,.023)
+        }
+        bar(g,blued,[x,-.024,-.019],[x,-.042,.031],.012)
+        cyl(g,steel,x,-.022,-.02,.017,.011,14).rotation.z=pi/2
+        box(g,0xa6412c,x*1.1,-.014,-.023,.003,.006,.009)
+      }
+    }
+    if(id===2||id===4){
+      const z=id===4?-.18:-.156,y=id===4?.289:.247
+      cyl(g,black,0,y,z,.027,.024,24)
+      for(let j=0;j<16;j++){
+        const a=j*pi/8
+        box(g,j%4?blued:etched,.027*Math.sin(a),y,z+.027*Math.cos(a),.004,.016,.004).rotation.y=a
+      }
+      cyl(g,steel,0,y+.012,z,.022,.004,22)
+      box(g,black,0,y+.015,z,.029,.003,.005)
+      if(id===4){
+        aperture(g,0,.191,.095,.058,.009,steel)
+        aperture(g,0,.191,.1,.054,.005,black)
+      }
+    }
+    if(id===3)for(let j=0;j<5;j++){
+      for(const [y,r,col] of [[-.077,.017,0xb89250],[-.082,.007,0x68512e]])
+        cyl(g,col,.068,y,-.14-j*.038,r,.009,14)
+    }
+  }
   // Receiver controls, machined rails, sling loops and front crown.
   const length=lengths[id],rear=id===0?0:.17
   for(const s of [-1,1]){
@@ -267,7 +313,16 @@ function makeHands(id,glove,finish) {
     sleeve(support,0x233850,[-.258+v,-.28+v,-.221-v],[-.244+v,-.266+v,-.235-v],.098-j*.003,.96)
   }
   sleeve(support,gloves[glove],[-.212,-.24,-.29],[-.093,-.102,-.45],.087,.81)
-  bar(support,sand,[-.176,-.21,-.329],[-.16,-.19,-.35],.148,.14)
+  sleeve(support,dark,[-.182,-.207,-.322],[-.145,-.17,-.369],.091,.92)
+  for(let i=0;i<4;i++){
+    const z=-.507+i*.035
+    cushion(support,0x363834,-.097,-.032,z,.019,.049,.029).rotation.z=-.35
+    box(support,0x756751,-.108,-.023,z,.004,.005,.021)
+  }
+  for(let j=0;j<3;j++){
+    const t=j*.016
+    sleeve(support,0x293035,[-.16+t,-.185+t,-.341-t],[-.154+t,-.179+t,-.347-t],.088-t*.25,.98)
+  }
   cushion(support,gloves[glove],-.048,-.068,-.46,.158,.119,.156)
   for(let i=0;i<4;i++){
     cushion(support,gloves[glove],-.078,-.034,-.516+i*.036,.053,.108,.033).rotation.z=-.32
@@ -282,7 +337,7 @@ function makeHands(id,glove,finish) {
   sleeve(trigger,gloves[glove],[.145,-.213,.106],[.052,-.129,-.015],.088,.86)
   for(let i=0;i<3;i++)cushion(trigger,gloves[glove],.052,-.126-i*.027,-.085,.056,.025,.095)
   sleeve(trigger,gloves[glove],[.069,-.12,-.049],[.041,-.086,-.118],.021,.9)
-  box(trigger,gloves[glove],.018,-.105,-.052,.136,.15,.132)
+  cushion(trigger,gloves[glove],.018,-.105,-.052,.136,.15,.132)
   sleeve(support,gloves[glove],[-.095,-.076,-.399],[-.075,.038,-.49],.032,.78)
   for(let i=0;i<4;i++){
     const z=-.517+i*.036

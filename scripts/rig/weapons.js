@@ -22,6 +22,11 @@ function coat(g,kind){
       }
       if(matches(paint))_zone.setX(i,4)
       if(matches(glove))_zone.setX(i,3)
+      if(kind.name==='steel'&&!_zone.getX(i)){
+        const n=geo.attributes.normal
+        const face=.79+.21*Math.max(0,n.getY(i))+.045*Math.abs(n.getX(i))
+        color.setXYZ(i,color.getX(i)*face,color.getY(i)*face,color.getZ(i)*face)
+      }
     }
     o.material=kind
   })
