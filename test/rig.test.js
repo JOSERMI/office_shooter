@@ -51,3 +51,17 @@ test('tejido compartido sin descarga, visor y pivote de cuello independientes',(
   assert.equal(Math.abs(b.bones.head.rotation.x),0)
   assert.ok(Math.abs(a.bones.head.getWorldPosition(new Vector3()).y-1.576)<.01)
 })
+
+test('las costuras de un bisel no separan las normales',async()=>{
+  const {cushion}=await import('../src/shapes.js')
+  const {Group}=await import('three')
+  const {position,normal}=cushion(new Group(),0,0,0,0,1,1,1).geometry.attributes
+  const seen=new Map()
+  for(let i=0;i<position.count;i++){
+    const k=new Vector3().fromBufferAttribute(position,i).toArray().join()
+    const n=new Vector3().fromBufferAttribute(normal,i)
+    if(seen.has(k))assert.ok(seen.get(k).distanceTo(n)<1e-6)
+    seen.set(k,n)
+  }
+  assert.ok(seen.size<position.count)
+})

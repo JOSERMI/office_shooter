@@ -32,11 +32,13 @@ const pad=new T.BoxGeometry(1,1,1,3,3,3)
 const pos=pad.attributes.position
 for(let i=0;i<pos.count;i++){
   const p=new T.Vector3().fromBufferAttribute(pos,i)
-  const inner=p.clone().multiplyScalar(1.93).clampScalar(-.395,.395)
-  const v=inner.add(p.sub(inner).normalize().multiplyScalar(.105))
+  // The outside grid lines touch the bevel. Interior lines lie on
+  // the face. Duplicated vertices at a corner must share a normal.
+  const n=new T.Vector3(...p.toArray().map(x=>Math.abs(x)>.49?Math.sign(x):0)).normalize()
+  const v=new T.Vector3(...p.toArray().map(x=>Math.sign(x)*.344)).addScaledVector(n,.156)
+  pad.attributes.normal.setXYZ(i,n.x,n.y,n.z)
   pos.setXYZ(i,v.x,v.y,v.z)
 }
-pad.computeVertexNormals()
 export function cushion(parent,color,x,y,z,w,h,d){
   return piece(parent,pad,color,x,y,z,w,h,d,true)
 }

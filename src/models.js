@@ -223,8 +223,9 @@ function gun(g,id=2,finish=0,near=false,moving,pump) {
     }
     for(let i=0;i<5;i++)box(g,black,0,.119,-.385-.041*i,.063,.01,.014)
   }else{
-    for(const s of [-1,1])box(g,steel,s*.048,.18,-.15,.019,.097,.08)
-    box(g,edge,0,.227,-.15,.115,.016,.08)
+    for(const s of [-1,1])bar(g,dark,[s*.043,.114,-.147],[s*.051,.18,-.151],.021,.06)
+    const sight=box(g,steel,0,.191,-.151,1,1,1)
+    sight.geometry=new T.TorusGeometry(.052,.009,6,16)
   }
   box(g,black,0,.005,.145,.079,.079,.24)
   box(g,steel,0,-.014,.233,.104,.14,.15)
@@ -473,7 +474,7 @@ function armPose(team,style,glove,short){
   // Weapon pivots are shared by all five models.
   for(const s of [-1,1]) {
     const elbow=s<0?pivot:[.32,1.091,-.244]
-    const hand=s<0?(short?[.057,1.284,-.51]:[.078,1.322,-.894]):[.146,1.278,-.497]
+    const hand=s<0?(short?[.057,1.264,-.51]:[.093,1.278,-.894]):[.146,1.278,-.497]
     const shoulder=[s*.251,1.4,-.066]
     sleeve(arms,coat,shoulder,elbow,.123,.8)
     for(let i=1;i<5;i++){
@@ -496,14 +497,23 @@ function armPose(team,style,glove,short){
     if(style===1)cyl(patch,0xffe2a3,0,-.108,0,.143,.023,10,1,false)
     if(style===2)box(patch,a,s*.139,.048,0,.026,.061,.117,false)
     cushion(arms,steel,...elbow,.193,.166,.171)
-    cushion(fore,gloves[glove],...hand,.128,.13,.148)
+    cushion(fore,gloves[glove],...hand,.134,.097,.139)
     if(s<0){
       for(let i=0;i<4;i++){
         const z=hand[2]-.048+i*.032
-        cushion(fore,gloves[glove],.043,hand[1]+.059,z,.053,.086,.031).rotation.z=.31
-        box(fore,0x4d5352,.016,hand[1]+.066,z,.011,.032,.023)
+        const x=short?.083:.168
+        cushion(fore,gloves[glove],x-.017,hand[1]-.008,z,.062,.05,.029).rotation.z=.38
+        cushion(fore,gloves[glove],x,hand[1]+.035,z,.034,.075,.029).rotation.z=-.16
+        box(fore,0x4d5352,x+.017,hand[1]+.038,z,.009,.028,.02)
       }
       sleeve(fore,gloves[glove],[.046,hand[1],hand[2]+.055],[.024,hand[1]+.118,hand[2]+.034],.026,.8)
+    }else{
+      for(let i=0;i<3;i++){
+        const y=1.278-i*.025
+        cushion(fore,gloves[glove],.118,y,-.554,.113,.023,.041).rotation.y=-.25
+        cushion(fore,dark,.196,y,-.515,.022,.019,.051)
+      }
+      sleeve(fore,gloves[glove],[.18,1.3,-.509],[.131,1.286,-.597],.016,.87)
     }
   }
   const fixed=bake(arms,false,true),forearm=bake(support,false,true)
