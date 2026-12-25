@@ -45,7 +45,7 @@ export function network(handlers){
     $('rooms').replaceChildren(...list.map(r=>text('div',r.title+'   /   '+maps[r.map].name+'   ·   '+r.count+' de '+r.capacity+(r.locked?'   ·   Bloqueada':''))))
     if(!list.length)$('rooms').textContent='Todavía no hay salas abiertas.'
   }
-  let preparing,prepared
+  let preparing,prepared,finishAt=0
   function stage(id){
     if(id===prepared||id===preparing)return
     preparing=id
@@ -171,7 +171,10 @@ export function network(handlers){
     if(m.type==='event'&&events.accept(m.event))handlers.event(m.event)
     if(m.type==='state'&&room&&seat){
       voice.playing(m.phase==='live'&&!m.observer&&!!m.players[seat.id].hp&&!room.paused)
-      if(m.phase==='match'){
+      // Let the final impact and fall play before showing the match results.
+      if(m.phase!=='match')finishAt=0
+      if(m.phase==='match'&&handlers.active()&&!showMenu&&!finishAt)finishAt=performance.now()+1550
+      if(m.phase==='match'&&(!handlers.active()||showMenu||performance.now()>=finishAt)){
         if(handlers.active())handlers.lobby(room.map)
         showMenu=true
         modal()

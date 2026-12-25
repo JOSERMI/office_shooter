@@ -83,7 +83,13 @@ settings($('help'),prefs)
 let map=0,lan=invited||!!document.documentElement.dataset.lan||location.search.includes('lan='),active=false,local,state,myId=0
 let yaw=0,pitch=0,round=-1,match=-1,locked=false,rtt=0,accum=0,last=performance.now()
 let remote,predictor,alive=false
+import {Life} from './life.js'
 import {feedback} from './feedback.js'
+const life=new Life(),injury=$('injury')
+function resetLife(){
+  life.reset();injury.style.opacity='0'
+  document.body.classList.remove('fallen','falling')
+}
 const soundscape=mixer(prefs)
 const react=feedback($('feedback'),soundscape,prefs)
 let allowed=false
@@ -179,11 +185,12 @@ function resetNetwork() {
   remote=new RemoteFrames();predictor=new Predictor()
   state=null;round=match=-1;alive=false
   frames=fps=0;last=sampleAt=performance.now();accum=0;nextRadar=nextBoard=0
-  soundscape.reset()
+  resetLife();soundscape.reset()
 }
 function lobbyScreen(i){
   if(!active&&i===map&&!menu.hidden)return
   $('wheel').close();$('signal').textContent=''
+  resetLife()
   allowed=false;$('feedback').replaceChildren()
   active=false;unlock();buttons.reset();pause.close()
   hud.hidden=true;menu.hidden=false
@@ -197,9 +204,11 @@ function receive(g,id,arena,ping){
   myId=id;rtt=ping
   const p=g.players[id]
   if(round!==g.round||match!==g.match){
+    resetLife()
     round=g.round;match=g.match;yaw=p.yaw;pitch=p.pitch
     buttons.reset();accum=0
   }
+  life.receive(p,g.observer,yaw,pitch)
   const nowAlive=!!p.hp&&!g.observer
   if(alive&&!nowAlive)neutral()
   alive=nowAlive
@@ -334,7 +343,7 @@ function renderHud(g,p,me,dir) {
   const ammo=p.ammo+' <small>/ '+p.reserve+'</small>'
   if($('ammo').innerHTML!==ammo) $('ammo').innerHTML=ammo
   $('hit').hidden=!p.hit
-  hud.style.boxShadow=p.hurt?'inset 0 0 120px #ff3322aa':'none'
+  injury.style.opacity=String(life.pulse)
   const scoped=alive&&buttons.aim&&p.weapon===4&&!p.reload&&!p.swap
   $('scope').hidden=!scoped
   $('cross').hidden=!p.hp||scoped
@@ -382,12 +391,16 @@ function animate(now) {
   const g=lan?remote.sample(now,myId):local
   if(lan&&alive&&g.phase==='live')g.players[myId]=predictor.current(dt)
   const me=g.players[myId]
-  const p=alive?me:g.players.find(q=>q.team===me.team&&q.hp)||me
-  const dir=alive?yaw:p.yaw
+  const p=alive||life.falling?me:g.players.find(q=>q.team===me.team&&q.hp&&!q.off)||me
+  const fall=p===me?life.fall:null
+  document.body.classList.toggle('fallen',!!life.fall)
+  document.body.classList.toggle('falling',!!fall)
+  const dir=alive?yaw:fall?.yaw??p.yaw
   hud.style.setProperty('--veil',Math.min(.98,(p.blind||0)*2))
   soundscape.frame(g,p,map,dir)
-  react(g,p,!lan||allowed,alive)
-  scene.frame(map,g,p.id,dir,alive?pitch:p.pitch,buttons.aim&&alive,dt,prefs.fov,prefs.motion/100)
+  react(g,me,!lan||allowed,alive)
+  scene.frame(map,g,p.id,dir,alive?pitch:fall?.pitch??p.pitch,buttons.aim&&alive,dt,prefs.fov,prefs.motion/100,fall)
   renderHud(g,p,me,dir)
+  life.advance(dt)
 }
 requestAnimationFrame(animate)

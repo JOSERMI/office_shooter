@@ -7,6 +7,7 @@ import {handlingFor} from './arsenal.js'
 import {pose} from './pose.js'
 import {loadModel} from './detail.js'
 import {clear} from './utility.js'
+import {fallingEye} from './life.js'
 import {eye,base} from './maps.js'
 import * as T from 'three'
 import {world} from './world.js'
@@ -265,7 +266,7 @@ export function renderer(canvas,profile='equilibrado') {
     await next()
     if(!playing&&activeMenu!=null)panorama(activeMenu)
   }
-  function frame(map,state,who,yaw,pitch,aim,dt,fov=74,motion=1) {
+  function frame(map,state,who,yaw,pitch,aim,dt,fov=74,motion=1,fall=null) {
     playing=true
     elapsed+=dt
     if(adaptive&&!document.hidden&&resolution.update(dt))resize()
@@ -332,7 +333,7 @@ export function renderer(canvas,profile='equilibrado') {
         fire.visible=marker.visible=false
         continue
       }
-      actor.visible=!!(q.hp||q.seen) && q.id!==who&&(p.team===q.team||q.seen||clear(state,p,q))
+      actor.visible=(!fall||q.team===p.team)&&!!(q.hp||q.seen) && q.id!==who&&(p.team===q.team||q.seen||clear(state,p,q))
       if(actor.visible){
         const last=slot.last??={}
         last.x=q.x;last.z=q.z;last.y=q.y;last.yaw=q.yaw;last.crouch=q.crouch
@@ -356,8 +357,9 @@ export function renderer(canvas,profile='equilibrado') {
     const scale=motion*(aim?.09:1)
     const strafe=((p.vx||0)*Math.cos(yaw)+(p.vz||0)*Math.sin(yaw))*.006*scale
     const bob=scale*(p.moving?Math.sin(state.time*13)*.023:Math.sin(state.time*2.2)*.006)
-    camera.position.set(p.x,eye(p),p.z)
-    camera.rotation.set(pitch,-angle(yaw),0,'YXZ')
+    const ground=fall&&fallingEye(p,fall.seconds,pitch,motion)
+    camera.position.set(p.x,ground?.height??eye(p),p.z)
+    camera.rotation.set(ground?.pitch??pitch,-angle(yaw),ground?.roll??0,'YXZ')
     if(who!==previous){previous=who;camera.fov=fov}
     aim=aim&&!p.reload&&!p.swap
     camera.fov+=((aim?fov*handlingFor(p.weapon??2).zoom:fov)-camera.fov)*Math.min(1,dt*18)
