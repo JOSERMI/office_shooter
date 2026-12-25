@@ -1,6 +1,6 @@
 import {reloadTime} from './arsenal.js'
 import * as T from 'three'
-import {box,bar,cyl,bake,group,pi,cushion,sleeve,distanceDetail} from './shapes.js'
+import {box,bar,cyl,bake,group,pi,contour,cushion,sleeve,distanceDetail} from './shapes.js'
 
 const dark=0x111924, black=0x0b111b, steel=0x404e5f, edge=0x738393, sand=0xffb51d
 const accent=[0x39dcff,0xff5432], armor=[0x315776,0xa53c29]
@@ -150,10 +150,17 @@ function body(team,style,glove) {
   const g=new T.Group(),a=accent[team],coat=fabrics[team][style]
   const torso=group(g,0,.94,0)
   torso.rotation.x=-.14
-  const vest=cyl(torso,coat,0,.27,0,.257,.57,8,1.18)
-  vest.scale.z*=.68
-  cyl(torso,dark,0,.553,-.012,.216,.11,10,1.08).scale.z*=.87
-  box(torso,dark,0,.328,.028,.494,.404,.35)
+  contour(torso,coat,[[-.06,.214,.14],[.05,.24,.163],[.12,.213,.146],[.32,.251,.184],[.443,.279,.17],[.506,.274,.156],[.553,.17,.149]])
+  contour(torso,0x31363b,[[.49,.209,.155],[.56,.2,.159],[.588,.185,.152],[.631,.143,.121]])
+  for(let k=0;k<3;k++)cyl(torso,k===1?coat:dark,0,.56+k*.026,-.016,.193-.013*k,.025,14,.94).scale.z*=.86
+  contour(torso,0x333c3d,[[.095,.221,.166],[.147,.239,.191],[.344,.266,.203],[.452,.26,.193],[.506,.197,.149]])
+  cushion(torso,0x252c32,0,.312,-.161,.365,.345,.098)
+  for(const s of [-1,1]){
+    const x=s*.184
+    bar(torso,0x665d4d,[x,.17,-.175],[x*.84,.526,-.141],.057,.058)
+    for(let j=0;j<3;j++)box(torso,0xa29470,x,.29+j*.048,-.204,.06,.021,.015)
+    box(torso,black,s*.15,.503,-.144,.074,.045,.065)
+  }
   // Plate carrier, webbing, rear radio and a reflective unit patch.
   box(torso,steel,0,.32,.197,.418,.39,.085)
   box(torso,0x233040,0,.32,.233,.39,.366,.048)
@@ -168,33 +175,48 @@ function body(team,style,glove) {
     box(torso,black,s*.156,.229,-.178,.135,.195,.096)
     box(torso,a,s*.154,.278,-.23,.096,.035,.012)
   }
-  box(g,dark,0,.907,.023,.46,.22,.3)
-  box(g,black,0,.976,.027,.508,.103,.344)
+  contour(g,coat,[[.79,.176,.116],[.853,.224,.164],[.94,.222,.148],[1.019,.206,.153]])
+  cyl(g,0x292a28,0,.969,0,.241,.091,14).scale.z*=.73
+  cushion(g,steel,0,.967,-.171,.101,.062,.019)
   for(let i=0;i<4;i++) box(g,steel,-.176+i*.118,.962,.211,.099,.123,.078)
-  const head=group(g,0,1.662,-.136)
-  head.scale.set(.88,.9,.88)
+  const head=group(g,0,1.674,-.101)
+  head.scale.set(.81,.92,.83)
   head.name='head'
-  head.rotation.y=.19; head.rotation.x=.05
-  cyl(head,dark,0,-.021,0,.149,.317,10,1.1).scale.z*=1.09
-  box(head,black,0,-.088,-.104,.223,.142,.139)
-  for(let j=0;j<3;j++) box(head,steel,0,-.06-j*.029,-.176,.129,.012,.01)
-  box(head,0x071321,0,.016,-.138,.309,.103,.117)
-  box(head,sand,0,.021,-.194,.282,.075,.029)
-  box(head,0xffed8d,0,.045,-.21,.233,.008,.009,false)
-  for(const [r,y,h,tint,taper] of [[.203,.079,.066,black,1],[.207,.136,.084,steel,.94],[.194,.2,.059,steel,.76],[.147,.24,.03,steel,.46]])
-    cyl(head,tint,0,y,.004,r,h,12,taper).scale.z*=1.1
-  box(head,dark,0,.075,-.162,.364,.037,.206)
-  box(head,black,0,.127,.201,.176,.098,.081)
-  box(head,a,0,.123,.244,.105,.018,.008,false)
-  for(const s of [-1,1]) {
-    box(head,dark,s*.189,.11,0,.042,.068,.24)
-    bar(head,black,[s*.165,.16,.08],[s*.185,.004,.036],.023)
-    cyl(head,black,s*.178,-.005,.019,.104,.07,10).rotation.z=pi/2
-    cyl(head,steel,s*.214,-.006,.019,.083,.035,8).rotation.z=pi/2
-    box(head,dark,s*.235,-.01,.019,.016,.082,.094)
-    box(head,sand,s*.244,.001,.019,.009,.018,.079)
-    box(head,black,s*.207,.12,-.042,.037,.065,.185)
-    for(let j=0;j<4;j++) box(head,edge,s*.229,.12,-.095+j*.035,.01,.025,.018)
+  head.rotation.y=.077;head.rotation.x=.033
+  contour(head,0x303537,[[-.19,.075,.081,-.047],[-.145,.113,.125,-.035],[-.05,.145,.151,-.019],[.046,.15,.16],[.14,.128,.126]])
+  contour(head,0x20262b,[[-.161,.09,.051,-.127],[-.125,.12,.071,-.136],[-.067,.135,.082,-.133],[-.026,.107,.096,-.124],[.008,.04,.081,-.125]])
+  for(let i=0;i<4;i++)for(const s of [-1,1])
+    bar(head,0x596069,[s*.008,-.058-i*.022,-.219+i*.004],[s*.092,-.07-i*.022,-.176+i*.004],.007)
+  contour(head,black,[[.027,.178,.21],[.061,.184,.219],[.078,.18,.196]],16)
+  contour(head,style===2?0x434949:coat,[[.05,.182,.214],[.105,.185,.203],[.16,.167,.189],[.209,.132,.141],[.234,.071,.087],[.24,.033,.042]],16)
+  for(const s of [-1,1]){
+    const lens=group(head,s*.077,.011,-.192)
+    lens.rotation.y=-s*.34
+    cushion(lens,black,0,0,0,.166,.097,.073)
+    cushion(lens,0x643517,0,.003,-.03,.133,.071,.031)
+    cushion(lens,0xf09125,0,.016,-.043,.117,.031,.013)
+    bar(lens,0xffe4b1,[-.049,.011,-.052],[.039,.024,-.052],.006)
+    bar(head,black,[s*.139,.004,-.151],[s*.163,.054,.034],.029)
+    cyl(head,black,s*.165,-.019,0,.092,.064,12).rotation.z=pi/2
+    cyl(head,steel,s*.194,-.024,0,.068,.03,12,.86).rotation.z=pi/2
+    cushion(head,dark,s*.211,-.02,0,.02,.089,.076)
+    box(head,a,s*.188,.083,0,.018,.037,.128,false)
+    bar(head,black,[s*.163,.076,-.069],[s*.094,.205,-.09],.022)
+    bar(head,0x514c43,[s*.138,-.044,.019],[s*.082,-.164,-.119],.028)
+    for(let j=0;j<3;j++)box(head,steel,s*.174,.124,-.084+.069*j,.028,.037,.051).rotation.z=s*.36
+  }
+  bar(head,steel,[.19,-.036,.012],[.177,-.11,-.164],.014)
+  bar(head,steel,[.177,-.11,-.164],[.061,-.113,-.21],.014)
+  cushion(head,black,.046,-.11,-.212,.066,.035,.042)
+  cushion(head,black,0,.126,-.197,.103,.101,.047)
+  box(head,steel,0,.125,-.223,.064,.067,.017)
+  box(head,black,0,.122,-.237,.039,.041,.022)
+  if(!team){
+    cyl(head,steel,-.181,.104,-.012,.035,.194,10).rotation.x=pi/2
+    cyl(head,0xdceff4,-.181,.104,-.11,.025,.014,10).rotation.x=pi/2
+    bar(head,dark,[-.186,.128,.05],[-.13,.18,.067],.023)
+  }else{
+    contour(torso,0x735448,[[.51,.191,.15],[.546,.205,.161],[.584,.182,.148]])
   }
   // White diamond vs paired chevrons remain distinct in grayscale.
   for(const side of [-1,1]){
@@ -205,8 +227,7 @@ function body(team,style,glove) {
     if(style===0&&side===1)cyl(torso,coat,0,.5,.016,.221,.14,12,1.1).scale.z*=.86
     if(style===1)box(torso,0xffe192,0,.136,z*.93,.409,.035,.026,false)
     if(style===2)box(torso,dark,side*.225,.278,.093,.097,.316,.202)
-    if(team)box(head,a,side*.16,.124,.02,.078,.071,.223,false)
-    else box(head,0x426385,side*.193,.063,.008,.064,.183,.203)
+    if(team)box(head,0xf8b256,side*.18,.094,.071,.016,.028,.025,false)
   }
   // Webbing, buckles, fabric reinforcement and ballistic eyewear.
   for(const s of [-1,1]){
@@ -217,37 +238,29 @@ function body(team,style,glove) {
     }
     cushion(torso,dark,s*.123,.117,-.213,.112,.167,.085)
     box(torso,edge,s*.123,.145,-.259,.058,.027,.013)
-    cushion(head,0x291c11,s*.078,.012,-.206,.141,.082,.04).rotation.y=-s*.18
-    cushion(head,0x86512a,s*.077,.023,-.223,.118,.043,.028).rotation.y=-s*.18
-    bar(head,0xffc563,[s*.035,.043,-.244],[s*.117,.035,-.229],.009)
-    for(let k=0;k<3;k++)box(head,dark,s*.119,.179,-.105+k*.062,.049,.026,.034).rotation.z=-s*.78
-    cyl(head,dark,s*.106,-.101,-.139,.056,.036,10).rotation.x=pi/2
-    for(let k=-1;k<=1;k++)box(head,steel,s*.106,-.104+k*.017,-.162,.071,.006,.009)
-    bar(head,black,[s*.122,.115,-.158],[s*.174,.04,-.102],.026)
   }
-  bar(head,steel,[.206,-.039,.02],[.193,-.122,-.117],.014)
-  bar(head,steel,[.193,-.122,-.117],[.069,-.132,-.205],.014)
-  cushion(head,dark,.065,-.13,-.207,.081,.04,.053)
-  cushion(head,black,0,.162,-.188,.102,.116,.058)
-  box(head,steel,0,.163,-.221,.064,.053,.017)
-  for(const s of [-1,1])box(head,dark,s*.019,.162,-.231,.012,.024,.012)
   const torsoMesh=bake(g,false,true)
   const arms=new T.Group()
   // Weapon pivots are shared by all five models.
   for(const s of [-1,1]) {
-    const elbow=s<0?[-.32,1.07,-.48]:[.375,1.103,-.246]
+    const elbow=s<0?[-.284,1.086,-.447]:[.32,1.091,-.244]
     const hand=s<0?[.045,1.287,-.894]:[.146,1.278,-.497]
-    const shoulder=[s*.282,1.4,-.066]
-    sleeve(arms,coat,shoulder,elbow,.121,.82)
+    const shoulder=[s*.251,1.4,-.066]
+    sleeve(arms,coat,shoulder,elbow,.123,.8)
+    for(let i=1;i<5;i++){
+      const f=.4+i*.107
+      const joint=t=>shoulder.map((x,k)=>x*(1-t)+t*elbow[k])
+      sleeve(arms,i%2?coat:style===2?0x37383b:coat,joint(f),joint(f+.057),.126-.004*i,.91)
+    }
     const patch=group(arms,...shoulder)
     patch.rotation.x=s<0?.78:.48
-    cyl(patch,coat,0,-.07,0,.151,.229,8,.87)
-    cyl(patch,a,0,-.145,0,.154,.058,8,.96,false)
-    cyl(patch,dark,0,-.202,0,.137,.064,8,1.085)
+    contour(patch,coat,[[-.189,.111,.118],[-.118,.142,.139],[-.045,.135,.141],[.037,.119,.13],[.094,.085,.086],[.105,.054,.06]])
+    cyl(patch,a,0,-.145,0,.141,.044,12,.96,false)
+    cyl(patch,dark,0,-.202,0,.121,.05,12,1.085)
     box(patch,black,s*.135,-.023,.012,.024,.121,.157)
     for(let j=0;j<3;j++) box(patch,sand,s*.15,-.02,-.026+j*.036,.013,.067,.024).rotation.x=-.28
     sleeve(arms,style===1?coat:dark,elbow,hand,style===0?.106:.095,.76)
-    if(style===1)cyl(patch,0xffe2a3,0,-.108,0,.155,.032,10,1,false)
+    if(style===1)cyl(patch,0xffe2a3,0,-.108,0,.143,.023,10,1,false)
     if(style===2)box(patch,a,s*.139,.048,0,.026,.061,.117,false)
     cushion(arms,steel,...elbow,.193,.166,.171)
     cushion(arms,gloves[glove],...hand,.127,.141,.162)
@@ -256,15 +269,18 @@ function body(team,style,glove) {
 }
 function leg(team,s) {
   const g=new T.Group(),color=team?0x53373a:0x263949
-  sleeve(g,color,[0,0,0],[0,-.47,-.067],.127,.75)
-  box(g,black,0,-.196,-.027,.214,.065,.234)
-  box(g,steel,s*.096,-.232,-.034,.127,.197,.174)
+  contour(g,color,[[-.485,.082,.085,-.067],[-.406,.101,.113,-.065],[-.37,.096,.104,-.061],[-.345,.109,.112,-.055],[-.301,.103,.116,-.047],[-.195,.119,.129,-.021],[-.074,.132,.144],[0,.112,.13]])
+  cushion(g,0x313435,s*.087,-.212,-.008,.081,.203,.198)
+  cushion(g,0x50524e,s*.112,-.163,-.023,.055,.08,.173)
+  box(g,black,s*.126,-.178,-.01,.019,.056,.029)
   const thigh=bake(g,false,true),lower=new T.Group()
-  sleeve(lower,color,[0,-.46,-.063],[0,-.793,.005],.099,.88)
-  cushion(lower,dark,0,-.476,-.143,.175,.194,.113)
-  cushion(lower,black,0,-.808,-.04,.191,.181,.29)
-  box(lower,0x16181c,0,-.886,-.049,.194,.039,.318)
-  for(let j=0;j<3;j++)box(lower,steel,0,-.43-.038*j,-.196,.104,.013,.012)
+  contour(lower,color,[[-.799,.084,.106],[-.74,.088,.106],[-.692,.107,.118],[-.66,.097,.114],[-.634,.103,.118],[-.575,.096,.103,-.025],[-.526,.099,.096,-.051],[-.437,.086,.088,-.063]])
+  cushion(lower,0x303538,0,-.465,-.151,.174,.197,.095)
+  cushion(lower,steel,0,-.468,-.188,.14,.122,.049)
+  contour(lower,0x252423,[[-.888,.101,.171,-.058],[-.83,.103,.181,-.058],[-.79,.098,.159,-.043],[-.759,.09,.109],[-.674,.091,.108]])
+  cushion(lower,black,0,-.877,-.06,.204,.046,.353)
+  for(let j=0;j<4;j++)box(lower,0x62594c,0,-.718-.025*j,-.107-.015*j,.116,.008,.016)
+  for(let j=0;j<3;j++)box(lower,dark,0,-.435-.03*j,-.213,.084,.009,.009)
   const leg=new T.Group(),knee=group(leg,0,-.46,-.063),shin=bake(lower,false,true)
   shin.position.set(0,.46,.063);knee.add(shin);leg.add(thigh)
   return leg
@@ -279,8 +295,9 @@ export function operator(team,style=0,glove=0) {
   vest.position.y=-.92;upper.add(vest)
   const shoulders=group(upper,0,.48,0)
   arms.position.y=-1.4;shoulders.add(arms)
-  left.position.set(-.127,.9,0)
-  right.position.set(.127,.9,0)
+  left.position.set(-.128,.9,-.097)
+  right.position.set(.128,.9,.08)
+  left.rotation.y=.134;right.rotation.y=-.25
   actor.add(left,right)
   actor.userData={team,style,glove};actor.bones={upper,shoulders,left,right,kneeL:left.children[0],kneeR:right.children[0]}
   let current,mesh,far=false

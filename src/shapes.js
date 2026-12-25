@@ -42,8 +42,29 @@ export function cushion(parent,color,x,y,z,w,h,d){
 export function sleeve(parent,color,from,to,r,ratio=1){
   const a=new T.Vector3(...from),b=new T.Vector3(...to)
   const mesh=cyl(parent,color,...a.clone().lerp(b,.5).toArray(),r,a.distanceTo(b),10,ratio)
+  mesh.userData.fabric=true
   mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),b.sub(a).normalize())
   return mesh
+}
+
+// Cross sections in metres from feet toward head. Vary the centre as
+// well as the radii so that calves, knees and collars have distinct profiles.
+export function contour(parent,color,rings,n=12){
+  const shape=sections(rings,n)
+  const obj=piece(parent,shape,color,0,0,0,1,1,1)
+  obj.userData.fabric=true
+  obj.userData.coarse=sections(rings.length>4?rings.filter((r,i)=>i%2===0||i===rings.length-1):rings,7)
+  return obj
+}
+function sections(rings,n){
+  const shape=new T.CylinderGeometry(1,1,1,n,rings.length-1)
+  const a=shape.attributes.position
+  for(let i=0;i<a.count;i++){
+    const [y,w,d,z=0]=rings[Math.round((a.getY(i)+.5)*(rings.length-1))]
+    a.setXYZ(i,a.getX(i)*w,y,z+a.getZ(i)*d)
+  }
+  shape.computeVertexNormals()
+  return shape
 }
 export function bar(parent,color,a,b,w,d=w) {
   const v=new T.Vector3(...a), u=new T.Vector3(...b), mid=v.clone().lerp(u,.5)
@@ -56,10 +77,17 @@ export function bar(parent,color,a,b,w,d=w) {
 const simplified=new WeakMap(),full=new WeakMap()
 const gear=new T.MeshLambertMaterial({vertexColors:true})
 gear.onBeforeCompile=shader=>{
-  shader.vertexShader='attribute float insignia; varying float marking;\n'+shader.vertexShader
-    .replace('#include <color_vertex>','#include <color_vertex>\nmarking=insignia;')
-  shader.fragmentShader='varying float marking;\n'+shader.fragmentShader
-    .replace('#include <opaque_fragment>','outgoingLight=mix(outgoingLight,diffuseColor.rgb,marking);\n#include <opaque_fragment>')
+  shader.vertexShader='attribute float insignia; varying float marking; varying vec2 threadUV;\n'+shader.vertexShader
+    .replace('#include <color_vertex>','#include <color_vertex>\nmarking=insignia; threadUV=position.xy+position.z*vec2(.69,-.42);')
+  shader.fragmentShader='varying float marking; varying vec2 threadUV;\n'+shader.fragmentShader
+    .replace('#include <opaque_fragment>',`
+      if(marking>1.5){
+        vec2 st=floor(threadUV*95.);
+        float blot=sin(st.x*.29+sin(st.y*.59))*cos(st.y*.23-st.x*.08);
+        float weave=fract(52.982*fract(dot(st,vec2(.06711,.005837))));
+        outgoingLight*=.92+.27*step(.22,blot)-.19*step(blot,-.45)+.18*weave;
+      }else if(marking>.5)outgoingLight=diffuseColor.rgb;
+      #include <opaque_fragment>`)
 }
 export function distanceDetail(actor,far){
   actor.traverse(o=>{
@@ -84,13 +112,13 @@ export function bake(group,shadows=true,wearable=false) {
           attr.setXYZ(i,c.r*shade,c.g*shade,c.b*shade)
         }
         geo.setAttribute('color',attr)
-        if(wearable)geo.setAttribute('insignia',new T.BufferAttribute(new Uint8Array(attr.count).fill(+patch),1))
+        if(wearable)geo.setAttribute('insignia',new T.BufferAttribute(new Uint8Array(attr.count).fill(obj.userData.fabric?2:+patch),1))
         return geo
       }
       const item=painted(obj.geometry)
       list.push(item)
       if(wearable&&(patch||Math.max(...obj.scale.toArray())>=.119)){
-        coarse.push(obj.geometry===pad?painted(cube):item)
+        coarse.push(obj.userData.coarse?painted(obj.userData.coarse):obj.geometry===pad?painted(cube):item)
       }
     })
     if(!list.length)continue
