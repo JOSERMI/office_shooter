@@ -47,22 +47,22 @@
         "bytes": 13146
       }
     ],
-    "heapPeak": 47229693,
-    "peakMS": 16.900000000023283,
+    "heapPeak": 43290947,
+    "peakMS": 17.299999999813735,
     "stats": {
       "scale": 1,
       "renderWidth": 1280,
       "renderHeight": 720,
-      "heap": 33391386,
+      "heap": 43125624,
       "renderer": "WebKit WebGL",
-      "drawCalls": 72,
-      "triangles": 61014,
-      "textures": 20,
-      "geometries": 64,
+      "drawCalls": 65,
+      "triangles": 70374,
+      "textures": 23,
+      "geometries": 52,
       "profile": "equilibrado"
     },
-    "fps": 74.76635514018692,
-    "p95": 16.900000000023283
+    "fps": 75.40056550417509,
+    "p95": 17.299999999813735
   },
   {
     "path": "capturas/armas/0-1-1280-base.webp",
@@ -75,22 +75,22 @@
     "gpuSamples": 0,
     "gpuP95": null,
     "resources": [],
-    "heapPeak": 40543962,
-    "peakMS": 16.800000000046566,
+    "heapPeak": 30076140,
+    "peakMS": 16.899999999906868,
     "stats": {
       "scale": 1,
       "renderWidth": 1280,
       "renderHeight": 720,
-      "heap": 40644565,
+      "heap": 30178727,
       "renderer": "WebKit WebGL",
-      "drawCalls": 73,
-      "triangles": 63950,
-      "textures": 20,
-      "geometries": 73,
+      "drawCalls": 65,
+      "triangles": 72234,
+      "textures": 23,
+      "geometries": 63,
       "profile": "equilibrado"
     },
-    "fps": 62.5,
-    "p95": 16.800000000046566
+    "fps": 60.37735849056604,
+    "p95": 16.899999999906868
   },
   {
     "path": "capturas/armas/0-2-1280-base.webp",
@@ -103,22 +103,22 @@
     "gpuSamples": 0,
     "gpuP95": null,
     "resources": [],
-    "heapPeak": 41511117,
-    "peakMS": 16.900000000023283,
+    "heapPeak": 31182672,
+    "peakMS": 17.299999999813735,
     "stats": {
       "scale": 1,
       "renderWidth": 1280,
       "renderHeight": 720,
-      "heap": 41610084,
+      "heap": 31287519,
       "renderer": "WebKit WebGL",
-      "drawCalls": 74,
-      "triangles": 65842,
-      "textures": 20,
-      "geometries": 80,
+      "drawCalls": 66,
+      "triangles": 85818,
+      "textures": 23,
+      "geometries": 70,
       "profile": "equilibrado"
     },
-    "fps": 59.83545250557832,
-    "p95": 16.900000000023283
+    "fps": 62.20839813370301,
+    "p95": 17.299999999813735
   },
   {
     "path": "capturas/armas/0-3-1280-base.webp",
@@ -131,22 +131,22 @@
     "gpuSamples": 0,
     "gpuP95": null,
     "resources": [],
-    "heapPeak": 49410596,
-    "peakMS": 16.900000000023283,
+    "heapPeak": 39766855,
+    "peakMS": 18.200000000186265,
     "stats": {
       "scale": 1,
       "renderWidth": 1280,
       "renderHeight": 720,
-      "heap": 49510487,
+      "heap": 21934566,
       "renderer": "WebKit WebGL",
-      "drawCalls": 71,
-      "triangles": 65110,
-      "textures": 20,
-      "geometries": 84,
+      "drawCalls": 64,
+      "triangles": 71594,
+      "textures": 23,
+      "geometries": 75,
       "profile": "equilibrado"
     },
-    "fps": 61.49116064566819,
-    "p95": 16.900000000023283
+    "fps": 60.60606060606061,
+    "p95": 18.200000000186265
   },
   {
     "path": "capturas/armas/0-4-1280-base.webp",
@@ -159,21 +159,21 @@
     "gpuSamples": 0,
     "gpuP95": null,
     "resources": [],
-    "heapPeak": 43823519,
-    "peakMS": 17.300000000046566,
+    "heapPeak": 34422034,
+    "peakMS": 16.799999999813735,
     "stats": {
       "scale": 1,
       "renderWidth": 1280,
       "renderHeight": 720,
-      "heap": 20225744,
+      "heap": 34526789,
       "renderer": "WebKit WebGL",
-      "drawCalls": 72,
-      "triangles": 68762,
-      "textures": 20,
-      "geometries": 89,
+      "drawCalls": 64,
+      "triangles": 77674,
+      "textures": 23,
+      "geometries": 80,
       "profile": "equilibrado"
     },
-    "fps": 59.7460791635445,
-    "p95": 17.300000000046566
+    "fps": 63.04176516947101,
+    "p95": 16.799999999813735
   }
 ]

@@ -139,7 +139,11 @@ export function renderer(canvas,profile='equilibrado') {
     const root=new T.Group();root.add(placeholder);s.add(root);root.visible=false
     return {root,placeholder}
   })
-  let previous=-1
+  let previous=-1,sight=0
+  function warm(id,skin){
+    hands(id,skin.glove,skin.paint)
+    operator(0,skin.style,skin.glove).equip(id,skin.paint)
+  }
   function frame(map,state,who,yaw,pitch,aim,dt,fov=74,motion=1) {
     if(!document.hidden&&resolution.update(dt))resize()
     preload(map)
@@ -218,7 +222,6 @@ export function renderer(canvas,profile='equilibrado') {
     const scale=motion*(aim?.09:1)
     const strafe=((p.vx||0)*Math.cos(yaw)+(p.vz||0)*Math.sin(yaw))*.006*scale
     const bob=scale*(p.moving?Math.sin(state.time*13)*.023:Math.sin(state.time*2.2)*.006)
-    const kick=motion*Math.max(0,p.flash-.013)
     camera.position.set(p.x,eye(p),p.z)
     camera.rotation.set(pitch,-angle(yaw),0,'YXZ')
     if(who!==previous){previous=who;camera.fov=fov}
@@ -230,11 +233,13 @@ export function renderer(canvas,profile='equilibrado') {
       view.remove(gun);gun=hands(id,p.glove,p.paint);view.add(gun)
       gun.add(muzzle);muzzle.position.z=gun.muzzle;gunKey=key
     }
-    const reload=gun.animate(p)+Math.sin(Math.PI*(p.swap||0)/.38)
+    const reload=gun.animate(p,dt,motion)+Math.sin(Math.PI*(p.swap||0)/.38)
+    sight+=(+!!aim-sight)*(motion?1-Math.exp(-dt*22):1)
+    const kick=gun.kick*(1-sight*.52)
     const low=id===4?.29:id===0?.136:id===2?.193:.169
-    gun.position.set((aim?0:.232)+bob*.56-sway.turn*scale,(aim?-low:id===4?-.34:-.301)-reload*.155+kick*.145+bob*.37-sway.lift*scale,(aim?-.51:-.6)+kick*.64)
-    gun.rotation.set(.016+kick*.35+reload*.58-sway.lift*scale,(aim?0:.148)+sway.turn*scale,-reload*1.08-strafe-sway.turn*scale)
-    muzzle.visible=kick>.048
+    gun.position.set((1-sight)*.225+bob*.56-sway.turn*scale,-low*sight-(1-sight)*(id===4?.34:.286)-reload*.116+kick*.145+bob*.37-sway.lift*scale,-.625+sight*.115+kick*.72)
+    gun.rotation.set(.016+kick*.57+reload*.39-sway.lift*scale,(1-sight)*.139+sway.turn*scale+kick*.068,-reload*.85-strafe-sway.turn*scale-kick*.22)
+    muzzle.visible=!!motion&&p.flash>.065
     muzzle.material.rotation=state.time*78
     muzzle.scale.setScalar(.17+kick*2.45)
     draw(map,p.hp&&!(aim&&id===4)?view:null)
@@ -245,5 +250,5 @@ export function renderer(canvas,profile='equilibrado') {
     title.add(hero);panorama(map)
   }
   const stats=()=>({scale:resolution.scale,renderWidth:canvas.width,renderHeight:canvas.height,heap:performance.memory?.usedJSHeapSize??null,renderer:gl.getContext().getParameter(gl.getContext().RENDERER),drawCalls:gl.info.render.calls,triangles:gl.info.render.triangles,textures:gl.info.memory.textures,geometries:gl.info.memory.geometries,profile})
-  return {stats,preview,preload,panorama,resize,frame}
+  return {stats,warm,preview,preload,panorama,resize,frame}
 }

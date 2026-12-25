@@ -48,7 +48,7 @@ $('closet').onclick=()=>{
 $('dressing').onchange=preview
 $('dressing').onclose=()=>scene.preview(map,0,look)
 $('saveStyle').onclick=()=>{
-  look=preview();Object.assign(prefs,look);savePreferences(prefs);$('dressing').close()
+  look=preview();warm(look);Object.assign(prefs,look);savePreferences(prefs);$('dressing').close()
 }
 let series=0,previous=''
 for(const [i,id] of ['gunA','gunB'].entries()){
@@ -123,6 +123,15 @@ $('fullscreen').onclick=async()=>{
 }
 select(map);mode(lan);scene.preview(map,0,look)
 $('loading').remove()
+function warm(skin,id=0){
+  if(id>=arms.length||!window.requestIdleCallback)return
+  requestIdleCallback(deadline=>{
+    if(skin!==look||active)return
+    if(deadline.timeRemaining()>6)scene.warm(id++,skin)
+    warm(skin,id)
+  })
+}
+warm(look)
 window.onresize=()=>{scene.resize();if(!active) scene.panorama(map)}
 import {commands} from './radio.js'
 let signalTimer

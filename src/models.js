@@ -1,3 +1,4 @@
+import {surface} from './swatch.js'
 import {reloadTime} from './arsenal.js'
 import * as T from 'three'
 import {box,bar,cyl,bake,group,pi,contour,cushion,sleeve,distanceDetail,joinFar} from './shapes.js'
@@ -9,15 +10,32 @@ const lengths=[.37,.65,.92,.99,1.17]
 // One shared first-person finish. Scratches follow the receiver as it moves.
 const alloy=new T.MeshStandardMaterial({vertexColors:true,metalness:.39,roughness:.46})
 alloy.onBeforeCompile=s=>{
+  surface(s)
   s.vertexShader='varying vec3 forged;\n'+s.vertexShader.replace('#include <begin_vertex>',
     '#include <begin_vertex>\nforged=position;')
   s.fragmentShader='varying vec3 forged;\n'+s.fragmentShader.replace('#include <color_fragment>',`
     #include <color_fragment>
-    vec2 uvSteel=vec2(forged.z+forged.x*.31,forged.y+forged.x*.59);
-    vec2 cell=floor(uvSteel*vec2(220.,820.));
-    float scuff=fract(52.982*fract(dot(cell,vec2(.06711,.005837))));
-    float fres=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),3.);
-    diffuseColor.rgb=diffuseColor.rgb*(.82+.35*scuff)+vec3(.11,.14,.17)*(fres+.28*step(.986,scuff));
+    vec2 uvSteel=vec2(forged.z+forged.x*.7,forged.y+forged.x*.59);
+    vec4 grain=texture2D(swatch,uvSteel*vec2(1.2,3.1));
+    float fres=pow(1.-clamp(abs(dot(normalize(vNormal),normalize(vViewPosition))),0.,1.),3.);
+    float nick=smoothstep(.8,.96,grain.a)*smoothstep(.54,.78,grain.r);
+    diffuseColor.rgb*=.77+.42*grain.b+.12*grain.a;
+    diffuseColor.rgb+=vec3(.096,.12,.15)*(fres+.53*nick);
+    // The ocular surface sits inside the rear scope ring.
+    vec2 lens=(forged.xy-vec2(0.,.191))/.055;
+    float radius=length(lens);
+    if(forged.z>.096&&radius<.97){
+      float sky=smoothstep(.02,.3,lens.y-.28*lens.x+.17*radius);
+      diffuseColor.rgb=mix(vec3(.004,.009,.02),vec3(.042,.19,.34),sky)*(1.3-radius);
+      diffuseColor.rgb+=vec3(.13,.31,.41)*smoothstep(.72,.87,radius);
+      diffuseColor.rgb+=vec3(.24,.39,.44)*(1.-smoothstep(.04,.16,length(lens-vec2(-.4,.41))));
+    }
+  `).replace('#include <roughnessmap_fragment>',`
+    #include <roughnessmap_fragment>
+    roughnessFactor=clamp(roughnessFactor+.24*(grain.b-.5)-.16*nick,.2,.79);
+  `).replace('#include <normal_fragment_maps>',`
+    #include <normal_fragment_maps>
+    normal=normalize(normal+.055*vec3(grain.a-.5,grain.b-.5,0.));
   `)
 }
 function machined(g){
@@ -26,32 +44,68 @@ function machined(g){
   return result
 }
 function aperture(g,x,y,z,r,w,color){
-  const at=i=>[x+r*Math.sin(i*pi/8),y+r*Math.cos(i*pi/8),z]
-  for(let i=0;i<16;i++)bar(g,color,at(i),at(i+1),w,w*1.3)
+  const ring=box(g,color,x,y,z,1,1,1)
+  ring.geometry=new T.TorusGeometry(r,w*.59,8,32)
 }
-function gun(g,id=2,finish=0,near=false) {
+function gun(g,id=2,finish=0,near=false,moving,pump) {
   const metal=finishes[finish]
+  // The slide on Bruma and the forend on Trueno travel on separate axes.
+  const top=id===0&&moving?moving:g
+  const gripRoot=id===3&&pump?pump:g
+  for(const s of [-1,1]){
+    const x=s*.048
+    for(let i=0;i<6;i++)box(g,0x292b2c,x,-.103-.016*i,-.019+i*.003,.01,.007,.092).rotation.x=-.21
+    if(id===2){
+      for(let i=0;i<5;i++){
+        cushion(g,black,s*.06,.044,-.395-.044*i,.015,.034,.034)
+        box(g,steel,s*.069,.044,-.395-.044*i,.004,.018,.025)
+      }
+    }
+    if(id===4){
+      for(let k=0;k<4;k++)box(g,steel,s*.045,-.024,.14+.025*k,.023,.079,.016)
+      if(s===1)for(let k=0;k<3;k++)cyl(g,0x252c32,0,.191,-.31-k*.022,.063,.015,20).rotation.x=pi/2
+    }
+    if(id===1){
+      bar(g,steel,[x,.067,.02],[x,.006,.302],.024)
+      for(let i=0;i<4;i++)cyl(g,black,s*.06,.064,-.305-i*.045,.014,.012,12).rotation.z=pi/2
+    }
+  }
+  bar(g,black,[0,-.046,-.196],[0,-.126,-.174],.019,.029)
+  bar(g,dark,[0,-.126,-.174],[0,-.126,-.057],.016,.035)
+  bar(g,steel,[0,-.056,-.132],[0,-.099,-.11],.014)
+  if(id===0){
+    for(const s of [-1,1]){
+      bar(top,metal,[s*.053,.073,.014],[s*.049,.074,-.318],.036,.021)
+      box(top,0xd2f6bf,s*.04,.127,-.027,.009,.012,.007)
+    }
+  }
   // Side controls, extractor port and a bevelled rear cap are visible
   // from the player's perspective even at normal field of view.
   if(near){
-    cushion(g,metal,0,.029,.004,.119,.119,.074)
-    box(g,black,0,.039,.043,.084,.074,.012)
+    cushion(top,metal,0,.029,.004,.119,.119,.074)
+    box(top,black,0,.039,.043,.084,.074,.012)
     for(const x of [-.032,.032]){
-      cyl(g,edge,x,.047,.053,.012,.009,12).rotation.x=pi/2
-      box(g,dark,x,.047,.059,.018,.004,.007).rotation.z=-.5
+      cyl(top,edge,x,.047,.053,.012,.009,12).rotation.x=pi/2
+      box(top,dark,x,.047,.059,.018,.004,.007).rotation.z=-.5
     }
-    for(let k=0;k<4;k++)box(g,steel,0,.012+k*.009,.052,.043,.004,.008)
+    for(let k=0;k<4;k++)box(top,steel,0,.012+k*.009,.052,.043,.004,.008)
     for(const s of [-1,1]){
-      cushion(g,black,s*.058,.035,-.212,.022,.053,.162)
-      box(g,edge,s*.071,.042,-.193,.006,.012,.103)
-      box(g,0xb07937,s*.072,.028,-.221,.004,.008,.086)
-      cyl(g,steel,s*.064,-.023,-.101,.018,.021,14).rotation.z=pi/2
-      bar(g,dark,[s*.079,-.018,-.103],[s*.079,.003,-.152],.016)
-      for(let j=0;j<4;j++)box(g,0xb9b9a9,s*.069,.073,-.115-j*.018,.004,.014,.009)
+      cushion(top,black,s*.058,.035,-.212,.022,.053,.162)
+      box(top,edge,s*.071,.042,-.193,.006,.012,.103)
+      box(top,0xb07937,s*.072,.028,-.221,.004,.008,.086)
+      cyl(top,steel,s*.064,-.023,-.101,.018,.021,14).rotation.z=pi/2
+      bar(top,dark,[s*.079,-.018,-.103],[s*.079,.003,-.152],.016)
+      for(let j=0;j<4;j++)box(top,0xb9b9a9,s*.069,.073,-.115-j*.018,.004,.014,.009)
     }
     if(id===4){
       aperture(g,0,.191,.102,.062,.012,black)
-      bar(g,0x6bbad7,[-.035,.215,.103],[.022,.234,.103],.004)
+      aperture(g,0,.191,.096,.054,.006,steel)
+      for(const s of [-1,1]){
+        for(let i=0;i<11;i++){
+          const theta=s*(.23+i*.122)
+          box(g,steel,.071*Math.sin(theta),.191+.071*Math.cos(theta),.047,.005,.009,.061).rotation.z=-theta
+        }
+      }
       for(let i=0;i<16;i++)box(g,edge,.042*Math.sin(i*pi/8),.263,-.18+.042*Math.cos(i*pi/8),.006,.05,.006)
     }
     if(id===1||id===3){
@@ -92,11 +146,20 @@ function gun(g,id=2,finish=0,near=false) {
   if(id!==2){
     const length=lengths[id],short=id===0
     box(g,dark,0,0,-.15,.105,.116,short?.35:.48)
-    cushion(g,metal,0,.071,-.142,.115,.057,short?.37:.49)
+    cushion(top,metal,0,.071,-.142,.115,.057,short?.37:.49)
     box(g,black,0,-.119,-.036,.089,.207,.132).rotation.x=-.21
-    for(let j=0;j<6;j++)box(g,edge,0,.065,-.02-j*.02,.122,.045,.007)
-    for(let s of [-1,1])box(g,sand,s*.042,.123,-.055,.016,.041,.047)
-    box(g,sand,0,.115,-.31,.014,.035,.019)
+    for(let j=0;j<6;j++)box(top,edge,0,.065,-.02-j*.02,.122,.045,.007)
+    if(short){
+      cushion(top,black,0,.103,-.048,.111,.016,.057)
+      for(const s of [-1,1]){
+        cushion(top,steel,s*.04,.122,-.055,.029,.04,.046)
+        bar(top,black,[s*.047,.119,-.075],[s*.047,.101,-.103],.017)
+      }
+      cushion(top,0x131e29,0,.096,-.226,.077,.013,.117)
+      cushion(top,steel,0,.104,-.221,.061,.009,.074)
+      for(let n=0;n<4;n++)box(top,dark,0,.101,-.104-n*.015,.07,.003,.008)
+    }
+    if(short)box(top,sand,0,.115,-.31,.014,.035,.019)
     for(const [z,r,h] of [[-.22,.026,length-.25],[-length+.065,.043,.145]]){
       cyl(g,black,0,.027,z===-.22?-length/2:z,r,h,16).rotation.x=pi/2
     }
@@ -104,8 +167,8 @@ function gun(g,id=2,finish=0,near=false) {
     box(g,dark,0,-.015,.194,.088,.124,.26)
     box(g,steel,0,-.036,.3,.105,.162,.056)
     const grip=id===3?0x83462b:metal
-    cushion(g,grip,0,-.014,-.457,.109,.124,id===1?.216:.37)
-    for(let i=0;i<8;i++)box(g,black,0,.003,-.38-.023*i,.119,.076,.009)
+    cushion(gripRoot,grip,0,-.014,-.457,.109,.124,id===1?.216:.37)
+    for(let i=0;i<8;i++)box(gripRoot,black,0,.003,-.38-.023*i,.119,.076,.009)
     if(id===3){
       cyl(g,steel,0,-.047,-.672,.037,.56,16).rotation.x=pi/2
       for(let i=0;i<5;i++)cyl(g,0xb53125,.068,-.02,-.14-i*.038,.016,.116,12)
@@ -123,7 +186,7 @@ function gun(g,id=2,finish=0,near=false) {
   box(g,dark,0,0,-.16,.11,.132,.4)
   cushion(g,metal,0,.055,-.18,.112,.06,.37)
   box(g,black,0,.098,-.29,.085,.034,.53)
-  for(let i=0;i<17;i++) box(g,steel,0,.118,-.04-.03*i,.095,.012,.017)
+  for(let i=0;i<17;i++) cushion(g,0x33404d,0,.118,-.04-.03*i,.095,.012,.017)
   cushion(g,dark,0,.024,-.495,.095,.114,.3)
   for(let i=0;i<8;i++) box(g,steel,0,.034,-.37-.034*i,.12,.092,.018)
   for(const s of [-1,1]) {
@@ -137,7 +200,17 @@ function gun(g,id=2,finish=0,near=false) {
     cyl(g,c,0,.021,z,r,h,12).rotation.x=pi/2
   box(g,black,0,.095,-.614,.036,.118,.04)
   box(g,sand,0,.15,-.612,.015,.024,.045)
-  box(g,black,0,.13,-.145,.107,.044,.121)
+  cushion(g,black,0,.13,-.145,.107,.044,.121)
+  if(near){
+    cushion(g,dark,0,.145,-.118,.096,.025,.076)
+    cushion(g,0x3d434d,0,.151,-.08,.072,.018,.015)
+    for(let j=0;j<6;j++)box(g,0x202428,0,.126,-.022-j*.013,.063,.011,.006)
+    for(const s of [-1,1]){
+      bar(g,black,[s*.064,.102,-.033],[s*.064,.09,.068],.018)
+      cyl(g,steel,s*.068,.079,.023,.021,.018,12).rotation.z=pi/2
+      for(let k=0;k<5;k++)box(g,0x4c5966,s*.076,.077,-.013+.012*k,.006,.024,.004).rotation.x=.32
+    }
+  }
   if(near){
     aperture(g,0,.191,-.166,.054,.014,steel)
     aperture(g,0,.191,-.142,.05,.009,black)
@@ -157,9 +230,34 @@ function gun(g,id=2,finish=0,near=false) {
   box(g,steel,0,-.014,.233,.104,.14,.15)
   box(g,black,0,-.015,.31,.11,.16,.042)
 }
+// The action follows the shot number. A 20 Hz snapshot can be shown
+// for several frames without retriggering either the kick or the bolt.
+const clamp01=x=>Math.min(1,Math.max(0,x))
+const ease=x=>{x=clamp01(x);return x*x*(3-2*x)}
+export function mechanism(id){
+  let serial,age=10,remaining=0,last=0
+  return (p,dt=0,motion=1)=>{
+    if(p.flash>0&&(p.serial==null||p.serial!==serial))age=Math.max(0,.105-p.flash)
+    else age+=dt
+    serial=p.serial
+    remaining=p.reload===last?Math.max(0,remaining-dt):p.reload||0
+    last=p.reload
+    const t=remaining?clamp01(1-remaining/reloadTime(id)):0
+    const tube=id===3
+    const drop=ease(t/.31)*(1-ease((t-.67)/.33))
+    const out=ease((t-.13)/.22)*(1-ease((t-.57)/.24))
+    const slide=Math.sin(pi*clamp01(age/.105))
+    const rack=ease((t-.78)/.09)*(1-ease((t-.87)/.11))
+    const pump=ease((age-.135)/.17)*(1-ease((age-.32)/.21))
+    const bolt=ease((age-.09)/.21)*(1-ease((age-.48)/.19))
+    const kick=Math.exp(-age*18)*(Math.cos(age*27)+.28*Math.sin(age*27))
+    return {t,drop,out,slide,rack,pump,bolt,kick:motion*kick*[.068,.045,.086,.133,.111][id],tube}
+  }
+}
 function makeHands(id,glove,finish) {
   const g=new T.Group()
-  gun(g,id,finish,true)
+  const bolt=new T.Group(),pump=new T.Group()
+  gun(g,id,finish,true,bolt,pump)
   const support=new T.Group()
   const shift=id===0?.346:id===1?.066:0
   sleeve(support,0x34526a,[-.43,-.47,.03],[-.118,-.13,-.405],.107,.74)
@@ -174,7 +272,14 @@ function makeHands(id,glove,finish) {
     cushion(support,gloves[glove],-.078,-.034,-.516+i*.036,.053,.108,.033).rotation.z=-.32
     cushion(support,dark,-.101,-.042,-.516+i*.036,.017,.045,.028)
   }
-  bar(g,0x385574,[.32,-.36,.28],[.05,-.135,0],.142,.16)
+  for(let i=0;i<5;i++){
+    const y=-.127+i*.016
+    bar(support,0x837765,[-.139,y-.028,-.36],[-.103,y,-.41],.006)
+  }
+  sleeve(g,0x385574,[.32,-.36,.28],[.05,-.135,0],.098,.82)
+  sleeve(g,gloves[glove],[.145,-.213,.106],[.052,-.129,-.015],.088,.86)
+  for(let i=0;i<3;i++)cushion(g,gloves[glove],.052,-.126-i*.027,-.085,.056,.025,.095)
+  sleeve(g,gloves[glove],[.069,-.12,-.049],[.041,-.086,-.118],.021,.9)
   box(g,gloves[glove],.018,-.105,-.052,.136,.15,.132)
   sleeve(support,gloves[glove],[-.095,-.076,-.399],[-.075,.038,-.49],.032,.78)
   for(let i=0;i<4;i++){
@@ -182,9 +287,16 @@ function makeHands(id,glove,finish) {
     cushion(support,gloves[glove],-.067,.019,z,.041,.042,.031).rotation.z=-.69
     box(support,0x70695a,-.108,-.043,z,.008,.009,.024)
   }
-  const root=machined(g),hand=bake(support,false)
-  const mag=new T.Group(),bolt=new T.Group()
-  box(mag,steel,0,-.156,0,.081,.225,.116)
+  const root=machined(g),hand=bake(support,false,true)
+  if(id===3){
+    const moving=machined(pump);moving.name='pump';root.add(moving)
+  }
+  const mag=new T.Group()
+  cushion(mag,steel,0,-.156,0,.081,.225,.116)
+  if(id===2){
+    for(let j=0;j<3;j++)cushion(mag,0x343941,0,-.251-.036*j,-.009*j*j,.084,.049,.119).rotation.x=.16*j
+  }
+  cyl(mag,0xb98b42,0,-.052,0,.016,.093,12).rotation.x=pi/2
   box(mag,black,0,-.272,0,.089,.052,.129)
   for(let i=0;i<3;i++)box(mag,dark,0,-.16,-.04+i*.031,.083,.181,.013)
   box(bolt,edge,.056,.069,-.18,.032,.048,.132)
@@ -208,21 +320,28 @@ export function hands(id=2,glove=0,finish=0){
   const root=first.get(key).clone()
   const [hand,mag,slide]=root.children.slice(-3)
   root.muzzle=-lengths[id]-.04
-  root.animate=p=>{
-    const t=(p.reload||0)/reloadTime(id),drop=Math.sin(Math.PI*t)
-    mag.visible=id!==3&&!(t>.31&&t<.63)
-    mag.position.set(0,-drop*.25,id===0?-.04:-.252)
+  const sample=mechanism(id)
+  const pump=root.getObjectByName('pump')
+  root.animate=(p,dt=0,motion=1)=>{
+    const {t,drop,out,slide:cycle,rack,pump:stroke,bolt,kick,tube}=sample(p,dt,motion)
+    root.kick=kick
+    mag.visible=!tube&&!(t>.35&&t<.57)
+    mag.position.set(-out*.057,-out*.33,id===0?-.04:-.252+out*.06)
     mag.scale.y=id===1?1.32:id===0?.7:1
-    mag.rotation.x=id===2?.19:0
-    slide.position.z=(p.flash||0)*.65+(p.ammo===0?.04:0)+(!p.ammo&&t<.18?drop*.13:0)
-    const cycle=Math.sin(Math.min(1,(p.flash||0)/.105)*pi)
-    if(id===3){
-      slide.visible=t>.14&&t<.86
-      slide.position.set(0,.088*drop,.046*(1-t))
-    }else if(id===4)slide.rotation.z=cycle*.66
-    const pump=id===3?cycle*.089:0
-    hand.position.set(-drop*.05,-drop*(id===3?.104:.22),root.userData.shift+drop*(id===3?.232:.18)+pump)
-    hand.rotation.z=drop*(id===3?.65:-.21)
+    mag.rotation.set((id===2?.19:0)-out*.32,0,out*.18)
+    slide.position.z=.065*(cycle+rack)+(id===0&&p.ammo===0&&t<.75?.044:0)
+    if(tube){
+      const insert=ease((t-.31)/.42)
+      slide.visible=t>.14&&t<.78
+      slide.position.set(-.05*(1-insert),-.067+.16*insert,.066-.094*insert)
+      pump.position.z=stroke*.115
+    }else if(id===4){
+      slide.rotation.z=Math.max(cycle,bolt,rack)*.76
+      slide.position.z=.132*bolt+.035*rack
+    }
+    const reach=tube?drop:Math.max(out,drop*.64)
+    hand.position.set(-reach*.051,-reach*(tube?.118:.21),root.userData.shift+reach*(tube?.235:id===0?.073:.188)+(tube?stroke*.115:0))
+    hand.rotation.set(-reach*.13,id===4?-.26*bolt:0,reach*(tube?.65:-.32))
     return drop
   }
   root.animate({reload:0})
