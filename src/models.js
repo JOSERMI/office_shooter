@@ -1,4 +1,4 @@
-import {arms as catalog} from './arsenal.js'
+import {reloadTime} from './arsenal.js'
 import * as T from 'three'
 import {box,bar,cyl,bake,group,pi} from './shapes.js'
 
@@ -94,7 +94,7 @@ export function hands(id=2,glove=0,finish=0){
   const [hand,mag,slide]=root.children.slice(-3)
   root.muzzle=-lengths[id]-.04
   root.animate=p=>{
-    const t=p.reload/catalog[id].reload,drop=Math.sin(Math.PI*t)
+    const t=(p.reload||0)/reloadTime(id),drop=Math.sin(Math.PI*t)
     mag.visible=id!==3&&!(t>.31&&t<.63)
     mag.position.set(0,-drop*.25,id===0?-.04:-.252)
     mag.scale.y=id===1?1.32:id===0?.7:1

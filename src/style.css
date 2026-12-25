@@ -178,7 +178,7 @@ td:first-child{text-align:left;overflow-wrap:anywhere}
 .sliders output{min-width:25px}
 .targetTest{display:flex;align-items:center;justify-content:space-between;padding:12px;margin-top:20px;background:#0a1523}
 .targetTest b{font-size:24px;color:var(--reticle);transform:scale(var(--scale))}
-#cross{transform:translate(-50%,-50%) scale(var(--scale));filter:drop-shadow(0 1px 1px #000) drop-shadow(1px 0 1px #111)}
+#cross{transform:translate(-50%,-50%) scale(calc(var(--scale) * var(--bloom,1)));filter:drop-shadow(0 1px 1px #000) drop-shadow(1px 0 1px #111)}
 #cross:before,#cross:after{background:linear-gradient(90deg,var(--reticle) 33%,transparent 33% 67%,var(--reticle) 67%)}
 #help #closeHelp{position:sticky;bottom:0;z-index:2}
 @media(max-height:780px){#roomPanel{padding:16px 22px}#roomPanel p,.roomTop{margin:6px 0}#roomPanel h2{font-size:32px}#roomPanel label{margin-top:6px}#squads{margin:10px 0}}
@@ -217,6 +217,10 @@ dialog .subtle{background:#26394b;color:white}
 #wheel button:nth-child(2){grid-area:2/1}
 #wheel button:nth-child(3){grid-area:2/3}
 #wheel button:last-child{grid-area:3/2}
+#scope{position:absolute;inset:0;background:radial-gradient(circle at center,transparent 32vmin,#03060630 39vmin,#03070a 41vmin);pointer-events:none}
+#scope i{display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:80vmin;aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:inset 0 0 5vmin #000b}
+#scope i:before,#scope i:after{content:'';position:absolute;inset:calc(50% - 1px) 0;background:linear-gradient(90deg,#101316 49%,var(--reticle) 49% 51%,#101316 51%);box-shadow:0 0 1px #ddd}
+#scope i:after{transform:rotate(90deg)}
 #flow:not(:empty){position:absolute;right:2.4vw;bottom:16%;padding:5px 9px;background:#081727dc;font:12px Barlow;color:#bfd6de;font-variant-numeric:tabular-nums}
 #voiceActive:not(:empty){position:absolute;left:2.4vw;bottom:29%;background:#092033ee;border-left:4px solid var(--ice);padding:8px 12px;color:var(--ice);max-width:45vw;overflow-wrap:anywhere}
 #voiceBar{display:flex;gap:12px;align-items:center;justify-content:space-between;background:#071521a6;padding:10px 12px;border-radius:4px;margin:10px 0}

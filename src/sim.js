@@ -2,7 +2,7 @@ import {think} from './bots.js'
 import {station,resolve} from './beacon.js'
 import {utility,clear} from './utility.js'
 import {allow} from './shop.js'
-import {arms,armor,supply,damage as power,cycle,spreadFor} from './arsenal.js'
+import {arms,armor,handlingFor,supply,damage as power,cycle,spreadFor} from './arsenal.js'
 import {teamNames} from './names.js'
 import {maps, blocked, eye, base, ray, visible, wallDistance, navigation} from './maps.js'
 
@@ -126,7 +126,7 @@ export class Game {
     return victim.hp&&victim.uid===hit.victim.uid?{...hit,victim}:null
   }
   shoot(p,hit=this.trace(p)) {
-    p.ammo--;p.serial++;p.heat=Math.min(1,p.heat+.19)
+    p.ammo--;p.serial++;p.heat=Math.min(1,p.heat+handlingFor(p.weapon).impulse)
     p.cd=p.bot?.47:arms[p.weapon].interval
     p.flash=.105
     for(const h of Array.isArray(hit)?hit:[hit])this.applyHit(p,h)

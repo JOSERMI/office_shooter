@@ -293,7 +293,7 @@ function renderHud(g,p,me,dir) {
   $('status').style.color=colors[me.team]
   set('banner',ready?'Equipo '+g.teams[me.team]+'  ·  '+seconds:g.phase==='live'?'':g.winner<0?'Empate':
     (me.team===g.winner?'Ganaste':'Perdiste')+(g.phase==='match'?' la partida':' la ronda')+' · '+g.reason)
-  set('spectate',!alive?(p.hp?'Observando a '+(p.bot?'BOT · ':'')+p.name:'Eliminado'):p.swap?'Equipando…':g.drops?.some(d=>Math.hypot(d.x-p.x,d.z-p.z)<1.8)?'G · Recoger arma':p.reload?'Recargando…':!p.ammo&&!p.reserve?'Sin munición':'')
+  set('spectate',!alive?(p.hp?'Observando a '+(p.bot?'BOT · ':'')+p.name:'Eliminado'):p.swap?'Equipando…':g.drops?.some(d=>Math.hypot(d.x-p.x,d.z-p.z)<1.8)?'G · Recoger arma':p.reload?(p.weapon===3?'Cargando · '+p.ammo+' / 6':'Recargando…'):!p.ammo&&!p.reserve?'Sin munición':'')
   set('hp','+  '+p.hp)
   $('hp').style.borderColor=colors[p.team]
   $('hp').style.color=p.hp<35?'#ff7654':'white'
@@ -301,7 +301,10 @@ function renderHud(g,p,me,dir) {
   if($('ammo').innerHTML!==ammo) $('ammo').innerHTML=ammo
   $('hit').hidden=!p.hit
   hud.style.boxShadow=p.hurt?'inset 0 0 120px #ff3322aa':'none'
-  $('cross').hidden=!p.hp
+  const scoped=alive&&buttons.aim&&p.weapon===4&&!p.reload&&!p.swap
+  $('scope').hidden=!scoped
+  $('cross').hidden=!p.hp||scoped
+  $('cross').style.setProperty('--bloom',1+(p.heat||0)*.76+(p.moving?.18:0))
   const feed=g.feed.filter(f=>g.time-f[3]<5)
   const key=JSON.stringify(feed)
   if($('feed').dataset.key!==key) {

@@ -7,6 +7,16 @@ export const arms=[
   ['Faro','Precisión','semi',5,20,1.05,2.45,82,55,.002,.074,1,1100]
 ].map(([name,type,mode,mag,stock,interval,reload,power,range,still,run,pellets,price],id)=>
   ({name,type,mode,mag,stock,interval,reload,power,range,still,run,pellets,price,id}))
+// Tuned in radians for this simulation. Heat accumulates with rapid fire.
+const handling=[
+  [.27,1.6,.038,.74],[.14,1.1,.025,.73],[.21,.83,.031,.64],
+  [.49,1.1,.058,.79],[.62,.94,.046,.29]
+]
+export function handlingFor(id){
+  const [impulse,cooling,rise,zoom]=handling[id]
+  return {impulse,cooling,rise,zoom}
+}
+export const reloadTime=id=>id===3?.56:arms[id].reload
 export const armor=[
   {name:'Sin protección',absorb:0,speed:1,price:0},
   {name:'Chaleco ligero',absorb:.2,speed:.97,price:150},
@@ -26,13 +36,17 @@ export function spreadFor(p,seed,pellet){
   let n=seed+Math.imul(7919,p.serial+1)+p.id*89+pellet*257
   const rand=()=>{n=Math.imul(n,1664525)+1013904223|0;return n/2147483648}
   const w=arms[p.weapon]
-  const radius=p.bot?.125:p.y?.09:(p.moving?w.run:w.still)*(p.u.aim?.42:1)
-  return [rand()*radius,rand()*radius+p.heat*.023]
+  const moving=Math.min(1,Math.hypot(p.vx||0,p.vz||0)/4)
+  const brace=p.crouch&&!p.y?.72:1
+  const radius=p.bot?.125:p.y?.09:(w.still+(w.run-w.still)*moving)*(p.u.aim?.42:1)*brace
+  const lift=p.heat*handlingFor(w.id).rise*brace
+  const drift=Math.sin(p.serial*1.71)*lift*.34
+  return [rand()*radius+drift,rand()*radius+lift]
 }
 export function cycle(p,drops,dt){
   const u=p.u,w=arms[p.weapon],press=u.fire&&!p.held
   if(!u.gap)p.held=!!u.fire
-  p.cd=Math.max(0,p.cd-dt);p.heat=Math.max(0,p.heat-dt*.7)
+  p.cd=Math.max(0,p.cd-dt);p.heat=Math.max(0,p.heat-dt*handlingFor(p.weapon).cooling)
   if(p.swap>0){p.swap=Math.max(0,p.swap-dt);return false}
   const i=u.take?drops.findIndex(d=>Math.hypot(d.x-p.x,d.z-p.z)<1.8):-1
   if(u.switchGun||i>=0){
@@ -43,15 +57,19 @@ export function cycle(p,drops,dt){
     Object.assign(p,{weapon:next.id,ammo:next.ammo,reserve:next.reserve,swap:.38,reload:0,burst:0,heat:0})
     return false
   }
+  // A chambered shell can be fired while loading. Unfinished inserts
+  // are abandoned, never deducted from reserve.
+  if(p.weapon===3&&p.reload&&p.ammo&&press&&!p.cd)p.reload=0
   if(p.reload>0){
     p.reload=Math.max(0,p.reload-dt)
     if(!p.reload){
-      const n=Math.min(w.mag-p.ammo,p.reserve)
+      const n=Math.min(w.mag-p.ammo,p.reserve,p.weapon===3?1:w.mag)
       p.reserve-=n;p.ammo+=n
+      if(p.weapon===3&&p.reserve&&p.ammo<w.mag)p.reload=reloadTime(3)
     }
     return false
   }
-  if((u.reload||!p.ammo)&&p.ammo<w.mag&&p.reserve){p.reload=w.reload;p.burst=0;return false}
+  if(((u.reload&&!press)||!p.ammo)&&p.ammo<w.mag&&p.reserve){p.reload=reloadTime(p.weapon);p.burst=0;return false}
   if(!p.ammo||p.cd>0)return false
   if(p.bot||w.mode==='auto')return !!u.fire
   if(w.mode==='semi')return !!press

@@ -1,3 +1,4 @@
+import {handlingFor} from './arsenal.js'
 import {pose} from './pose.js'
 import {loadModel} from './detail.js'
 import {clear} from './utility.js'
@@ -171,7 +172,8 @@ export function renderer(canvas,profile='equilibrado') {
     camera.position.set(p.x,eye(p),p.z)
     camera.rotation.set(pitch,-angle(yaw),0,'YXZ')
     if(who!==previous){previous=who;camera.fov=fov}
-    camera.fov+=((aim?fov*.68:fov)-camera.fov)*Math.min(1,dt*18)
+    aim=aim&&!p.reload&&!p.swap
+    camera.fov+=((aim?fov*handlingFor(p.weapon??2).zoom:fov)-camera.fov)*Math.min(1,dt*18)
     camera.updateProjectionMatrix()
     const id=p.weapon??2,key=id*9+(p.glove||0)*3+(p.paint||0)
     if(key!==gunKey){
@@ -184,7 +186,7 @@ export function renderer(canvas,profile='equilibrado') {
     gun.rotation.set(.016+kick*.35+reload*.58,aim?0:.148,-reload*1.08)
     muzzle.visible=kick>.048
     muzzle.rotation.z=state.time*78
-    draw(map,p.hp?view:null)
+    draw(map,p.hp&&!(aim&&id===4)?view:null)
   }
   function preview(map,team,skin){
     title.remove(hero)
