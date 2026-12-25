@@ -25,7 +25,7 @@
     },
     "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "gpuSamples": 18,
-    "gpuP95": 14.75584,
+    "gpuP95": 15.65696,
     "resources": [
       {
         "name": "concrete_floor_worn_02_diff_1k.webp",
@@ -64,8 +64,8 @@
         "bytes": 13146
       }
     ],
-    "heapPeak": 53409922,
-    "peakMS": 25.09999999962747,
+    "heapPeak": 53187391,
+    "peakMS": 102.09999999776483,
     "stats": {
       "rig": "ligero",
       "adaptive": true,
@@ -74,16 +74,16 @@
       "scale": 1,
       "renderWidth": 960,
       "renderHeight": 540,
-      "heap": 20740547,
+      "heap": 22659891,
       "renderer": "WebKit WebGL",
       "drawCalls": 24,
-      "triangles": 30960,
+      "triangles": 32836,
       "textures": 20,
       "geometries": 33,
       "profile": "integrado"
     },
-    "fps": 61.16471399031222,
-    "p95": 18.200000001117587
+    "fps": 56.76367125036593,
+    "p95": 20.800000000745058
   },
   {
     "path": "capturas/corte/0-0-1280-alto.webp",
@@ -111,7 +111,7 @@
     },
     "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "gpuSamples": 18,
-    "gpuP95": 15.545344,
+    "gpuP95": 15.499264,
     "resources": [
       {
         "name": "concrete_floor_worn_02_diff_1k.webp",
@@ -150,8 +150,8 @@
         "bytes": 13146
       }
     ],
-    "heapPeak": 43450117,
-    "peakMS": 65.5,
+    "heapPeak": 54380379,
+    "peakMS": 80.10000000149012,
     "stats": {
       "rig": "glb",
       "adaptive": true,
@@ -160,15 +160,15 @@
       "scale": 1,
       "renderWidth": 1280,
       "renderHeight": 720,
-      "heap": 43522381,
+      "heap": 44945355,
       "renderer": "WebKit WebGL",
       "drawCalls": 27,
-      "triangles": 46304,
+      "triangles": 58920,
       "textures": 43,
       "geometries": 37,
       "profile": "alto"
     },
-    "fps": 56.28666560962346,
-    "p95": 18.59999999962747
+    "fps": 56.91839025179158,
+    "p95": 19.400000002235174
   }
 ]

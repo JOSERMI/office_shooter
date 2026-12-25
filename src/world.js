@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {skyline,patina} from './weather.js'
 import {grain,fittings} from './scenery.js'
 import {box,bar,cyl,bake,group,pi} from './shapes.js'
 import {panels} from './panels.js'
@@ -9,9 +10,9 @@ const gold=0xffb634, ivory=0xfff5d8, ink=0x283a49
 function sky(scene,night) {
   const sky=new T.Mesh(new T.SphereGeometry(170,36,24),new T.ShaderMaterial({
     side:T.BackSide,depthWrite:false,
-    uniforms:{noiseMap:{value:grain(128)},zenith:{value:new T.Color(night?0x353677:0x2184bd)},
-      horizon:{value:new T.Color(night?0xff9492:0xffefd0)},
-      mid:{value:new T.Color(night?0x7368ab:0x77bcd1)}},
+    uniforms:{noiseMap:{value:grain(128)},zenith:{value:new T.Color(night?0x252d57:0x32678a)},
+      horizon:{value:new T.Color(night?0xef946c:0xf3d8ad)},
+      mid:{value:new T.Color(night?0x665985:0x8daeb4)}},
     vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:`varying vec3 v;uniform vec3 zenith,mid,horizon;uniform sampler2D noiseMap;
       void main(){
@@ -22,7 +23,7 @@ function sky(scene,night) {
         float wisps=texture2D(noiseMap,uv).r*.48+texture2D(noiseMap,uv*2.52).r*.29+
           texture2D(noiseMap,uv*5.32).r*.16+texture2D(noiseMap,uv*12.).r*.07;
         c=mix(c,mix(mid,horizon,.67),smoothstep(.42,.69,wisps)*.71*smoothstep(.01,.21,h));
-        float sun=dot(p,normalize(vec3(-.82,.56,-1.)));
+        float sun=dot(p,normalize(vec3(-1.,.68,-.72)));
         c+=vec3(1.,.78,.46)*(pow(max(sun,0.),24.)*.4+smoothstep(.99971,.99983,sun)*1.35);
         gl_FragColor=vec4(c,1.);
         #include <colorspace_fragment>
@@ -67,7 +68,7 @@ function crate(root,b) {
   for(let i=0;i<count;i++) {
     const g=group(root,b.left+w*(i+.5),0,b.z)
     const panel=b.kind==='box'?0xc8884d:0x7e9186
-    const rim=b.kind==='box'?0xf6ba75:0xb8b595
+    const rim=b.kind==='box'?0xc89e67:0xb8b595
     box(g,panel,0,h/2,0,w-.1,h-.08,d-.1)
     for(const y of [.09,h-.09]) box(g,rim,0,y,0,w,.16,d)
     for(const s of [-1,1]) for(const t of [-1,1])
@@ -79,8 +80,8 @@ function crate(root,b) {
   }
 }
 function building(root,x,z,w,d,h,night) {
-  const g=group(root,x,0,z),trim=night?0x475170:0x247799
-  box(g,night?0xa7b4cd:0xf6e7cd,0,h/2,0,w,h,d)
+  const g=group(root,x,0,z),trim=night?0x414f64:0x366375
+  box(g,night?0x9eabba:0xd4c9b6,0,h/2,0,w,h,d)
   box(g,trim,0,.47,0,w+.035,.94,d+.035)
   box(g,trim,0,h-.2,0,w+.28,.32,d+.26)
   box(g,night?0xff675e:ivory,0,h-.48,0,w+.06,.08,d+.06,false)
@@ -99,9 +100,14 @@ function building(root,x,z,w,d,h,night) {
 }
 function hvac(root,b) {
   const g=group(root,b.x,0,b.z)
-  box(g,0x8996ac,0,b.h/2,0,b.w,b.h,b.d)
+  box(g,0x818c9d,0,b.h/2,0,b.w,b.h,b.d)
   for(const s of [-1,1]) {
     box(g,ink,0,b.h*.51,s*b.d/2,b.w*.89,b.h*.68,.03)
+    for(const side of [-1,1]){
+      const x=side*b.w*.455,z=s*(b.d/2+.04)
+      box(g,0x4c5967,x,b.h*.49,z,.084,b.h*.76,.077)
+      for(const y of [.22,b.h-.24])cyl(g,0x242c3c,x,y,z+.041*s,.024,.027,8).rotation.x=pi/2
+    }
     for(const k of [-1,1])box(g,0x697280,0,b.h*(.5+k*.38),s*(b.d/2+.026),b.w*.9,.064,.105)
     box(g,gold,s*b.w/2,b.h-.26,0,.04,.23,b.d,false)
     cyl(g,ink,s*b.w*.24,b.h,0,b.w*.17,.15,16)
@@ -109,13 +115,20 @@ function hvac(root,b) {
 }
 function crane(root,x,z,rot) {
   const g=group(root,x,0,z);g.rotation.y=rot
-  const paint=0xf47629
+  const paint=0xc4612b
   for(const s of [-1,1]) {
     for(const t of [-1,1]) {
       bar(g,paint,[s*3,-2,t*2],[s*1.4,10,t*1.5],.65)
       bar(g,paint,[s*1.4,10,t*1.5],[s*.8,15,t*.9],.37)
     }
     box(g,paint,4,10,s*1.62,22,.75,.45)
+    for(let n=-6;n<15;n++){
+      bar(g,paint,[n,10.4,s*1.65],[n+.5,11.13,s*1.65],.088)
+      bar(g,paint,[n+1,10.4,s*1.65],[n+.5,11.13,s*1.65],.088)
+    }
+    box(g,paint,4.5,11.14,s*1.65,21,.107,.103)
+    for(let n=0;n<8;n++)
+      bar(g,ink,[-1.46,9.4-n*.66,s*1.75],[1.46,9.4-n*.66,s*1.75],.056)
     bar(g,ink,[.8,15,s*.9],[14,10,s*1.6],.085)
     bar(g,ink,[-.8,15,s*.9],[-6,10,s*1.6],.085)
     box(g,paint,0,6.3,s*1.8,4.5,.44,.4)
@@ -144,15 +157,16 @@ export function world(id) {
   const m=maps[id],night=id===1, scene=new T.Scene()
   sky(scene,night)
   scene.fog=new T.FogExp2(night?0xba88a5:0xf8e4c4,night?.017:.013)
-  const sun=new T.DirectionalLight(night?0xff9066:0xffdbad,night?1.7:2.1)
+  const sun=new T.DirectionalLight(night?0xff9866:0xffdeae,night?2.07:2.46)
   sun.position.set(-25,night?13:19,-18)
   Object.assign(sun.shadow.camera,{left:-27,right:27,top:27,bottom:-27,far:80})
   sun.castShadow=true; sun.shadow.mapSize.set(2048,2048)
   sun.shadow.normalBias=.022; sun.shadow.bias=-.0003
-  scene.add(sun,new T.HemisphereLight(night?0xb4bfd3:0xfffcff,night?0x62526a:0xb1c7ed,2.09))
+  scene.add(sun,new T.HemisphereLight(night?0xafbfde:0xfff9ed,night?0x5a4964:0x94a7c2,1.86))
   const g=new T.Group(),far=new T.Group(),w=m.width,d=m.depth
   scene.detail=finish(scene,id)
   fittings(g,m,night)
+  skyline(g,far,m,night)
   panels(scene,m,night)
   for(let i=-14;i<17;i+=4) {
     box(g,night?0x40465a:0x908879,i,.002,0,.028,.004,d)
@@ -228,6 +242,6 @@ export function world(id) {
     }
   }
   scene.skyline=bake(far,false)
-  scene.add(scene.skyline,bake(g))
+  scene.add(scene.skyline,patina(bake(g),night))
   return scene
 }

@@ -2,6 +2,7 @@ import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {pavement} from './scenery.js'
 import {surface} from './detail.js'
+import {groundFinish} from './weather.js'
 import {maps} from './maps.js'
 
 // Static contact shadows share the arena footprint. All planes are decorative.
@@ -31,6 +32,7 @@ export function finish(scene,id){
  const floor=new T.Mesh(new T.PlaneGeometry(m.width,m.depth),new T.MeshStandardMaterial({
    color:id?0x8792ac:0xcdbfa6,map:pavement(id),roughness:.93,aoMap:light,aoMapIntensity:.81
  }))
+ groundFinish(floor.material,id===1)
  floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor)
  function apply(mesh,maps,n){
    if(!maps)return
