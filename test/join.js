@@ -45,6 +45,10 @@ function observe(){
 function instrument(){
   const schedule=window.setInterval
   window.sample={entry:[],live:[],stall:[],holds:0}
+  sample.long=[]
+  new PerformanceObserver(list=>{
+    if(window.mark)for(const f of list.getEntries())sample.long.push([Math.round(f.duration),Math.round(f.blockingDuration),f.scripts.map(s=>[s.sourceFunctionName,Math.round(s.duration)])])
+  }).observe({type:'long-animation-frame'})
   let last
   function frame(){
     const now=performance.now()
@@ -110,7 +114,9 @@ try{
         c.send('ready',{value:true})
         c.ws.on('packet',m=>{if(m.type==='state')c.state=m})
       }
+      const prepStart=performance.now()
       await p.click('#ready')
+      const readyWait=performance.now()-prepStart
       await p.waitForSelector('#startMatch:enabled')
       const other=clients[0].ws
       other.on('pong',t=>control.push(performance.now()-Number(t)))
@@ -135,11 +141,11 @@ try{
       await p.waitForFunction(()=>sample.holds===1)
       await p.waitForTimeout(1700)
       const frame=await p.evaluate(()=>window.sample)
-      const result={run,map,players:10,version,channel,worker:p.workers().length,
+      const result={run,map,readyWait,players:10,version,channel,worker:p.workers().length,
         normal:stats(before.pong),blocked:stats(after.pong),control:stats(control),hostLoopMax:loop.max/1e6,
         ack:stats(before.ack),ackBlocked:stats(after.ack),delivery:stats(after.delivery),
         entryFrame:stats(frame.entry),liveFrame:stats(frame.live),blockedFrame:stats(frame.stall),
-        flow:await p.innerText('#flow'),pings:after.pong,errors}
+        long:frame.long,flow:await p.innerText('#flow'),pings:after.pong,errors}
       assert.deepEqual(errors,[])
       assert.ok(result.blockedFrame.max>=225&&result.ackBlocked.n>10)
       results.push(result)

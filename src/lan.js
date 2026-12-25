@@ -45,6 +45,24 @@ export function network(handlers){
     $('rooms').replaceChildren(...list.map(r=>text('div',r.title+'   /   '+maps[r.map].name+'   ·   '+r.count+' de '+r.capacity+(r.locked?'   ·   Bloqueada':''))))
     if(!list.length)$('rooms').textContent='Todavía no hay salas abiertas.'
   }
+  let preparing,prepared
+  function stage(id){
+    if(id===prepared||id===preparing)return
+    preparing=id
+    const ready=$('ready')
+    ready.disabled=true
+    ready.textContent='Preparando mapa…'
+    let limit
+    Promise.race([handlers.prepare(id),new Promise(resolve=>{limit=setTimeout(resolve,4500)})])
+      .catch(err=>console.warn('Preparación de mapa',err))
+      .finally(()=>{
+        clearTimeout(limit)
+        if(preparing!==id)return
+        prepared=id;preparing=undefined
+        ready.disabled=false
+        ready.textContent=ready.getAttribute('aria-pressed')==='true'?'Cancelar listo':'Estoy listo'
+      })
+  }
   function paint(){
     if(!room)return
     const mine=room.members.find(x=>x.uid===seat.uid)
@@ -61,7 +79,8 @@ export function network(handlers){
     $('roomCode').textContent=room.code
     $('inviteUrl').value=location.origin+'/?s='+room.code
     $('readyLine').hidden=!waiting
-    $('ready').textContent=mine.ready?'Cancelar listo':'Estoy listo'
+    if(waiting)stage(room.map)
+    $('ready').textContent=preparing===room.map?'Preparando mapa…':mine.ready?'Cancelar listo':'Estoy listo'
     $('ready').setAttribute('aria-pressed',String(mine.ready))
     $('startMatch').hidden=!admin
     $('startMatch').textContent=room.phase==='match'?'Revancha':'Iniciar'

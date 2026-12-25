@@ -12,7 +12,7 @@ import * as T from 'three'
 import {world} from './world.js'
 import {operator,hands} from './models.js'
 import {maps} from './maps.js'
-import {angle} from './sim.js'
+import {angle,Game} from './sim.js'
 
 function overlay() {
   const scene=new T.Scene()
@@ -127,7 +127,9 @@ export function renderer(canvas,profile='equilibrado') {
     if(top) {gl.clearDepth();gl.render(top,front)}
   }
   let smoke=[]
+  let activeMenu
   function panorama(id,thumb=false) {
+    activeMenu=id
     playing=false
     fx.reset()
     for(const {actor} of actors)actor.visible=false
@@ -188,6 +190,80 @@ export function renderer(canvas,profile='equilibrado') {
     }
     hands(id,skin.glove,skin.paint)
     operator(0,skin.style,skin.glove).equip(id,skin.paint)
+  }
+  // Build the GPU programs and upload real buffers during lobby preparation.
+  // Use the actual scene lights and the default framebuffer (same color space).
+  // Draw only a tiny scissor, and remove the temporary examples immediately.
+  const prepared=new Map()
+  function prepare(id,skin){
+    if(!prepared.has(id))prepared.set(id,prime(id,skin))
+    return prepared.get(id)
+  }
+  async function prime(id,skin){
+    await preload(id)
+    if(playing)return
+    const stage=scenes[id]
+    const next=()=>new Promise(requestAnimationFrame)
+    const samples=new T.Group()
+    for(const team of [0,1]){
+      await next()
+      if(playing)return
+      const basic=operator(team)
+      basic.equip(2);basic.detail(true)
+      samples.add(basic)
+      if(library){
+        const rig=library.soldier(team,skin.style,skin.glove)
+        rig.equip(2,skin.paint)
+        rig.advance({weapon:2},.016)
+        samples.add(rig)
+      }
+    }
+    const first=(library?.weapon??hands)(2,skin.glove,skin.paint)
+    first.position.set(.2,-.28,-.63)
+    const sampleCam=camera.clone()
+    sampleCam.position.set(0,1.56,id?13:16)
+    sampleCam.rotation.set(0,0,0)
+    sampleCam.updateProjectionMatrix()
+    samples.position.set(0,0,sampleCam.position.z-3)
+    const textures=new Set()
+    for(const obj of [stage,samples,first])obj.traverse(mesh=>{
+      if(!mesh.material)return
+      for(const key of ['map','normalMap','roughnessMap','aoMap'])
+        if(mesh.material[key])textures.add(mesh.material[key])
+    })
+    for(const tex of textures){
+      if(playing)return
+      gl.initTexture(tex)
+      if(tex.image?.width>=512)await next()
+    }
+    await Promise.all([gl.compileAsync(stage,sampleCam),gl.compileAsync(samples,sampleCam,stage),
+      gl.compileAsync(first,front,view)])
+    await next()
+    if(playing)return
+    // Run the very same first-person and remote-actor path once with a
+    // local disposable formation. No connection, tick or input is involved.
+    const rehearsal=new Game(id,711,false,false,5)
+    rehearsal.round=-1
+    const [me,...others]=rehearsal.players
+    Object.assign(me,skin,{x:0,z:id?13:16,yaw:0})
+    for(const [i,q] of others.entries()){
+      Object.assign(q,{x:(i%3-1)*1.4,z:me.z-3-4*Math.floor(i/3),seen:true,yaw:Math.PI})
+    }
+    try{
+      gl.setScissor(0,0,2,2)
+      gl.setScissorTest(true)
+      frame(id,rehearsal,0,0,0,false,0)
+    }finally{
+      gl.setScissorTest(false)
+      playing=false
+      previous=-1
+      for(const slot of actors){
+        slot.last=null;slot.round=null;slot.far=undefined;slot.actor.visible=false
+      }
+      fx.reset()
+    }
+    await next()
+    if(!playing&&activeMenu!=null)panorama(activeMenu)
   }
   function frame(map,state,who,yaw,pitch,aim,dt,fov=74,motion=1) {
     playing=true
@@ -310,5 +386,5 @@ export function renderer(canvas,profile='equilibrado') {
     title.add(hero);panorama(map)
   }
   const stats=()=>({rig:status.rigState,adaptive,shadowHz:config.hz,skinned:actors.filter(a=>a.actor.visible&&a.actor.advance).length,scale:resolution.scale,renderWidth:canvas.width,renderHeight:canvas.height,heap:performance.memory?.usedJSHeapSize??null,renderer:gl.getContext().getParameter(gl.getContext().RENDERER),drawCalls:gl.info.render.calls,triangles:gl.info.render.triangles,textures:gl.info.memory.textures,geometries:gl.info.memory.geometries,profile})
-  return {stats,adapt,ready,warm,preview,preload,panorama,resize,frame}
+  return {stats,adapt,ready,warm,prepare,preview,preload,panorama,resize,frame}
 }

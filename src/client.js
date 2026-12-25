@@ -180,6 +180,7 @@ function resetNetwork() {
   soundscape.reset()
 }
 function lobbyScreen(i){
+  if(!active&&i===map&&!menu.hidden)return
   $('wheel').close();$('signal').textContent=''
   allowed=false;$('feedback').replaceChildren()
   active=false;unlock();buttons.reset();pause.close()
@@ -209,8 +210,8 @@ function receive(g,id,arena,ping){
 function resume(){pause.close();buttons.reset();lock()}
 const connection=network({
   keys:()=>prefs.keys,
+  prepare:id=>scene.prepare(id,look),
   briefing(id){
-    scene.preload(id)
     $('brief').querySelector('img').src=thumbnails[id]
     $('brief').querySelector('b').textContent=sectors[id].join('   /   ')
   },
