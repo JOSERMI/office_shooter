@@ -123,3 +123,14 @@ test('32 clips GLB con pistas reproducibles y enlaces válidos',async()=>{
   }
   assert.equal(count,32)
 })
+
+test('el visor sigue el apuntado prolongado sin acumular giro sobre los clips',async()=>{
+  const op=animateGuard(await readRig('guardia'))
+  const look={aim:true,pitch:.55}
+  for(let i=0;i<80;i++)op.advance(look,1/60)
+  const head=op.getObjectByName('Head'),q=head.quaternion.clone()
+  for(let i=0;i<300;i++)op.advance(look,1/60)
+  assert.ok(head.quaternion.angleTo(q)<.001)
+  op.advance({pitch:-.55},1/60)
+  assert.ok(head.quaternion.angleTo(q)>.5)
+})

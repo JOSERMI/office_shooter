@@ -21,15 +21,15 @@ export function clip(name,duration,frames,sample){
 function gait(name,duration,stride,low=0,side=0){
   return clip(name,duration,20,t=>{
     const a=t*turn,step=sin(a)*stride
-    const p={'Hips.position':[.018*step,.93-low*.4-.031*stride*cos(2*a)+.005*cos(a),0],
-      'Spine.quaternion':[-.17*low-.17*stride+.012*cos(a),.12*step,-.09*step*side]}
+    const p={'Hips.position':[.012+.024*step,.924-low*.396-.023*stride*cos(2*a)+.004*cos(a),.025*low],
+      'Spine.quaternion':[-.085-.11*low-.12*stride+.012*cos(a),.094*step,.033-.08*step*side]}
     for(const s of [-1,1]){
       const k=s>0?'R':'L',lift=Math.max(0,cos(a)*s)*stride
-      const hip=.94*low+step*s*(side?0:.72)+lift*.52
-      const knee=-1.86*low-.96*lift-.06
-      p['Thigh'+k+'.quaternion']=[hip,.08*s,side*step*s*.69]
+      const hip=.13+.82*low+step*s*(side?0:.72)+lift*.52
+      const knee=-.24-1.6*low-.96*lift
+      p['Thigh'+k+'.quaternion']=[hip,-.11*s,s*(.082+side*step*.58)]
       p['Calf'+k+'.quaternion']=[knee,0,0]
-      p['Foot'+k+'.quaternion']=[-hip-knee-.31*lift,0,-side*step*s*.58]
+      p['Foot'+k+'.quaternion']=[-hip-knee-.31*lift,0,-s*(.082+side*step*.53)]
       p['Toe'+k+'.quaternion']=[.2*lift,0,0]
     }
     return p

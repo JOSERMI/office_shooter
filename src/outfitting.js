@@ -2,7 +2,7 @@ import * as T from 'three'
 import {grain} from './swatch.js'
 import {gloves,finishes} from './models.js'
 
-const colors=[[0x3c6e97,0x447e89,0x354966],[0xae4333,0xba683c,0x812d32]]
+const colors=[[0x356288,0x386e7a,0x3d5164],[0x994039,0xa35732,0x853039]]
 const cache=new WeakMap(),surfaces=new Map()
 const byte=x=>Math.min(255,Math.max(0,Math.round(x)))
 function texture(data){
@@ -28,9 +28,11 @@ function maps(name,style){
     const k=127/Math.hypot(nx,ny,1)
     normal.set([byte(128+nx*k),byte(128+ny*k),byte(128+k),255],i)
     const scuff=steel&&src[i+3]>244&&src[i]>125
-    const dye=fabric?[.49,.18,.67][style]:.05
-    const value=byte(228+(src[i]-130)*dye+(height(i)-128)*.19+(scuff?34:0))
-    albedo.set([value,value,value,255],i)
+    const dye=fabric?[.88,.38,1.14][style]:.1
+    const field=fabric?(src[i]-130)*dye:0
+    const value=byte((fabric?183:215)+field+(height(i)-128)*.24+(scuff?34:0))
+    const olive=fabric&&style===2&&field<0
+    albedo.set([byte(value+(olive?16:0)),byte(value+(olive?22:0)),byte(value+(fabric?field*.09:0)),255],i)
     const rough=steel?(scuff?60:111):fabric?226:172
     orm.set([byte(233+nx*25),byte(rough+.22*(src[i+2]-128)),steel?(scuff?245:193):13,255],i)
   }
@@ -42,7 +44,7 @@ function surface(base,style){
   if(!surfaces.has(key)){
     const m=name==='glass'?new T.MeshPhysicalMaterial({
       color:base.color,roughness:base.roughness,metalness:base.metalness,
-      clearcoat:.85,clearcoatRoughness:.12,emissive:0x051116
+      clearcoat:.85,clearcoatRoughness:.12,emissive:0x020b10
     }):base.clone()
     m.vertexColors=true
     m.envMapIntensity=name==='glass'?1.65:name==='steel'?.82:.43
@@ -51,6 +53,19 @@ function surface(base,style){
       m.aoMap=m.metalnessMap=m.roughnessMap
       m.roughness=m.metalness=1
       m.normalScale.setScalar(name==='steel'?.24:.54)
+    }
+    if(name==='glass'){
+      // Coated visor. The horizon and soft overhead reflections follow
+      // the viewing angle even while the head tracks an elevated target.
+      m.onBeforeCompile=s=>{
+        s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
+          vec3 mirrorDir=reflect(-normalize(vViewPosition),normal);
+          float sky=smoothstep(.01,.23,mirrorDir.y+.11*mirrorDir.x);
+          float strip=exp(-44.*abs(mirrorDir.y+.16*mirrorDir.x-.27));
+          outgoingLight=outgoingLight*.62+vec3(.018,.118,.174)*sky+vec3(.22,.36,.39)*strip;
+          #include <opaque_fragment>
+        `)
+      }
     }
     surfaces.set(key,m)
   }
@@ -68,7 +83,8 @@ function dyed(geo,team,style,glove,paint){
     for(let i=0;i<c.count;i++){
       const id=zone.getX(i)
       if(!id)continue
-      ink.setHex(palette[id]).multiplyScalar(id===2?2.2:1)
+      const shade=id===1?Math.max(.5,Math.min(1.1,c.getZ(i)/.242)):1
+      ink.setHex(palette[id]).multiplyScalar(id===2?1.6:shade)
       c.setXYZ(i,ink.r,ink.g,ink.b)
     }
     // Share indices, skin weights, normals and UVs even across uniforms.

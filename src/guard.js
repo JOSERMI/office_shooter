@@ -14,6 +14,9 @@ export function animateGuard(gltf){
     actions[clip.name]=a
   }
   const aim=root.getObjectByName('Aim'),left=root.getObjectByName('HandL')
+  const head=root.getObjectByName('Head'),neck=root.getObjectByName('Neck')
+  const baseHead=head.quaternion.clone(),baseNeck=neck.quaternion.clone()
+  const gaze=head.quaternion.clone(),axis=new T.Vector3(1,0,0)
   let stride=0,elapsed=0,air=0,land=0,fall=0,load=0,sidearm=0,previous,impact=0
   const phase=(name,t,weight=1)=>{
     const a=actions[name]
@@ -53,8 +56,18 @@ export function animateGuard(gltf){
     phase('Fire',1-(p.flash||0)/.105)
     impact=p.hurt>0?Math.max(impact,p.hurt):Math.max(0,impact-dt)
     phase('Hit',1-impact/.27)
+    head.quaternion.copy(baseHead)
+    neck.quaternion.copy(baseNeck)
     mixer.update(0)
+    baseHead.copy(head.quaternion)
+    baseNeck.copy(neck.quaternion)
     aim.rotation.x=dead?0:T.MathUtils.clamp(p.pitch||0,-1.05,1.05)
+    // Head follows the line of sight without accumulating rotation.
+    if(!dead){
+      head.quaternion.premultiply(gaze.setFromAxisAngle(axis,.08+aim.rotation.x*.62))
+      neck.rotation.z-=.025
+      if(p.aim)head.rotation.z-=.072
+    }
     sidearm+=(+(p.weapon===0)-sidearm)*(1-Math.exp(-dt*25))
     fore.scale.z=1-.78*sidearm
     left.scale.z=1/fore.scale.z

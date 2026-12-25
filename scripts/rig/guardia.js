@@ -72,6 +72,42 @@ contour(helmet,coat,[[1.705,.14,.166,-.124],[1.735,.144,.168,-.123],[1.788,.128,
 cushion(helmet,onyx,0,1.756,-.283,.084,.074,.021).rotation.x=-.28
 box(metal,web,0,1.755,-.295,.053,.045,.012).rotation.x=-.28
 box(metal,onyx,0,1.755,-.302,.035,.031,.009).rotation.x=-.28
+// Helmet scrim, radio headset with boom, retention rails and a stitched
+// plate carrier. All pieces join the existing four skinned batches.
+const radio=part('Chest','hardware')
+cushion(radio,onyx,.146,1.374,.211,.083,.157,.076)
+for(let i=0;i<4;i++)box(radio,web,.146,1.353+.014*i,.251,.061,.006,.007)
+cyl(radio,onyx,.161,1.502,.213,.009,.137,10)
+bar(metal,onyx,[.156,1.626,-.127],[.122,1.571,-.217],.011)
+bar(metal,onyx,[.122,1.571,-.217],[.04,1.579,-.288],.01)
+cushion(helmet,kit,.038,1.579,-.29,.055,.025,.026)
+cushion(helmet,web,0,1.744,.036,.18,.055,.028)
+for(const s of [-1,1]){
+  const rail=group(metal,s*.128,1.737,-.159)
+  rail.rotation.y=s*-.27
+  cushion(rail,kit,0,0,0,.036,.05,.161)
+  for(let j=0;j<5;j++)box(rail,onyx,s*.018,0,.026*j-.055,.008,.028,.014).rotation.x=-.23
+  for(const z of [-.069,.066])cyl(rail,trim,s*.019,0,z,.006,.01,8).rotation.z=pi/2
+  for(const y of [1.696,1.703])bar(helmet,kit,[.005*s,y,-.3],[s*.11,y-.003,-.245],.009)
+  const strap=group(helmet,s*.081,1.795,-.191)
+  strap.rotation.set(-.65,-s*.7,0)
+  cushion(strap,kit,0,0,0,.058,.047,.017)
+  for(let j=-1;j<=1;j++)box(strap,web,.015*j,0,-.01,.008,.031,.005)
+  for(let j=0;j<5;j++){
+    const x=s*(.046+j*.012)
+    box(vest,trim,x,1.417,-.193,.006,.004,.009)
+  }
+  for(let j=0;j<4;j++){
+    const y=1.078+j*.066
+    cushion(vest,0x363d36,s*.196,y,-.101,.077,.046,.133).rotation.y=-s*.42
+    box(vest,onyx,s*.231,y,-.091,.009,.024,.059)
+  }
+  for(const j of [-1,0,1]){
+    const x=j*.089+s*.03
+    box(vest,web,x,1.14,-.293,.012,.104,.012)
+    box(vest,trim,x,1.19,-.301,.013,.014,.007)
+  }
+}
 for(const s of [-1,1]){
   const right=s>0,k=right?'R':'L'
   // Ear seals, recessed visor housing, frame, chin strap, webbing.
@@ -81,7 +117,7 @@ for(const s of [-1,1]){
   bar(helmet,onyx,[s*.14,1.649,-.12],[s*.122,1.769,-.099],.018)
   bar(helmet,trim,[s*.109,1.639,-.118],[s*.066,1.535,-.203],.023)
   bar(helmet,onyx,[s*.097,1.667,-.23],[s*.119,1.688,-.129],.03)
-  for(const [g,c,z,w,h,d] of [[helmet,onyx,-.242,.126,.077,.052],[metal,kit,-.266,.114,.067,.019],[lens,0x996439,-.275,.102,.054,.017]]){
+  for(const [g,c,z,w,h,d] of [[helmet,onyx,-.242,.126,.077,.052],[metal,kit,-.266,.114,.067,.019],[lens,0x234957,-.276,.104,.055,.018]]){
     const m=cushion(g,c,s*.056,1.669,z,w,h,d)
     m.rotation.set(.053,-s*.315,-s*.065)
   }
@@ -121,6 +157,10 @@ for(const s of [-1,1]){
   cushion(shin,kit,knee[0],.473,knee[2]-.088,.159,.191,.069)
   cushion(shin,0x475050,knee[0],.469,knee[2]-.114,.126,.116,.042)
   for(let j=-1;j<=1;j++)box(shin,onyx,knee[0],.469+.024*j,knee[2]-.137,.084,.008,.008)
+  for(let j=0;j<3;j++){
+    box(thigh,web,s*.244,.673-j*.023,hip[2],.013,.012,.128)
+    box(thigh,onyx,s*.251,.675-j*.023,hip[2],.008,.013,.023)
+  }
   boot.position.set(ankle[0],0,ankle[2])
   contour(boot,0x292a27,[[.021,.089,.152,-.049],[.068,.093,.157,-.047],[.093,.085,.144,-.032],[.115,.083,.109,-.011],[.144,.08,.09],[.201,.075,.085]],20)
   cushion(boot,onyx,0,.034,-.057,.184,.065,.313)
@@ -140,9 +180,12 @@ for(const s of [-1,1]){
   shoulderPad.rotation.x=right?.48:.78
   contour(shoulderPad,coat,[[-.198,.081,.088],[-.158,.102,.112],[-.1,.112,.125],[-.039,.117,.12],
     [.038,.103,.101],[.078,.074,.082],[.091,.04,.047]],20)
-  cyl(shoulderPad,patch,0,-.141,0,.112,.026,18)
+  cyl(shoulderPad,onyx,0,-.141,0,.114,.027,18)
   cushion(shoulderPad,onyx,s*.106,-.041,.004,.021,.102,.112)
   for(let i=0;i<3;i++)box(shoulderPad,trim,s*.118,-.041,-.027+.031*i,.01,.054,.018).rotation.x=-.38
+  // A separated armband avoids coplanar shimmer on the sleeve.
+  box(shoulderPad,patch,s*.106,-.118,.009,.018,.018,.096)
+  for(let n=0;n<7;n++)box(shoulderPad,0x867f69,s*.118,-.001,-.046+n*.015,.008,.004,.008)
   const arm=part('Upper'+k,'fabric',blend('Upper'+k,'Fore'+k,'z',elbow[2]+.075,elbow[2]-.066))
   const at=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t)
   sleeve(arm,coat,shoulder,elbow,.106,.85)
@@ -155,6 +198,14 @@ for(const s of [-1,1]){
   cushion(fore,kit,...elbow,.165,.15,.155)
   sleeve(fore,web,at(elbow,hand,.22),at(elbow,hand,.68),.097,.81)
   for(const t of [.29,.5,.73])sleeve(fore,onyx,at(elbow,hand,t),at(elbow,hand,t+.061),.095-t*.022,.96)
+  if(!right){
+    const watch=group(fore,...at(elbow,hand,.7))
+    watch.rotation.y=-.57
+    cushion(watch,onyx,-.079,.016,0,.047,.082,.078)
+    cyl(watch,trim,-.099,.016,0,.037,.012,22).rotation.z=pi/2
+    cyl(watch,0x152224,-.107,.016,0,.032,.008,22).rotation.z=pi/2
+    box(watch,patch,-.112,.016,.011,.003,.004,.027)
+  }
   const palm=part('Hand'+k,'rubber'),digits=part('Fingers'+k,'rubber')
   sleeve(palm,gloves,at(elbow,hand,.74),hand,.075,.79)
   cushion(palm,gloves,...hand,.121,.088,.116)
@@ -190,7 +241,9 @@ for(const g of shapes.children){
       const w=blend?T.MathUtils.smoothstep((v[axis]-start)/(end-start),0,1):0
       ids.setXYZW(i,ia,ib,0,0)
       weights.setXYZW(i,1-w,w,0,0)
-      c.setXYZ(i,color.r,color.g,color.b)
+      const shade=mat==='glass'?.54+.63*T.MathUtils.smoothstep(v.y,1.655,1.684):
+      mat==='fabric'?.87+.11*Math.sin(7*v.y+1.8*v.z)+.055*Math.sin(122*v.y+27*v.x):1
+    c.setXYZ(i,color.r*shade,color.g*shade,color.b*shade)
       uv.setXY(i,(v.x+.64*v.z)*2.7,(v.y-.47*v.z)*2.7)
     }
     tint(geo,m.userData.tint===coat?1:m.userData.tint===patch?2:m.userData.tint===gloves?3:0)
