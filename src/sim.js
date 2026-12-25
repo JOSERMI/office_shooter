@@ -8,7 +8,7 @@ import {maps, blocked, eye, base, ray, visible, wallDistance, navigation} from '
 
 export const DT=1/60, MAG=24, GOAL=4
 const totals=()=>({kills:0,deaths:0,points:0,assists:0,damage:0,goals:0,botKills:0})
-const bots=['Vega','Nexo','Luz','Atlas','Lima','Roco']
+const bots=['Vega','Nexo','Luz','Atlas','Lima','Roco','Delta','Mora','Río','Sur']
 export const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x))
 export const angle=x=>Math.atan2(Math.sin(x),Math.cos(x))
 export const distance=(a,b)=>Math.hypot(b.x-a.x,b.z-a.z)
@@ -52,7 +52,8 @@ export function hitTest(m,players,p,yaw,pitch) {
 }
 
 export class Game {
-  constructor(mapId=0,seed=771,market=false,beacon=false) {
+  constructor(mapId=0,seed=771,market=false,beacon=false,stride=3) {
+    this.stride=stride
     this.mode=beacon;this.skill=1
     this.seed=seed;this.market=market
     this.map=maps[mapId]
@@ -61,8 +62,13 @@ export class Game {
     this.score=[0,0]
     this.draws=0
     this.round=0
-    this.players=bots.map((name,id)=>({id,team:Math.floor(id/3),name,bot:true,...totals()}))
+    this.players=bots.slice(0,this.stride*2).map((name,id)=>({id,team:Math.floor(id/this.stride),name,bot:true,...totals()}))
     this.spawn()
+  }
+  spawnPoint(p){
+    const side=this.sides[p.team],index=p.id%this.stride
+    if(index<3)return this.map.spawns[side*3+index]
+    return {...this.map.spawns[side*3],x:(side?-1:1)*(index===3?-13:13)}
   }
   spawn() {
     this.history=[]
@@ -80,7 +86,7 @@ export class Game {
     this.feed=[]
     this.awarded=new Set()
     this.damageLog=this.players.map(()=>new Map())
-    for(const p of this.players) Object.assign(p,this.map.spawns[this.sides[p.team]*3+p.id%3],{
+    for(const p of this.players) Object.assign(p,this.spawnPoint(p),{
       used:0,blind:0,weapon:2,spare:supply(0),vest:0,heat:0,swap:0,burst:0,held:false,serial:0,
       hp:100,y:0,vy:0,vx:0,vz:0,crouch:false,jumpHeld:false,groundDelay:0, ammo:MAG, reserve:MAG*3, reload:0, cd:0, pitch:0, u:{}, target:-1,
       ai:null,thinkAt:0,flash:0,hit:0, hurt:0, moving:false
@@ -89,7 +95,7 @@ export class Game {
   }
   join(name) {
     // Balance seats, replacing a bot without spawning a new life in an active round.
-    const id=[0,3,1,4,2,5].find(i=>this.players[i].bot)
+    const id=Array.from({length:this.stride},(_,i)=>[i,this.stride+i]).flat().find(i=>this.players[i].bot)
     if(id===undefined) return -1
     const p=this.players[id]
     Object.assign(p,{name,bot:false,u:{},...totals()})

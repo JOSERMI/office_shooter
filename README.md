@@ -40,6 +40,8 @@ La voz viene apagada. Para usarla iniciá el servidor con TLS y abrí la URL HTT
 - En **Esc → Ver sala** podés silenciar a un compañero, incluidos sus mensajes de radio, o desconectar el micrófono. Soltar la tecla, perder el foco, quedar eliminado y abrir el menú cortan la transmisión. Al cambiar de equipo, perder la conexión o salir, se libera el dispositivo. Volvé a aceptar para reconectar.
 - La señalización usa el mismo WSS de la sala. El audio viaja directamente entre compañeros mediante WebRTC. Los pares pueden conocer la dirección local del otro. El juego no graba voz y no configura servidores STUN/TURN. Si la red de oficina aísla los equipos, la conexión directa puede fallar. Sin HTTPS, sin permisos o sin conexión de voz, seguí usando **T**.
 
+Para revisar el funcionamiento del navegador, consultá las referencias de [permiso de micrófono en MDN](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia) y [conexiones entre pares de WebRTC](https://webrtc.org/getting-started/peer-connections).
+
 Para probar sin capturar audio físico, `node test/voice.js` crea un certificado temporal en `.tmp` y usa dos páginas de Chrome con pistas silenciosas. Requiere OpenSSL (se puede indicar la ruta en `OPENSSL`). La confianza de prueba solo se aplica a ese certificado dentro del navegador de prueba. Para Edge, usá `BROWSER=msedge`.
 
 ## Consultar una revancha
@@ -98,9 +100,30 @@ En la raíz del repo ejecutá `npm ci` y `npm run build`. Para generar el ZIP en
 
 ## Comparar dos versiones en la oficina
 
-Abrí [Prueba-LAN.html](scripts/Prueba-LAN.html) desde la carpeta extraída en una pestaña aparte. Usá los datos reales de la referencia 0.2.0 o extraé su [ZIP](dist/Turno-Cero-LAN-0.2.0.zip) en otra carpeta y probalo antes de la 0.3.0. Si partís de un clon, la referencia se puede compilar desde el commit `b4f3677` en una copia separada. Detené cada servidor antes de iniciar el siguiente en la misma IP y puerto.
+Abrí [Prueba-LAN.html](scripts/Prueba-LAN.html) desde la carpeta extraída en una pestaña aparte. Usá los datos reales de la referencia 0.2.0 o extraé su [ZIP](dist/Turno-Cero-LAN-0.2.0.zip) en otra carpeta y probalo antes de la candidata. Si partís de un clon, la referencia se puede compilar desde el commit `b4f3677` en una copia separada. Seleccioná en la ficha la candidata probada, 0.3.0 o 0.4.0. Detené cada servidor antes de iniciar el siguiente en la misma IP y puerto.
 
 Registrá la experiencia de cada lado y los FPS mínimos de la notebook más lenta. Con dos o más PCs físicas, jugá como mínimo diez minutos de la candidata por mapa y anotá el ping cada 30 segundos. Si alcanza el grupo, repetí con dos salas. Usá una ficha nueva para cada configuración. El formulario calcula el percentil 95 de las lecturas manuales y las diferencias entre versiones. Descargá el JSON antes de cerrar la pestaña. La ficha no persiste ni transmite datos. Un borrador o una prueba automática no acreditan una sesión física.
+
+## Capacidad de la sala en 0.4.0
+
+**Usá hasta 3v3 en la oficina.** La variante de laboratorio permite comparar dos equipos de tres, cuatro y cinco. El servidor de oficina limita las salas a seis plazas. Ningún campo enviado por un jugador amplía ese límite.
+
+| Bajada por jugador sin voz | 3v3 | 4v4 | 5v5 |
+|---|---:|---:|---:|
+| Dársena | 47,0 | 59,8 | 74,5 |
+| Azotea | 47,0 | 60,7 | 74,9 |
+
+Las cifras son kB/s de datos de aplicación, con 60 entradas y 20 estados por segundo. El [ensayo local](reports/0.4.0-capacity.json) usa un proceso de servidor separado y conexiones WebSocket durante ocho segundos efectivos por combinación. Las seis configuraciones usan el mismo patrón de movimiento y disparo y las mismas reglas. Con ocho o diez clientes la bajada excede el objetivo de 50 kB/s por jugador. El [primer ensayo](reports/0.4.0-capacity-concurrent.json) coincidió con otras verificaciones y tuvo mayor variación de latencia. En la repetición aislada el RTT p95 estuvo entre 10,1 y 33,9 ms. En una prueba aparte de dos ventanas de Edge se observó una lectura de 387 ms al entrar a la partida. Los dos escenarios se midieron en una sola PC. Antes de ampliar las salas conviene verificar en equipos separados la demora al entrar, la estabilidad y el margen de la red real.
+
+En Dársena y Azotea se probaron dos posiciones extra por lado, sin visión directa del equipo rival al aparecer. Todos los puestos tienen camino a la baliza tras el cambio de lado. La superficie bruta por jugador en Dársena baja de 192 a 115 m² entre 3v3 y 5v5. En Azotea baja de 170 a 102 m². Hay menos margen para separarse en los pasillos. En [72 rondas simuladas](reports/0.4.0-capacity-bots.json) también hubo más atascos transitorios por bot en 5v5 que en 3v3 en ambos mapas.
+
+El [ensayo visual](reports/0.4.0-capacity-render.json) usa un navegador a 1280 × 720 y el resto de puestos por WebSocket. Incluye radar con etiquetas separadas y [marcador de diez jugadores](capturas/laboratorio-5v5.jpg). Los FPS corresponden a una vista local.
+
+- `npm run capacity` compara tráfico, latencia, CPU del servidor y bots en los dos mapas.
+- `npm run capacity:render` verifica las seis combinaciones en Chrome después de compilar.
+- `npm run capacity:local` abre el laboratorio en 127.0.0.1. Abrí la URL privada del anfitrión para probar los formatos grandes con bots en esta PC. El laboratorio queda fuera del ZIP.
+
+[Historial de una revancha](capturas/historial.jpg) · [Conexión de equipo](capturas/voz.jpg) · [Prueba de Chrome](reports/0.4.0-chrome.json) · [Prueba de Edge](reports/0.4.0-msedge.json)
 
 ## Mediciones de la referencia 0.3.0
 

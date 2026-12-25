@@ -17,10 +17,12 @@ export function roomCode(rooms){
 const requireRule=(ok,msg)=>{if(!ok)throw new RuleError(msg)}
 export class RuleError extends Error {}
 export class Room {
-  constructor(code,options={}) {
+  constructor(code,options={},trial=false) {
     this.code=code
     this.map=[0,1].includes(options.map)?options.map:0
-    this.size=[1,2,3].includes(options.size)?options.size:3
+    this.size=(trial?[1,2,3,4,5]:[1,2,3]).includes(options.size)?options.size:3
+    this.stride=Math.max(3,this.size)
+    this.seats=Array.from({length:this.size},(_,i)=>[i,i+this.stride]).flat()
     this.tactical=options.tactical===true
     this.standard=options.standard===true
     this.skill=[0,1,2].includes(options.skill)?options.skill:1
@@ -38,12 +40,11 @@ export class Room {
     this.locked=false
     this.lastActive=Date.now()
   }
-  get seats(){return [0,3,1,4,2,5].slice(0,2*this.size)}
   get waiting(){return !this.game || this.game.phase==='match'}
   get sides(){return this.game?.sides??[0,1]}
-  team(id){return Math.floor(id/3)}
+  team(id){return Math.floor(id/this.stride)}
   available(team=-1) {
-    return this.seats.find(i=>!this.members.has(i)&&(team===-1||Math.floor(i/3)===team))
+    return this.seats.find(i=>!this.members.has(i)&&(team===-1||this.team(i)===team))
   }
   join(raw,team=-1,skin){
     requireRule(!this.locked,'Sala cerrada a nuevas entradas')
@@ -58,7 +59,7 @@ export class Room {
   change(m,team){
     requireRule(this.waiting,'Esperá al final de la partida')
     requireRule(team===0||team===1,'Equipo inválido')
-    if(Math.floor(m.id/3)===team)return
+    if(this.team(m.id)===team)return
     const id=this.available(team)
     requireRule(id!==undefined,'Equipo completo')
     this.members.delete(m.id)
@@ -82,7 +83,7 @@ export class Room {
     requireRule(this.fill||this.members.size===this.size*2,'Faltan jugadores o bots')
     this.match++
     this.paused=false
-    this.game=new Game(this.map,randomBytes(4).readUInt32LE(),this.market,this.beacon)
+    this.game=new Game(this.map,randomBytes(4).readUInt32LE(),this.market,this.beacon,this.stride)
     this.game.teams=this.teams
     this.game.skill=this.skill
     this.game.emit=(type,data)=>this.publish?.(this.events.add(type,{match:this.match,...data}))

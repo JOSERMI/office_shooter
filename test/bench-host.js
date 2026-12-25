@@ -1,7 +1,7 @@
 // Keep client serialization and timers out of the host CPU and memory sample.
 import {startHost} from './peers.js'
 
-const {server,base,origin}=await startHost()
+const {server,base,origin}=await startHost({capacityTest:process.argv.includes('--capacity')})
 let cpu,started,timer,peak
 function sample(){
   const {heapUsed,rss}=process.memoryUsage()

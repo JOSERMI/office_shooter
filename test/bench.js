@@ -6,7 +6,8 @@ import {distribution,report} from './report.js'
 import {setTimeout as delay} from 'node:timers/promises'
 import assert from 'node:assert/strict'
 
-const child=fork(new URL('./bench-host.js',import.meta.url))
+const capacity=process.argv.includes('--capacity')
+const child=fork(new URL('./bench-host.js',import.meta.url),capacity?['--capacity']:[])
 const [host]=await once(child,'message')
 const measure=async action=>{
   const response=once(child,'message')
@@ -15,12 +16,12 @@ const measure=async action=>{
 }
 const maps=[],errors=[]
 try{
-  for(const map of [0,1]){
+  for(const count of (capacity?[6,8,10]:[6]))for(const map of [0,1]){
     const clients=[],gaps=[],pings=[]
     let rx=0,tx=0,ticks=0,code,measuring=false
-    for(let i=0;i<6;i++){
+    for(let i=0;i<count;i++){
       const c=await connect(host,i===0)
-      c.send(i?'join':'create',{code,map,name:'Player'+i})
+      c.send(i?'join':'create',{code,map,size:count/2,fill:false,name:'Player'+i})
       code=(await c.next('seat')).code
       c.send('ready',{value:true})
       let last=0
@@ -38,9 +39,10 @@ try{
       clients.push(c)
     }
     const owner=clients[0]
-    await owner.next('room',r=>r.members.length===6&&r.members.every(m=>m.ready))
+    await owner.next('room',r=>r.members.length===count&&r.members.every(m=>m.ready))
     owner.send('start')
-    await owner.next('state',m=>m.phase==='live')
+    const first=await owner.next('state',m=>m.phase==='live')
+    assert.equal(first.players.length,count)
     await measure('begin')
     const start=performance.now()
     let seq=0
@@ -59,13 +61,13 @@ try{
     measuring=false
     const s=(performance.now()-start)/1000
     const server=await measure('end')
-    maps.push({map,server,rttMS:distribution(pings),betweenMS:distribution(gaps),seconds:s,players:6,
-      snapshotsPerSecond:ticks/6/s,bytesPerSnapshot:rx/ticks,
-      downstreamKBpsPlayer:rx/6000/s,upstreamKBpsPlayer:tx/6000/s,serverOutboundMbps:rx*8/1e6/s})
+    maps.push({map,server,rttMS:distribution(pings),betweenMS:distribution(gaps),seconds:s,players:count,
+      snapshotsPerSecond:ticks/count/s,bytesPerSnapshot:rx/ticks,
+      downstreamKBpsPlayer:rx/(count*1000)/s,upstreamKBpsPlayer:tx/(count*1000)/s,serverOutboundMbps:rx*8/1e6/s})
     owner.send('close');await owner.next('closed')
     for(const c of clients)c.ws.close()
   }
   console.table(maps)
-  report('sockets',{maps,errors})
+  report(capacity?'capacity':'sockets',{maps,errors})
   assert.deepEqual(errors,[])
 }finally{child.disconnect()}

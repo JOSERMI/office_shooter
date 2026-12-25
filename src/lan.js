@@ -50,6 +50,7 @@ export function network(handlers){
     if(!mine)return
     voice.configure(mine.id,room.voice)
     seat.id=mine.id
+    const stride=Math.max(3,room.size)
     const waiting=['lobby','match'].includes(room.phase)
     $('joinPanel').hidden=true;$('inRoom').hidden=false
     $('roomTitle').textContent=room.title
@@ -78,13 +79,13 @@ export function network(handlers){
       const card=document.createElement('article')
       card.append(text('h3',(t?'◆ ':'▲ ')+name))
       for(let j=0;j<room.size;j++){
-        const x=room.members.find(m=>m.id===t*3+j)
+        const x=room.members.find(m=>m.id===t*stride+j)
         const row=document.createElement('div');row.className='teamRow'
         row.append(text('span',x?x.name+(x.uid===seat.uid?' · Vos':''):room.fill?'Bot':'Libre'))
         const status=text('small',!x?'':x.away?'Reservado':x.late?'Espera':!waiting?'En juego':x.ready?'Listo':'Sin confirmar')
         if(x?.ready)status.className='ok'
         row.append(status)
-        if(x&&x.uid!==seat.uid&&Math.floor(mine.id/3)===t){
+        if(x&&x.uid!==seat.uid&&Math.floor(mine.id/stride)===t){
           const mute=button(muted.has(x.uid)?'Oír':'Silenciar',()=>{
             if(muted.has(x.uid))muted.delete(x.uid);else muted.add(x.uid)
             voice.mute(x.uid)
@@ -101,7 +102,7 @@ export function network(handlers){
         }
         card.append(row)
       }
-      if(waiting&&Math.floor(mine.id/3)!==t){
+      if(waiting&&Math.floor(mine.id/stride)!==t){
         const btn=button('Cambiarme',()=>send('team',{team:t}));btn.classList.add('change')
         card.append(btn)
       }
@@ -112,6 +113,9 @@ export function network(handlers){
     seen=Date.now()
     if(m.type==='welcome'){
       admin=m.admin
+      const size=$('size')
+      while(size.options.length>3)size.remove(3)
+      if(m.capacityTest)for(const n of [4,5])size.add(new Option(n+' vs '+n+' · Prueba',n))
       if(seat){send('resume',{code:seat.code,ticket:seat.ticket});return}
       $('connectInfo').textContent=admin?'Anfitrión · Creá una sala o ingresá con un código.':'Pedile el código al anfitrión o usá su enlace de invitación.'
       $('forms').hidden=false;$('createPanel').hidden=!admin

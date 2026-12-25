@@ -251,9 +251,10 @@ function radar(g,p,yaw) {
     c.fillStyle=colors[p.team];c.beginPath();c.arc(q.x,q.z,.72,0,7);c.fill()
     const name=(q.bot?'BOT · ':'')+q.name
     const x=clamp(q.x*7.6, -80,80),z=q.z*7.6
-    let y=z>104?z-12:z+23
-    if(labels.some(t=>Math.abs(t.x-x)<136&&Math.abs(t.y-y)<20))y=z>0?z-14:z+44
-    labels.push({x,y,name})
+    const lanes=[20,-14,42,-36,64,-58,86,-80,108,-102]
+    const y=lanes.map(d=>z+d).find(v=>v>=-130&&v<=144&&
+      !labels.some(t=>Math.abs(t.x-x)<138&&Math.abs(t.y-v)<21))
+    if(y!==undefined)labels.push({x,y,name})
   }
   c.save();c.scale(1/7.6,1/7.6)
   c.font='18px Barlow';c.textAlign='center';c.lineWidth=5;c.lineJoin='round'

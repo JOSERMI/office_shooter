@@ -2,9 +2,10 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Room} from '../src/room.js'
 import {order} from '../src/shop.js'
-import {writeFileSync} from 'node:fs'
+import {readFileSync,writeFileSync} from 'node:fs'
 
 test('24 combinaciones, reserva, regreso, objetivo y cierre de ronda',()=>{
+ const version=JSON.parse(readFileSync('package.json')).version
  const matrix=[]
  for(const size of [1,2,3])for(const fill of [false,true])for(const beacon of [false,true])for(const market of [false,true]){
    const map=(size+Number(fill)+Number(market))%2
@@ -31,7 +32,7 @@ test('24 combinaciones, reserva, regreso, objetivo y cierre de ronda',()=>{
  }
  writeFileSync('reports/matriz.json',JSON.stringify({
    passed:matrix,
-   browserEvidence:['0.3.0-chrome.json','0.3.0-msedge.json'],
+   browserEvidence:[version+'-chrome.json',version+'-msedge.json'],
    notRun:['PCs físicas en la misma LAN','teclado español físico','certificado interno de la oficina'],
    knownBlockingFailures:[],
    reproduce:'npm test y npm run smoke con BROWSER=chrome y msedge sobre el directorio extraído en ZIP_ROOT'

@@ -2,7 +2,7 @@ import {eye,navigation} from './maps.js'
 import {clear} from './utility.js'
 const dist=(p,q)=>Math.hypot(q.x-p.x,q.z-p.z)
 export function think(g,p){
- const b=g.beacon,role=p.id%3
+ const b=g.beacon,role=p.id%g.stride%3
  const a=p.ai??={x:p.x,z:p.z,last:g.time,stuck:0,lane:(p.id+g.seed)%3}
  const noise=g.decoys.find(d=>dist(p,d)<12)||g.players.find(q=>q.team!==p.team&&q.flash&&dist(p,q)<15)
  if(noise)a.memory={x:Math.round(noise.x/3)*3,z:Math.round(noise.z/3)*3,until:g.time+1}
@@ -22,7 +22,7 @@ export function think(g,p){
    Object.assign(a,{x:p.x,z:p.z,last:g.time})
  }
  const side=g.sides[p.team]
- const lead=g.players[p.team*3]
+ const lead=g.players[p.team*g.stride]
  let goal=g.map.spawns[(1-side)*3+(a.lane+Math.floor(g.time/8))%3]
  if(a.memory?.until>g.time)goal=a.memory
  else if(role===1&&lead.hp&&dist(p,lead)>3)goal=lead

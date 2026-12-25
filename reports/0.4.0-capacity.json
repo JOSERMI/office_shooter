@@ -1,0 +1,185 @@
+{
+  "version": "0.4.0",
+  "node": "v24.12.0",
+  "test": "capacity",
+  "bytes": 968251,
+  "gzip": 357153,
+  "scope": "Local. Medir RTT y GPU reales en las PCs de la oficina.",
+  "maps": [
+    {
+      "map": 0,
+      "server": {
+        "userUS": 703000,
+        "systemUS": 265000,
+        "percentOneCore": 12.063,
+        "peakBytes": {
+          "heap": 13893232,
+          "rss": 80785408
+        }
+      },
+      "rttMS": {
+        "samples": 240,
+        "p50": 2.656,
+        "p95": 10.964
+      },
+      "betweenMS": {
+        "samples": 954,
+        "p50": 48.352,
+        "p95": 66.427
+      },
+      "seconds": 8.021,
+      "players": 6,
+      "snapshotsPerSecond": 19.949,
+      "bytesPerSnapshot": 2355.652,
+      "downstreamKBpsPlayer": 46.993,
+      "upstreamKBpsPlayer": 4.063,
+      "serverOutboundMbps": 2.256
+    },
+    {
+      "map": 1,
+      "server": {
+        "userUS": 531000,
+        "systemUS": 219000,
+        "percentOneCore": 9.371,
+        "peakBytes": {
+          "heap": 14866096,
+          "rss": 81076224
+        }
+      },
+      "rttMS": {
+        "samples": 240,
+        "p50": 2.417,
+        "p95": 33.851
+      },
+      "betweenMS": {
+        "samples": 942,
+        "p50": 48.324,
+        "p95": 80.328
+      },
+      "seconds": 8.003,
+      "players": 6,
+      "snapshotsPerSecond": 19.743,
+      "bytesPerSnapshot": 2381.405,
+      "downstreamKBpsPlayer": 47.016,
+      "upstreamKBpsPlayer": 4.072,
+      "serverOutboundMbps": 2.257
+    },
+    {
+      "map": 0,
+      "server": {
+        "userUS": 843000,
+        "systemUS": 313000,
+        "percentOneCore": 14.428,
+        "peakBytes": {
+          "heap": 14884304,
+          "rss": 83062784
+        }
+      },
+      "rttMS": {
+        "samples": 320,
+        "p50": 7.048,
+        "p95": 28.393
+      },
+      "betweenMS": {
+        "samples": 1265,
+        "p50": 48.734,
+        "p95": 70.186
+      },
+      "seconds": 8.001,
+      "players": 8,
+      "snapshotsPerSecond": 19.889,
+      "bytesPerSnapshot": 3006.581,
+      "downstreamKBpsPlayer": 59.799,
+      "upstreamKBpsPlayer": 4.073,
+      "serverOutboundMbps": 3.827
+    },
+    {
+      "map": 1,
+      "server": {
+        "userUS": 672000,
+        "systemUS": 313000,
+        "percentOneCore": 12.262,
+        "peakBytes": {
+          "heap": 15601944,
+          "rss": 83251200
+        }
+      },
+      "rttMS": {
+        "samples": 320,
+        "p50": 5.419,
+        "p95": 22.74
+      },
+      "betweenMS": {
+        "samples": 1272,
+        "p50": 48.959,
+        "p95": 70.93
+      },
+      "seconds": 8.009,
+      "players": 8,
+      "snapshotsPerSecond": 19.977,
+      "bytesPerSnapshot": 3036.293,
+      "downstreamKBpsPlayer": 60.657,
+      "upstreamKBpsPlayer": 4.068,
+      "serverOutboundMbps": 3.882
+    },
+    {
+      "map": 0,
+      "server": {
+        "userUS": 1172000,
+        "systemUS": 250000,
+        "percentOneCore": 17.723,
+        "peakBytes": {
+          "heap": 15967376,
+          "rss": 83763200
+        }
+      },
+      "rttMS": {
+        "samples": 410,
+        "p50": 3.622,
+        "p95": 10.114
+      },
+      "betweenMS": {
+        "samples": 1590,
+        "p50": 48.512,
+        "p95": 65.125
+      },
+      "seconds": 8.023,
+      "players": 10,
+      "snapshotsPerSecond": 19.944,
+      "bytesPerSnapshot": 3737.624,
+      "downstreamKBpsPlayer": 74.543,
+      "upstreamKBpsPlayer": 4.069,
+      "serverOutboundMbps": 5.963
+    },
+    {
+      "map": 1,
+      "server": {
+        "userUS": 750000,
+        "systemUS": 453000,
+        "percentOneCore": 15.02,
+        "peakBytes": {
+          "heap": 16969352,
+          "rss": 89661440
+        }
+      },
+      "rttMS": {
+        "samples": 400,
+        "p50": 3.046,
+        "p95": 10.562
+      },
+      "betweenMS": {
+        "samples": 1587,
+        "p50": 47.942,
+        "p95": 64.368
+      },
+      "seconds": 8.006,
+      "players": 10,
+      "snapshotsPerSecond": 19.947,
+      "bytesPerSnapshot": 3753.428,
+      "downstreamKBpsPlayer": 74.869,
+      "upstreamKBpsPlayer": 4.069,
+      "serverOutboundMbps": 5.99
+    }
+  ],
+  "errors": []
+}

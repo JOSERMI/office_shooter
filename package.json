@@ -15,6 +15,9 @@
     "smoke": "node test/browser.js",
     "soak": "node --expose-gc test/soak.js",
     "bench": "node test/bench.js",
+    "capacity": "node test/bench.js --capacity && node test/capacity-bots.js",
+    "capacity:render": "node test/capacity-render.js",
+    "capacity:local": "node test/capacity-local.js",
     "budget": "node test/budget.js"
   },
   "dependencies": {

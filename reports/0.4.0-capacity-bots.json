@@ -1,0 +1,846 @@
+{
+  "version": "0.4.0",
+  "node": "v24.12.0",
+  "test": "capacity-bots",
+  "bytes": 968251,
+  "gzip": 357153,
+  "scope": "Local. Medir RTT y GPU reales en las PCs de la oficina.",
+  "method": "12 rondas de bots por grupo, semillas 80 a 91, dos lados y dos modos. CPU de simulación sin sockets.",
+  "recommendation": "Máximo 3v3 en la LAN. Formatos mayores solo en loopback.",
+  "groups": [
+    {
+      "map": "Dársena",
+      "players": 6,
+      "areaM2": 1152,
+      "grossM2PerSeat": 192,
+      "simulationCPUPercentOneCore": 0.352,
+      "ticks": 13348,
+      "contactSeconds": {
+        "samples": 12,
+        "p50": 7.083,
+        "p95": 7.617
+      },
+      "stallsPerSeatPerRound": 0.014,
+      "draws": 0,
+      "downstreamKBpsPlayer": 46.993,
+      "under50": true,
+      "rounds": [
+        {
+          "seed": 80,
+          "mode": "eliminación",
+          "contact": 2.95,
+          "side": 0,
+          "winner": 0,
+          "reason": "Eliminación",
+          "seconds": 16.05,
+          "stalls": 0
+        },
+        {
+          "seed": 81,
+          "mode": "baliza",
+          "contact": 7.083,
+          "side": 0,
+          "winner": 1,
+          "reason": "Baliza detenida",
+          "seconds": 21.35,
+          "stalls": 0
+        },
+        {
+          "seed": 82,
+          "mode": "eliminación",
+          "contact": 7.617,
+          "side": 1,
+          "winner": 0,
+          "reason": "Eliminación",
+          "seconds": 25.767,
+          "stalls": 0
+        },
+        {
+          "seed": 83,
+          "mode": "baliza",
+          "contact": 7.083,
+          "side": 1,
+          "winner": 1,
+          "reason": "Defensa eliminada",
+          "seconds": 13.733,
+          "stalls": 0
+        },
+        {
+          "seed": 84,
+          "mode": "eliminación",
+          "contact": 2.95,
+          "side": 0,
+          "winner": 0,
+          "reason": "Eliminación",
+          "seconds": 27.517,
+          "stalls": 0
+        },
+        {
+          "seed": 85,
+          "mode": "baliza",
+          "contact": 7.083,
+          "side": 0,
+          "winner": 0,
+          "reason": "Defensa eliminada",
+          "seconds": 15.25,
+          "stalls": 0
+        },
+        {
+          "seed": 86,
+          "mode": "eliminación",
+          "contact": 2.95,
+          "side": 1,
+          "winner": 0,
+          "reason": "Eliminación",
+          "seconds": 22.583,
+          "stalls": 0
+        },
+        {
+          "seed": 87,
+          "mode": "baliza",
+          "contact": 7.083,
+          "side": 1,
+          "winner": 1,
+          "reason": "Defensa eliminada",
+          "seconds": 13.7,
+          "stalls": 0
+        },
+        {
+          "seed": 88,
+          "mode": "eliminación",
+          "contact": 7.617,
+          "side": 0,
+          "winner": 1,
+          "reason": "Eliminación",
+          "seconds": 19.6,
+          "stalls": 1
+        },
+        {
+          "seed": 89,
+          "mode": "baliza",
+          "contact": 7.083,
+          "side": 0,
+          "winner": 0,
+          "reason": "Defensa eliminada",
+          "seconds": 15.867,
+          "stalls": 0
+        },
+        {
+          "seed": 90,
+          "mode": "eliminación",
+          "contact": 2.95,
+          "side": 1,
+          "winner": 1,
+          "reason": "Eliminación",
+          "seconds": 16.517,
+          "stalls": 0
+        },
+        {
+          "seed": 91,
+          "mode": "baliza",
+          "contact": 7.083,
+          "side": 1,
+          "winner": 1,
+          "reason": "Defensa eliminada",
+          "seconds": 14.533,
+          "stalls": 0
+        }
+      ]
+    },
+    {
+      "map": "Azotea",
+      "players": 6,
+      "areaM2": 1020,
+      "grossM2PerSeat": 170,
+      "simulationCPUPercentOneCore": 0.259,
+      "ticks": 12286,
+      "contactSeconds": {
+        "samples": 12,
+        "p50": 4.417,
+        "p95": 4.683
+      },
+      "stallsPerSeatPerRound": 0.056,
+      "draws": 0,
+      "downstreamKBpsPlayer": 47.016,
+      "under50": true,
+      "rounds": [
+        {
+          "seed": 80,
+          "mode": "eliminación",
+          "contact": 4.683,
+          "side": 0,
+          "winner": 1,
+          "reason": "Eliminación",
+          "seconds": 13.683,
+          "stalls": 0
+        },
+        {
+          "seed": 81,
+          "mode": "baliza",
+          "contact": 3.617,
+          "side": 0,
+          "winner": 0,
+          "reason": "Defensa eliminada",
+          "seconds": 12.967,
+          "stalls": 0
+        },
+        {
+          "seed": 82,
+          "mode": "eliminación",
+          "contact": 4.417,
+          "side": 1,
+          "winner": 0,
+          "reason": "Eliminación",
+          "seconds": 15.633,
+          "stalls": 0
+        },
+        {
+          "seed": 83,
+          "mode": "baliza",
+          "contact": 4.417,
+          "side": 1,
+          "winner": 0,
+          "reason": "Baliza detenida",
+          "seconds": 20.55,
+          "stalls": 1
+        },
+        {
+          "seed": 84,
+          "mode": "eliminación",
+          "contact": 3.617,
+          "side": 0,
+          "winner": 1,
+          "reason": "Eliminación",
+          "seconds": 10.933,
+          "stalls": 0
+        },
+        {
+          "seed": 85,
+          "mode": "baliza",
+          "contact": 4.417,
+          "side": 0,
+          "winner": 1,
+          "reason": "Baliza detenida",
+          "seconds": 25.883,
+          "stalls": 0
+        },
+        {
+          "seed": 86,
+          "mode": "eliminación",
+          "contact": 4.683,
+          "side": 1,
+          "winner": 0,
+          "reason": "Eliminación",
+          "seconds": 16.5,
+          "stalls": 1
+        },
+        {
+          "seed": 87,
+          "mode": "baliza",
+          "contact": 3.617,
+          "side": 1,
+          "winner": 1,
+          "reason": "Defensa eliminada",
+          "seconds": 18.6,
+          "stalls": 1
+        },
+        {
+          "seed": 88,
+          "mode": "eliminación",
+          "contact": 4.417,
+          "side": 0,
+          "winner": 0,
+          "reason": "Eliminación",
+          "seconds": 15.7,
+          "stalls": 0
+        },
+        {
+          "seed": 89,
+          "mode": "baliza",
+          "contact": 4.417,
+          "side": 0,
+          "winner": 0,
+          "reason": "Defensa eliminada",
+          "seconds": 18.783,
+          "stalls": 1
+        },
+        {
+          "seed": 90,
+          "mode": "eliminación",
+          "contact": 3.617,
+          "side": 1,
+          "winner": 1,
+          "reason": "Eliminación",
+          "seconds": 11.783,
+          "stalls": 0
+        },
+        {
+          "seed": 91,
+          "mode": "baliza",
+          "contact": 4.417,
+          "side": 1,
+          "winner": 0,
+          "reason": "Baliza detenida",
+          "seconds": 23.75,
+          "stalls": 0
+        }
+      ]
+    },
+    {
+      "map": "Dársena",
+      "players": 8,
+      "areaM2": 1152,
+      "grossM2PerSeat": 144,
+      "simulationCPUPercentOneCore": 0.281,
+      "ticks": 18712,
+      "contactSeconds": {
+        "samples": 12,
+        "p50": 4.017,
+        "p95": 4.817
+      },
+      "stallsPerSeatPerRound": 0.25,
+      "draws": 0,
+      "downstreamKBpsPlayer": 59.799,
+      "under50": false,
+      "rounds": [
+        {
+          "seed": 80,
+          "mode": "eliminación",
+          "contact": 2.95,
+          "side": 0,
+          "winner": 0,
+          "reason": "Eliminación",
+          "seconds": 35.25,
+          "stalls": 1
+        },
+        {
+          "seed": 81,
+          "mode": "baliza",
+          "contact": 4.017,
+          "side": 0,
+          "winner": 1,
+          "reason": "Baliza detenida",
+          "seconds": 31.217,
+          "stalls": 0
+        },
+        {
+          "seed": 82,
+          "mode": "eliminación",
+          "contact": 2.95,
+          "side": 1,
+          "winner": 0,
+          "reason": "Eliminación",
+          "seconds": 26.1,
+          "stalls": 0
+        },
+        {
+          "seed": 83,
+          "mode": "baliza",
+          "contact": 4.017,
+          "side": 1,
+          "winner": 1,
+          "reason": "Defensa eliminada",
+          "seconds": 30.25,
+          "stalls": 9
+        },
+        {
+          "seed": 84,
+          "mode": "eliminación",
+          "contact": 2.95,
+          "side": 0,
+          "winner": 1,
+          "reason": "Eliminación",
+          "seconds": 27.833,
+          "stalls": 1
+        },
+        {
+          "seed": 85,
+          "mode": "baliza",
+          "contact": 4.017,
+          "side": 0,
+          "winner": 0,
+          "reason": "Defensa eliminada",
+          "seconds": 28.083,
+          "stalls": 9
+        },
+        {
+          "seed": 86,
+          "mode": "eliminación",
+          "contact": 2.95,
+          "side": 1,
+          "winner": 1,
+          "reason": "Eliminación",
+          "seconds": 32.367,
+          "stalls": 0
+        },
+        {
+          "seed": 87,
+          "mode": "baliza",
+          "contact": 4.017,
+          "side": 1,
+          "winner": 1,
+          "reason": "Defensa eliminada",
+          "seconds": 22.233,
+          "stalls": 4
+        },
+        {
+          "seed": 88,
+          "mode": "eliminación",
+          "contact": 4.817,
+          "side": 0,
+          "winner": 1,
+          "reason": "Eliminación",
+          "seconds": 18.65,
+          "stalls": 0
+        },
+        {
+          "seed": 89,
+          "mode": "baliza",
+          "contact": 4.017,
+          "side": 0,
+          "winner": 0,
+          "reason": "Defensa eliminada",
+          "seconds": 17.733,
+          "stalls": 0
+        },
+        {
+          "seed": 90,
+          "mode": "eliminación",
+          "contact": 4.817,
+          "side": 1,
+          "winner": 0,
+          "reason": "Eliminación",
+          "seconds": 16.4,
+          "stalls": 0
+        },
+        {
+          "seed": 91,
+          "mode": "baliza",
+          "contact": 4.017,
+          "side": 1,
+          "winner": 0,
+          "reason": "Baliza detenida",
+          "seconds": 25.75,
+          "stalls": 0
+        }
+      ]
+    },
+    {
+      "map": "Azotea",
+      "players": 8,
+      "areaM2": 1020,
+      "grossM2PerSeat": 127.5,
+      "simulationCPUPercentOneCore": 0.279,
+      "ticks": 11749,
+      "contactSeconds": {
+        "samples": 12,
+        "p50": 4.017,
+        "p95": 4.15
+      },
+      "stallsPerSeatPerRound": 0.021,
+      "draws": 0,
+      "downstreamKBpsPlayer": 60.657,
+      "under50": false,
+      "rounds": [
+        {
+          "seed": 80,
+          "mode": "eliminación",
+          "contact": 3.617,
+          "side": 0,
+          "winner": 1,
+          "reason": "Eliminación",
+          "seconds": 17.833,
+          "stalls": 1
+        },
+        {
+          "seed": 81,
+          "mode": "baliza",
+          "contact": 4.15,
+          "side": 0,
+          "winner": 1,
+          "reason": "Baliza detenida",
+          "seconds": 20.417,
+          "stalls": 0
+        },
+        {
+          "seed": 82,
+          "mode": "eliminación",
+          "contact": 3.617,
+          "side": 1,
+          "winner": 0,
+          "reason": "Eliminación",
+          "seconds": 12.583,
+          "stalls": 0
+        },
+        {
+          "seed": 83,
+          "mode": "baliza",
+          "contact": 4.15,
+          "side": 1,
+          "winner": 0,
+          "reason": "Baliza detenida",
+          "seconds": 19.35,
+          "stalls": 0
+        },
+        {
+          "seed": 84,
+          "mode": "eliminación",
+          "contact": 4.017,
+          "side": 0,
+          "winner": 1,
+          "reason": "Eliminación",
+          "seconds": 10.617,
+          "stalls": 0
+        },
+        {
+          "seed": 85,
+          "mode": "baliza",
+          "contact": 4.15,
+          "side": 0,
+          "winner": 0,
+          "reason": "Defensa eliminada",
+          "seconds": 13.967,
+          "stalls": 0
+        },
+        {
+          "seed": 86,
+          "mode": "eliminación",
+          "contact": 4.017,
+          "side": 1,
+          "winner": 1,
+          "reason": "Eliminación",
+          "seconds": 19.767,
+          "stalls": 0
+        },
+        {
+          "seed": 87,
+          "mode": "baliza",
+          "contact": 3.617,
+          "side": 1,
+          "winner": 1,
+          "reason": "Defensa eliminada",
+          "seconds": 17.75,
+          "stalls": 0
+        },
+        {
+          "seed": 88,
+          "mode": "eliminación",
+          "contact": 4.017,
+          "side": 0,
+          "winner": 1,
+          "reason": "Eliminación",
+          "seconds": 14.5,
+          "stalls": 0
+        },
+        {
+          "seed": 89,
+          "mode": "baliza",
+          "contact": 3.617,
+          "side": 0,
+          "winner": 0,
+          "reason": "Defensa eliminada",
+          "seconds": 15.167,
+          "stalls": 0
+        },
+        {
+          "seed": 90,
+          "mode": "eliminación",
+          "contact": 3.617,
+          "side": 1,
+          "winner": 1,
+          "reason": "Eliminación",
+          "seconds": 17.583,
+          "stalls": 0
+        },
+        {
+          "seed": 91,
+          "mode": "baliza",
+          "contact": 3.75,
+          "side": 1,
+          "winner": 0,
+          "reason": "Baliza detenida",
+          "seconds": 16.283,
+          "stalls": 1
+        }
+      ]
+    },
+    {
+      "map": "Dársena",
+      "players": 10,
+      "areaM2": 1152,
+      "grossM2PerSeat": 115.2,
+      "simulationCPUPercentOneCore": 0.299,
+      "ticks": 27579,
+      "contactSeconds": {
+        "samples": 12,
+        "p50": 1.483,
+        "p95": 2.95
+      },
+      "stallsPerSeatPerRound": 0.208,
+      "draws": 1,
+      "downstreamKBpsPlayer": 74.543,
+      "under50": false,
+      "rounds": [
+        {
+          "seed": 80,
+          "mode": "eliminación",
+          "contact": 2.95,
+          "side": 0,
+          "winner": 0,
+          "reason": "Eliminación",
+          "seconds": 22.717,
+          "stalls": 1
+        },
+        {
+          "seed": 81,
+          "mode": "baliza",
+          "contact": 1.483,
+          "side": 0,
+          "winner": 1,
+          "reason": "Baliza detenida",
+          "seconds": 32.95,
+          "stalls": 0
+        },
+        {
+          "seed": 82,
+          "mode": "eliminación",
+          "contact": 2.95,
+          "side": 1,
+          "winner": 0,
+          "reason": "Eliminación",
+          "seconds": 54.817,
+          "stalls": 1
+        },
+        {
+          "seed": 83,
+          "mode": "baliza",
+          "contact": 1.483,
+          "side": 1,
+          "winner": 0,
+          "reason": "Baliza protegida",
+          "seconds": 27.283,
+          "stalls": 1
+        },
+        {
+          "seed": 84,
+          "mode": "eliminación",
+          "contact": 2.95,
+          "side": 0,
+          "winner": 1,
+          "reason": "Eliminación",
+          "seconds": 30.85,
+          "stalls": 1
+        },
+        {
+          "seed": 85,
+          "mode": "baliza",
+          "contact": 1.483,
+          "side": 0,
+          "winner": 0,
+          "reason": "Baliza completada",
+          "seconds": 44.7,
+          "stalls": 8
+        },
+        {
+          "seed": 86,
+          "mode": "eliminación",
+          "contact": 1.483,
+          "side": 1,
+          "winner": 0,
+          "reason": "Eliminación",
+          "seconds": 36.367,
+          "stalls": 2
+        },
+        {
+          "seed": 87,
+          "mode": "baliza",
+          "contact": 1.483,
+          "side": 1,
+          "winner": 0,
+          "reason": "Baliza protegida",
+          "seconds": 40.967,
+          "stalls": 4
+        },
+        {
+          "seed": 88,
+          "mode": "eliminación",
+          "contact": 1.483,
+          "side": 0,
+          "winner": 1,
+          "reason": "Eliminación",
+          "seconds": 24.4,
+          "stalls": 1
+        },
+        {
+          "seed": 89,
+          "mode": "baliza",
+          "contact": 1.483,
+          "side": 0,
+          "winner": 1,
+          "reason": "Baliza detenida",
+          "seconds": 37.883,
+          "stalls": 1
+        },
+        {
+          "seed": 90,
+          "mode": "eliminación",
+          "contact": 2.95,
+          "side": 1,
+          "winner": -1,
+          "reason": "Empate · se repite",
+          "seconds": 78.033,
+          "stalls": 3
+        },
+        {
+          "seed": 91,
+          "mode": "baliza",
+          "contact": 1.483,
+          "side": 1,
+          "winner": 0,
+          "reason": "Baliza detenida",
+          "seconds": 28.683,
+          "stalls": 2
+        }
+      ]
+    },
+    {
+      "map": "Azotea",
+      "players": 10,
+      "areaM2": 1020,
+      "grossM2PerSeat": 102,
+      "simulationCPUPercentOneCore": 0.332,
+      "ticks": 18061,
+      "contactSeconds": {
+        "samples": 12,
+        "p50": 3.617,
+        "p95": 3.75
+      },
+      "stallsPerSeatPerRound": 0.217,
+      "draws": 0,
+      "downstreamKBpsPlayer": 74.869,
+      "under50": false,
+      "rounds": [
+        {
+          "seed": 80,
+          "mode": "eliminación",
+          "contact": 3.617,
+          "side": 0,
+          "winner": 1,
+          "reason": "Eliminación",
+          "seconds": 20.45,
+          "stalls": 0
+        },
+        {
+          "seed": 81,
+          "mode": "baliza",
+          "contact": 3.75,
+          "side": 0,
+          "winner": 1,
+          "reason": "Baliza detenida",
+          "seconds": 18.017,
+          "stalls": 1
+        },
+        {
+          "seed": 82,
+          "mode": "eliminación",
+          "contact": 3.617,
+          "side": 1,
+          "winner": 0,
+          "reason": "Eliminación",
+          "seconds": 16.333,
+          "stalls": 2
+        },
+        {
+          "seed": 83,
+          "mode": "baliza",
+          "contact": 3.75,
+          "side": 1,
+          "winner": 0,
+          "reason": "Baliza detenida",
+          "seconds": 24.15,
+          "stalls": 2
+        },
+        {
+          "seed": 84,
+          "mode": "eliminación",
+          "contact": 3.617,
+          "side": 0,
+          "winner": 1,
+          "reason": "Supervivientes",
+          "seconds": 78.033,
+          "stalls": 15
+        },
+        {
+          "seed": 85,
+          "mode": "baliza",
+          "contact": 3.617,
+          "side": 0,
+          "winner": 1,
+          "reason": "Baliza detenida",
+          "seconds": 20.55,
+          "stalls": 2
+        },
+        {
+          "seed": 86,
+          "mode": "eliminación",
+          "contact": 3.617,
+          "side": 1,
+          "winner": 1,
+          "reason": "Eliminación",
+          "seconds": 20.3,
+          "stalls": 0
+        },
+        {
+          "seed": 87,
+          "mode": "baliza",
+          "contact": 3.617,
+          "side": 1,
+          "winner": 1,
+          "reason": "Defensa eliminada",
+          "seconds": 17.483,
+          "stalls": 0
+        },
+        {
+          "seed": 88,
+          "mode": "eliminación",
+          "contact": 3.617,
+          "side": 0,
+          "winner": 0,
+          "reason": "Eliminación",
+          "seconds": 16.9,
+          "stalls": 1
+        },
+        {
+          "seed": 89,
+          "mode": "baliza",
+          "contact": 3.75,
+          "side": 0,
+          "winner": 1,
+          "reason": "Baliza detenida",
+          "seconds": 25.35,
+          "stalls": 0
+        },
+        {
+          "seed": 90,
+          "mode": "eliminación",
+          "contact": 3.617,
+          "side": 1,
+          "winner": 0,
+          "reason": "Eliminación",
+          "seconds": 17.433,
+          "stalls": 2
+        },
+        {
+          "seed": 91,
+          "mode": "baliza",
+          "contact": 3.75,
+          "side": 1,
+          "winner": 0,
+          "reason": "Baliza detenida",
+          "seconds": 26.017,
+          "stalls": 1
+        }
+      ]
+    }
+  ]
+}

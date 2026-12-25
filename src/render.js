@@ -55,7 +55,7 @@ export function renderer(canvas,profile='equilibrado') {
     const fire=flash(actor,.106,1.42,-1.445,.117)
     const marker=new T.Mesh(new T.OctahedronGeometry(.085),new T.MeshBasicMaterial({color:0x51faff}))
     marker.position.y=2.19;actor.add(marker)
-    return {actor,fire,marker}
+    return {actor,fire,marker,team}
   }
   const actors=Array.from({length:6},(_,i)=>bot(i<3?0:1))
   const baked=new Set()
@@ -90,7 +90,7 @@ export function renderer(canvas,profile='equilibrado') {
     front.updateProjectionMatrix()
   }
   resize()
-  smoke=Array.from({length:6},()=>{
+  function cloud(){
     const group=new T.Group()
     const mat=new T.MeshLambertMaterial({color:0x88929b,flatShading:true,side:T.DoubleSide})
     const n=low?5:high?18:10
@@ -99,7 +99,7 @@ export function renderer(canvas,profile='equilibrado') {
     for(let i=0;i<n;i++)wisps.setMatrixAt(i,new T.Matrix4().makeTranslation(Math.sin(i*2.4)*1.75,Math.sin(i)*.8,Math.cos(i*2.4)*1.75))
     group.add(core,wisps)
     return group
-  })
+  }
   const markerSite=new T.Mesh(new T.RingGeometry(1.44,1.55,48),new T.MeshBasicMaterial({color:0xffd325,side:T.DoubleSide}))
   markerSite.rotation.x=-Math.PI/2
   const sites=scenes.map((s,i)=>{
@@ -122,12 +122,18 @@ export function renderer(canvas,profile='equilibrado') {
     }
     if(state.beacon){scenes[map].add(markerSite);markerSite.position.set(state.beacon.x,.035,state.beacon.z)}
     const p=state.players[who]
+    while(smoke.length<(state.clouds?.length||0))smoke.push(cloud())
+    for(let i=state.players.length;i<actors.length;i++)actors[i].actor.visible=false
     smoke.forEach((s,i)=>{
       const c=state.clouds?.[i]
       s.visible=!!c
       if(c){if(s.parent!==scenes[map])scenes[map].add(s);s.position.set(c.x,1,c.z);s.rotation.y=state.time*.12}
     })
     for(const q of state.players) {
+      if(actors[q.id]?.team!==q.team){
+        actors[q.id]?.actor.removeFromParent()
+        actors[q.id]=bot(q.team)
+      }
       const data=actors[q.id]
       if((q.hp||q.seen)&&(data.actor.userData.style!==(q.style||0)||data.actor.userData.glove!==(q.glove||0))){
         const old=data.actor

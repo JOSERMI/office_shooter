@@ -61,6 +61,10 @@ la sala puede habilitar la descarga manual de JSON. Por defecto el archivo
 omite alias y nombres de equipos. Cerrar la sala borra el historial del
 servidor. Las descargas locales se conservan hasta que las borres.
 
+FORMATOS
+La sala de oficina admite de 1v1 a 3v3. El ensayo de más plazas se
+ejecuta solo en la PC de desarrollo y se excluye del lanzador LAN.
+
 PRUEBA DE OFICINA
 Abrí Prueba-LAN.html en una pestaña aparte para comparar la referencia
 0.2.0 con la versión medida. Conservá cada versión en su propia carpeta.

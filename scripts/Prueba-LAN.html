@@ -36,7 +36,7 @@ button:hover{background:#ffce7f}
 <main>
 <header><strong>TURNO CERO &nbsp; / &nbsp; LAN</strong>
 <h1>Prueba en oficina</h1>
-<p>Compará la referencia 0.2.0 y la candidata 0.3.0. Registrá una sala por ficha y usá las mismas PCs, conexión y resolución. La ficha se completa a mano. No se conecta al servidor ni guarda datos al cerrar.</p></header>
+<p>Compará la referencia 0.2.0 y la versión que probaste. Registrá una sala por ficha y usá las mismas PCs, conexión y resolución. La ficha se completa a mano. No se conecta al servidor ni guarda datos al cerrar.</p></header>
 <details open><summary>Cómo medir</summary>
 <ol>
 <li>Jugá en al menos dos PCs distintas, con una persona por PC. Probá ambos lados y jugá al menos diez minutos por mapa en la candidata. Conservá las mediciones originales de referencia.</li>
@@ -44,6 +44,7 @@ button:hover{background:#ffce7f}
 <li>Si hay equipos suficientes, repetí con dos salas simultáneas. Marcá solo lo que efectivamente probaron. Guardá una ficha por grupo. El archivo refleja observaciones del grupo y requiere revisión.</li>
 </ol></details>
 <form>
+<label>Versión de la candidata<select id="candidate"><option>0.4.0</option><option>0.3.0</option></select></label>
 <div id="cards"></div>
 <aside id="status" role="status"></aside>
 <output id="deltas"></output>
@@ -52,7 +53,7 @@ button:hover{background:#ffce7f}
 </form>
 </main>
 <script>
-const cards=document.querySelector('#cards')
+const cards=document.querySelector('#cards'),candidateVersion=document.querySelector('#candidate')
 const maps=['Dársena','Azotea']
 const reactions=['Fluido','Demora al mover','Demora al disparar','Ambas demoras','Problemas de control']
 const changes=['Mantener el ajuste','Revisar cobertura','Bajar calidad gráfica','Revisar conexión','Ajustar puntería','Revisar aparición','Mejorar legibilidad','Revisar audio']
@@ -65,8 +66,8 @@ const fields=[
 ]
 const flag=(key,title)=>'<label><input type="checkbox" name="'+key+'"> '+title+'</label>'
 const select=(key,title,values)=>'<label>'+title+'<select name="'+key+'"><option value="">Elegir…</option>'+values.map(v=>'<option>'+v+'</option>').join('')+'</select></label>'
-for(const map of maps)for(const version of ['0.2.0','0.3.0']){
- const candidate=version==='0.3.0'
+for(const map of maps)for(const version of ['0.2.0',candidateVersion.value]){
+ const candidate=version!=='0.2.0'
  const node=document.createElement('section')
  node.dataset.version=version
  node.dataset.map=map
@@ -93,7 +94,7 @@ function readCard(section){
  data.pingMS=valid?values.map(Number):[]
  const sorted=[...data.pingMS].sort((a,b)=>a-b)
  data.p95=sorted[Math.ceil(sorted.length*.95)-1]??null
- const candidate=version==='0.3.0'
+ const candidate=version!=='0.2.0'
  const capacity=data.slots?Number(data.slots[0])*2:0
  if(capacity&&data.pcs&&(data.pcs>capacity||!data.bots&&data.pcs!==capacity))issues.push('plazas')
  if(candidate&&data.min<10)issues.push('duración')
@@ -119,6 +120,13 @@ function calculate(){
  document.querySelector('#deltas').textContent=comparisons.filter(c=>c.fps!==null&&c.pingP95!==null)
    .map(c=>c.map+' · Variación de FPS '+c.fps+' · Variación de p95 '+c.pingP95+' ms'+(c.changed.length?' · Condiciones diferentes':'')).join(' / ')
  return {estado:complete===4?'requiere revisión del grupo':'borrador',rows,comparisons}
+}
+candidateVersion.onchange=()=>{
+ for(const section of cards.children)if(section.dataset.version!=='0.2.0'){
+   section.dataset.version=candidateVersion.value
+   section.querySelector('small').textContent=candidateVersion.value+' · CANDIDATA'
+ }
+ calculate()
 }
 cards.addEventListener('input',calculate)
 document.querySelector('form').onsubmit=e=>e.preventDefault()

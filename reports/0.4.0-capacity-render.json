@@ -1,0 +1,107 @@
+{
+  "version": "0.4.0",
+  "node": "v24.12.0",
+  "test": "capacity-render",
+  "bytes": 968251,
+  "gzip": 357153,
+  "scope": "Local. Medir RTT y GPU reales en las PCs de la oficina.",
+  "views": [
+    {
+      "size": 3,
+      "teamRows": 6,
+      "fits": true,
+      "map": 0,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "fps": 149.643,
+      "frameMS": {
+        "samples": 195,
+        "p50": 6.1,
+        "p95": 12.1
+      }
+    },
+    {
+      "size": 3,
+      "teamRows": 6,
+      "fits": true,
+      "map": 1,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "fps": 163.469,
+      "frameMS": {
+        "samples": 213,
+        "p50": 6.1,
+        "p95": 6.2
+      }
+    },
+    {
+      "size": 4,
+      "teamRows": 8,
+      "fits": true,
+      "map": 0,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "fps": 163.469,
+      "frameMS": {
+        "samples": 213,
+        "p50": 6.1,
+        "p95": 6.2
+      }
+    },
+    {
+      "size": 4,
+      "teamRows": 8,
+      "fits": true,
+      "map": 1,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "fps": 146.654,
+      "frameMS": {
+        "samples": 192,
+        "p50": 6.1,
+        "p95": 12.1
+      }
+    },
+    {
+      "size": 5,
+      "teamRows": 10,
+      "fits": true,
+      "map": 0,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "fps": 155.794,
+      "frameMS": {
+        "samples": 203,
+        "p50": 6.1,
+        "p95": 12
+      }
+    },
+    {
+      "size": 5,
+      "teamRows": 10,
+      "fits": true,
+      "map": 1,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "fps": 159.619,
+      "frameMS": {
+        "samples": 208,
+        "p50": 6.1,
+        "p95": 6.4
+      }
+    }
+  ],
+  "errors": []
+}
