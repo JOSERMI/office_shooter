@@ -2,11 +2,11 @@ import {chromium} from 'playwright-core'
 import {once} from 'node:events'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-import {web} from '../src/host.js'
+import {lobby} from '../server.js'
 import {pathToFileURL} from 'node:url'
 import {resolve} from 'node:path'
 const manifest=JSON.parse(readFileSync('dist/manifest.json'))
-const host=web().listen(0,'127.0.0.1')
+const host=lobby().listen(0,'127.0.0.1')
 await once(host,'listening')
 const origin='http://127.0.0.1:'+host.address().port
 const browser=await chromium.launch({channel:process.env.BROWSER||'chrome',headless:true})
@@ -56,6 +56,13 @@ try{
   await lite.waitForFunction(()=>document.documentElement.dataset.rigState==='glb')
   assert.equal(await lite.inputValue('#quality'),'ultra')
   await lite.close()
+  const fallback=await browser.newPage()
+  await fallback.addInitScript(()=>{window.Worker=undefined})
+  await fallback.goto(origin+'/?lan=1')
+  await fallback.click('#play')
+  await fallback.waitForSelector('#playerName')
+  assert.equal(await fallback.getAttribute('html','data-transport'),'page')
+  await fallback.close()
   const missing=await browser.newPage()
   await missing.route('**/v4/catalog.json',r=>r.fulfill({contentType:'application/json',body:'{}'}))
   await missing.goto(origin+'/')

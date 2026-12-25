@@ -1,0 +1,125 @@
+{
+  "method": "Local. Un navegador y nueve clientes WS activos. Entrada y juego normales, luego una pausa de 244 ms en la interfaz tras el siguiente pulso. RTT en origen del socket, control WS en Node, edad del ACK desde envío y separación de cuadros en ms.",
+  "results": [
+    {
+      "run": 1,
+      "map": 0,
+      "players": 10,
+      "version": "0.9.0",
+      "channel": "chrome",
+      "worker": 1,
+      "normal": {
+        "n": 3,
+        "p95": 3.5,
+        "max": 3.5
+      },
+      "blocked": {
+        "n": 2,
+        "p95": 0.9,
+        "max": 0.9
+      },
+      "control": {
+        "n": 53,
+        "p95": 4.491,
+        "max": 12.52
+      },
+      "hostLoopMax": 23.625727,
+      "ack": {
+        "n": 34,
+        "p95": 28.3,
+        "max": 44
+      },
+      "ackBlocked": {
+        "n": 42,
+        "p95": 26.8,
+        "max": 28.3
+      },
+      "delivery": {
+        "n": 46,
+        "p95": 58.2,
+        "max": 60.3
+      },
+      "entryFrame": {
+        "n": 141,
+        "p95": 18.2,
+        "max": 712.3
+      },
+      "liveFrame": {
+        "n": 124,
+        "p95": 17.2,
+        "max": 130.5
+      },
+      "blockedFrame": {
+        "n": 104,
+        "p95": 17,
+        "max": 247.3
+      },
+      "flow": "13.1 kB/s ↓ · p95 3 ms · Δ 4 ms · UI 34 ms",
+      "pings": [
+        0.8,
+        0.9
+      ],
+      "errors": []
+    },
+    {
+      "run": 1,
+      "map": 1,
+      "players": 10,
+      "version": "0.9.0",
+      "channel": "chrome",
+      "worker": 1,
+      "normal": {
+        "n": 3,
+        "p95": 4.1,
+        "max": 4.1
+      },
+      "blocked": {
+        "n": 2,
+        "p95": 2.7,
+        "max": 2.7
+      },
+      "control": {
+        "n": 54,
+        "p95": 12.578,
+        "max": 23.04
+      },
+      "hostLoopMax": 39.256063,
+      "ack": {
+        "n": 36,
+        "p95": 19.9,
+        "max": 22.8
+      },
+      "ackBlocked": {
+        "n": 48,
+        "p95": 24.3,
+        "max": 46.9
+      },
+      "delivery": {
+        "n": 52,
+        "p95": 60.7,
+        "max": 62.1
+      },
+      "entryFrame": {
+        "n": 177,
+        "p95": 18.1,
+        "max": 164
+      },
+      "liveFrame": {
+        "n": 146,
+        "p95": 17.6,
+        "max": 18.9
+      },
+      "blockedFrame": {
+        "n": 105,
+        "p95": 17.8,
+        "max": 248.2
+      },
+      "flow": "12.7 kB/s ↓ · p95 4 ms · Δ 4 ms · UI 8 ms",
+      "pings": [
+        2.7,
+        1
+      ],
+      "errors": []
+    }
+  ]
+}

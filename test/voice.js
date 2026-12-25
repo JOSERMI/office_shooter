@@ -27,6 +27,12 @@ const page=async admin=>{
   await p.addInitScript(()=>{
     // No real input, recording, oscillator or sound. A silent, initially unattached stream.
     // Wait for the authoritative live state before sending the first key.
+    const worker=window.Worker
+    window.Worker=class extends worker{
+      constructor(...args){super(...args);this.addEventListener('message',e=>{
+        if(e.data.data?.type==='state')window.phase=e.data.data.phase
+      })}
+    }
     const socket=window.WebSocket
     window.WebSocket=class extends socket{
       constructor(...args){super(...args);this.addEventListener('message',e=>{

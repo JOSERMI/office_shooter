@@ -31,7 +31,7 @@ export function web(options={}) {
   const mime={glb:'model/gltf-binary',html:'text/html',js:'text/javascript',css:'text/css',txt:'text/plain'}
   // Only serve generated files listed in this build. Never expose ZIPs,
   // server config or an arbitrary path under dist.
-  for(const file of [...manifest.pages,...manifest.shared,...manifest.rigs,manifest.audio,manifest.notices]){
+  for(const file of [...manifest.pages,...manifest.shared,...manifest.rigs,manifest.worker,manifest.audio,manifest.notices]){
     if(!/^[\w-]+\.(html|js|css|txt|glb)$/.test(file))throw Error('Archivo no válido en manifest')
     const data=readFileSync(new URL('../dist/'+file,import.meta.url))
     const type=file.split('.').at(-1)

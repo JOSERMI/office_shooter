@@ -23,6 +23,7 @@ async function bundle(entry,base,options={}){
   return asset(base,'js',result.outputFiles[0].contents)
 }
 const motor=await bundle('engine','motor',{globalName:'TurnoMotor'})
+const worker=await bundle('worker','red')
 const audio=await bundle('samples','audio',{globalName:'TurnoAudio'})
 const game=await bundle('client','juego',{plugins:[{
   name:'motor-compartido',
@@ -51,10 +52,10 @@ const page=read('src/index.html')
   .replace('<style>/* styles */</style>','<link rel="stylesheet" href="'+css+'">')
   .replace('<script>/* client */</script>','<script src="'+motor+'"></script>\n<script src="'+game+'"></script>')
   .replace('<!-- licenses -->','<a hidden href="'+notices+'">Licencias</a>')
-  .replace('<html lang="es">','<html lang="es" data-local-models="'+offline+'" data-audio="'+audio+'">')
+  .replace('<html lang="es">','<html lang="es" data-net-script="'+worker+'" data-local-models="'+offline+'" data-audio="'+audio+'">')
 const pages=['Turno-Cero.html','LAN.html']
 writeFileSync('dist/'+pages[0],page)
 writeFileSync('dist/'+pages[1],page.replace('<html ','<html data-lan="1" ').replace('FPS táctico</title>','LAN</title>'))
-const manifest={pages,shared:[motor,game,css],audio,notices,rigs,offline}
+const manifest={pages,shared:[motor,game,css],audio,notices,rigs,offline,worker}
 writeFileSync('dist/manifest.json',JSON.stringify(manifest,null,2)+'\n')
 for(const file of Object.values(manifest).flat())console.log(file,readFileSync('dist/'+file).length,'bytes')

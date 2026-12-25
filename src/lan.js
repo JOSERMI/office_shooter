@@ -1,5 +1,4 @@
-import {Traffic} from './metrics.js'
-import {stateReader} from './wire.js'
+import {link} from './link.js'
 import {teamVoice} from './voice.js'
 import {sessionPanel} from './session.js'
 import {HELLO} from './protocol.js'
@@ -20,9 +19,9 @@ export function network(handlers){
   const muted=new Set()
   const dialog=$('roomPanel')
   const events=new Events()
-  let skin,socket,admin=false,room,seat,ping,retry,beat,expires=0,seen=0,showMenu=false
+  let skin,socket,admin=false,room,seat,ping,retry,beat,expires=0,showMenu=false
   const send=(type,body={})=>{
-    if(socket?.readyState===1&&socket.bufferedAmount<8192)socket.send(JSON.stringify({...body,type}))
+    socket?.({type:'send',raw:JSON.stringify({...body,type})})
   }
   const results=sessionPanel(send)
   const voice=teamVoice(send,muted,handlers.keys)
@@ -32,7 +31,7 @@ export function network(handlers){
     clearInterval(beat);clearTimeout(retry)
     voice.stop();muted.clear();results.reset();$('flow').textContent=''
     $('results').replaceChildren();delete $('results').dataset.key
-    if(socket){socket.onclose=null;socket.close();socket=null}
+    if(socket){socket({type:'close'});socket=null}
   }
   function quit(message=''){
     voice.stop()
@@ -121,7 +120,6 @@ export function network(handlers){
     }))
   }
   function packet(m){
-    seen=Date.now()
     if(m.type==='welcome'){
       admin=m.admin
       if(seat){send('resume',{code:seat.code,ticket:seat.ticket});return}
@@ -131,7 +129,6 @@ export function network(handlers){
       return
     }
     if(m.type==='list')rooms(m.rooms)
-    if(m.type==='pong')ping=Math.max(0,Math.round(performance.now()-m.at))
     if(m.type==='error'){
       if(expires)return quit(m.message)
       notify(m.message)
@@ -167,26 +164,35 @@ export function network(handlers){
         showMenu=false;dialog.close()
       }
       if(!showMenu&&!room.paused)dialog.close()
-      handlers.state(m,seat.id,room.map,ping??0)
+      handlers.state(m,seat.id,room.map,ping??'–')
     }
   }
   function connect(){
     clearInterval(beat)
-    socket=new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/play')
-    const current=socket
-    seen=Date.now()
-    socket.onopen=()=>{if(socket===current)send('hello',{...HELLO,host:secret||undefined})}
-    const read=stateReader(),traffic=new Traffic()
     $('flow').textContent=''
-    socket.onmessage=e=>{
+    let wait=0
+    const url=(location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/play'
+    const current=link(url,e=>{
       if(current!==socket)return
-      const data=read(JSON.parse(e.data))
-      if(!data)return
-      const d=traffic.record(e.data,data,performance.now())
-      if(d&&seat)$('flow').textContent=d.down.toFixed(1)+' kB/s ↓  ·  p95 '+(d.rtt==null?'–':Math.round(d.rtt))+' ms  ·  Δ '+Math.round(d.jitter)+' ms'
-      packet(data)
-    }
-    socket.onclose=e=>{
+      if(e.type==='open')send('hello',{...HELLO,host:secret||undefined})
+      if(e.type==='closed')return disconnected(e)
+      if(e.type==='stats'){
+        const d=e.stats
+        if(seat)$('flow').textContent=d.down.toFixed(1)+' kB/s ↓  ·  p95 '+(d.rtt==null?'–':Math.round(d.rtt))+
+          ' ms  ·  Δ '+Math.round(d.jitter)+' ms  ·  UI '+Math.round(wait)+' ms'
+        wait=0
+      }
+      if(e.type==='packet'){
+        wait=Math.max(wait,performance.timeOrigin+performance.now()-e.received)
+        ping=e.ping
+        packet(e.data)
+        if(e.data.type==='state')current({type:'consume'})
+      }
+    })
+    socket=current
+    beat=setInterval(()=>current({type:'beat'}),1500)
+    function disconnected(e){
+      socket=null
       voice.stop();clearInterval(beat);results.reset()
       if(e.code===4000||e.code===4003||!seat)return quit(e.reason||'Servidor no disponible.')
       if(!expires)expires=Date.now()+30000
@@ -197,10 +203,6 @@ export function network(handlers){
       modal()
       retry=setTimeout(connect,700)
     }
-    beat=setInterval(()=>{
-      if(Date.now()-seen>5800)current.close()
-      else send('ping',{at:performance.now(),rtt:ping||0})
-    },1500)
   }
   $('createGame').onclick=()=>send('create',{skin,allowVoice:$('allowVoice').checked,allowExport:$('allowExport').checked,tactical:$('allowTactical').checked,standard:$('standard').checked,name:$('playerName').value,title:$('roomName').value,
     skill:$('skill').selectedIndex,beacon:$('beacon').checked,market:$('market').checked,size:Number($('size').value),map:$('arena').selectedIndex,fill:$('fill').checked,

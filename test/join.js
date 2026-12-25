@@ -82,20 +82,20 @@ try{
     const control=[],loop=monitorEventLoopDelay({resolution:5})
     try{
       p.setDefaultTimeout(15000)
-      p.on('pageerror',e=>errors.push(e.message))
+      p.on('pageerror',e=>{errors.push(e.message);console.log('Error',e.message)})
       p.on('console',m=>{
         const [tag,k,v]=m.text().split(' ')
         if(tag==='tc-sample')samples[k].push(+v)
       })
       await p.addInitScript(observe)
       await p.addInitScript(instrument)
-      await p.route('**/red-*.js',async route=>{
-        const r=await route.fetch()
-        await route.fulfill({response:r,body:'('+observe.toString()+')();\n'+await r.text()})
-      })
+      p.on('worker',w=>w.evaluate(observe).catch(e=>errors.push(e.message)))
       await p.goto(origin+'/#host='+server.admin)
       await p.click('#play')
-      await p.fill('#playerName','Local')
+      await p.fill('#playerName','Local').catch(async err=>{
+        console.error('Apertura',p.workers().length,await p.getAttribute('html','data-transport'),await p.textContent('#error'),await p.textContent('#connectInfo'))
+        throw err
+      })
       await p.selectOption('#size','5')
       await p.selectOption('#arena',{index:map})
       await p.uncheck('#fill')
