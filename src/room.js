@@ -137,6 +137,8 @@ export class Room {
       if(m.late)continue
       const p=g.players[m.id]
       const cmd=m.queue.take()
+      // A stale input still fires, but can never extend the rewind window.
+      if(cmd?.tick!==undefined&&g.step+1-cmd.tick>6)delete cmd.tick
       p.ping=m.ping
       // A brief scheduling gap should not cancel an uninterrupted hold.
       // Never replay a shot, a reload or a movement command.

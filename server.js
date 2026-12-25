@@ -46,7 +46,7 @@ export function lobby(options={}) {
     }
     ws.on('close',()=>{peers.delete(peer);leave(true)})
     const attach=(room,member)=>{
-      member.encodeState=stateWriter()
+      member.encodeState=stateWriter();member.nextIdle=0
       peer.room=room;peer.member=member;member.peer=peer;member.ticket=token()
       send(ws,{type:'seat',ticket:member.ticket,id:member.id,uid:member.uid,code:room.code})
       room.broadcast()
@@ -153,9 +153,14 @@ export function lobby(options={}) {
       r.tick(now)
       r.voice?.sync()
       if(tick%(options.sendEvery??3)||!r.game)continue
+      const idle=r.paused||r.game.phase==='match'
+      let snapshot
       for(const p of r.members.values()){
         const ws=p.peer?.ws
-        if(ws&&ws.bufferedAmount<8192)send(ws,p.encodeState({type:'state',tick,match:r.match,ack:p.queue.ack,...perspective(r.game,p)}))
+        if(ws?.readyState!==1||ws.bufferedAmount>=8192||idle&&tick<p.nextIdle)continue
+        p.nextIdle=idle?tick+60:0
+        snapshot??=r.game.snapshot()
+        send(ws,p.encodeState({type:'state',tick,match:r.match,ack:p.queue.ack,...perspective(r.game,p,snapshot)}))
       }
     }
   })

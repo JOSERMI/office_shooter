@@ -1,3 +1,4 @@
+import {Traffic} from './metrics.js'
 import {stateReader} from './wire.js'
 import {teamVoice} from './voice.js'
 import {sessionPanel} from './session.js'
@@ -29,7 +30,7 @@ export function network(handlers){
   const modal=()=>{if(!dialog.open)dialog.showModal()}
   const clean=()=>{
     clearInterval(beat);clearTimeout(retry)
-    voice.stop();muted.clear();results.reset()
+    voice.stop();muted.clear();results.reset();$('flow').textContent=''
     $('results').replaceChildren();delete $('results').dataset.key
     if(socket){socket.onclose=null;socket.close();socket=null}
   }
@@ -169,11 +170,15 @@ export function network(handlers){
     const current=socket
     seen=Date.now()
     socket.onopen=()=>{if(socket===current)send('hello',{...HELLO,host:secret||undefined})}
-    const read=stateReader()
+    const read=stateReader(),traffic=new Traffic()
+    $('flow').textContent=''
     socket.onmessage=e=>{
       if(current!==socket)return
       const data=read(JSON.parse(e.data))
-      if(data)packet(data)
+      if(!data)return
+      const d=traffic.record(e.data,data,performance.now())
+      if(d&&seat)$('flow').textContent=d.down.toFixed(1)+' kB/s ↓  ·  p95 '+(d.rtt==null?'–':Math.round(d.rtt))+' ms  ·  Δ '+Math.round(d.jitter)+' ms'
+      packet(data)
     }
     socket.onclose=e=>{
       voice.stop();clearInterval(beat);results.reset()
