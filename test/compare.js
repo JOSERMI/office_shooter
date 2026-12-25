@@ -1,4 +1,4 @@
-// Run the same 10 client workload against P6 and P7, in opposite
+// Run the same 10 client workload against P7 and P8, in opposite
 // order on the two maps. Use only our verified previous local ZIP.
 import {monitorEventLoopDelay} from 'node:perf_hooks'
 import {fork} from 'node:child_process'
@@ -92,7 +92,7 @@ for(const map of [0,1])for(const previous of (Boolean(map)!==delayed?[false,true
       p.clientStall=overlaps(p,clientPauses)
     }
     if(stall)assert.ok(peaks.some(p=>p.gap>300&&p.hostStall)&&recovery.length>=10)
-    results.push({map,server,clientPauses,peaks,recoveryMS:recovery.length?stats(recovery):null,clientLoopMaxMS:loop.max/1e6,clientLoopP95MS:loop.percentile(95)/1e6,version:previous?'0.8.0':'0.9.0',lastAckMS:stats(ages),rttMS:stats(rtt),gapMS:stats(gaps)})
+    results.push({map,server,clientPauses,peaks,recoveryMS:recovery.length?stats(recovery):null,clientLoopMaxMS:loop.max/1e6,clientLoopP95MS:loop.percentile(95)/1e6,version:previous?'0.9.0':'0.10.0',lastAckMS:stats(ages),rttMS:stats(rtt),gapMS:stats(gaps)})
     console.log(results.at(-1))
   }finally{
     for(const c of peers)c.ws.terminate()

@@ -1,4 +1,4 @@
-TURNO CERO    /    CANDIDATA 0.9.0
+TURNO CERO    /    CANDIDATA 0.10.0
 
 PRÁCTICA SIN RED
 Abrí dist/Turno-Cero.html en Chrome o Edge de escritorio con WebGL 2.
@@ -49,7 +49,7 @@ atrás, 1 a 3 seleccionan kits o 1 a 5 compran con créditos según el modo.
 El perfil Oficina es el predeterminado. Ajustes y calidad en Controles.
 
 Los avisos de Three.js y Barlow están incluidos en el HTML. El servidor
-incluye node_modules/ws/LICENSE y assets/CREDITOS.md. Efectos de Sound.
+incluye node_modules/ws/LICENSE y assets/CREDITOS.md. Música y efectos de Sound.
 
 VOZ OPCIONAL
 Usá HTTPS y permití voz al crear. Para participar, aceptá conectar el
@@ -78,7 +78,7 @@ Integrado usa modelos ligeros hasta 540p. Equilibrado, el valor inicial,
 muestra operadores GLB cercanos y sombras fijas hasta 900p. Alto llega a
 1080p y Ultra a 1440p, ambos con sombras móviles. Si faltan modelos, el
 juego recurre a los ligeros. No borres los archivos GLB ni offline de dist.
-Usá la misma versión 0.9.0 en todos los equipos.
+Usá la misma versión 0.10.0 en todos los equipos.
 
 RENDIMIENTO
 Podés desactivar el ajuste automático de resolución en Controles.
@@ -88,6 +88,16 @@ por encima de 57 FPS. Los textos conservan su tamaño. En Integrado se
 simplifica antes el equipo lejano. Apuntar con aumento recupera detalle.
 El servidor conserva las pulsaciones y recorta movimientos atrasados.
 En cada PC usá una sola pestaña activa del juego.
+
+SONIDO Y BAJAS
+Pulsá Activar sonido en el menú o M en la partida. La música baja al
+disparar. En Controles ajustá por separado música, efectos y gritos.
+Cada impacto tiñe los bordes de rojo. Al morir ves la caída en gris
+y seguís a un compañero hasta la ronda siguiente. Para quitar el giro
+de la caída llevá Balanceo y sacudidas a cero.
+La lista de bajas muestra autor, víctima, arma y aciertos a la cabeza.
+La primera baja de cada ronda y las rachas tienen un aviso destacado.
+Encadená las bajas en diez segundos entre una y otra.
 
 DISPARO
 Al apuntar con Faro usás la mira telescópica. Trueno se recarga cartucho

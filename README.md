@@ -1,10 +1,21 @@
-# Turno Cero · 0.9.0
+# Turno Cero · 0.10.0
 
 FPS táctico de oficina para partidas de 1 contra 1 hasta 5 contra 5 en Dársena y Azotea. Cada jugador necesita Chrome o Edge de escritorio con WebGL 2. Solo la PC que aloja la partida necesita Node.js 22 o posterior.
 
-[Ver los operadores y las cinco armas en movimiento](capturas/p7/Turno-Cero.mp4) · [Abrir el paquete de oficina](dist/Turno-Cero-LAN-0.9.0.zip)
+[Ver la portada](capturas/p8/menu.jpg) · [Ver el impacto](capturas/p8/impacto.jpg) · [Ver la caída](capturas/p8/caida.jpg) · [Abrir el paquete de oficina](dist/Turno-Cero-LAN-0.10.0.zip)
 
-![Pantalla de inicio](capturas/menu.jpg)
+![Doble baja en Dársena](capturas/p8/doble.jpg)
+
+## Sonido y avisos de combate
+
+Pulsá **Activar sonido** en la portada o **M** durante una ronda. La música instrumental se repite en el menú, baja al entrar en combate y cede espacio a los disparos cercanos. Cada arma tiene un sonido propio. Al recibir un impacto se oye una de cuatro reacciones breves. Al acertar se oye una respuesta más suave. En **Controles** podés bajar a cero la música o los gritos y conservar los pasos, las armas y la radio.
+
+El borde rojo se desvanece hacia la mira y se renueva con cada impacto. Al morir, la cámara baja desde tu altura y gira al tocar el piso. Después de la caída seguís en gris a un compañero vivo hasta reaparecer. Para quitar el giro, llevá **Balanceo y sacudidas** a cero.
+
+A la derecha aparecen las tres bajas más recientes durante cinco segundos, con alias, color de equipo, arma y tiros a la cabeza. La primera baja de cada ronda, una racha de dos a cinco y la eliminación del equipo rival tienen avisos especiales. Por ejemplo, **Tano liquidó a Mora**. El servidor cuenta una racha si pasan hasta diez segundos entre bajas del mismo jugador. Se reinicia al cambiar de ronda. Los avisos se inspiran en las [reglas de bajas múltiples de League of Legends](https://wiki.leagueoflegends.com/en-us/Kill) y no cambian los puntos.
+
+La prueba `node test/combat.js` reproduce esos eventos en una sala local 5v5 con bots. Usa un servidor de prueba con el reloj de la simulación controlado y verifica el audio en el navegador.
+
 
 ## Practicar en esta PC
 
@@ -14,9 +25,9 @@ En la [galería de tiro](capturas/galeria.jpg) elegí dos armas y alterná las s
 
 ## Armar una partida en la oficina
 
-Usá la versión **0.9.0** en el servidor y en todos los navegadores. Cerrá las pestañas anteriores y abrí el enlace del nuevo servidor. Esta versión mantiene el protocolo de apuntado de la 0.8.0.
+Usá la versión **0.10.0** en el servidor y en todos los navegadores. Cerrá las pestañas anteriores y abrí el enlace del nuevo servidor. Esta versión mantiene el protocolo de apuntado de la 0.8.0.
 
-1. Extraé el [ZIP del anfitrión](dist/Turno-Cero-LAN-0.9.0.zip) completo en una PC con Node.js. El ZIP incluye la dependencia del servidor. Los invitados solo necesitan su navegador.
+1. Extraé el [ZIP del anfitrión](dist/Turno-Cero-LAN-0.10.0.zip) completo en una PC con Node.js. El ZIP incluye la dependencia del servidor. Los invitados solo necesitan su navegador.
 2. Ejecutá `Iniciar-LAN.cmd` y verificá la dirección de red que imprime. Si hay varias redes, copiá `host.example.json` a `host.json` y guardá la IPv4 de la oficina en `BIND`. El lanzador lee ese archivo y verifica los hashes al iniciar. También podés ejecutar `node diagnose.js --check` en la carpeta extraída.
 3. Abrí la URL **Solo anfitrión**. Mantenela privada porque el fragmento `#host` da acceso a la administración. En **Abrir salas LAN** completá tu alias, nombre de sala, mapa, formato y equipos. Para diez personas elegí **5 vs 5** en lugar del valor inicial de tres por lado. Elegí si querés completar con bots y pulsá **Crear partida**.
 4. Pasá al grupo la URL de **Copiar enlace**. La invitación lleva solo el código de ocho caracteres. Si el navegador bloquea el portapapeles, pulsá Ctrl+C con la dirección seleccionada. También podés abrir `/LAN.html` en el servidor y escribir el código. La raíz `/` mantiene las invitaciones anteriores y la entrada del anfitrión.
@@ -94,7 +105,7 @@ En Dársena se ven las grúas del puerto, contenedores apilados y luminarias. En
 | T | Avisos de equipo por sector en LAN. Vivos y eliminados tienen canales separados |
 | Tab | Ver equipos, bajas, asistencias, muertes, daño, objetivos, puntos y latencia |
 | Z sostenida | Hablar con el equipo si se habilitó la voz |
-| M | Alternar efectos del juego, inicialmente apagados |
+| M | Activar o silenciar música y efectos, inicialmente apagados |
 | Esc | Abrir menú. La práctica se pausa y la LAN sigue |
 
 En **Controles** podés elegir perfil diestro o zurdo, reasignar acciones, invertir el eje vertical y calibrar sensibilidad, apuntado, mira y campo visual. Hay ajustes de movimiento, contraste, destello oscuro, subtítulos y volumen por canal. El navegador guarda preferencias si permite almacenamiento local. Cambiá la calidad antes de entrar a la sala y volvé a abrir el juego para aplicarla.
@@ -146,11 +157,17 @@ En la raíz del repo ejecutá `npm ci` y `npm run build`. Para generar el ZIP en
 
 ## Comparar dos versiones en la oficina
 
-Abrí [Prueba-LAN.html](scripts/Prueba-LAN.html) desde la carpeta extraída en una pestaña aparte. Usá los datos reales de la referencia 0.2.0 o extraé su [ZIP](dist/Turno-Cero-LAN-0.2.0.zip) en otra carpeta y probalo antes de la candidata. Si partís de un clon, la referencia se puede compilar desde el commit `b4f3677` en una copia separada. Seleccioná en la ficha la candidata probada, 0.3.0, 0.4.0, 0.5.0, 0.6.0, 0.7.0, 0.8.0 o 0.9.0. Detené cada servidor antes de iniciar el siguiente en la misma IP y puerto.
+Abrí [Prueba-LAN.html](scripts/Prueba-LAN.html) desde la carpeta extraída en una pestaña aparte. Usá los datos reales de la referencia 0.2.0 o extraé su [ZIP](dist/Turno-Cero-LAN-0.2.0.zip) en otra carpeta y probalo antes de la candidata. Si partís de un clon, la referencia se puede compilar desde el commit `b4f3677` en una copia separada. Seleccioná en la ficha la candidata probada, 0.3.0, 0.4.0, 0.5.0, 0.6.0, 0.7.0, 0.8.0, 0.9.0 o 0.10.0. Detené cada servidor antes de iniciar el siguiente en la misma IP y puerto.
 
 Registrá la experiencia de cada lado y los FPS mínimos de la notebook más lenta. Con dos o más PCs físicas, jugá como mínimo diez minutos de la candidata por mapa y anotá el ping cada 30 segundos. Si alcanza el grupo, repetí con dos salas. Usá una ficha nueva para cada configuración. El formulario calcula el percentil 95 de las lecturas manuales y las diferencias entre versiones. Descargá el JSON antes de cerrar la pestaña. La ficha no persiste ni transmite datos. Un borrador o una prueba automática no acreditan una sesión física.
 
-## Mediciones de 0.9.0 en 5v5
+## Verificación de 0.10.0
+
+El [ensayo de Chrome](reports/0.10.0-chrome.json) usa el ZIP extraído y verifica práctica offline, las dos arenas, la entrada LAN y la reconexión. La [matriz de partidas](reports/matriz.json) usa clientes locales. Para la comparación entre versiones, extraé el ZIP de la 0.9.0 en `.tmp/p8-reference`. Ejecutá `node test/join.js --previous` y luego `npm run join`. El audio se carga por separado del resto del juego al habilitarlo.
+
+## Mediciones históricas de 0.9.0 en 5v5
+
+Estos informes corresponden al commit `48a6b88` anterior al cambio de audio y HUD. Para reproducir esas cifras usá esa revisión y su referencia 0.8.0.
 
 ### Qué pasó con los 244 ms
 
@@ -226,7 +243,7 @@ En **Integrado a 720p en Dársena**, los 56,8 FPS de esta muestra quedaron por d
 - El [ensayo de dos salas 5v5](reports/0.9.0-soak.json) cubrió 30 minutos simulados y dos minutos con 20 conexiones locales, 42.126 estados y seis reconexiones sin errores. En el [ensayo de bloqueo](reports/0.9.0-stall.json) se detuvo el proceso del servidor de prueba durante 428 ms. El bloqueo interrumpe la entrega de estados. Tras recibir el primer estado posterior, los diez clientes de cada mapa tardaron como máximo 55,1 ms adicionales en ver una entrada confirmada de menos de 60 ms.
 - Falta medir diez PCs físicas en la oficina, incluida una notebook de gráfica integrada, y usar el certificado interno. La prueba de voz usa pistas silenciosas en dos páginas locales con HTTPS y WSS.
 
-### Repetir las mediciones
+### Repetir las mediciones en la revisión 0.9.0
 
 Ejecutá `npm run capacity`, `node test/views.js perfiles` y `npm run budget` en ese orden. Para verificar el resto usá `node test/pages.js`, `npm run pressure`, `npm run capacity:render`, `node test/views.js corte` y `npm run soak`. Para repetir el bloqueo, extraé la [referencia 0.8.0](dist/Turno-Cero-LAN-0.8.0.zip) en `.tmp/p7-reference` y ejecutá `npm run compare -- --stall`. El SHA-256 de la referencia es `AB3652933F5AE1F375DA476F485D22C20516738EA3F4EBEDE08F5D64B6B612E2`.
 
