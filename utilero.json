@@ -400,6 +400,106 @@
         "bytes": "13628",
         "sha256": "f5812af5af0bc81ca8c29e868188667881b13e69edbcbf85cf34a1f6625b05c5"
       }
+    },
+    "audio-music-mp3": {
+      "destino": "audio/music.mp3",
+      "manual": true,
+      "licencia": "Original · Sound",
+      "datos": {
+        "autor": "Sound",
+        "bytes": "361196",
+        "sha256": "0e3c36f2e9ee6a8bcb7604fa500e226511a294e2dc5f525fe2093679c336070e"
+      }
+    },
+    "audio-cry0-mp3": {
+      "destino": "audio/cry0.mp3",
+      "manual": true,
+      "licencia": "Original · Sound",
+      "datos": {
+        "autor": "Sound",
+        "bytes": "6164",
+        "sha256": "615b12a314946336eba987ee1c4826494352465e83752f63ff6c3e11eb083e3b"
+      }
+    },
+    "audio-cry1-mp3": {
+      "destino": "audio/cry1.mp3",
+      "manual": true,
+      "licencia": "Original · Sound",
+      "datos": {
+        "autor": "Sound",
+        "bytes": "6164",
+        "sha256": "27e4fb9e01184272fcd2db8d1000f8c39b108582cdfe55241a10ab94649e6568"
+      }
+    },
+    "audio-cry2-mp3": {
+      "destino": "audio/cry2.mp3",
+      "manual": true,
+      "licencia": "Original · Sound",
+      "datos": {
+        "autor": "Sound",
+        "bytes": "6164",
+        "sha256": "c93ba773e715856e14b3a72e815daff9fb52f6491ba96ca88cc06da91aafb6ed"
+      }
+    },
+    "audio-cry3-mp3": {
+      "destino": "audio/cry3.mp3",
+      "manual": true,
+      "licencia": "Original · Sound",
+      "datos": {
+        "autor": "Sound",
+        "bytes": "6164",
+        "sha256": "9ef3a371f189876d97d0466d11c5ec39eafb5efb26210fad9de3efa85dbcbdfd"
+      }
+    },
+    "audio-gun0-mp3": {
+      "destino": "audio/gun0.mp3",
+      "manual": true,
+      "licencia": "Original · Sound",
+      "datos": {
+        "autor": "Sound",
+        "bytes": "6956",
+        "sha256": "b32cefc0bcc7c8ddff45647856edf540de5538c93cd210e90ca0f3f3075a3026"
+      }
+    },
+    "audio-gun1-mp3": {
+      "destino": "audio/gun1.mp3",
+      "manual": true,
+      "licencia": "Original · Sound",
+      "datos": {
+        "autor": "Sound",
+        "bytes": "5228",
+        "sha256": "92652ebb6b2b5ca08ffd14e6acc631b2fb2a5beeccac40c2825e6e951ebd17c8"
+      }
+    },
+    "audio-gun2-mp3": {
+      "destino": "audio/gun2.mp3",
+      "manual": true,
+      "licencia": "Original · Sound",
+      "datos": {
+        "autor": "Sound",
+        "bytes": "8684",
+        "sha256": "870eec3ed2cc75fe6a4b67ff81494d0c661bb391bddb2c10cd7fe54a42a914ec"
+      }
+    },
+    "audio-gun3-mp3": {
+      "destino": "audio/gun3.mp3",
+      "manual": true,
+      "licencia": "Original · Sound",
+      "datos": {
+        "autor": "Sound",
+        "bytes": "17756",
+        "sha256": "abb48f086f73511a0f2066c1e9645f23ae4e4ac697335ca5a2117d9effa34b38"
+      }
+    },
+    "audio-gun4-mp3": {
+      "destino": "audio/gun4.mp3",
+      "manual": true,
+      "licencia": "Original · Sound",
+      "datos": {
+        "autor": "Sound",
+        "bytes": "28556",
+        "sha256": "d629a479a52616d12203d8db4003870db9c8cdb6fbfcb963320ec589cf1e351f"
+      }
     }
   }
 }

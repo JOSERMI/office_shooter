@@ -9,7 +9,6 @@ export function feedback(node,audio,prefs){
    if(cycle!==key){node.replaceChildren();cycle=key;lastBreath=0;hurt=false}
    if(!active)return
    if(p.hurt&&!hurt){
-     if(f.voice)audio.play('effort',0,.58)
      for(let i=0;i<8;i++){
        const dot=document.createElement('i')
        dot.className=f.blood?'stain':'spark'

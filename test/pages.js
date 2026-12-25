@@ -26,7 +26,7 @@ try{
   }
   const audio=async()=>{
     await p.click('#sound')
-    await p.waitForFunction(()=>Object.keys(window.TurnoAudio?.samples||{}).length===15)
+    await p.waitForFunction(()=>['music','gun0','gun1','gun2','gun3','gun4','cry0','cry1','cry2','cry3','impact','metal0','wind'].every(key=>window.TurnoAudio?.samples[key]))
     await p.waitForTimeout(200)
   }
   await load(origin+'/',false)

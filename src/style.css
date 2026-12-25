@@ -21,7 +21,9 @@ header{top:5vh}
 .logo{width:2.6em;height:1.58em;margin-left:.26em;margin-right:.35em;background:repeating-linear-gradient(90deg,var(--sun) 0 25%,transparent 25% 37.5%);transform:skew(-22deg)}
 .tools{gap:10px}
 .tools button{background:#0b1729a6;backdrop-filter:blur(8px);border:1px solid #ffffff4d;padding:0 1.13em;height:2.8em;border-radius:5px}
-#fullscreen,#sound{padding:0;width:2.8em}
+#fullscreen{padding:0;width:2.8em}
+#sound{color:var(--ice)}
+@media(max-width:930px){#soundLabel{display:none}#sound{padding:0;width:2.8em}}
 #sound[aria-pressed=true]{color:var(--sun)}
 .tools button:hover{background:#0f1a2e}
 footer{bottom:4.5vh;color:#b2c1d0;font: bold clamp(10px,.9vw,15px) Consolas,monospace;letter-spacing:.1em}

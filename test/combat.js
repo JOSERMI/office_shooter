@@ -21,7 +21,26 @@ try{
   const page=await browser.newPage({viewport:{width:1280,height:720}})
   const shot=name=>page.screenshot({path:dir+'/'+name+'.jpg',quality:91})
   page.on('pageerror',e=>errors.push(e.message))
+  // Observe actual decoded buffers in this browser, leaving the client unmodified.
+  await page.addInitScript(()=>{
+    window.cues=[]
+    const proto=AudioBufferSourceNode.prototype,start=proto.start,stop=proto.stop
+    proto.start=function(...args){
+      cues.push({duration:this.buffer?.duration,loop:this.loop,rate:this.playbackRate.value})
+      return start.apply(this,args)
+    }
+    proto.stop=function(...args){
+      if(this.loop)cues.push({muted:true})
+      return stop.apply(this,args)
+    }
+  })
   await page.goto(origin+'/#host='+server.admin)
+  await page.click('#sound')
+  await page.waitForFunction(()=>cues.some(c=>c.loop&&c.duration>29))
+  await page.click('#sound')
+  await page.waitForFunction(()=>cues.some(c=>c.muted))
+  await page.click('#sound')
+  await page.waitForFunction(()=>cues.filter(c=>c.loop).length===2)
   await page.click('#play')
   await page.fill('#playerName','Tano')
   await page.selectOption('#size','5')
@@ -40,6 +59,9 @@ try{
   assert.match(await page.innerText('#feed'),/Tano liquidó a/)
   assert.ok(await page.evaluate(()=>parseFloat(getComputedStyle(document.querySelector('#blue')).fontSize)>40))
   await shot('doble')
+  await page.waitForFunction(()=>cues.some(c=>c.duration>.61&&c.duration<.68&&c.rate>=.97))
+  const cries=()=>page.evaluate(()=>cues.filter(c=>c.duration>.51&&c.duration<.55).length)
+  const before=await cries()
   hit(rival,me,false)
   await page.waitForFunction(()=>Number(document.querySelector('#injury').style.opacity)>.05)
   await shot('impacto')
@@ -47,6 +69,8 @@ try{
   await page.waitForSelector('body.fallen.falling',{state:'attached'})
   await page.waitForTimeout(820)
   assert.equal(await page.locator('#game').evaluate(n=>getComputedStyle(n).filter),'grayscale(1)')
+  assert.ok(await cries()>=before+2,'Faltan reacciones de daño y eliminación')
+  assert.equal(await page.evaluate(()=>cues.filter(c=>c.loop).length),2)
   await shot('caida')
   await page.waitForFunction(()=>document.querySelector('#spectate').textContent.includes('Observando'))
   assert.equal(await page.locator('body.fallen').count(),1)
@@ -56,7 +80,7 @@ try{
   game.phase='match';game.winner=1;game.score=[3,4]
   await page.waitForSelector('#roomPanel[open]')
   assert.deepEqual(errors,[])
-  console.log('LAN 5v5 · primera, doble, impacto, caída, espectador y reaparición OK')
+  console.log('LAN 5v5 · música, silencio, disparo, gritos, primera, doble, impacto, caída, espectador y reaparición OK')
 }finally{
   Game.prototype.tick=tick
   await browser.close()

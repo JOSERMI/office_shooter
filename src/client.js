@@ -99,12 +99,14 @@ let sound=false
 $('sound').onclick=async()=>{
   sound=!sound
   $('sound').setAttribute('aria-pressed',String(sound))
+  $('soundLabel').textContent=sound?'Silenciar':'Activar sonido'
   $('sound').title=(sound?'Silenciar':'Activar sonido')+' (M)'
   $('wave').setAttribute('d',sound?'M16 8q4 4 0 8m3-11q7 7 0 14':'m16 9 6 6m0-6-6 6')
   try{await soundscape.enable(sound)}
   catch{
     await soundscape.enable(false)
     sound=false
+    $('soundLabel').textContent='Activar sonido'
     $('sound').setAttribute('aria-pressed','false')
     $('sound').title='No se pudo activar el sonido. Revisá los archivos locales e intentá de nuevo.'
     $('wave').setAttribute('d','m16 8 6 6m0-6-6 6')
@@ -204,11 +206,12 @@ function receive(g,id,arena,ping){
   myId=id;rtt=ping
   const p=g.players[id]
   if(round!==g.round||match!==g.match){
-    resetLife()
+    resetLife();soundscape.reset()
     round=g.round;match=g.match;yaw=p.yaw;pitch=p.pitch
     buttons.reset();accum=0
   }
-  life.receive(p,g.observer,yaw,pitch)
+  const damage=life.receive(p,g.observer,yaw,pitch)
+  if(damage&&running())soundscape.wound(damage,!p.hp)
   const nowAlive=!!p.hp&&!g.observer
   if(alive&&!nowAlive)neutral()
   alive=nowAlive
@@ -365,12 +368,14 @@ function renderHud(g,p,me,dir) {
   }
   $('banner').classList.remove('rangeReadout')
   if(g.sudden&&g.phase==='live')set('spectate','Controlá el centro · '+g.zone.map(x=>(x/60).toFixed(1)).join(' / ')+' s')
-  set('tips',arms[p.weapon].name+'  ·  '+(locked?keyLabel(prefs.keys.reload.find(Boolean))+'  Recarga   ·   '+keyLabel(prefs.keys.board.find(Boolean))+'  Marcador   ·   ESC  Menú':'Clic para capturar el mouse   ·   ESC  Menú'))
+  set('tips',arms[p.weapon].name+'  ·  '+(locked?keyLabel(prefs.keys.reload.find(Boolean))+'  Recarga   ·   '+keyLabel(prefs.keys.board.find(Boolean))+'  Marcador   ·   '+keyLabel(prefs.keys.mute.find(Boolean))+'  Sonido   ·   ESC  Menú':'Clic para capturar el mouse   ·   ESC  Menú'))
 }
 function animate(now) {
   requestAnimationFrame(animate)
   const dt=frameSeconds(now-last,lan);last=now
-  if(!running()||!state)return
+  const playing=running()&&state
+  soundscape.music(playing?state.phase:active?'pause':'menu')
+  if(!playing)return
   frames++
   if(now-sampleAt>=1000){fps=Math.round(1000*frames/(now-sampleAt));sampleAt=now;frames=0}
   yaw=angle(yaw+(buttons.has('lookR')-buttons.has('lookL'))*dt*1.95)

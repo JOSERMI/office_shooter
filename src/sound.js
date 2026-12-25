@@ -14,19 +14,54 @@ import {locationMix} from './spatial.js'
 import {maps} from './maps.js'
 export function mixer(prefs){
   const bank={},active=new Map(),last=new Map()
-  let ctx,output,enabled=false
+  let ctx,output,enabled=false,decoding,bed,bedGain
+  let level=-1,duckUntil=0,nextCry=0,variant=0
+  function music(phase){
+    if(!bed)return
+    const mix=phase==='live' ? .47 : phase==='pause' ? .33 : 1
+    const gain=document.hidden ? 0 : .62*mix*prefs.music/100*(ctx.currentTime<duckUntil ? .32 : 1)
+    if(gain===level)return
+    bedGain.gain.setTargetAtTime(gain,ctx.currentTime,gain<level?.045:.32)
+    level=gain
+  }
   async function enable(on){
     enabled=on
-    if(!on){for(const node of active.keys())node.stop();active.clear();return}
+    if(!on){
+      for(const node of active.keys())node.stop()
+      active.clear()
+      bed?.stop();bed=null;level=-1
+      return
+    }
     if(!ctx){
       ctx=new AudioContext()
       output=ctx.createDynamicsCompressor()
       output.threshold.value=-22;output.ratio.value=8;output.connect(ctx.destination)
+      bedGain=ctx.createGain()
+      bedGain.gain.value=0;bedGain.connect(output)
     }
     await ctx.resume()
-    await Promise.all(Object.entries(await samples()).map(async([key,src])=>{
-      if(!bank[key])bank[key]=await ctx.decodeAudioData(Uint8Array.from(atob(src.split(',')[1]),c=>c.charCodeAt(0)).buffer)
-    }))
+    decoding??=samples().then(data=>Promise.all(Object.entries(data).map(async([key,src])=>{
+      if(bank[key])return
+      const base64=src.split(',')[1]
+      const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(base64):Uint8Array.from(atob(base64),c=>c.charCodeAt(0))
+      bank[key]=await ctx.decodeAudioData(bytes.buffer)
+    }))).catch(err=>{decoding=null;throw err})
+    await decoding
+    if(!enabled||bed)return
+    bed=ctx.createBufferSource()
+    bed.buffer=bank.music
+    bed.loop=true
+    bed.connect(bedGain);bed.start()
+    music('menu')
+  }
+  function wound(damage,fatal){
+    if(!enabled)return
+    duckUntil=ctx.currentTime+.65
+    play('impact',0,.68)
+    if(!fatal&&ctx.currentTime<nextCry)return
+    nextCry=ctx.currentTime+.34
+    const n=fatal?3:damage>42?2:(variant++%2)
+    play('cry'+n,0,1.3,.97+Math.random()*.06,'cries')
   }
   function play(key,pan=0,gain=1,rate=1,bus='effects'){
     if(!enabled||!bank[key]||!prefs[bus])return
@@ -45,6 +80,11 @@ export function mixer(prefs){
   function frame(g,me,id,dir){
     if(!enabled)return
     const tick=Math.floor(g.time*60)
+    if(me.hit>0&&!last.get('confirmed')&&!g.range){
+      // A confirmation cue without coordinates or health of a hidden enemy.
+      play('cry'+((me.serial||0)%3),0,.47,.93,'cries')
+    }
+    last.set('confirmed',me.hit>0)
     function once(key,seq,fn){
       if(last.get(key)===seq)return
       last.set(key,seq);fn()
@@ -55,7 +95,10 @@ export function mixer(prefs){
       const {pan,gain}=locationMix(maps[id],{...me,yaw:dir},q)
       const cue=(key,amount=1,rate=1)=>play(key,pan,gain*amount,rate)
       if(q.flash>0)once('shot'+q.id,q.serial??Math.floor((g.time+q.flash)*10),()=>{
-        cue('shot',1,[1.28,1.15,1,.75,.6][q.weapon??2]);cue('case',.23)
+        if(gain>.38)duckUntil=ctx.currentTime+.42
+        const id=q.weapon??2
+        cue('gun'+id,[.91,.77,1,1.15,1.08][id],.974+Math.random()*.052)
+        cue('case',.23)
       })
       if(q.moving&&!q.y&&!q.crouch){
         const step=Math.floor(tick/21)
@@ -64,13 +107,13 @@ export function mixer(prefs){
       if(q.reload&&!last.get('mag'+q.id))cue('cloth',.54)
       if(!q.reload&&last.get('mag'+q.id)&&!q.swap&&q.ammo)cue('reload',.78)
       last.set('mag'+q.id,!!q.reload)
-      if(q.hurt&&!last.get('hit'+q.id))cue('impact',.55)
+      if(q!==me&&q.hurt&&!last.get('hit'+q.id))cue('impact',.55)
       last.set('hit'+q.id,!!q.hurt)
     }
     for(const q of g.decoys||[]){
       const {pan,gain}=locationMix(maps[id],me,q)
-      once('fake'+q.x+q.z,Math.floor(tick/22),()=>play('shot',pan,gain))
+      once('fake'+q.x+q.z,Math.floor(tick/22),()=>play('gun2',pan,gain))
     }
   }
-  return {frame,play,enable,reset:()=>last.clear()}
+  return {frame,play,enable,music,wound,reset(){last.clear();nextCry=duckUntil=0}}
 }
