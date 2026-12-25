@@ -17,8 +17,6 @@ function send(ws,packet) {
 export function lobby(options={}) {
   const server=web(options),rooms=new Map(),peers=new Set()
   server.admin=token()
-  // Only the local capacity harness can opt in. The LAN launcher never does.
-  const trial=()=>options.capacityTest===true&&server.address().address==='127.0.0.1'
   const list=()=>[...rooms.values()].map(r=>({
     title:r.title,map:r.map,count:r.members.size,capacity:2*r.size,locked:r.locked
   }))
@@ -34,7 +32,7 @@ export function lobby(options={}) {
   function connect(ws,hello){
     const peer={ws,admin:hello.host===server.admin,room:null,member:null,last:Date.now()}
     peers.add(peer)
-    send(ws,{type:'welcome',admin:peer.admin,capacityTest:trial(),rooms:list()})
+    send(ws,{type:'welcome',admin:peer.admin,maxTeamSize:5,rooms:list()})
     function leave(reserve=false){
       const r=peer.room
       if(!r)return
@@ -65,7 +63,7 @@ export function lobby(options={}) {
         if(m.type==='create'){
           check(peer.admin,'Solo el anfitrión crea salas')
           check(rooms.size<(options.limit||4),'Se alcanzó el límite de salas')
-          const room=new Room(roomCode(rooms),m,trial())
+          const room=new Room(roomCode(rooms),m)
           if(options.tls&&m.allowVoice===true)room.voice=voiceRoom(room,send)
           room.broadcast=()=>{
             const packet=room.info()
@@ -113,6 +111,7 @@ export function lobby(options={}) {
           return
         }
         if(m.type==='start')r.start()
+        else if(m.type==='swap')r.swap(m.a,m.b)
         else if(m.type==='rename')r.rename(m.teams)
         else if(m.type==='lock')r.locked=!r.locked
         else if(m.type==='pause'){

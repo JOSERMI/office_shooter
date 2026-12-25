@@ -3,7 +3,7 @@ import {startHost,connect} from './peers.js'
 import {sampleFrames,report} from './report.js'
 import assert from 'node:assert/strict'
 
-const host=await startHost({capacityTest:true})
+const host=await startHost()
 const browser=await chromium.launch({headless:true,channel:process.env.BROWSER||'chrome'})
 const errors=[],views=[]
 try{
@@ -41,7 +41,7 @@ try{
       return r.top>=0&&r.bottom<=innerHeight&&el.scrollWidth<=el.clientWidth
     })
     assert.ok(fits)
-    if(size===5&&map===0)await a.screenshot({path:'capturas/laboratorio-5v5.jpg',quality:90})
+    if(size===5&&map===0)await a.screenshot({path:'capturas/lan-5v5.jpg',quality:90})
     await a.keyboard.up('Tab')
     const sample=await sampleFrames(a,map)
     views.push({size,teamRows,fits,...sample})

@@ -4,7 +4,7 @@ import {startHost,connect} from './peers.js'
 import {encode,decode} from '../src/protocol.js'
 import {Game} from '../src/sim.js'
 
-for(const [map,size] of [[0,1],[1,2],[0,3]])test('partida completa y revancha · mapa '+map+' · '+size+'v'+size,async t=>{
+for(const [map,size] of [[0,1],[1,2],[0,3],[1,4],[0,5],[1,5]])test('partida completa y revancha · mapa '+map+' · '+size+'v'+size,async t=>{
   // Keep the real 60 Hz rules and WebSockets. Drive the clock from the test,
   // sampling less often to avoid benchmarking the local socket queues here.
   let step,tick=0
@@ -23,7 +23,7 @@ for(const [map,size] of [[0,1],[1,2],[0,3]])test('partida completa y revancha ·
     for(const p of local.players)if(p.bot)p.hp=0
   }
   async function start(){
-    local=new Game(map)
+    local=new Game(map,771,false,false,Math.max(3,size))
     for(const c of clients)assert.equal(local.join('Luna'),c.seat.id)
     seatLocal()
     for(const c of clients)c.send('ready',{value:true})

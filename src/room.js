@@ -17,10 +17,10 @@ export function roomCode(rooms){
 const requireRule=(ok,msg)=>{if(!ok)throw new RuleError(msg)}
 export class RuleError extends Error {}
 export class Room {
-  constructor(code,options={},trial=false) {
+  constructor(code,options={}) {
     this.code=code
     this.map=[0,1].includes(options.map)?options.map:0
-    this.size=(trial?[1,2,3,4,5]:[1,2,3]).includes(options.size)?options.size:3
+    this.size=[1,2,3,4,5].includes(options.size)?options.size:3
     this.stride=Math.max(3,this.size)
     this.seats=Array.from({length:this.size},(_,i)=>[i,i+this.stride]).flat()
     this.tactical=options.tactical===true
@@ -65,6 +65,18 @@ export class Room {
     this.members.delete(m.id)
     m.voice=null;m.id=id;m.ready=false
     this.members.set(id,m)
+  }
+  swap(a,b){
+    requireRule(this.waiting,'Esperá al final de la partida')
+    const find=uid=>[...this.members.values()].find(p=>p.uid===uid&&!p.until)
+    const x=find(a),y=find(b)
+    requireRule(x&&y&&this.team(x.id)!==this.team(y.id),'Elegí dos rivales conectados')
+    const id=x.id
+    x.id=y.id;y.id=id
+    for(const p of [x,y]){
+      p.ready=false;p.voice=null;p.queue.clear()
+      this.members.set(p.id,p)
+    }
   }
   rename(teams){
     requireRule(!this.game,'Solo antes de iniciar')

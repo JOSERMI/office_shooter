@@ -4,10 +4,10 @@ import {Room} from '../src/room.js'
 import {order} from '../src/shop.js'
 import {readFileSync,writeFileSync} from 'node:fs'
 
-test('24 combinaciones, reserva, regreso, objetivo y cierre de ronda',()=>{
+test('40 combinaciones, reserva, regreso, objetivo y cierre de ronda',()=>{
  const version=JSON.parse(readFileSync('package.json')).version
  const matrix=[]
- for(const size of [1,2,3])for(const fill of [false,true])for(const beacon of [false,true])for(const market of [false,true]){
+ for(const size of [1,2,3,4,5])for(const fill of [false,true])for(const beacon of [false,true])for(const market of [false,true]){
    const map=(size+Number(fill)+Number(market))%2
    const r=new Room('matrix',{size,fill,beacon,market,map})
    const owner=r.join('Cero');owner.ready=true

@@ -7,7 +7,7 @@ import {setTimeout as delay} from 'node:timers/promises'
 import assert from 'node:assert/strict'
 
 const capacity=process.argv.includes('--capacity')
-const child=fork(new URL('./bench-host.js',import.meta.url),capacity?['--capacity']:[])
+const child=fork(new URL('./bench-host.js',import.meta.url))
 const [host]=await once(child,'message')
 const measure=async action=>{
   const response=once(child,'message')

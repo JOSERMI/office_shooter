@@ -135,7 +135,7 @@ td:first-child{text-align:left;overflow-wrap:anywhere}
 #hostBar{margin-top:16px;flex-wrap:wrap}
 #hostBar button{height:32px;font-size:12px;flex:auto}
 #editTeams{margin-bottom:14px;color:#b6cee2;font-size:14px}
-#editTeams summary,#session summary{cursor:pointer}
+#trade summary,#editTeams summary,#session summary{cursor:pointer}
 #session{margin-top:14px;border:1px solid #38526b;padding:11px 14px;border-radius:5px}
 #session>summary{color:var(--sun)}
 #session p{font-size:14px}
@@ -159,6 +159,8 @@ td:first-child{text-align:left;overflow-wrap:anywhere}
 .teamRow small{color:#b2cad7;font-size:11px;white-space:nowrap}
 .teamRow small.ok{color:#9ee0a8}
 #squads .subtle{height:28px;font-size:12px;padding:0 9px}
+#squads article:has(.teamRow:nth-of-type(5)) .teamRow{padding:5px 0}
+#squads article:has(.teamRow:nth-of-type(5)) .subtle:not(.change){font-size:11px;padding:0 6px}
 #squads .change{margin-top:12px;width:100%}
 #results{margin-bottom:16px}
 #results td{padding:4px}

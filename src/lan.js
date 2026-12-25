@@ -70,6 +70,15 @@ export function network(handlers){
     $('backGame').hidden=waiting
     $('session').hidden=!admin
     $('hostBar').hidden=!admin
+    $('trade').hidden=!admin||!waiting||room.members.length!==room.size*2
+    if(!$('trade').hidden){
+      for(const [team,id] of ['tradeA','tradeB'].entries()){
+        const el=$(id),current=el.value
+        const teamPlayers=room.members.filter(m=>Math.floor(m.id/stride)===team&&!m.away)
+        el.replaceChildren(...teamPlayers.map(m=>new Option(m.name,m.uid)))
+        if(teamPlayers.some(p=>p.uid===current))el.value=current
+      }
+    }
     $('editTeams').hidden=!admin||room.phase!=='lobby'
     $('lockRoom').textContent=room.locked?'Desbloquear':'Bloquear'
     $('changeMap').hidden=!waiting
@@ -115,9 +124,6 @@ export function network(handlers){
     seen=Date.now()
     if(m.type==='welcome'){
       admin=m.admin
-      const size=$('size')
-      while(size.options.length>3)size.remove(3)
-      if(m.capacityTest)for(const n of [4,5])size.add(new Option(n+' vs '+n+' · Prueba',n))
       if(seat){send('resume',{code:seat.code,ticket:seat.ticket});return}
       $('connectInfo').textContent=admin?'Anfitrión · Creá una sala o ingresá con un código.':'Pedile el código al anfitrión o usá su enlace de invitación.'
       $('forms').hidden=false;$('createPanel').hidden=!admin
@@ -213,6 +219,10 @@ export function network(handlers){
   $('editTeams').ontoggle=()=>{
     if(!$('editTeams').open||!room)return
     $('renameA').value=room.teams[0];$('renameB').value=room.teams[1]
+  }
+  $('swapSeats').onclick=()=>{
+    send('swap',{a:$('tradeA').value,b:$('tradeB').value})
+    $('trade').open=false
   }
   $('applyNames').onclick=()=>{
     send('rename',{teams:[$('renameA').value,$('renameB').value]})

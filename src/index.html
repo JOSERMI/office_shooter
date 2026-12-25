@@ -111,7 +111,7 @@
         <div class="line">
           <label>Nombre<input id="roomName" maxlength="16" value="Turno libre"></label>
           <label>Mapa<select id="arena"><option>Dársena</option><option>Azotea</option></select></label>
-          <label>Formato<select id="size"><option value="1">1 vs 1</option><option value="2">2 vs 2</option><option value="3" selected>3 vs 3</option></select></label>
+          <label>Formato<select id="size"><option value="1">1 vs 1</option><option value="2">2 vs 2</option><option value="3" selected>3 vs 3</option><option value="4">4 vs 4</option><option value="5">5 vs 5</option></select></label>
         </div>
         <div class="line"><label>▲ Equipo azul<input id="teamA" value="Marea" maxlength="16"></label><label>◆ Equipo coral<input id="teamB" value="Forja" maxlength="16"></label></div>
         <label class="check"><input type="checkbox" id="fill" checked> Completar plazas con bots</label>
@@ -136,6 +136,14 @@
       <div><b>Voz de equipo</b><small id="voiceHint" role="status"></small></div>
       <button id="voiceJoin" class="subtle" hidden>Aceptar y conectar micrófono</button>
     </div>
+    <details id="trade" hidden>
+      <summary>Intercambiar jugadores</summary>
+      <div class="line">
+        <label>▲ Azul<select id="tradeA"></select></label>
+        <label>◆ Coral<select id="tradeB"></select></label>
+        <button id="swapSeats" class="subtle">Intercambiar</button>
+      </div>
+    </details>
     <details id="editTeams" hidden>
       <summary>Editar nombres de equipos</summary>
       <div class="line">

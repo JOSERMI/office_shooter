@@ -191,11 +191,139 @@
       "market": true,
       "map": 1,
       "ok": true
+    },
+    {
+      "size": 4,
+      "fill": false,
+      "beacon": false,
+      "market": false,
+      "map": 0,
+      "ok": true
+    },
+    {
+      "size": 4,
+      "fill": false,
+      "beacon": false,
+      "market": true,
+      "map": 1,
+      "ok": true
+    },
+    {
+      "size": 4,
+      "fill": false,
+      "beacon": true,
+      "market": false,
+      "map": 0,
+      "ok": true
+    },
+    {
+      "size": 4,
+      "fill": false,
+      "beacon": true,
+      "market": true,
+      "map": 1,
+      "ok": true
+    },
+    {
+      "size": 4,
+      "fill": true,
+      "beacon": false,
+      "market": false,
+      "map": 1,
+      "ok": true
+    },
+    {
+      "size": 4,
+      "fill": true,
+      "beacon": false,
+      "market": true,
+      "map": 0,
+      "ok": true
+    },
+    {
+      "size": 4,
+      "fill": true,
+      "beacon": true,
+      "market": false,
+      "map": 1,
+      "ok": true
+    },
+    {
+      "size": 4,
+      "fill": true,
+      "beacon": true,
+      "market": true,
+      "map": 0,
+      "ok": true
+    },
+    {
+      "size": 5,
+      "fill": false,
+      "beacon": false,
+      "market": false,
+      "map": 1,
+      "ok": true
+    },
+    {
+      "size": 5,
+      "fill": false,
+      "beacon": false,
+      "market": true,
+      "map": 0,
+      "ok": true
+    },
+    {
+      "size": 5,
+      "fill": false,
+      "beacon": true,
+      "market": false,
+      "map": 1,
+      "ok": true
+    },
+    {
+      "size": 5,
+      "fill": false,
+      "beacon": true,
+      "market": true,
+      "map": 0,
+      "ok": true
+    },
+    {
+      "size": 5,
+      "fill": true,
+      "beacon": false,
+      "market": false,
+      "map": 0,
+      "ok": true
+    },
+    {
+      "size": 5,
+      "fill": true,
+      "beacon": false,
+      "market": true,
+      "map": 1,
+      "ok": true
+    },
+    {
+      "size": 5,
+      "fill": true,
+      "beacon": true,
+      "market": false,
+      "map": 0,
+      "ok": true
+    },
+    {
+      "size": 5,
+      "fill": true,
+      "beacon": true,
+      "market": true,
+      "map": 1,
+      "ok": true
     }
   ],
   "browserEvidence": [
-    "0.4.0-chrome.json",
-    "0.4.0-msedge.json"
+    "0.5.0-chrome.json",
+    "0.5.0-msedge.json"
   ],
   "notRun": [
     "PCs físicas en la misma LAN",
