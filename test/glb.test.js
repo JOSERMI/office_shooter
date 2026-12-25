@@ -32,3 +32,24 @@ test('GLB original con articulaciones, pesos normalizados y escala del operador'
   const size=new Box3().setFromObject(scene,true).getSize(new Vector3())
   assert.ok(size.y>1.8&&size.y<1.9&&size.x<.9)
 })
+
+import {animateGuard} from '../src/guard.js'
+test('mezcla de locomoción y recarga sobre instancias GLB independientes',async()=>{
+  const file=await readRig('guardia'),a=animateGuard(file),b=animateGuard(file)
+  assert.equal(file.animations.length,17)
+  const bone=(o,name)=>o.getObjectByName(name)
+  const state={weapon:2,moving:true,vz:-4,yaw:0,pitch:.2,reload:.775}
+  for(let i=0;i<12;i++)a.advance(state,1/60)
+  assert.ok(Math.abs(bone(a,'ThighL').rotation.x)>.24)
+  assert.ok(bone(a,'ForeL').rotation.x<-.35)
+  assert.equal(Math.abs(bone(b,'ForeL').rotation.x),0)
+  assert.notEqual(bone(a,'Guard_fabric').skeleton,bone(b,'Guard_fabric').skeleton)
+  assert.equal(bone(a,'Guard_fabric').geometry,bone(b,'Guard_fabric').geometry)
+  for(let i=0;i<24;i++)a.advance({y:0,crouch:true},.04)
+  assert.ok(bone(a,'Hips').position.y<.6)
+  for(let i=0;i<24;i++)a.advance({},.04,false,true)
+  assert.equal(a.advance({},.02,false,true),false)
+  assert.equal(a.advance({},.02),true)
+  assert.ok(bone(a,'Hips').position.y>.9)
+  for(const anim of file.animations)for(const track of anim.tracks)assert.ok(track.values.every(Number.isFinite))
+})

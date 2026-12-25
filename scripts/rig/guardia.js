@@ -206,4 +206,5 @@ for(const [name,parts] of Object.entries(buckets)){
   mesh.name='Guard_'+name
   root.add(mesh);mesh.bind(rig)
 }
-await save('guardia',root)
+import {actions} from './clips.js'
+await save('guardia',root,actions)
