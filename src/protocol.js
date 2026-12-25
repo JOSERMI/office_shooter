@@ -17,6 +17,9 @@ export class InputQueue {
   ack=0
   applied=null
   pending=[]
+  silent=0
+  batchSize=0
+  recovering=false
   push(batch,tick){
     if(!Array.isArray(batch)||!batch.length||batch.length>8)return false
     let last=this.pending.at(-1)?.seq??this.ack
@@ -26,18 +29,27 @@ export class InputQueue {
       if(!u)return false
       if(u.seq>last){if(tick!==undefined)u.tick=tick;fresh.push(u);last=u.seq}
     }
-    // A new stamped batch has overtaken an old one. Keep button edges
-    // and discrete actions, but don't replay redundant steering forever.
-    // A slow client that sends once every few ticks keeps its whole batch.
-    if(fresh.length&&tick!==undefined&&this.pending.length>1){
+    if(!fresh.length)return true
+    // Only reclaim slots already missed by a normally responsive client.
+    // Keep the last direction, the exact shot pose and all one-shot actions.
+    // A regular low-FPS sender must still get one simulation step per frame.
+    const late=tick!==undefined&&this.silent>=3&&this.batchSize>0&&this.batchSize<=2
+    this.batchSize=fresh.length
+    this.silent=0
+    if(tick!==undefined&&(late||this.recovering||this.pending.length>1)){
+      const lastFrame=fresh.at(-1)
+      if(late)this.pending.push(...fresh.splice(0,fresh.length-1))
       let before=this.applied
-      this.pending=this.pending.filter(u=>{
+      this.pending=this.pending.filter((u,i,all)=>{
+        const next=all[i+1]??lastFrame
+        const edge=k=>u[k]!==!!before?.[k]&&(!(late||this.recovering)||u[k]||next[k])
         const preserve=u.switchGun||u.take||u.utility||u.reload||
-          u.fire!==!!before?.fire||u.jump!==!!before?.jump||u.use!==!!before?.use
-        before=u
+          edge('fire')||edge('jump')||edge('use')
+        if(preserve)before=u
         return preserve
       })
     }
+    this.recovering=late
     this.pending.push(...fresh)
     if(this.pending.length>12)this.pending.splice(0,this.pending.length-12)
     return true
@@ -45,7 +57,8 @@ export class InputQueue {
   take(){
     const next=this.pending.shift()
     if(next){this.ack=next.seq;this.applied=next}
+    else this.silent=Math.min(8,this.silent+1)
     return next
   }
-  clear(){this.pending.length=0;this.applied=null}
+  clear(){this.pending.length=0;this.applied=null;this.recovering=false;this.silent=this.batchSize=0}
 }

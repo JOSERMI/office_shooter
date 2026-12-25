@@ -33,6 +33,7 @@ for(let id=0;id<10;id++){
 }
 const queue={ageMS:tail(ages),skipped,presses,delivered}
 assert.equal(presses,delivered)
+assert.ok(queue.ageMS.p99<=17&&queue.ageMS.max<=84)
 console.log(queue)
 if(process.argv.includes('--input'))process.exit()
 assert.equal(JSON.parse(readFileSync('package.json')).version,'0.7.0')

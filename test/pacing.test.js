@@ -73,3 +73,38 @@ test('seis pasos juntos publican una sola vista actual y conservan el siguiente 
   assert.equal((await ready).players.length,10)
   assert.deepEqual(seen,[6,9])
 })
+
+test('tras seis pasos vacíos solo se consume movimiento vigente y disparos originales',()=>{
+  const q=new InputQueue()
+  q.push([frame(1)],1);q.take()
+  for(let i=0;i<6;i++)q.take()
+  const batch=[frame(2),frame(3,{fire:true,yaw:.72}),frame(4),frame(5,{fire:true,yaw:-.4}),
+    frame(6,{take:true}),frame(7,{switchGun:true}),frame(8,{f:-1})]
+  assert.equal(q.push([...batch,null],3),false)
+  q.push(batch,3)
+  const got=[]
+  while(q.pending.length)got.push(q.take())
+  assert.deepEqual(got.map(u=>u.seq),[3,4,5,6,7,8])
+  assert.deepEqual(got.filter(u=>u.fire).map(u=>u.yaw),[.72,-.4])
+  assert.equal(got.at(-1).f,-1)
+  assert.equal(q.ack,8)
+  q.clear()
+  assert.equal(q.batchSize,0)
+})
+
+test('una liberación prolongada habilita un segundo disparo semiautomático',()=>{
+  const q=new InputQueue()
+  q.push([frame(1,{fire:true})],1);q.take()
+  for(let i=0;i<5;i++)q.take()
+  q.push([frame(2),frame(3),frame(4),frame(5,{fire:true}),frame(6)],6)
+  assert.deepEqual(q.pending.map(u=>u.fire),[false,true,false])
+})
+
+test('a baja frecuencia los envíos regulares sobreviven a pequeñas demoras',()=>{
+  const q=new InputQueue()
+  for(let n=0;n<4;n++){
+    q.push(Array.from({length:6},(_,i)=>frame(6*n+i+1)),n*9)
+    for(let i=0;i<6;i++)assert.equal(q.take().seq,6*n+i+1)
+    for(let i=0;i<3;i++)q.take()
+  }
+})
