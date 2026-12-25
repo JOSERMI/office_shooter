@@ -277,11 +277,12 @@ function makeHands(id,glove,finish) {
     const y=-.127+i*.016
     bar(support,0x837765,[-.139,y-.028,-.36],[-.103,y,-.41],.006)
   }
-  sleeve(g,0x385574,[.32,-.36,.28],[.05,-.135,0],.098,.82)
-  sleeve(g,gloves[glove],[.145,-.213,.106],[.052,-.129,-.015],.088,.86)
-  for(let i=0;i<3;i++)cushion(g,gloves[glove],.052,-.126-i*.027,-.085,.056,.025,.095)
-  sleeve(g,gloves[glove],[.069,-.12,-.049],[.041,-.086,-.118],.021,.9)
-  box(g,gloves[glove],.018,-.105,-.052,.136,.15,.132)
+  const trigger=new T.Group()
+  sleeve(trigger,0x385574,[.32,-.36,.28],[.05,-.135,0],.098,.82)
+  sleeve(trigger,gloves[glove],[.145,-.213,.106],[.052,-.129,-.015],.088,.86)
+  for(let i=0;i<3;i++)cushion(trigger,gloves[glove],.052,-.126-i*.027,-.085,.056,.025,.095)
+  sleeve(trigger,gloves[glove],[.069,-.12,-.049],[.041,-.086,-.118],.021,.9)
+  box(trigger,gloves[glove],.018,-.105,-.052,.136,.15,.132)
   sleeve(support,gloves[glove],[-.095,-.076,-.399],[-.075,.038,-.49],.032,.78)
   for(let i=0;i<4;i++){
     const z=-.517+i*.036
@@ -289,6 +290,7 @@ function makeHands(id,glove,finish) {
     box(support,0x70695a,-.108,-.043,z,.008,.009,.024)
   }
   const root=machined(g),hand=bake(support,false,true)
+  const grip=bake(trigger,false,true);grip.name='TriggerHand';root.add(grip)
   if(id===3){
     const moving=machined(pump);moving.name='pump';root.add(moving)
   }

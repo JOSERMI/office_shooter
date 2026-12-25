@@ -7,7 +7,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "models": "node scripts/rig/guardia.js",
+    "models": "node scripts/rig/guardia.js && node scripts/rig/weapons.js",
     "build": "node build.js",
     "start": "node server.js",
     "lan": "node server.js --lan",

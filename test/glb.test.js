@@ -53,3 +53,27 @@ test('mezcla de locomoción y recarga sobre instancias GLB independientes',async
   assert.ok(bone(a,'Hips').position.y>.9)
   for(const anim of file.animations)for(const track of anim.tracks)assert.ok(track.values.every(Number.isFinite))
 })
+
+import {animatedArm} from '../src/weapon-rig.js'
+import {arms,reloadTime} from '../src/arsenal.js'
+test('cinco GLB comparten las piezas animadas entre primera y tercera persona',async()=>{
+  for(const {name,id} of arms){
+    const file=await readRig(name.toLowerCase())
+    assert.deepEqual(file.animations.map(a=>a.name),['Cycle','Reload','Equip'])
+    const a=animatedArm(file,id),b=animatedArm(file,id,false)
+    assert.ok(a.tip.position.z<-.35)
+    assert.equal(a.getObjectByName('SupportHand').visible,true)
+    assert.equal(b.getObjectByName('SupportHand').visible,false)
+    const action=a.getObjectByName(id===3?'pump':'Action')
+    a.animate({serial:1,flash:.105},.01)
+    a.animate({serial:1,flash:0},id>=3?.32:.055)
+    assert.ok(Math.abs(action.position.z)>.02,name)
+    const hand=a.getObjectByName('SupportHand')
+    a.animate({ammo:1,reload:reloadTime(id)/2},.01)
+    assert.ok(hand.position.y<-.08)
+    assert.ok(a.getObjectByName('Magazine').scale.x<.01)
+    a.animate({ammo:1,reload:0,swap:.19},1)
+    assert.ok(a.getObjectByName('Receiver').position.y<-.19)
+    assert.ok(Math.abs(b.getObjectByName('Receiver').position.y)<1e-6)
+  }
+})
