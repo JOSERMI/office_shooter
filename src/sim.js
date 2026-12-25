@@ -84,7 +84,7 @@ export class Game {
     this.left=this.market?12:3
     this.lastWinner=this.winner
     this.winner=-1
-    this.feed=[]
+    this.feed=[];this.eliminations=0;this.chains=new Map()
     this.awarded=new Set()
     this.damageLog=this.players.map(()=>new Map())
     for(const p of this.players) Object.assign(p,this.spawnPoint(p),{
@@ -158,7 +158,11 @@ export class Game {
       }
       const from=playerLabel(p),to=playerLabel(v)
       this.emit?.('kill',{from,to,team:p.team,head:hit.head})
-      this.feed.unshift([from,to,p.team,this.time,hit.head,p.weapon])
+      const last=this.chains.get(key)
+      const count=last&&this.time-last.time<=10?last.count+1:1
+      this.chains.set(key,{time:this.time,count})
+      const wipe=!this.players.some(q=>q.team===v.team&&!q.off&&q.hp)
+      this.feed.unshift([from,to,p.team,this.time,hit.head,p.weapon,++this.eliminations,count,wipe])
       this.feed.length=Math.min(3,this.feed.length)
     }
   }
@@ -231,7 +235,7 @@ export class Game {
   }
   snapshot() {
     return {beacon:this.beacon,clouds:this.clouds,decoys:this.decoys,market:this.market,drops:this.drops,step:this.step,sudden:this.sudden,zone:this.zone,reason:this.reason,teams:this.teams,sides:this.sides,time:this.time,round:this.round,left:this.left,phase:this.phase,
-      score:this.score,winner:this.winner,feed:this.feed,
+      score:this.score,winner:this.winner,feed:this.feed.filter(row=>this.time-row[3]<5),
       players:this.players.map(({u,ai,cd,thinkAt,target,ready,held,burst,spare,...p})=>({...p,aim:!!u?.aim}))}
   }
 }

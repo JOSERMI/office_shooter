@@ -110,6 +110,8 @@ $('testAudio').onclick=async()=>{
   setTimeout(()=>soundscape.play('metal1',.95,.33),650)
 }
 const colors=['#65e3ff','#ff7859']
+import {notices} from './notices.js'
+const showNotices=notices($('feed'),$('medal'),colors)
 const ctx=$('radar').getContext('2d')
 function select(i) {
   map=i
@@ -337,15 +339,7 @@ function renderHud(g,p,me,dir) {
   $('scope').hidden=!scoped
   $('cross').hidden=!p.hp||scoped
   $('cross').style.setProperty('--bloom',1+(p.heat||0)*.76+(p.moving?.18:0))
-  const feed=g.feed.filter(f=>g.time-f[3]<5)
-  const key=JSON.stringify(feed)
-  if($('feed').dataset.key!==key) {
-    $('feed').dataset.key=key
-    $('feed').replaceChildren(...feed.map(([a,b,t,,head,weapon])=>{
-      const line=document.createElement('div')
-      line.textContent=a+'  ·  '+arms[weapon].type+' '+(head?'◎ ':'')+'▸  '+b;line.style.borderLeft='3px solid '+colors[t];return line
-    }))
-  }
+  showNotices(g)
   const now=performance.now(),board=$('board')
   if(buttons.has('board')&&(board.hidden||now>=nextBoard)){
     scoreboard(board,g,myId);nextBoard=now+100

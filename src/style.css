@@ -242,3 +242,27 @@ dialog .subtle{background:#26394b;color:white}
 @media(max-height:660px){#training{padding:6px 0}.tools button{height:2.35em}#guide{top:36%;font-size:10px}#brief{display:none}}
 
 #banner.rangeReadout{font:clamp(15px,1.55vw,26px) Barlow;top:28%;padding:8px 16px}
+
+#score{top:2vh;box-shadow:0 4px 16px #0005;border:1px solid #ffffff42}
+#score b{font-size:clamp(48px,min(5vw,8.7vh),80px);line-height:1.14;gap:.25em;padding:0 .29em}
+#score b:first-child{background-color:#0a354f;background:linear-gradient(110deg,#0a354fea,#075477)}
+#score b:last-child{flex-direction:row-reverse;background:linear-gradient(110deg,#803021,#4b1d1ded)}
+#score b small{font-size:clamp(14px,1.25vw,22px);max-width:12vw}
+#score b small span{font-size:clamp(11px,.94vw,16px);margin-top:2px}
+#timer{font:normal clamp(28px,4.5vh,40px)/1 Titular}
+#round{font-size:12px}
+#feed{display:grid;justify-items:end;top:max(15vh,94px);max-width:25vw;text-align:right;font-size:clamp(13px,1.1vw,18px)}
+#feed div{background:#05111ff0;border-right:4px solid;padding:7px 10px;line-height:1.18;border-radius:3px;box-shadow:0 2px 5px #0004}
+#feed small{display:block;font-size:.78em;letter-spacing:.06em;color:#d1dce7;text-transform:uppercase;margin-top:4px}
+#medal:not(:empty){position:absolute;left:50%;transform:translateX(-50%);top:20vh;display:grid;justify-items:center;
+  border-top:2px solid var(--team);background:linear-gradient(90deg,transparent,#04101feb 18% 82%,transparent);
+  padding:5px 42px 8px;max-width:44vw;text-align:center;text-transform:uppercase}
+#medal strong{color:var(--team);font:normal clamp(22px,3.9vh,42px) Titular;letter-spacing:.04em}
+#medal span{font:700 clamp(12px,1.15vw,18px) Barlow;letter-spacing:.1em;overflow-wrap:anywhere}
+@media(max-width:1100px),(max-height:650px){
+ #score div{min-width:78px}#score b small{font-size:12px;max-width:10vw}
+ #feed{top:max(17vh,80px);max-width:26vw}#score b{font-size:46px}
+}
+@media(max-height:560px){#score b{font-size:40px}#medal:not(:empty){top:23vh}}
+.contrast #score b:first-child{background:#07111d}
+.contrast #score b:last-child{background:#f2f6fa}
