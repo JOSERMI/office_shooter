@@ -1,0 +1,87 @@
+{
+  "version": "0.8.0",
+  "node": "v24.12.0",
+  "test": "sockets",
+  "bytes": 12349,
+  "gzip": 4302,
+  "scope": "Local. Medir RTT y GPU reales en las PCs de la oficina.",
+  "maps": [
+    {
+      "map": 0,
+      "server": {
+        "pauses": [],
+        "loopP95MS": 17.695,
+        "loopMaxMS": 24.183,
+        "userUS": 390000,
+        "systemUS": 219000,
+        "percentOneCore": 7.599,
+        "peakBytes": {
+          "heap": 13158008,
+          "rss": 86675456
+        }
+      },
+      "clientLoopP95MS": 17.302,
+      "clientLoopMaxMS": 23.478,
+      "rttMS": {
+        "samples": 240,
+        "p50": 1.08,
+        "p95": 3.123,
+        "p99": 4.443,
+        "max": 4.532
+      },
+      "betweenMS": {
+        "samples": 954,
+        "p50": 49.842,
+        "p95": 60.286,
+        "p99": 65.419,
+        "max": 66.055
+      },
+      "seconds": 8.013,
+      "players": 6,
+      "snapshotsPerSecond": 19.967,
+      "bytesPerSnapshot": 628.154,
+      "downstreamKBpsPlayer": 12.543,
+      "upstreamKBpsPlayer": 4.712,
+      "serverOutboundMbps": 0.602
+    },
+    {
+      "map": 1,
+      "server": {
+        "pauses": [],
+        "loopP95MS": 17.072,
+        "loopMaxMS": 23.921,
+        "userUS": 328000,
+        "systemUS": 187000,
+        "percentOneCore": 6.435,
+        "peakBytes": {
+          "heap": 13901176,
+          "rss": 87240704
+        }
+      },
+      "clientLoopP95MS": 16.45,
+      "clientLoopMaxMS": 22.397,
+      "rttMS": {
+        "samples": 240,
+        "p50": 1.089,
+        "p95": 2.521,
+        "p99": 5.014,
+        "max": 5.32
+      },
+      "betweenMS": {
+        "samples": 948,
+        "p50": 50.54,
+        "p95": 60.275,
+        "p99": 63.948,
+        "max": 64.668
+      },
+      "seconds": 8.002,
+      "players": 6,
+      "snapshotsPerSecond": 19.871,
+      "bytesPerSnapshot": 579.178,
+      "downstreamKBpsPlayer": 11.509,
+      "upstreamKBpsPlayer": 4.718,
+      "serverOutboundMbps": 0.552
+    }
+  ],
+  "errors": []
+}

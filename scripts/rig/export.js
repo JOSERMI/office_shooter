@@ -11,6 +11,11 @@ globalThis.FileReader??=class{
   }
 }
 export async function save(name,root,animations=[]){
+  for(const clip of animations)for(const track of clip.tracks){
+    if(!track.values.every(Number.isFinite)||!track.validate()){
+      throw Error([name,clip.name,track.name].join(' / '))
+    }
+  }
   root.updateMatrixWorld(true)
   const bytes=await new GLTFExporter().parseAsync(root,{binary:true,animations,trs:true,onlyVisible:false})
   mkdirSync('assets/rig',{recursive:true})

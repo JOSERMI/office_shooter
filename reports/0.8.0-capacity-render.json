@@ -1,0 +1,125 @@
+{
+  "version": "0.8.0",
+  "node": "v24.12.0",
+  "test": "capacity-render",
+  "bytes": 12349,
+  "gzip": 4302,
+  "scope": "Local. Medir RTT y GPU reales en las PCs de la oficina.",
+  "views": [
+    {
+      "size": 3,
+      "teamRows": 6,
+      "fits": true,
+      "swapped": false,
+      "map": 0,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "fps": 60,
+      "frameMS": {
+        "samples": 78,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.8
+      }
+    },
+    {
+      "size": 3,
+      "teamRows": 6,
+      "fits": true,
+      "swapped": false,
+      "map": 1,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "fps": 59.995,
+      "frameMS": {
+        "samples": 78,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.8
+      }
+    },
+    {
+      "size": 4,
+      "teamRows": 8,
+      "fits": true,
+      "swapped": false,
+      "map": 0,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "fps": 59.991,
+      "frameMS": {
+        "samples": 78,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 16.8
+      }
+    },
+    {
+      "size": 4,
+      "teamRows": 8,
+      "fits": true,
+      "swapped": false,
+      "map": 1,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "fps": 59.994,
+      "frameMS": {
+        "samples": 79,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.8
+      }
+    },
+    {
+      "size": 5,
+      "teamRows": 10,
+      "fits": true,
+      "swapped": true,
+      "map": 0,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "fps": 59.995,
+      "frameMS": {
+        "samples": 78,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.9,
+        "max": 16.9
+      }
+    },
+    {
+      "size": 5,
+      "teamRows": 10,
+      "fits": true,
+      "swapped": true,
+      "map": 1,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "fps": 59.991,
+      "frameMS": {
+        "samples": 78,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.8
+      }
+    }
+  ],
+  "errors": []
+}

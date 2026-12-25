@@ -1,0 +1,605 @@
+{
+  "version": "0.8.0",
+  "node": "v24.12.0",
+  "test": "stall",
+  "bytes": 12347,
+  "gzip": 4301,
+  "scope": "Local. Medir RTT y GPU reales en las PCs de la oficina.",
+  "results": [
+    {
+      "map": 0,
+      "server": {
+        "pauses": [
+          [
+            1798223429933,
+            1798223430368
+          ]
+        ],
+        "loopP95MS": 18.53,
+        "loopMaxMS": 435.945,
+        "userUS": 594000,
+        "systemUS": 281000,
+        "percentOneCore": 10.935,
+        "peakBytes": {
+          "heap": 15545584,
+          "rss": 84017152
+        }
+      },
+      "clientPauses": [],
+      "peaks": [
+        {
+          "peer": 0,
+          "end": 1798223430373,
+          "gap": 470.949,
+          "ackAge": 15.604,
+          "step": 189,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 1,
+          "end": 1798223430373,
+          "gap": 470.961,
+          "ackAge": 15.85,
+          "step": 189,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 2,
+          "end": 1798223430374,
+          "gap": 471.027,
+          "ackAge": 16.123,
+          "step": 189,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 3,
+          "end": 1798223430374,
+          "gap": 471.064,
+          "ackAge": 16.337,
+          "step": 189,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 4,
+          "end": 1798223430374,
+          "gap": 471.128,
+          "ackAge": 57.6,
+          "step": 189,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 5,
+          "end": 1798223430374,
+          "gap": 471.202,
+          "ackAge": 16.835,
+          "step": 189,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 6,
+          "end": 1798223430375,
+          "gap": 471.288,
+          "ackAge": 17.108,
+          "step": 189,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 7,
+          "end": 1798223430375,
+          "gap": 471.354,
+          "ackAge": 4.164,
+          "step": 189,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 8,
+          "end": 1798223430375,
+          "gap": 471.619,
+          "ackAge": 4.5,
+          "step": 189,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 9,
+          "end": 1798223430375,
+          "gap": 471.658,
+          "ackAge": 4.699,
+          "step": 189,
+          "hostStall": true,
+          "clientStall": false
+        }
+      ],
+      "recoveryMS": {
+        "n": 10,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "clientLoopMaxMS": 19.677,
+      "clientLoopP95MS": 17.514,
+      "version": "0.7.0",
+      "lastAckMS": {
+        "n": 1501,
+        "p50": 19.321,
+        "p95": 38.031,
+        "p99": 104.938,
+        "max": 127.713
+      },
+      "rttMS": {
+        "n": 760,
+        "p50": 1.85,
+        "p95": 22.535,
+        "p99": 421.302,
+        "max": 423.504
+      },
+      "gapMS": {
+        "n": 1491,
+        "p50": 49.792,
+        "p95": 62.489,
+        "p99": 69.561,
+        "max": 471.658
+      }
+    },
+    {
+      "map": 0,
+      "server": {
+        "pauses": [
+          [
+            1798223441425,
+            1798223441857
+          ]
+        ],
+        "loopP95MS": 17.727,
+        "loopMaxMS": 431.489,
+        "userUS": 781000,
+        "systemUS": 234000,
+        "percentOneCore": 12.668,
+        "peakBytes": {
+          "heap": 13709496,
+          "rss": 87175168
+        }
+      },
+      "clientPauses": [],
+      "peaks": [
+        {
+          "peer": 0,
+          "end": 1798223441867,
+          "gap": 464.118,
+          "ackAge": 10.136,
+          "step": 189,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 1,
+          "end": 1798223441867,
+          "gap": 464.209,
+          "ackAge": 10.408,
+          "step": 189,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 2,
+          "end": 1798223441867,
+          "gap": 464.188,
+          "ackAge": 10.654,
+          "step": 189,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 3,
+          "end": 1798223441868,
+          "gap": 464.276,
+          "ackAge": 10.901,
+          "step": 189,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 4,
+          "end": 1798223441868,
+          "gap": 464.341,
+          "ackAge": 57.926,
+          "step": 189,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 5,
+          "end": 1798223441868,
+          "gap": 464.39,
+          "ackAge": 11.404,
+          "step": 189,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 6,
+          "end": 1798223441868,
+          "gap": 464.474,
+          "ackAge": 11.703,
+          "step": 189,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 7,
+          "end": 1798223441869,
+          "gap": 464.924,
+          "ackAge": 12.338,
+          "step": 189,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 8,
+          "end": 1798223441869,
+          "gap": 465.154,
+          "ackAge": 12.736,
+          "step": 189,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 9,
+          "end": 1798223441870,
+          "gap": 465.314,
+          "ackAge": 13.049,
+          "step": 189,
+          "hostStall": true,
+          "clientStall": false
+        }
+      ],
+      "recoveryMS": {
+        "n": 10,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "clientLoopMaxMS": 21.512,
+      "clientLoopP95MS": 17.039,
+      "version": "0.8.0",
+      "lastAckMS": {
+        "n": 1500,
+        "p50": 26.353,
+        "p95": 41.929,
+        "p99": 101.408,
+        "max": 132.411
+      },
+      "rttMS": {
+        "n": 760,
+        "p50": 0.968,
+        "p95": 22.356,
+        "p99": 408.528,
+        "max": 413.415
+      },
+      "gapMS": {
+        "n": 1490,
+        "p50": 49.14,
+        "p95": 62.65,
+        "p99": 66.515,
+        "max": 465.314
+      }
+    },
+    {
+      "map": 1,
+      "server": {
+        "pauses": [
+          [
+            1798223452734,
+            1798223453187
+          ]
+        ],
+        "loopP95MS": 17.973,
+        "loopMaxMS": 449.053,
+        "userUS": 516000,
+        "systemUS": 297000,
+        "percentOneCore": 10.146,
+        "peakBytes": {
+          "heap": 13737120,
+          "rss": 88457216
+        }
+      },
+      "clientPauses": [],
+      "peaks": [
+        {
+          "peer": 0,
+          "end": 1798223453191,
+          "gap": 453.202,
+          "ackAge": 8.164,
+          "step": 190,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 1,
+          "end": 1798223453192,
+          "gap": 453.838,
+          "ackAge": 8.909,
+          "step": 190,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 2,
+          "end": 1798223453192,
+          "gap": 453.644,
+          "ackAge": 8.989,
+          "step": 190,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 3,
+          "end": 1798223453192,
+          "gap": 453.474,
+          "ackAge": 9.06,
+          "step": 190,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 4,
+          "end": 1798223453192,
+          "gap": 453.307,
+          "ackAge": 82.083,
+          "step": 190,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 5,
+          "end": 1798223453192,
+          "gap": 453.041,
+          "ackAge": 9.259,
+          "step": 190,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 6,
+          "end": 1798223453192,
+          "gap": 452.802,
+          "ackAge": 9.347,
+          "step": 190,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 7,
+          "end": 1798223453192,
+          "gap": 452.525,
+          "ackAge": 9.441,
+          "step": 190,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 8,
+          "end": 1798223453192,
+          "gap": 452.241,
+          "ackAge": 9.531,
+          "step": 190,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 9,
+          "end": 1798223453193,
+          "gap": 452.105,
+          "ackAge": 9.684,
+          "step": 190,
+          "hostStall": true,
+          "clientStall": false
+        }
+      ],
+      "recoveryMS": {
+        "n": 10,
+        "p50": 0,
+        "p95": 50.296,
+        "p99": 50.296,
+        "max": 50.296
+      },
+      "clientLoopMaxMS": 20.496,
+      "clientLoopP95MS": 17.138,
+      "version": "0.8.0",
+      "lastAckMS": {
+        "n": 1510,
+        "p50": 26.103,
+        "p95": 35.482,
+        "p99": 109.079,
+        "max": 131.416
+      },
+      "rttMS": {
+        "n": 760,
+        "p50": 1.017,
+        "p95": 36.082,
+        "p99": 432.165,
+        "max": 436.04
+      },
+      "gapMS": {
+        "n": 1500,
+        "p50": 49.385,
+        "p95": 61.904,
+        "p99": 66.875,
+        "max": 453.838
+      }
+    },
+    {
+      "map": 1,
+      "server": {
+        "pauses": [
+          [
+            1798223464005,
+            1798223464467
+          ],
+          [
+            1798223465013,
+            1798223465046
+          ],
+          [
+            1798223465069,
+            1798223465112
+          ],
+          [
+            1798223465157,
+            1798223465202
+          ],
+          [
+            1798223465202,
+            1798223465252
+          ]
+        ],
+        "loopP95MS": 18.285,
+        "loopMaxMS": 456.917,
+        "userUS": 578000,
+        "systemUS": 328000,
+        "percentOneCore": 11.307,
+        "peakBytes": {
+          "heap": 15593528,
+          "rss": 84107264
+        }
+      },
+      "clientPauses": [],
+      "peaks": [
+        {
+          "peer": 0,
+          "end": 1798223464467,
+          "gap": 462.757,
+          "ackAge": 8.367,
+          "step": 189,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 1,
+          "end": 1798223464468,
+          "gap": 459.941,
+          "ackAge": 8.507,
+          "step": 189,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 2,
+          "end": 1798223464468,
+          "gap": 459.963,
+          "ackAge": 8.638,
+          "step": 189,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 3,
+          "end": 1798223464468,
+          "gap": 460.075,
+          "ackAge": 8.833,
+          "step": 189,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 4,
+          "end": 1798223464468,
+          "gap": 460.148,
+          "ackAge": 80.985,
+          "step": 189,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 5,
+          "end": 1798223464468,
+          "gap": 460.157,
+          "ackAge": 9.166,
+          "step": 189,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 6,
+          "end": 1798223464468,
+          "gap": 459.936,
+          "ackAge": 9.311,
+          "step": 189,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 7,
+          "end": 1798223464469,
+          "gap": 459.825,
+          "ackAge": 9.485,
+          "step": 189,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 8,
+          "end": 1798223464469,
+          "gap": 459.691,
+          "ackAge": 9.62,
+          "step": 189,
+          "hostStall": true,
+          "clientStall": false
+        },
+        {
+          "peer": 9,
+          "end": 1798223464469,
+          "gap": 458.993,
+          "ackAge": 9.753,
+          "step": 189,
+          "hostStall": true,
+          "clientStall": false
+        }
+      ],
+      "recoveryMS": {
+        "n": 10,
+        "p50": 0,
+        "p95": 47.941,
+        "p99": 47.941,
+        "max": 47.941
+      },
+      "clientLoopMaxMS": 21.987,
+      "clientLoopP95MS": 16.99,
+      "version": "0.7.0",
+      "lastAckMS": {
+        "n": 1510,
+        "p50": 20.55,
+        "p95": 47.048,
+        "p99": 108.783,
+        "max": 125.175
+      },
+      "rttMS": {
+        "n": 760,
+        "p50": 0.85,
+        "p95": 53.44,
+        "p99": 449.296,
+        "max": 455.624
+      },
+      "gapMS": {
+        "n": 1500,
+        "p50": 49.487,
+        "p95": 60.082,
+        "p99": 88.534,
+        "max": 462.757
+      }
+    }
+  ],
+  "injectedHostPauseMS": 428,
+  "recovery": "Desde el primer estado tras un hueco >300 ms hasta ver ACK con edad <60 ms. Pausas del proceso >25 ms y huecos >90 ms en reloj de época.",
+  "method": "Dos procesos locales. 10 jugadores, 8 s por mapa y versión, movimiento y disparos, entradas retenidas seis pasos cada dos segundos por cliente. Edad de la última entrada confirmada al recibir cada estado en el cliente, ping WS y separación entre estados."
+}

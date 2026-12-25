@@ -1,4 +1,4 @@
-TURNO CERO    /    CANDIDATA 0.7.0
+TURNO CERO    /    CANDIDATA 0.8.0
 
 PRÁCTICA SIN RED
 Abrí dist/Turno-Cero.html en Chrome o Edge de escritorio con WebGL 2.
@@ -72,7 +72,16 @@ y la voz tras cambiar de lado. Todos deben usar la misma versión del servidor.
 En el HUD, kB/s mide la bajada del juego sin voz. El p95 mide el tiempo de
 ida y vuelta en ms. El símbolo Δ indica la variación entre estados.
 
+GRÁFICOS
+En Controles, elegí el perfil y volvé a abrir la página para aplicarlo.
+Integrado usa modelos ligeros hasta 540p. Equilibrado, el valor inicial,
+muestra operadores GLB cercanos y sombras fijas hasta 900p. Alto llega a
+1080p y Ultra a 1440p, ambos con sombras móviles. Si faltan modelos, el
+juego recurre a los ligeros. No borres los archivos GLB ni offline de dist.
+Usá la misma versión 0.8.0 en todos los equipos.
+
 RENDIMIENTO
+Podés desactivar el ajuste automático de resolución en Controles.
 La resolución 3D baja gradualmente hasta el 75 % de cada dimensión si la
 carga sostenida deja menos de 45 FPS. Se recupera tras varios segundos
 por encima de 57 FPS. Los textos conservan su tamaño. En Integrado se

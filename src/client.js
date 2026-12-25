@@ -210,6 +210,7 @@ function resume(){pause.close();buttons.reset();lock()}
 const connection=network({
   keys:()=>prefs.keys,
   briefing(id){
+    scene.preload(id)
     $('brief').querySelector('img').src=thumbnails[id]
     $('brief').querySelector('b').textContent=sectors[id].join('   /   ')
   },

@@ -1,20 +1,22 @@
-# Turno Cero · 0.7.0
+# Turno Cero · 0.8.0
 
 FPS táctico de oficina para partidas de 1 contra 1 hasta 5 contra 5 en Dársena y Azotea. Cada jugador necesita Chrome o Edge de escritorio con WebGL 2. Solo la PC que aloja la partida necesita Node.js 22 o posterior.
 
-[Ver los operadores y las cinco armas en movimiento](capturas/p5/Turno-Cero.mp4) · [Abrir el paquete de oficina](dist/Turno-Cero-LAN-0.7.0.zip)
+[Ver los operadores y las cinco armas en movimiento](capturas/p6/Turno-Cero.mp4) · [Abrir el paquete de oficina](dist/Turno-Cero-LAN-0.8.0.zip)
 
 ![Pantalla de inicio](capturas/menu.jpg)
 
 ## Practicar en esta PC
 
-Abrí [Turno-Cero.html](dist/Turno-Cero.html), elegí **Práctica**, mapa y **Jugar ahora**. En **Controles** podés ajustar la dificultad de los cinco bots y activar la baliza. **Mantené juntos los archivos de la carpeta `dist`** para que funcione sin conexión. Si copiás únicamente el HTML, faltarán el motor, los estilos y el juego. Los materiales detallados y el modelo de baliza se cargan desde el servidor cuando jugás por HTTP o HTTPS. La práctica usa geometría y materiales locales de reemplazo si faltan esos recursos.
+Abrí [Turno-Cero.html](dist/Turno-Cero.html), elegí **Práctica**, mapa y **Jugar ahora**. En **Controles** podés ajustar la dificultad de los cinco bots y activar la baliza. **Mantené juntos los archivos de la carpeta `dist`** para que funcione sin conexión. Si copiás únicamente el HTML, faltarán el motor, los estilos y el juego. En modo local, el archivo offline de la misma carpeta contiene los modelos comprimidos del operador y las armas. Las texturas detalladas de los mapas y el modelo de baliza se cargan desde el servidor cuando jugás por HTTP o HTTPS. La práctica usa geometría y materiales locales de reemplazo si faltan esos recursos.
 
 En la [galería de tiro](capturas/galeria.jpg) elegí dos armas y alterná las series con las dos teclas físicas a la derecha de P. Enter repite la serie. El [vestuario](capturas/vestuario.jpg) permite ver cada facción, elegir uniforme, guantes y acabado. El equipo puede imponer una apariencia estándar. Ninguna variante cambia la zona de impacto.
 
 ## Armar una partida en la oficina
 
-1. Extraé el [ZIP del anfitrión](dist/Turno-Cero-LAN-0.7.0.zip) completo en una PC con Node.js. El ZIP incluye la dependencia del servidor. Los invitados solo necesitan su navegador.
+Usá la versión **0.8.0** en el servidor y en todos los navegadores. Cerrá las pestañas anteriores y abrí el enlace del nuevo servidor. El protocolo de apuntado cambió desde 0.7.0.
+
+1. Extraé el [ZIP del anfitrión](dist/Turno-Cero-LAN-0.8.0.zip) completo en una PC con Node.js. El ZIP incluye la dependencia del servidor. Los invitados solo necesitan su navegador.
 2. Ejecutá `Iniciar-LAN.cmd` y verificá la dirección de red que imprime. Si hay varias redes, copiá `host.example.json` a `host.json` y guardá la IPv4 de la oficina en `BIND`. El lanzador lee ese archivo y verifica los hashes al iniciar. También podés ejecutar `node diagnose.js --check` en la carpeta extraída.
 3. Abrí la URL **Solo anfitrión**. Mantenela privada porque el fragmento `#host` da acceso a la administración. En **Abrir salas LAN** completá tu alias, nombre de sala, mapa, formato y equipos. Para diez personas elegí **5 vs 5** en lugar del valor inicial de tres por lado. Elegí si querés completar con bots y pulsá **Crear partida**.
 4. Pasá al grupo la URL de **Copiar enlace**. La invitación lleva solo el código de ocho caracteres. Si el navegador bloquea el portapapeles, pulsá Ctrl+C con la dirección seleccionada. También podés abrir `/LAN.html` en el servidor y escribir el código. La raíz `/` mantiene las invitaciones anteriores y la entrada del anfitrión.
@@ -93,12 +95,34 @@ La radio usa mensajes breves y efectos sin capturar el micrófono. El perfil Ofi
 
 [Vista de Dársena](capturas/juego-darsena.jpg) · [Vista de Azotea](capturas/juego-azotea.jpg) · [Marcador](capturas/tab.jpg)
 
+## Modelos y calidad gráfica
+
+![Operador con Pulso en Dársena](capturas/p6/operador.jpg)
+
+El [operador Guardia](assets/rig/guardia.glb) mide aproximadamente 1,85 m. El uniforme, las protecciones, el equipo y las lentes se articulan sobre un esqueleto de 24 huesos. Las dos facciones comparten la silueta y usan colores y acabados distintos. Los 17 clips permiten caminar, correr, desplazarse de costado, agacharse, saltar, aterrizar y caer. Se combinan con posturas de espera, apuntado, disparo, cambio de arma, recarga, uso de la baliza y reacción a impactos.
+
+Las [cinco armas](assets/rig) tienen tres clips cada una para equipar, accionar el mecanismo y recargar. El mismo GLB se monta en el hueso de agarre del operador o frente a la cámara, que añade las manos en primera persona. La recarga por cartucho de Trueno y el cerrojo de Faro tienen recorridos propios. La vista LAN muestra el apuntado de un rival mientras es visible y descarta esa información al perderlo de vista.
+
+Los [generadores](scripts/rig) producen geometría y animaciones originales. Los GLB llevan materiales base. El cliente crea [mapas PBR](src/outfitting.js) de color, normales, oclusión, rugosidad y metalizado, más un entorno de reflejos. Un visor externo de GLB muestra los materiales base. Para ver el acabado final y las variantes de uniforme, usá el vestuario del juego.
+
+Elegí **Controles → Calidad gráfica** antes de entrar y volvé a abrir la página. La calidad se guarda en ese navegador.
+
+| Perfil | Tope 16∶9 | Operadores en detalle | Sombras |
+|---|---:|---|---|
+| Integrado | 540p | Modelos ligeros sin descargar el catálogo GLB | Contacto |
+| Equilibrado, inicial | 900p | Hasta unos 5 m | Fijas de 1024 px |
+| Alto | 1080p | Hasta unos 11 m | Móviles de 2048 px a 15 Hz |
+| Ultra | 1440p | Hasta unos 20 m | Móviles de 2048 px a 30 Hz |
+
+Al apuntar con aumento se amplía la distancia de detalle. Ultra intenta supermuestreo de 1,25× con un límite de píxeles. La resolución efectiva depende de la ventana, la pantalla y la carga. **Ajustar resolución según los FPS** se puede cambiar durante la partida. Si la tasa sostenida cae por debajo de 45 FPS, reduce gradualmente ambas dimensiones hasta un mínimo del 75 %. Con margen sostenido por encima de 57 FPS recupera resolución. El texto conserva el tamaño.
+
 ## Compilar y verificar
 
 En la raíz del repo ejecutá `npm ci` y `npm run build`. Para generar el ZIP en Windows ejecutá `./scripts/pack.ps1` después de compilar. Los archivos generados quedan en `dist/` y se excluyen de Git.
 
 | Comando | Función |
 |---|---|
+| `npm run models` | Regenerar los seis GLB antes de compilar si cambian las mallas o las animaciones |
 | `npm start` | Servir en [esta PC](http://127.0.0.1:8787) |
 | `npm run lan -- --bind IP` | Iniciar con TLS en la interfaz elegida |
 | `npm run lan:lab -- --bind IP` | Permitir una prueba HTTP en una red aislada |
@@ -113,88 +137,71 @@ En la raíz del repo ejecutá `npm ci` y `npm run build`. Para generar el ZIP en
 
 ## Comparar dos versiones en la oficina
 
-Abrí [Prueba-LAN.html](scripts/Prueba-LAN.html) desde la carpeta extraída en una pestaña aparte. Usá los datos reales de la referencia 0.2.0 o extraé su [ZIP](dist/Turno-Cero-LAN-0.2.0.zip) en otra carpeta y probalo antes de la candidata. Si partís de un clon, la referencia se puede compilar desde el commit `b4f3677` en una copia separada. Seleccioná en la ficha la candidata probada, 0.3.0, 0.4.0, 0.5.0, 0.6.0 o 0.7.0. Detené cada servidor antes de iniciar el siguiente en la misma IP y puerto.
+Abrí [Prueba-LAN.html](scripts/Prueba-LAN.html) desde la carpeta extraída en una pestaña aparte. Usá los datos reales de la referencia 0.2.0 o extraé su [ZIP](dist/Turno-Cero-LAN-0.2.0.zip) en otra carpeta y probalo antes de la candidata. Si partís de un clon, la referencia se puede compilar desde el commit `b4f3677` en una copia separada. Seleccioná en la ficha la candidata probada, 0.3.0, 0.4.0, 0.5.0, 0.6.0, 0.7.0 o 0.8.0. Detené cada servidor antes de iniciar el siguiente en la misma IP y puerto.
 
 Registrá la experiencia de cada lado y los FPS mínimos de la notebook más lenta. Con dos o más PCs físicas, jugá como mínimo diez minutos de la candidata por mapa y anotá el ping cada 30 segundos. Si alcanza el grupo, repetí con dos salas. Usá una ficha nueva para cada configuración. El formulario calcula el percentil 95 de las lecturas manuales y las diferencias entre versiones. Descargá el JSON antes de cerrar la pestaña. La ficha no persiste ni transmite datos. Un borrador o una prueba automática no acreditan una sesión física.
 
-## Rendimiento de 0.7.0 en 5v5
+## Mediciones de 0.8.0 en 5v5
 
-En **Crear partida** elegí **5 vs 5**. El formato inicial es de tres por lado. Podés completar los puestos con bots. Para medir en la oficina usá una pestaña de juego por PC y la [ficha de prueba](scripts/Prueba-LAN.html).
+### Descarga por LAN
 
-### Qué se descarga
+Las páginas de práctica y LAN comparten el motor, el cliente, los estilos y los modelos. Cada recurso tiene una URL derivada de su contenido. El navegador puede reutilizarlo al cambiar de página. El [presupuesto](reports/0.8.0-budget.json) cuenta los bytes de cuerpo HTTP con gzip, sin cabeceras ni voz.
 
-Las dos páginas comparten el motor, el cliente y la hoja de estilos. El servidor identifica los recursos por su contenido y permite guardarlos en la caché privada. Al cambiar una pieza cambia su URL. El servidor lee los modelos y texturas opcionales de forma asíncrona y reutiliza el resultado al entrar más jugadores.
-
-| Transferencia con gzip | Bytes de cuerpo HTTP |
+| Recurso | Bytes |
 |---|---:|
-| Página de práctica o LAN | 4.237 |
-| Motor Three.js compartido | 164.334 |
-| Lógica del juego y miniaturas | 67.987 |
-| Estilos y tipografías | 52.592 |
-| **Primer acceso sin audio ni detalle del mapa** | **289.150** |
-| Sonidos al activarlos | 72.680 |
-| Cambio de página con recursos en caché | 4.237 |
+| HTML de práctica | 4.302 |
+| motor | 168.297 |
+| juego | 71.705 |
+| estilos | 52.592 |
+| **Página y recursos compartidos** | **296.896** |
+| Catálogo y seis GLB | 729.808 |
+| **Inicio de Equilibrado con GLB** | **1.026.704** |
+| Audio al activarlo | 72.680 |
+| Dársena en frío con mapa, baliza y audio | 1.505.778 |
+| Azotea en frío con mapa, baliza y audio | 1.314.848 |
 
-El primer acceso bajó un 21,8 % frente a los 369.608 bytes de la versión 0.6.0. El [presupuesto de transferencia](reports/0.7.0-budget.json) incluye también el caso en frío con audio, texturas y baliza, de 768.224 bytes en Dársena y 577.294 en Azotea. Los encabezados, la partida y la voz se miden aparte. En el ensayo de navegación, Chrome solicitó el motor, la lógica y los estilos una sola vez al abrir práctica, LAN e invitación en la misma pestaña.
+Al entrar en la sala se piden las texturas del mapa. El cliente intenta preparar los materiales de primera persona cuando el navegador queda libre. El archivo de modelos para práctica local se queda en el ZIP y el navegador lo usa solo desde disco. Ante un fallo del catálogo se puede jugar con la versión ligera. La prueba de páginas verifica el cambio entre los dos HTML, el modo local, la caché y la recuperación.
 
-### Latencia y pausas
+### Rendimiento local
 
-Los ensayos de red usan diez conexiones WebSocket en esta computadora, divididas entre dos procesos. La simulación avanza 60 pasos por segundo y el servidor apunta a publicar 20 estados por segundo. El ping mide la ida y vuelta de un mensaje. El intervalo entre estados mide cuánto tiempo espera la vista remota. La edad de la entrada se mide desde que se generó el comando hasta recibir un estado que lo reconoce.
+En la [prueba de dibujo](reports/0.8.0-pressure.json) hay nueve operadores delante de una cámara a 1280 × 720 en Equilibrado. Se miden 180 cuadros luego de 30 de preparación. La [prueba de red](reports/0.8.0-capacity.json) mide por separado diez clientes WebSocket en la misma máquina durante ocho segundos por mapa. El percentil 95 (p95) deja por encima el 5 % de las muestras. Los tiempos de ida y vuelta no incluyen el renderizado.
 
-El HUD informa la bajada en **kB/s ↓**, el RTT p95 de las últimas veinte muestras y la variación media **Δ** respecto del intervalo simulado. El 95 % de las mediciones no supera el p95. La vista privada se actualiza por diferencias y recibe una base completa al entrar, reconectar, cambiar de ronda y aproximadamente una vez por segundo. En pausa o al terminar la partida se envía un estado por segundo.
-
-| Diez jugadores, ocho segundos por mapa y serie | Dársena | Azotea |
+| Medición | Dársena | Azotea |
 |---|---:|---:|
-| Estados por segundo | 19,60 | 19,49 |
-| Bajada por jugador sin voz | 15,76 kB/s | 14,74 kB/s |
-| RTT p95 con el ensayo aislado | 3,09 ms | 3,30 ms |
-| RTT máximo con el ensayo aislado | 3,98 ms | 4,46 ms |
-| Intervalo máximo entre estados | 67,04 ms | 68,32 ms |
-| RTT p95 en la serie con carga adicional | 25,58 ms | 27,62 ms |
-| RTT máximo en la serie con carga adicional | 47,65 ms | 37,15 ms |
+| FPS | 60,0 | 60,0 |
+| Cuadro p95 (ms) | 16,8 | 16,8 |
+| Operadores GLB cercanos | 4 | 4 |
+| Llamadas de dibujo p95 | 109 | 105 |
+| Triángulos p95 | 127.454 | 125.120 |
+| Estados por segundo | 19,7 | 19,8 |
+| Bajada por jugador (kB/s) | 15,9 | 15,1 |
+| RTT p95 (ms) | 3,64 | 3,48 |
+| RTT p99 (ms) | 6,45 | 4,30 |
+| RTT máximo (ms) | 6,50 | 4,37 |
 
-La [serie aislada](reports/0.7.0-capacity.json) se ejecutó después de cerrar las otras pruebas. Una [serie anterior](reports/0.7.0-capacity-busy.json) coincidió en parte con otras pruebas en la misma máquina. El proceso servidor registró intervalos de hasta 71,5 y 80,6 ms en esa serie. La diferencia muestra variabilidad local, sin aislar una única causa. También se conserva la [medición previa al cambio de páginas](reports/0.7.0-capacity-pre-split.json). El [ensayo original de 0.6.0](reports/0.6.0-capacity.json) había dado 1,71 y 1,84 ms de RTT p95. La mejora reproducible de 0.7.0 está en la recuperación del control.
+El [ensayo de perfiles](reports/perfiles.json) registra 16 vistas cortas con seis puestos y humo en una GeForce RTX 3060 Laptop. Cada celda indica **FPS medios / p95 del cuadro en ms**. Las columnas son tamaños de ventana. La resolución 3D efectiva se consulta en el informe.
 
-El [ensayo con entradas retenidas](reports/0.7.0-compare.json) y su [repetición en orden inverso](reports/0.7.0-compare-reverse.json) retienen seis entradas cada dos segundos por jugador. La edad p99 de la última entrada confirmada de 0.7.0 estuvo entre 101,4 y 111,6 ms. En 0.6.0 estuvo entre 110,1 y 116,0 ms. Tres de las cuatro parejas mejoraron. La otra pasó de 111,2 a 111,6 ms. Los máximos llegaron a 132,9 ms en la candidata. El RTT tampoco bajó en todas las parejas.
+| Perfil | Dársena 720p | Azotea 720p | Dársena 1080p | Azotea 1080p |
+|---|---:|---:|---:|---:|
+| Integrado | 61,2 / 18,3 | 60,3 / 18,6 | 59,2 / 17,9 | 60,0 / 17,5 |
+| Equilibrado | 60,9 / 17,9 | 59,8 / 17,9 | 60,3 / 18,1 | 59,9 / 17,7 |
+| Alto | 60,6 / 17,9 | 59,7 / 17,9 | 60,4 / 17,6 | 60,0 / 18,2 |
+| Ultra | 60,7 / 18,9 | 60,0 / 18,0 | 60,1 / 18,0 | 60,3 / 18,4 |
 
-El [bloqueo deliberado de 428 ms](reports/0.7.0-stall.json) se inyectó en el proceso de prueba del servidor. Al volver se reciben los datos pendientes y se publica el último paso recuperado. La vista descarta la interpolación atrasada y el cliente limita la deuda de movimiento tras una pausa. El primer estado recibido por los diez jugadores en cada mapa ya confirmaba entradas de menos de 60 ms. En 0.6.0 llegar a ese umbral llevó hasta 112,6 ms adicionales en Dársena y 108,7 en Azotea. **La pausa sigue siendo visible**. Hubo huecos de 462,9 y 471,0 ms durante el bloqueo. Este ensayo reproduce una clase de problema y no identifica la causa del máximo histórico de 428 ms.
+### Alcance y límites
 
-La [prueba de cola](reports/0.7.0-pressure.json) aísla la espera entre recibir y aplicar controles sin contar los pasos vacíos ni la red. Las pausas de seis pasos dejaron un p99 de cero pasos adicionales frente a seis en [0.6.0](reports/0.6.0-pressure.json). El máximo fue de cinco pasos (83,3 ms) y se ejecutaron los 150 saltos. Se conservan las acciones, la dirección de disparo y las liberaciones necesarias. Los lotes regulares de clientes lentos se procesan completos.
-
-La comparación entre versiones y la prueba de bloqueo se hicieron antes de separar los HTML. La prueba de bloqueo precede además al cambio gráfico. Ambas usan el mismo código de simulación y colas. El [ensayo de dos salas](reports/0.7.0-soak.json) completó 30 minutos simulados, dos minutos con 20 conexiones locales, 47.255 estados y seis reconexiones sin errores. El ensayo comenzó antes de la separación de páginas y coincidió en parte con otras pruebas. La [matriz de opciones](reports/matriz.json) cubrió 40 combinaciones.
-
-### Gráficos y límites
-
-Seis uniformes usan una textura propia compartida de 256 × 256 con tinte y trama. Las lentes, las piezas metálicas, los brazos y los cascos tienen acabados distintos. Los cambios de postura afectan la presentación y conservan las zonas de impacto. El movimiento del arma usa el número de disparo y el tiempo de recarga. Con la opción de movimiento en cero se mantiene la manipulación del arma para indicar su estado.
-
-En Chrome con una RTX 3060 Laptop, Equilibrado a 720p y nueve operadores visibles, se midieron 180 cuadros por mapa después de 30 de preparación.
-
-| Métrica | Dársena | Azotea |
-|---|---:|---:|
-| FPS medios | 59,99 | 60,00 |
-| Tiempo entre cuadros p95 | 16,8 ms | 16,8 ms |
-| Llamadas de dibujo p95 en 0.6 → 0.7 | 99 → 112 | 98 → 111 |
-| Triángulos p95 en 0.6 → 0.7 | 87.746 → 109.574 | 85.452 → 107.280 |
-
-Los nuevos detalles aumentan la carga de dibujo. El [ensayo de doce perfiles](reports/perfiles.json) cubre 720p y 1080p con seis personajes y humo. La [prueba del marcador](reports/0.7.0-capacity-render.json) usa una vista renderizada y el resto de puestos por WebSocket. La [repetición de una ronda](reports/corte.json) terminó con el mismo resultado en Integrado y Alto.
-
-| Límite vigente | Efecto |
-|---|---|
-| WebGL 2 y navegador de escritorio | Se probó el ZIP en [Chrome](reports/0.7.0-chrome.json) y [Edge](reports/0.7.0-msedge.json). |
-| Integrado, Equilibrado y Alto | Presupuesto interno de píxeles equivalente a 960 × 540, 1600 × 900 y 1920 × 1080. El HUD conserva su tamaño. |
-| Resolución adaptativa | Por debajo de 45 FPS se reduce gradualmente hasta el 75 % por dimensión. Se recupera al sostener más de 57 FPS. |
-| Detalle de personajes | El cambio de nivel comienza en torno a 3,8, 5 y 11 metros según el perfil. Apuntar prolonga el detalle. |
-| Capacidad | Hasta 5 por lado, 4 salas de forma predeterminada y 100 conexiones simultáneas por servidor. Configurar 16 salas no garantiza 160 puestos. |
-| Transporte | WebSocket ordenado, 2.048 bytes por mensaje entrante, 100 mensajes por segundo por conexión y freno a partir de 8.192 bytes pendientes. Un corte físico puede demorar paquetes posteriores. |
-
-Falta comprobar la LAN de oficina con diez PCs reales, una notebook de gráfica integrada y el certificado interno. La voz se probó con pistas locales silenciosas.
+- El [ZIP](dist/Turno-Cero-LAN-0.8.0.zip) se probó extraído en [Chrome](reports/0.8.0-chrome.json) y [Edge](reports/0.8.0-msedge.json) con práctica local, ambos mapas, vestuario, galería, invitación, marcador y reconexión. El SHA-256 de esa copia es `AB3652933F5AE1F375DA476F485D22C20516738EA3F4EBEDE08F5D64B6B612E2`.
+- La [matriz](reports/matriz.json) cubre 40 combinaciones. La [prueba del marcador](reports/0.8.0-capacity-render.json) usa un navegador y el resto de puestos por WebSocket. La [repetición de una ronda](reports/corte.json) da el mismo resultado con Integrado y Alto. También se simularon [72 rondas de bots](reports/0.8.0-capacity-bots.json).
+- El [ensayo de dos salas 5v5](reports/0.8.0-soak.json) cubrió 30 minutos simulados y dos minutos con 20 conexiones locales, 45.073 estados y seis reconexiones sin errores. En el [ensayo de bloqueo](reports/0.8.0-stall.json) se detuvo el proceso del servidor de prueba durante 428 ms. El bloqueo sí interrumpe la imagen. Tras recibir el primer estado posterior, los diez clientes de cada mapa tardaron como máximo 50,3 ms adicionales en ver una entrada confirmada de menos de 60 ms. Estas dos pruebas de servidor se realizaron antes de los últimos ajustes de presentación y precarga del cliente.
+- En pruebas simultáneas con grabación de video y la suite activa se observaron lecturas iniciales de 219 ms en Chrome y 244 ms en Edge. En la repetición con precarga y sin esas tareas paralelas, el anfitrión mostró 1 ms en Chrome y 2 ms en Edge. Son lecturas del navegador al entrar y pueden incluir esperas del propio cliente. Al cambiar dos condiciones a la vez no es posible atribuir la diferencia a la precarga. La tabla de RTT corresponde a otra prueba con los procesos de red aislados.
+- Falta medir diez PCs físicas en la oficina, incluida una notebook de gráfica integrada, y usar el certificado interno. La prueba de voz usa pistas silenciosas en dos páginas locales con HTTPS y WSS.
 
 ### Repetir las mediciones
 
-Para comparar versiones, extraé la [referencia 0.6.0](dist/Turno-Cero-LAN-0.6.0.zip) en `.tmp/p5-reference`. Su SHA-256 es `5d2df87e6d1736f69a1fcb3227f450adf429a2ea711a21736095f5d55553b027`. Ejecutá por separado `npm run compare`, `npm run compare -- --repeat` y `npm run compare -- --stall`. El bloqueo se aplica únicamente al proceso de prueba.
+Ejecutá `npm run capacity`, `node test/views.js perfiles` y `npm run budget` en ese orden. Para verificar el resto usá `node test/pages.js`, `npm run pressure`, `npm run capacity:render`, `node test/views.js corte` y `npm run soak`. Para repetir el bloqueo, extraé la [referencia 0.7.0](dist/Turno-Cero-LAN-0.7.0.zip) en `.tmp/p6-reference` y ejecutá `npm run compare -- --stall`. El SHA-256 de la referencia es `6653EE1A9657A59D8707714947FEB8C6476E288EE335E8382CD2C1C8A6F4234C`.
 
-Para el presupuesto ejecutá `npm run capacity`, `node test/views.js perfiles` y `npm run budget` en ese orden. Para repetir las verificaciones complementarias usá `node test/pages.js`, `npm run pressure`, `npm run capacity:render`, `node test/views.js corte` y `npm run soak`. La [vista previa](capturas/p5/Turno-Cero.mp4) se genera con `node test/showcase.js`, Chrome y FFmpeg locales. El video dura 18 segundos y usa poses programadas en el motor del juego. Está fuera del ZIP.
+La [vista previa](capturas/p6/Turno-Cero.mp4) se genera con `node test/showcase.js`, Chrome y FFmpeg locales. Dura 21 segundos, usa poses programadas en el motor y se guarda fuera del ZIP.
 
-[Grupo en Dársena](capturas/p5/grupo-0.webp) · [Grupo en Azotea](capturas/p5/grupo-1.webp) · [Marcador 5v5](capturas/lan-5v5.jpg) · [Historial](capturas/historial.jpg) · [Conexión de equipo](capturas/voz.jpg)
+[Grupo en Dársena](capturas/p6/grupo-0.webp) · [Grupo en Azotea](capturas/p6/grupo-1.webp) · [Marcador 5v5](capturas/lan-5v5.jpg) · [Historial](capturas/historial.jpg) · [Conexión de equipo](capturas/voz.jpg)
 
 El [informe inicial](INVESTIGACION.md) compara motores y describe la 0.1. El HTML incluye los avisos de Three.js y Barlow. El ZIP conserva la licencia de ws. Escenarios, personajes y armas usan geometría original. Los efectos se prepararon con Sound. [Créditos de recursos locales](assets/CREDITOS.md).

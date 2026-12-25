@@ -97,3 +97,29 @@ test('las variantes PBR conservan buffers y cambian tela, equipo y metal',async(
   assert.equal(x.material,y.material)
   assert.ok(reflections().image.data.some(v=>v>1))
 })
+
+// Sample the complete exported repertoire. Reject tracks that silently lost
+// their target when a rig node was renamed and keys outside the clip.
+test('32 clips GLB con pistas reproducibles y enlaces válidos',async()=>{
+  let count=0
+  for(const name of ['guardia',...arms.map(a=>a.name.toLowerCase())]){
+    const {scene,animations}=await readRig(name)
+    for(const clip of animations){
+      assert.ok(clip.duration>0&&clip.validate(),name+' / '+clip.name)
+      for(const track of clip.tracks){
+        const [node,key]=track.name.split('.')
+        const target=scene.getObjectByName(node)
+        assert.ok(target?.[key],track.name)
+        assert.ok(track.times[0]>=0&&track.times.at(-1)<=clip.duration+1e-5)
+        const sample=track.createInterpolant()
+        for(let i=0;i<=12;i++){
+          const values=sample.evaluate(i*clip.duration/12)
+          assert.ok(values.every(Number.isFinite))
+          if(key==='quaternion')assert.ok(Math.abs(1-Math.hypot(...values))<1e-4)
+        }
+      }
+      count++
+    }
+  }
+  assert.equal(count,32)
+})

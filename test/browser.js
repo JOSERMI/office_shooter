@@ -1,5 +1,7 @@
 import {sampleFrames,report} from './report.js'
-const frames=[]
+import {readFileSync} from 'node:fs'
+const version=JSON.parse(readFileSync('package.json')).version
+const frames=[],initialStatus=[]
 import {chromium} from 'playwright-core'
 import {mkdirSync} from 'node:fs'
 import {once} from 'node:events'
@@ -30,6 +32,9 @@ const page=async url=>{
   p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,200));if(['error','warning'].includes(m.type())) console.log(m.text().slice(0,200))})
   p.on('request',r=>{if(r.url().includes('/v3/'))detailed.add(new URL(r.url()).pathname);if(!r.url().startsWith(origin)&&!r.url().startsWith('file:'))errors.push('External request '+r.url())})
   await p.goto(url);await p.waitForFunction(()=>document.fonts.status==='loaded')
+  await p.waitForFunction(()=>['glb','reserva'].includes(document.documentElement.dataset.rigState))
+  assert.equal(await p.getAttribute('html','data-rig-state'),'glb')
+  assert.ok((await p.textContent('footer')).includes('V'+version))
   return p
 }
 try {
@@ -141,7 +146,8 @@ try {
     await client.waitForFunction(()=>document.querySelector('#board').textContent.includes('José 2'),null,{timeout:10000})
     assert.ok(await client.locator('#board').isVisible())
     await client.keyboard.up('Tab')
-    console.log('LAN',await client.locator('#status').textContent())
+    initialStatus.push(await client.locator('#status').textContent())
+    console.log('LAN',initialStatus.at(-1))
   }
   await b.waitForFunction(()=>document.querySelector('#timer').textContent.startsWith('1:'))
   assert.equal(await b.evaluate(()=>typeof navigator.mediaDevices),'undefined')
@@ -223,7 +229,7 @@ try {
   await a.close()
   assert.ok([...detailed].some(x=>x.endsWith('glb')))
   assert.ok([...detailed].some(x=>x.endsWith('.webp')))
-  report(channel,{assets:[...detailed],fromZip:!!root,controls:true,range:true,wardrobe:true,radio:true,microphone:'sin API de dispositivos',viewports:[1280,1920],engine:browser.version(),pagesLAN:2,reconnects:1,scoreboard:{players:6,aliasLength:16,width:1280,height:720},frames,errors})
+  report(channel,{initialStatus,assets:[...detailed],fromZip:!!root,controls:true,range:true,wardrobe:true,radio:true,microphone:'sin API de dispositivos',viewports:[1280,1920],engine:browser.version(),pagesLAN:2,reconnects:1,scoreboard:{players:6,aliasLength:16,width:1280,height:720},frames,errors})
   assert.deepEqual(errors,[])
 }finally{
   await browser.close();server.close()

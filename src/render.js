@@ -179,7 +179,13 @@ export function renderer(canvas,profile='equilibrado') {
   })
   let previous=-1,sight=0
   function warm(id,skin){
-    if(library)return
+    if(library){
+      // The lobby already renders a skinned soldier. Prepare the separate
+      // first-person material programs while the browser has idle time.
+      if(id===2)gl.compileAsync(library.weapon(id,skin.glove,skin.paint),front,view)
+        .catch(err=>console.warn('Preparación del arma',err))
+      return
+    }
     hands(id,skin.glove,skin.paint)
     operator(0,skin.style,skin.glove).equip(id,skin.paint)
   }

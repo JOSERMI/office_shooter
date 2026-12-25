@@ -29,7 +29,8 @@ function coat(g,kind){
 for(const {id,name} of arms){
   const root=hands(id),tubes=id===3
   root.name='Receiver'
-  root.userData={id,muzzle:root.muzzle}
+  // Preserve the grip offset used by hands() when sampling each pose.
+  Object.assign(root.userData,{id,muzzle:root.muzzle})
   const [support,mag,bolt]=root.children.slice(-3)
   const grip=root.getObjectByName('TriggerHand')
   support.name='SupportHand';mag.name='Magazine';bolt.name='Action'

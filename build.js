@@ -47,6 +47,7 @@ for(const name of ['guardia',...arms.map(a=>a.name.toLowerCase())]){
 }
 const offline=asset('offline','js','window.TurnoGLB='+JSON.stringify(local))
 const page=read('src/index.html')
+  .replace('{{version}}',JSON.parse(read('package.json')).version)
   .replace('<style>/* styles */</style>','<link rel="stylesheet" href="'+css+'">')
   .replace('<script>/* client */</script>','<script src="'+motor+'"></script>\n<script src="'+game+'"></script>')
   .replace('<!-- licenses -->','<a hidden href="'+notices+'">Licencias</a>')
