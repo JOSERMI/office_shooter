@@ -1,0 +1,159 @@
+// Observe the real game socket in its owning context. The injected pause
+// belongs only to this harness. No hook or artificial delay ships in the ZIP.
+import {chromium} from 'playwright-core'
+import {once} from 'node:events'
+import {readFileSync,writeFileSync} from 'node:fs'
+import {monitorEventLoopDelay} from 'node:perf_hooks'
+import assert from 'node:assert/strict'
+import {connect} from './peers.js'
+import {encode} from '../src/protocol.js'
+
+const previous=process.argv.includes('--previous')
+const folder=previous?'.tmp/p7-reference/':''
+const {lobby}=await import('../'+folder+'server.js')
+const version=JSON.parse(readFileSync(folder+'package.json')).version
+const channel=process.env.BROWSER||'chrome'
+const rounds=Number(process.env.TRIALS||1)
+const results=[]
+function observe(){
+  const send=WebSocket.prototype.send
+  const watched=new WeakSet()
+  WebSocket.prototype.send=function(raw){
+    if(!watched.has(this)){
+      watched.add(this)
+      let last=0,ack=0
+      const pending=new Map()
+      this.addEventListener('message',e=>{
+        const packet=JSON.parse(e.data),now=performance.now()
+        const log=(key,v)=>console.debug('tc-sample',key,Math.round(v*1000)/1000)
+        if(packet.type==='pong')log('pong',now-packet.at)
+        if(packet.type!=='state')return
+        if(last)log('delivery',now-last)
+        last=now
+        if(packet.ack>ack&&pending.has(packet.ack)){
+          log('ack',now-pending.get(packet.ack))
+          ack=packet.ack
+        }
+      })
+      this.addEventListener('tc-input',e=>pending.set(e.detail,performance.now()))
+    }
+    const m=JSON.parse(raw)
+    if(m.type==='input')for(const f of m.frames)this.dispatchEvent(new CustomEvent('tc-input',{detail:f[0]}))
+    return send.call(this,raw)
+  }
+}
+function instrument(){
+  const schedule=window.setInterval
+  window.sample={entry:[],live:[],stall:[],holds:0}
+  let last
+  function frame(){
+    const now=performance.now()
+    if(window.mark){
+      const live=document.querySelector('#timer').textContent.startsWith('1:')
+      if(last)sample[sample.holds?'stall':live?'live':'entry'].push(now-last)
+      last=now
+    }
+    requestAnimationFrame(frame)
+  }
+  requestAnimationFrame(frame)
+  window.setInterval=(fn,delay,...args)=>schedule(()=>{
+    fn(...args)
+    if(delay===1500&&window.inject&&!sample.holds){
+      sample.holds++
+      const end=performance.now()+244
+      while(performance.now()<end){}
+    }
+  },delay)
+}
+function stats(a){
+  const b=a.slice().sort((x,y)=>x-y)
+  assert.ok(b.length>0)
+  return {n:b.length,p95:+b[Math.ceil(b.length*.95)-1].toFixed(3),max:+b.at(-1).toFixed(3)}
+}
+const server=lobby().listen(0,'127.0.0.1')
+await once(server,'listening')
+const base='127.0.0.1:'+server.address().port,origin='http://'+base
+const browser=await chromium.launch({channel,headless:true})
+try{
+  for(let run=1;run<=rounds;run++)for(const map of [0,1]){
+    const p=await browser.newPage({viewport:{width:1280,height:720}})
+    const clients=[],errors=[],before={pong:[],delivery:[],ack:[]},after={pong:[],delivery:[],ack:[]}
+    let samples=before,timer
+    const control=[],loop=monitorEventLoopDelay({resolution:5})
+    try{
+      p.setDefaultTimeout(15000)
+      p.on('pageerror',e=>errors.push(e.message))
+      p.on('console',m=>{
+        const [tag,k,v]=m.text().split(' ')
+        if(tag==='tc-sample')samples[k].push(+v)
+      })
+      await p.addInitScript(observe)
+      await p.addInitScript(instrument)
+      await p.route('**/red-*.js',async route=>{
+        const r=await route.fetch()
+        await route.fulfill({response:r,body:'('+observe.toString()+')();\n'+await r.text()})
+      })
+      await p.goto(origin+'/#host='+server.admin)
+      await p.click('#play')
+      await p.fill('#playerName','Local')
+      await p.selectOption('#size','5')
+      await p.selectOption('#arena',{index:map})
+      await p.uncheck('#fill')
+      await p.click('#createGame')
+      await p.waitForSelector('#roomCode')
+      const code=await p.innerText('#roomCode')
+      for(let i=1;i<10;i++){
+        const c=await connect({base,origin})
+        clients.push(c)
+        c.send('join',{code,name:'P'+i})
+        await c.next('seat')
+        c.send('ready',{value:true})
+        c.ws.on('packet',m=>{if(m.type==='state')c.state=m})
+      }
+      await p.click('#ready')
+      await p.waitForSelector('#startMatch:enabled')
+      const other=clients[0].ws
+      other.on('pong',t=>control.push(performance.now()-Number(t)))
+      let n=0
+      timer=setInterval(()=>{
+        n++
+        if(n%6===0)other.ping(String(performance.now()))
+        for(const [i,c] of clients.entries())if(c.state?.phase==='live'){
+          const g=c.state
+          c.send('input',{match:g.match,round:g.round,tick:g.step,frames:[encode(n,{yaw:Math.sin(i+n/50),pitch:0,r:n%60<30?1:-1})]})
+        }
+      },17)
+      loop.enable()
+      await p.evaluate(()=>{window.mark=true})
+      await p.click('#startMatch')
+      await p.waitForSelector('#hud')
+      if(await p.isVisible('#resume'))await p.click('#resume')
+      await p.waitForFunction(()=>document.querySelector('#timer').textContent.startsWith('1:'))
+      await p.waitForTimeout(1800)
+      samples=after
+      await p.evaluate(()=>{window.inject=true})
+      await p.waitForFunction(()=>sample.holds===1)
+      await p.waitForTimeout(1700)
+      const frame=await p.evaluate(()=>window.sample)
+      const result={run,map,players:10,version,channel,worker:p.workers().length,
+        normal:stats(before.pong),blocked:stats(after.pong),control:stats(control),hostLoopMax:loop.max/1e6,
+        ack:stats(before.ack),ackBlocked:stats(after.ack),delivery:stats(after.delivery),
+        entryFrame:stats(frame.entry),liveFrame:stats(frame.live),blockedFrame:stats(frame.stall),
+        flow:await p.innerText('#flow'),pings:after.pong,errors}
+      assert.deepEqual(errors,[])
+      assert.ok(result.blockedFrame.max>=225&&result.ackBlocked.n>10)
+      results.push(result)
+      console.log(channel,version,map,'worker',result.worker,'ping',result.normal.max,result.blocked.max,'frames',result.entryFrame.max,result.liveFrame.max,result.blockedFrame.max,'ack',result.ackBlocked.max)
+    }finally{
+      clearInterval(timer);loop.disable()
+      for(const c of clients)c.ws.terminate()
+      await p.close()
+    }
+  }
+  writeFileSync('reports/'+version+'-join-'+channel+'.json',JSON.stringify({
+    method:'Local. Un navegador y nueve clientes WS activos. Entrada y juego normales, luego una pausa de 244 ms en la interfaz tras el siguiente pulso. RTT en origen del socket, control WS en Node, edad del ACK desde envío y separación de cuadros en ms.',results
+  },null,2)+'\n')
+  if(!previous&&process.argv.includes('--check'))for(const r of results){
+    assert.ok(r.worker&&r.blocked.max<100&&r.normal.max<100&&r.delivery.max<150,JSON.stringify(r))
+  }
+}finally{await browser.close();server.close()}
