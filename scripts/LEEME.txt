@@ -1,4 +1,4 @@
-TURNO CERO    /    CANDIDATA 0.8.0
+TURNO CERO    /    CANDIDATA 0.9.0
 
 PRÁCTICA SIN RED
 Abrí dist/Turno-Cero.html en Chrome o Edge de escritorio con WebGL 2.
@@ -78,7 +78,7 @@ Integrado usa modelos ligeros hasta 540p. Equilibrado, el valor inicial,
 muestra operadores GLB cercanos y sombras fijas hasta 900p. Alto llega a
 1080p y Ultra a 1440p, ambos con sombras móviles. Si faltan modelos, el
 juego recurre a los ligeros. No borres los archivos GLB ni offline de dist.
-Usá la misma versión 0.8.0 en todos los equipos.
+Usá la misma versión 0.9.0 en todos los equipos.
 
 RENDIMIENTO
 Podés desactivar el ajuste automático de resolución en Controles.
@@ -96,6 +96,13 @@ El retroceso se acumula en ráfagas. Dejá recuperar la puntería o agachate.
 Para una notebook lenta elegí Integrado y reducí el movimiento del arma.
 
 RESPUESTA EN 5V5
+Al entrar en la sala, esperá a que «Preparando mapa» cambie a «Estoy listo».
+El navegador prepara los materiales antes de empezar a jugar. El hilo de red
+sigue procesando los estados mientras se dibuja. Si el navegador bloquea
+workers, la recepción vuelve a la página.
+El indicador UI mide la mayor espera reciente para entregar un mensaje a
+la interfaz en milisegundos. Si sube y el ping sigue bajo, probá Integrado
+y cerrá tareas gráficas pesadas. Una pausa de la página demora los controles.
 Al retomar después de una pausa larga se sincroniza la vista con la sala.
 Un corte de red o una pausa de Windows todavía pueden congelar la imagen.
 Si ocurre, anotá el mapa, la hora y si afectó a uno o a todos los jugadores.

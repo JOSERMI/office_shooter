@@ -1,0 +1,119 @@
+{
+  "version": "0.9.0",
+  "node": "v24.12.0",
+  "test": "pressure",
+  "bytes": 12391,
+  "gzip": 4328,
+  "scope": "Local. Medir RTT y GPU reales en las PCs de la oficina.",
+  "queue": {
+    "ageMS": {
+      "n": 17100,
+      "p50": 0,
+      "p95": 0,
+      "p99": 0,
+      "max": 83.333
+    },
+    "skipped": 900,
+    "presses": 150,
+    "delivered": 150
+  },
+  "views": [
+    {
+      "id": 0,
+      "stats": {
+        "rig": "glb",
+        "adaptive": true,
+        "shadowHz": 0,
+        "skinned": 4,
+        "scale": 1,
+        "renderWidth": 1280,
+        "renderHeight": 720,
+        "heap": 59499327,
+        "renderer": "WebKit WebGL",
+        "drawCalls": 109,
+        "triangles": 156014,
+        "textures": 65,
+        "geometries": 91,
+        "profile": "equilibrado"
+      },
+      "fps": 59.994,
+      "gapsMS": {
+        "n": 180,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.9
+      },
+      "submitMS": {
+        "n": 180,
+        "p50": 3.8,
+        "p95": 5.6,
+        "p99": 10.4,
+        "max": 10.7
+      },
+      "calls": {
+        "n": 180,
+        "p50": 109,
+        "p95": 109,
+        "p99": 109,
+        "max": 109
+      },
+      "triangles": {
+        "n": 180,
+        "p50": 156014,
+        "p95": 156014,
+        "p99": 156014,
+        "max": 156014
+      }
+    },
+    {
+      "id": 1,
+      "stats": {
+        "rig": "glb",
+        "adaptive": true,
+        "shadowHz": 0,
+        "skinned": 4,
+        "scale": 1,
+        "renderWidth": 1280,
+        "renderHeight": 720,
+        "heap": 61636854,
+        "renderer": "WebKit WebGL",
+        "drawCalls": 105,
+        "triangles": 149904,
+        "textures": 75,
+        "geometries": 108,
+        "profile": "equilibrado"
+      },
+      "fps": 59.992,
+      "gapsMS": {
+        "n": 180,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.9,
+        "max": 17.5
+      },
+      "submitMS": {
+        "n": 180,
+        "p50": 3.8,
+        "p95": 7.1,
+        "p99": 11.4,
+        "max": 14.7
+      },
+      "calls": {
+        "n": 180,
+        "p50": 104,
+        "p95": 105,
+        "p99": 105,
+        "max": 105
+      },
+      "triangles": {
+        "n": 180,
+        "p50": 149872,
+        "p95": 149904,
+        "p99": 149904,
+        "max": 149904
+      }
+    }
+  ],
+  "method": "10 colas, pausas de 6 pasos cada 120. Chrome local, 720p Equilibrado, 9 operadores, 30 cuadros de preparación y 180 de muestra sin red."
+}

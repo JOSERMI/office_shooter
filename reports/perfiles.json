@@ -8,7 +8,7 @@
     "replay": null,
     "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "gpuSamples": 18,
-    "gpuP95": 16.466944,
+    "gpuP95": 16.864256,
     "resources": [
       {
         "name": "concrete_floor_worn_02_diff_1k.webp",
@@ -47,8 +47,8 @@
         "bytes": 13146
       }
     ],
-    "heapPeak": 53132773,
-    "peakMS": 19.5,
+    "heapPeak": 55812511,
+    "peakMS": 108.20000000298023,
     "stats": {
       "rig": "ligero",
       "adaptive": true,
@@ -57,16 +57,16 @@
       "scale": 1,
       "renderWidth": 960,
       "renderHeight": 540,
-      "heap": 21048991,
+      "heap": 22752743,
       "renderer": "WebKit WebGL",
       "drawCalls": 67,
-      "triangles": 81166,
+      "triangles": 83734,
       "textures": 21,
       "geometries": 54,
       "profile": "integrado"
     },
-    "fps": 61.159445257969864,
-    "p95": 18.299999998882413
+    "fps": 56.77728908436625,
+    "p95": 19.599999997764826
   },
   {
     "path": "capturas/perfiles/1-0-1280-integrado.webp",
@@ -77,10 +77,10 @@
     "replay": null,
     "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "gpuSamples": 18,
-    "gpuP95": 17.439744,
+    "gpuP95": 3.982336,
     "resources": [],
-    "heapPeak": 26611592,
-    "peakMS": 32.5,
+    "heapPeak": 30085530,
+    "peakMS": 45.899999998509884,
     "stats": {
       "rig": "ligero",
       "adaptive": true,
@@ -89,16 +89,16 @@
       "scale": 1,
       "renderWidth": 960,
       "renderHeight": 540,
-      "heap": 26684215,
+      "heap": 30168573,
       "renderer": "WebKit WebGL",
       "drawCalls": 61,
-      "triangles": 78536,
+      "triangles": 82624,
       "textures": 27,
       "geometries": 66,
       "profile": "integrado"
     },
-    "fps": 60.287000084949405,
-    "p95": 18.59999999962747
+    "fps": 60.569868622947865,
+    "p95": 18.599999997764826
   },
   {
     "path": "capturas/perfiles/0-0-1920-integrado.webp",
@@ -109,10 +109,10 @@
     "replay": null,
     "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "gpuSamples": 18,
-    "gpuP95": 5.768192,
+    "gpuP95": 2.75456,
     "resources": [],
-    "heapPeak": 30868295,
-    "peakMS": 45.59999999962747,
+    "heapPeak": 34302677,
+    "peakMS": 20.099999997764826,
     "stats": {
       "rig": "ligero",
       "adaptive": true,
@@ -121,16 +121,16 @@
       "scale": 1,
       "renderWidth": 960,
       "renderHeight": 540,
-      "heap": 30948762,
+      "heap": 21075684,
       "renderer": "WebKit WebGL",
       "drawCalls": 67,
-      "triangles": 81166,
+      "triangles": 83734,
       "textures": 27,
       "geometries": 66,
       "profile": "integrado"
     },
-    "fps": 59.15187869704749,
-    "p95": 17.90000000037253
+    "fps": 60.04228329809725,
+    "p95": 17.899999998509884
   },
   {
     "path": "capturas/perfiles/1-0-1920-integrado.webp",
@@ -141,10 +141,10 @@
     "replay": null,
     "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "gpuSamples": 18,
-    "gpuP95": 0.611328,
+    "gpuP95": 2.233344,
     "resources": [],
-    "heapPeak": 32860242,
-    "peakMS": 19.90000000037253,
+    "heapPeak": 24815108,
+    "peakMS": 17.5,
     "stats": {
       "rig": "ligero",
       "adaptive": true,
@@ -153,16 +153,16 @@
       "scale": 1,
       "renderWidth": 960,
       "renderHeight": 540,
-      "heap": 21501253,
+      "heap": 24896259,
       "renderer": "WebKit WebGL",
       "drawCalls": 61,
-      "triangles": 78536,
+      "triangles": 82624,
       "textures": 27,
       "geometries": 66,
       "profile": "integrado"
     },
-    "fps": 60.01690617075232,
-    "p95": 17.5
+    "fps": 60.011833319170464,
+    "p95": 17.299999997019768
   },
   {
     "path": "capturas/perfiles/0-0-1280-equilibrado.webp",
@@ -173,7 +173,7 @@
     "replay": null,
     "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "gpuSamples": 18,
-    "gpuP95": 16.088064,
+    "gpuP95": 18.921472,
     "resources": [
       {
         "name": "concrete_floor_worn_02_diff_1k.webp",
@@ -212,8 +212,8 @@
         "bytes": 13146
       }
     ],
-    "heapPeak": 45655387,
-    "peakMS": 22.59999999962747,
+    "heapPeak": 53811015,
+    "peakMS": 20.399999998509884,
     "stats": {
       "rig": "glb",
       "adaptive": true,
@@ -222,16 +222,16 @@
       "scale": 1,
       "renderWidth": 1280,
       "renderHeight": 720,
-      "heap": 45768935,
+      "heap": 47849363,
       "renderer": "WebKit WebGL",
       "drawCalls": 66,
-      "triangles": 107190,
+      "triangles": 131206,
       "textures": 53,
       "geometries": 48,
       "profile": "equilibrado"
     },
-    "fps": 60.88149545536388,
-    "p95": 17.90000000037253
+    "fps": 61.25442153387001,
+    "p95": 19
   },
   {
     "path": "capturas/perfiles/1-0-1280-equilibrado.webp",
@@ -242,10 +242,10 @@
     "replay": null,
     "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "gpuSamples": 18,
-    "gpuP95": 5.357568,
+    "gpuP95": 16.214016,
     "resources": [],
-    "heapPeak": 48178052,
-    "peakMS": 34.5,
+    "heapPeak": 54610877,
+    "peakMS": 46.400000002235174,
     "stats": {
       "rig": "glb",
       "adaptive": true,
@@ -254,16 +254,16 @@
       "scale": 1,
       "renderWidth": 1280,
       "renderHeight": 720,
-      "heap": 38225659,
+      "heap": 42365196,
       "renderer": "WebKit WebGL",
       "drawCalls": 60,
-      "triangles": 104792,
+      "triangles": 125032,
       "textures": 61,
       "geometries": 62,
       "profile": "equilibrado"
     },
-    "fps": 59.7945090112664,
-    "p95": 17.90000000037253
+    "fps": 60.30748322447951,
+    "p95": 20.800000000745058
   },
   {
     "path": "capturas/perfiles/0-0-1920-equilibrado.webp",
@@ -274,10 +274,10 @@
     "replay": null,
     "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "gpuSamples": 18,
-    "gpuP95": 4.631552,
+    "gpuP95": 18.18624,
     "resources": [],
-    "heapPeak": 43205703,
-    "peakMS": 20.299999998882413,
+    "heapPeak": 47579844,
+    "peakMS": 21,
     "stats": {
       "rig": "glb",
       "adaptive": true,
@@ -286,16 +286,16 @@
       "scale": 1,
       "renderWidth": 1600,
       "renderHeight": 900,
-      "heap": 43348222,
+      "heap": 47727495,
       "renderer": "WebKit WebGL",
       "drawCalls": 66,
-      "triangles": 107190,
+      "triangles": 131206,
       "textures": 61,
       "geometries": 62,
       "profile": "equilibrado"
     },
-    "fps": 60.31773001446136,
-    "p95": 18.09999999962747
+    "fps": 60.73047643478702,
+    "p95": 19.100000001490116
   },
   {
     "path": "capturas/perfiles/1-0-1920-equilibrado.webp",
@@ -306,10 +306,10 @@
     "replay": null,
     "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "gpuSamples": 18,
-    "gpuP95": 2.248704,
+    "gpuP95": 6.965248,
     "resources": [],
-    "heapPeak": 47898486,
-    "peakMS": 18,
+    "heapPeak": 52483847,
+    "peakMS": 19.600000001490116,
     "stats": {
       "rig": "glb",
       "adaptive": true,
@@ -318,16 +318,16 @@
       "scale": 1,
       "renderWidth": 1600,
       "renderHeight": 900,
-      "heap": 48017457,
+      "heap": 52624462,
       "renderer": "WebKit WebGL",
       "drawCalls": 60,
-      "triangles": 104792,
+      "triangles": 125032,
       "textures": 61,
       "geometries": 62,
       "profile": "equilibrado"
     },
-    "fps": 59.93078416480514,
-    "p95": 17.700000001117587
+    "fps": 60.51824070920993,
+    "p95": 17.800000000745058
   },
   {
     "path": "capturas/perfiles/0-0-1280-alto.webp",
@@ -338,7 +338,7 @@
     "replay": null,
     "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "gpuSamples": 18,
-    "gpuP95": 17.483776,
+    "gpuP95": 18.189312,
     "resources": [
       {
         "name": "concrete_floor_worn_02_diff_1k.webp",
@@ -377,8 +377,8 @@
         "bytes": 13146
       }
     ],
-    "heapPeak": 48873185,
-    "peakMS": 30.799999998882413,
+    "heapPeak": 55224926,
+    "peakMS": 87.10000000149012,
     "stats": {
       "rig": "glb",
       "adaptive": true,
@@ -387,16 +387,16 @@
       "scale": 1,
       "renderWidth": 1280,
       "renderHeight": 720,
-      "heap": 48989485,
+      "heap": 50604046,
       "renderer": "WebKit WebGL",
       "drawCalls": 66,
-      "triangles": 128762,
+      "triangles": 157378,
       "textures": 56,
       "geometries": 40,
       "profile": "alto"
     },
-    "fps": 60.64229586603589,
-    "p95": 17.90000000037253
+    "fps": 58.416982063589806,
+    "p95": 19.800000000745058
   },
   {
     "path": "capturas/perfiles/1-0-1280-alto.webp",
@@ -407,10 +407,10 @@
     "replay": null,
     "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "gpuSamples": 18,
-    "gpuP95": 4.626432,
+    "gpuP95": 15.95904,
     "resources": [],
-    "heapPeak": 49516382,
-    "peakMS": 44,
+    "heapPeak": 56312328,
+    "peakMS": 32,
     "stats": {
       "rig": "glb",
       "adaptive": true,
@@ -419,16 +419,16 @@
       "scale": 1,
       "renderWidth": 1280,
       "renderHeight": 720,
-      "heap": 42319829,
+      "heap": 46147135,
       "renderer": "WebKit WebGL",
       "drawCalls": 60,
-      "triangles": 126364,
+      "triangles": 151204,
       "textures": 64,
       "geometries": 54,
       "profile": "alto"
     },
-    "fps": 59.658852197219645,
-    "p95": 17.90000000037253
+    "fps": 60.10327605176942,
+    "p95": 20.599999997764826
   },
   {
     "path": "capturas/perfiles/0-0-1920-alto.webp",
@@ -439,10 +439,10 @@
     "replay": null,
     "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "gpuSamples": 18,
-    "gpuP95": 3.953664,
+    "gpuP95": 15.519744,
     "resources": [],
-    "heapPeak": 48223605,
-    "peakMS": 18.199999999254942,
+    "heapPeak": 52266527,
+    "peakMS": 31.100000001490116,
     "stats": {
       "rig": "glb",
       "adaptive": true,
@@ -451,16 +451,16 @@
       "scale": 1,
       "renderWidth": 1920,
       "renderHeight": 1080,
-      "heap": 48403320,
+      "heap": 52458574,
       "renderer": "WebKit WebGL",
       "drawCalls": 66,
-      "triangles": 128762,
+      "triangles": 157378,
       "textures": 64,
       "geometries": 54,
       "profile": "alto"
     },
-    "fps": 60.399829859634195,
-    "p95": 17.59999999962747
+    "fps": 61.21745128466493,
+    "p95": 22.199999999254942
   },
   {
     "path": "capturas/perfiles/1-0-1920-alto.webp",
@@ -471,10 +471,10 @@
     "replay": null,
     "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "gpuSamples": 18,
-    "gpuP95": 2.82112,
+    "gpuP95": 2.976768,
     "resources": [],
-    "heapPeak": 50326044,
-    "peakMS": 18.700000001117587,
+    "heapPeak": 57298546,
+    "peakMS": 21.199999999254942,
     "stats": {
       "rig": "glb",
       "adaptive": true,
@@ -483,16 +483,16 @@
       "scale": 1,
       "renderWidth": 1920,
       "renderHeight": 1080,
-      "heap": 40949087,
+      "heap": 45068325,
       "renderer": "WebKit WebGL",
       "drawCalls": 93,
-      "triangles": 226880,
+      "triangles": 271976,
       "textures": 64,
       "geometries": 54,
       "profile": "alto"
     },
-    "fps": 59.97128135820395,
-    "p95": 18.199999999254942
+    "fps": 60.44096365033203,
+    "p95": 19.800000000745058
   },
   {
     "path": "capturas/perfiles/0-0-1280-ultra.webp",
@@ -503,7 +503,7 @@
     "replay": null,
     "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "gpuSamples": 18,
-    "gpuP95": 17.613824,
+    "gpuP95": 18.17088,
     "resources": [
       {
         "name": "concrete_floor_worn_02_diff_1k.webp",
@@ -542,8 +542,8 @@
         "bytes": 13146
       }
     ],
-    "heapPeak": 51337603,
-    "peakMS": 19.5,
+    "heapPeak": 58433922,
+    "peakMS": 31.199999999254942,
     "stats": {
       "rig": "glb",
       "adaptive": true,
@@ -552,16 +552,16 @@
       "scale": 1,
       "renderWidth": 1600,
       "renderHeight": 900,
-      "heap": 41389919,
+      "heap": 52783778,
       "renderer": "WebKit WebGL",
       "drawCalls": 66,
-      "triangles": 128762,
+      "triangles": 157378,
       "textures": 56,
       "geometries": 40,
       "profile": "ultra"
     },
-    "fps": 60.71489652811474,
-    "p95": 18.90000000037253
+    "fps": 59.986481919680706,
+    "p95": 18.800000000745058
   },
   {
     "path": "capturas/perfiles/1-0-1280-ultra.webp",
@@ -572,10 +572,10 @@
     "replay": null,
     "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "gpuSamples": 18,
-    "gpuP95": 4.788224,
+    "gpuP95": 15.340544,
     "resources": [],
-    "heapPeak": 48436944,
-    "peakMS": 25.40000000037253,
+    "heapPeak": 57057447,
+    "peakMS": 26.5,
     "stats": {
       "rig": "glb",
       "adaptive": true,
@@ -584,16 +584,16 @@
       "scale": 1,
       "renderWidth": 1600,
       "renderHeight": 900,
-      "heap": 48562795,
+      "heap": 48995522,
       "renderer": "WebKit WebGL",
       "drawCalls": 93,
-      "triangles": 226880,
+      "triangles": 271976,
       "textures": 64,
       "geometries": 54,
       "profile": "ultra"
     },
-    "fps": 60.04228329809725,
-    "p95": 18
+    "fps": 61.049011177987964,
+    "p95": 18.899999998509884
   },
   {
     "path": "capturas/perfiles/0-0-1920-ultra.webp",
@@ -604,10 +604,10 @@
     "replay": null,
     "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "gpuSamples": 18,
-    "gpuP95": 4.302848,
+    "gpuP95": 22.412288,
     "resources": [],
-    "heapPeak": 52401035,
-    "peakMS": 18.800000000745058,
+    "heapPeak": 55832590,
+    "peakMS": 23.400000002235174,
     "stats": {
       "rig": "glb",
       "adaptive": true,
@@ -616,16 +616,16 @@
       "scale": 1,
       "renderWidth": 2400,
       "renderHeight": 1350,
-      "heap": 42327014,
+      "heap": 56085097,
       "renderer": "WebKit WebGL",
       "drawCalls": 66,
-      "triangles": 128762,
+      "triangles": 157378,
       "textures": 64,
       "geometries": 54,
       "profile": "ultra"
     },
-    "fps": 60.08293137009797,
-    "p95": 18
+    "fps": 60.71489652801804,
+    "p95": 20.600000001490116
   },
   {
     "path": "capturas/perfiles/1-0-1920-ultra.webp",
@@ -636,10 +636,10 @@
     "replay": null,
     "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "gpuSamples": 18,
-    "gpuP95": 3.836928,
+    "gpuP95": 7.445504,
     "resources": [],
-    "heapPeak": 39875375,
-    "peakMS": 20.5,
+    "heapPeak": 43963216,
+    "peakMS": 24.899999998509884,
     "stats": {
       "rig": "glb",
       "adaptive": true,
@@ -648,15 +648,15 @@
       "scale": 1,
       "renderWidth": 2400,
       "renderHeight": 1350,
-      "heap": 40082817,
+      "heap": 44217038,
       "renderer": "WebKit WebGL",
       "drawCalls": 93,
-      "triangles": 226880,
+      "triangles": 271976,
       "textures": 64,
       "geometries": 54,
       "profile": "ultra"
     },
-    "fps": 60.26141571893133,
-    "p95": 18.40000000037253
+    "fps": 60.580204778157,
+    "p95": 19.800000000745058
   }
 ]

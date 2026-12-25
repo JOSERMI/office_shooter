@@ -1,0 +1,405 @@
+{
+  "version": "0.9.0",
+  "node": "v24.12.0",
+  "test": "capacity",
+  "bytes": 12391,
+  "gzip": 4328,
+  "scope": "Local. Medir RTT y GPU reales en las PCs de la oficina.",
+  "maps": [
+    {
+      "map": 0,
+      "server": {
+        "pauses": [
+          [
+            1798240330029,
+            1798240330058
+          ],
+          [
+            1798240332197,
+            1798240332229
+          ],
+          [
+            1798240333293,
+            1798240333321
+          ],
+          [
+            1798240334059,
+            1798240334091
+          ],
+          [
+            1798240334695,
+            1798240334731
+          ]
+        ],
+        "loopP95MS": 19.005,
+        "loopMaxMS": 36.209,
+        "userUS": 500000,
+        "systemUS": 125000,
+        "percentOneCore": 7.807,
+        "peakBytes": {
+          "heap": 13280504,
+          "rss": 87478272
+        }
+      },
+      "clientLoopP95MS": 23.347,
+      "clientLoopMaxMS": 42.697,
+      "rttMS": {
+        "samples": 240,
+        "p50": 2.435,
+        "p95": 15.103,
+        "p99": 28.715,
+        "max": 32.055
+      },
+      "betweenMS": {
+        "samples": 936,
+        "p50": 50.461,
+        "p95": 68.033,
+        "p99": 81.322,
+        "max": 99.789
+      },
+      "seconds": 8.004,
+      "players": 6,
+      "snapshotsPerSecond": 19.615,
+      "bytesPerSnapshot": 627.605,
+      "downstreamKBpsPlayer": 12.31,
+      "upstreamKBpsPlayer": 4.707,
+      "serverOutboundMbps": 0.591
+    },
+    {
+      "map": 1,
+      "server": {
+        "pauses": [
+          [
+            1798240338645,
+            1798240338673
+          ],
+          [
+            1798240342665,
+            1798240342691
+          ],
+          [
+            1798240344573,
+            1798240344614
+          ],
+          [
+            1798240344635,
+            1798240344662
+          ],
+          [
+            1798240345315,
+            1798240345342
+          ],
+          [
+            1798240345362,
+            1798240345404
+          ],
+          [
+            1798240345646,
+            1798240345673
+          ]
+        ],
+        "loopP95MS": 18.612,
+        "loopMaxMS": 52.986,
+        "userUS": 468000,
+        "systemUS": 140000,
+        "percentOneCore": 7.598,
+        "peakBytes": {
+          "heap": 14031224,
+          "rss": 88100864
+        }
+      },
+      "clientLoopP95MS": 23.708,
+      "clientLoopMaxMS": 69.337,
+      "rttMS": {
+        "samples": 240,
+        "p50": 3.022,
+        "p95": 14.763,
+        "p99": 21.087,
+        "max": 21.449
+      },
+      "betweenMS": {
+        "samples": 942,
+        "p50": 49.595,
+        "p95": 70.252,
+        "p99": 78.43,
+        "max": 82.186
+      },
+      "seconds": 8.001,
+      "players": 6,
+      "snapshotsPerSecond": 19.747,
+      "bytesPerSnapshot": 582.146,
+      "downstreamKBpsPlayer": 11.496,
+      "upstreamKBpsPlayer": 4.708,
+      "serverOutboundMbps": 0.552
+    },
+    {
+      "map": 0,
+      "server": {
+        "pauses": [
+          [
+            1798240353062,
+            1798240353096
+          ],
+          [
+            1798240353096,
+            1798240353132
+          ],
+          [
+            1798240353635,
+            1798240353661
+          ],
+          [
+            1798240354843,
+            1798240354871
+          ],
+          [
+            1798240354871,
+            1798240354899
+          ],
+          [
+            1798240354899,
+            1798240354926
+          ],
+          [
+            1798240354926,
+            1798240354968
+          ],
+          [
+            1798240354968,
+            1798240355010
+          ],
+          [
+            1798240355612,
+            1798240355642
+          ]
+        ],
+        "loopP95MS": 17.924,
+        "loopMaxMS": 81.33,
+        "userUS": 422000,
+        "systemUS": 172000,
+        "percentOneCore": 7.412,
+        "peakBytes": {
+          "heap": 14618232,
+          "rss": 90513408
+        }
+      },
+      "clientLoopP95MS": 21.512,
+      "clientLoopMaxMS": 76.612,
+      "rttMS": {
+        "samples": 320,
+        "p50": 3.391,
+        "p95": 31.931,
+        "p99": 37.411,
+        "max": 39.591
+      },
+      "betweenMS": {
+        "samples": 1264,
+        "p50": 49.524,
+        "p95": 65.853,
+        "p99": 92.884,
+        "max": 107.455
+      },
+      "seconds": 8.012,
+      "players": 8,
+      "snapshotsPerSecond": 19.845,
+      "bytesPerSnapshot": 700.369,
+      "downstreamKBpsPlayer": 13.899,
+      "upstreamKBpsPlayer": 4.712,
+      "serverOutboundMbps": 0.89
+    },
+    {
+      "map": 1,
+      "server": {
+        "pauses": [
+          [
+            1798240363960,
+            1798240363997
+          ],
+          [
+            1798240364779,
+            1798240364805
+          ],
+          [
+            1798240364913,
+            1798240364952
+          ],
+          [
+            1798240364960,
+            1798240364988
+          ],
+          [
+            1798240365157,
+            1798240365183
+          ]
+        ],
+        "loopP95MS": 18.874,
+        "loopMaxMS": 62.358,
+        "userUS": 468000,
+        "systemUS": 157000,
+        "percentOneCore": 7.803,
+        "peakBytes": {
+          "heap": 14792984,
+          "rss": 89038848
+        }
+      },
+      "clientLoopP95MS": 21.217,
+      "clientLoopMaxMS": 44.171,
+      "rttMS": {
+        "samples": 320,
+        "p50": 2.697,
+        "p95": 11.209,
+        "p99": 23.478,
+        "max": 23.685
+      },
+      "betweenMS": {
+        "samples": 1264,
+        "p50": 48.227,
+        "p95": 64.147,
+        "p99": 80.214,
+        "max": 146.574
+      },
+      "seconds": 8.009,
+      "players": 8,
+      "snapshotsPerSecond": 19.853,
+      "bytesPerSnapshot": 662.696,
+      "downstreamKBpsPlayer": 13.157,
+      "upstreamKBpsPlayer": 4.714,
+      "serverOutboundMbps": 0.842
+    },
+    {
+      "map": 0,
+      "server": {
+        "pauses": [
+          [
+            1798240374731,
+            1798240374757
+          ],
+          [
+            1798240374914,
+            1798240374940
+          ],
+          [
+            1798240374940,
+            1798240374971
+          ],
+          [
+            1798240375520,
+            1798240375548
+          ]
+        ],
+        "loopP95MS": 20.152,
+        "loopMaxMS": 36.176,
+        "userUS": 516000,
+        "systemUS": 156000,
+        "percentOneCore": 8.393,
+        "peakBytes": {
+          "heap": 18613456,
+          "rss": 96821248
+        }
+      },
+      "clientLoopP95MS": 20.005,
+      "clientLoopMaxMS": 36.602,
+      "rttMS": {
+        "samples": 400,
+        "p50": 2.901,
+        "p95": 11.153,
+        "p99": 22.941,
+        "max": 23.121
+      },
+      "betweenMS": {
+        "samples": 1580,
+        "p50": 47.658,
+        "p95": 65.68,
+        "p99": 72.595,
+        "max": 77.323
+      },
+      "seconds": 8.005,
+      "players": 10,
+      "snapshotsPerSecond": 19.861,
+      "bytesPerSnapshot": 749.36,
+      "downstreamKBpsPlayer": 14.883,
+      "upstreamKBpsPlayer": 4.716,
+      "serverOutboundMbps": 1.191
+    },
+    {
+      "map": 1,
+      "server": {
+        "pauses": [
+          [
+            1798240383334,
+            1798240383360
+          ],
+          [
+            1798240383404,
+            1798240383432
+          ],
+          [
+            1798240384192,
+            1798240384228
+          ],
+          [
+            1798240384714,
+            1798240384744
+          ],
+          [
+            1798240385023,
+            1798240385065
+          ],
+          [
+            1798240385079,
+            1798240385119
+          ],
+          [
+            1798240385484,
+            1798240385511
+          ],
+          [
+            1798240385761,
+            1798240385788
+          ],
+          [
+            1798240386410,
+            1798240386451
+          ],
+          [
+            1798240386821,
+            1798240386851
+          ]
+        ],
+        "loopP95MS": 20.759,
+        "loopMaxMS": 54.395,
+        "userUS": 391000,
+        "systemUS": 297000,
+        "percentOneCore": 8.591,
+        "peakBytes": {
+          "heap": 18837624,
+          "rss": 97984512
+        }
+      },
+      "clientLoopP95MS": 19.644,
+      "clientLoopMaxMS": 56.787,
+      "rttMS": {
+        "samples": 400,
+        "p50": 3.311,
+        "p95": 11.236,
+        "p99": 24.123,
+        "max": 24.712
+      },
+      "betweenMS": {
+        "samples": 1570,
+        "p50": 48.773,
+        "p95": 66.041,
+        "p99": 80.058,
+        "max": 96.922
+      },
+      "seconds": 8.008,
+      "players": 10,
+      "snapshotsPerSecond": 19.731,
+      "bytesPerSnapshot": 756.534,
+      "downstreamKBpsPlayer": 14.927,
+      "upstreamKBpsPlayer": 4.715,
+      "serverOutboundMbps": 1.194
+    }
+  ],
+  "errors": []
+}

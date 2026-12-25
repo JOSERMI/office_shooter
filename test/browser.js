@@ -110,6 +110,7 @@ try {
   assert.equal(await a.locator('#size option').last().innerText(),'5 vs 5')
   assert.deepEqual(await a.evaluate(()=>[...document.querySelectorAll('[id]')].map(e=>e.id).filter((x,i,a)=>a.indexOf(x)!==i)),[])
   await a.fill('#playerName','José')
+  assert.equal(await a.getAttribute('html','data-transport'),'worker')
   await a.fill('#roomName','Oficina')
   await a.check('#beacon')
   await a.selectOption('#size','1')

@@ -322,8 +322,8 @@
     }
   ],
   "browserEvidence": [
-    "0.8.0-chrome.json",
-    "0.8.0-msedge.json"
+    "0.9.0-chrome.json",
+    "0.9.0-msedge.json"
   ],
   "notRun": [
     "PCs físicas en la misma LAN",

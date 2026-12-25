@@ -3,6 +3,7 @@
 import {chromium} from 'playwright-core'
 import {once} from 'node:events'
 import {readFileSync,writeFileSync} from 'node:fs'
+import {fork} from 'node:child_process'
 import {monitorEventLoopDelay} from 'node:perf_hooks'
 import assert from 'node:assert/strict'
 import {connect} from './peers.js'
@@ -10,7 +11,6 @@ import {encode} from '../src/protocol.js'
 
 const previous=process.argv.includes('--previous')
 const folder=previous?'.tmp/p7-reference/':''
-const {lobby}=await import('../'+folder+'server.js')
 const version=JSON.parse(readFileSync(folder+'package.json')).version
 const channel=process.env.BROWSER||'chrome'
 const rounds=Number(process.env.TRIALS||1)
@@ -74,11 +74,18 @@ function stats(a){
   assert.ok(b.length>0)
   return {n:b.length,p95:+b[Math.ceil(b.length*.95)-1].toFixed(3),max:+b.at(-1).toFixed(3)}
 }
-const server=lobby().listen(0,'127.0.0.1')
-await once(server,'listening')
-const base='127.0.0.1:'+server.address().port,origin='http://'+base
-const browser=await chromium.launch({channel,headless:true})
+// The office host runs in its own process. Keep Playwright and its
+// console callbacks out of both the server loop and its measurements.
+const child=fork(new URL('./bench-host.js',import.meta.url),previous?['--previous']:[])
+async function measure(action){
+  const response=once(child,'message')
+  child.send(action)
+  return (await response)[0]
+}
+let browser
 try{
+  const [{base,origin,server}]=await once(child,'message')
+  browser=await chromium.launch({channel,headless:true})
   for(let run=1;run<=rounds;run++)for(const map of [0,1]){
     const p=await browser.newPage({viewport:{width:1280,height:720}})
     const clients=[],errors=[],before={pong:[],delivery:[],ack:[]},after={pong:[],delivery:[],ack:[]}
@@ -129,6 +136,7 @@ try{
           c.send('input',{match:g.match,round:g.round,tick:g.step,frames:[encode(n,{yaw:Math.sin(i+n/50),pitch:0,r:n%60<30?1:-1})]})
         }
       },17)
+      await measure('begin')
       loop.enable()
       await p.evaluate(()=>{window.mark=true})
       await p.click('#startMatch')
@@ -140,9 +148,11 @@ try{
       await p.evaluate(()=>{window.inject=true})
       await p.waitForFunction(()=>sample.holds===1)
       await p.waitForTimeout(1700)
+      const host=await measure('end')
+      loop.disable()
       const frame=await p.evaluate(()=>window.sample)
       const result={run,map,readyWait,players:10,version,channel,worker:p.workers().length,
-        normal:stats(before.pong),blocked:stats(after.pong),control:stats(control),hostLoopMax:loop.max/1e6,
+        normal:stats(before.pong),blocked:stats(after.pong),control:stats(control),hostLoopMax:host.loopMaxMS,hostLoopP95:host.loopP95MS,driverLoopMax:loop.max/1e6,
         ack:stats(before.ack),ackBlocked:stats(after.ack),delivery:stats(after.delivery),
         entryFrame:stats(frame.entry),liveFrame:stats(frame.live),blockedFrame:stats(frame.stall),
         long:frame.long,flow:await p.innerText('#flow'),pings:after.pong,errors}
@@ -156,10 +166,13 @@ try{
       await p.close()
     }
   }
-  writeFileSync('reports/'+version+'-join-'+channel+'.json',JSON.stringify({
-    method:'Local. Un navegador y nueve clientes WS activos. Entrada y juego normales, luego una pausa de 244 ms en la interfaz tras el siguiente pulso. RTT en origen del socket, control WS en Node, edad del ACK desde envío y separación de cuadros en ms.',results
+  writeFileSync('reports/'+version+'-join-'+(previous?'dedicated-':'')+channel+'.json',JSON.stringify({
+    method:'Local con servidor en proceso independiente. Un navegador y nueve clientes WS activos. Entrada y juego normales, luego una pausa de 244 ms en la interfaz tras el siguiente pulso. RTT en origen del socket, control WS en Node, edad del ACK desde envío y separación de cuadros en ms.',results
   },null,2)+'\n')
   if(!previous&&process.argv.includes('--check'))for(const r of results){
     assert.ok(r.worker&&r.blocked.max<100&&r.normal.max<100&&r.delivery.max<150,JSON.stringify(r))
   }
-}finally{await browser.close();server.close()}
+}finally{
+  child.disconnect()
+  await browser?.close()
+}
