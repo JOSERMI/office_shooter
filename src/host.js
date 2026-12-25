@@ -26,8 +26,18 @@ export function config(args=process.argv.slice(2),env=process.env) {
   return {address,port,limit,...(tls?{tls}:{})}
 }
 export function web(options={}) {
-  const page=readFileSync(new URL('../dist/Turno-Cero.html',import.meta.url))
-  const gzip=gzipSync(page,{level:9})
+  const manifest=JSON.parse(readFileSync(new URL('../dist/manifest.json',import.meta.url)))
+  const routes=new Map()
+  const mime={html:'text/html',js:'text/javascript',css:'text/css',txt:'text/plain'}
+  // Only serve generated files listed in this build. Never expose ZIPs,
+  // server config or an arbitrary path under dist.
+  for(const file of [...manifest.pages,...manifest.shared,manifest.audio,manifest.notices]){
+    if(!/^[\w-]+\.(html|js|css|txt)$/.test(file))throw Error('Archivo no válido en manifest')
+    const data=readFileSync(new URL('../dist/'+file,import.meta.url))
+    const type=file.split('.').at(-1)
+    routes.set('/'+file,{data,gzip:gzipSync(data,{level:9}),type:mime[type],page:type==='html'})
+  }
+  routes.set('/',routes.get('/Turno-Cero.html'))
   const files=new Map()
   const serve=async(req,res)=>{
     const path=req.url.split('?')[0]
@@ -42,13 +52,15 @@ export function web(options={}) {
       }catch{files.delete(path);res.writeHead(404);res.end()}
       return
     }
-    if(!['GET','HEAD'].includes(req.method)||req.url.split('?')[0]!=='/') {
+    if(!['GET','HEAD'].includes(req.method)||!routes.has(path)) {
       res.writeHead(404);res.end();return
     }
+    const file=routes.get(path)
     const zip=/\bgzip\b/.test(req.headers['accept-encoding'])
-    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store',
+    res.writeHead(200,{'Content-Type':file.type+'; charset=utf-8',
+      'Cache-Control':file.page?'no-store':'private,max-age=31536000,immutable',
       'X-Frame-Options':'DENY','Referrer-Policy':'no-referrer',Vary:'Accept-Encoding',...(zip?{'Content-Encoding':'gzip'}:{})})
-    res.end(zip?gzip:page)
+    res.end(zip?file.gzip:file.data)
   }
   return options.tls?https(options.tls,serve):createServer(serve)
 }

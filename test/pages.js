@@ -1,0 +1,47 @@
+import {chromium} from 'playwright-core'
+import {once} from 'node:events'
+import {readFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+import {web} from '../src/host.js'
+import {pathToFileURL} from 'node:url'
+import {resolve} from 'node:path'
+const manifest=JSON.parse(readFileSync('dist/manifest.json'))
+const host=web().listen(0,'127.0.0.1')
+await once(host,'listening')
+const origin='http://127.0.0.1:'+host.address().port
+const browser=await chromium.launch({channel:process.env.BROWSER||'chrome',headless:true})
+const requests=[],errors=[]
+host.on('request',req=>requests.push(req.url))
+try{
+  const p=await browser.newPage({viewport:{width:1280,height:720}})
+  p.setDefaultTimeout(8000)
+  p.on('pageerror',e=>errors.push(e.message))
+  p.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+  const load=async(url,lan)=>{
+    await p.goto(url)
+    await p.waitForFunction(()=>!document.getElementById('loading'))
+    assert.equal(await p.getAttribute('#network','aria-pressed'),String(lan))
+  }
+  const audio=async()=>{
+    await p.click('#sound')
+    await p.waitForFunction(()=>Object.keys(window.TurnoAudio?.samples||{}).length===15)
+    await p.waitForTimeout(200)
+  }
+  await load(origin+'/',false)
+  await load(origin+'/LAN.html',true)
+  assert.ok(!requests.includes('/'+manifest.audio))
+  for(const name of manifest.shared)assert.equal(requests.filter(p=>p==='/'+name).length,1,name)
+  await audio()
+  assert.equal(requests.filter(p=>p==='/'+manifest.audio).length,1)
+  await load(origin+'/?s=TEST',true)
+  await load(pathToFileURL(resolve('dist/Turno-Cero.html')).href,false)
+  await audio()
+  for(const path of ['/manifest.json','/Turno-Cero-LAN.zip','/juego-0.js','/src/engine.js']){
+    assert.equal((await fetch(origin+path)).status,404)
+  }
+  console.log(requests)
+  assert.deepEqual(errors,[])
+}finally{
+  await browser.close()
+  host.close()
+}

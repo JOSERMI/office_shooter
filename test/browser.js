@@ -33,7 +33,7 @@ const page=async url=>{
   return p
 }
 try {
-  const p=await page(new URL('../dist/Turno-Cero.html',import.meta.url).href)
+  const p=await page(root?pathToFileURL(root+'/dist/Turno-Cero.html').href:new URL('../dist/Turno-Cero.html',import.meta.url).href)
   const shot=async name=>p.screenshot({path:output+'/'+name+'.jpg',quality:91})
   p.setDefaultTimeout(12000)
   await p.setViewportSize({width:1280,height:720})

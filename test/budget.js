@@ -27,6 +27,14 @@ function size(path){
 try{
   const html=await size('/')
   assert.equal(html.bytes,net.gzip,'Repetir npm run bench para este HTML')
+  const manifest=JSON.parse(readFileSync('dist/manifest.json'))
+  const shared={}
+  for(const file of manifest.shared){
+    shared[file]=await size('/'+file)
+    assert.match(shared[file].cache,/immutable/)
+  }
+  const audio=(await size('/'+manifest.audio)).bytes
+  const initial=html.bytes+Object.values(shared).reduce((sum,s)=>sum+s.bytes,0)
   const optional={}
   for(const folder of ['models','pbr'])for(const file of readdirSync('assets/'+folder)){
     optional[file]=await size('/v3/'+file)
@@ -36,7 +44,7 @@ try{
     const items=Object.entries(optional).filter(([key])=>key.endsWith('.webp')&&(!map||key.startsWith('concrete')))
     const textures=items.reduce((sum,[,file])=>sum+file.bytes,0)
     const beacon=optional['baliza'+map+'.glb'].bytes
-    const cold=html.bytes+textures+beacon
+    const cold=initial+audio+textures+beacon
     const samples=profiles.filter(v=>v.map===map)
     assert.equal(new Set(samples.map(v=>v.profile+'-'+v.width)).size,6)
     const render=samples.map(v=>({
@@ -45,10 +53,10 @@ try{
     }))
     const integrated=render.find(v=>v.width===1280&&v.profile==='integrado')
     return {map,textures,beacon,cold,ifCached:html.bytes,downstreamKBpsPlayer,loopbackP95MS:rttMS.p95,
-      server,render,goals:{html:net.bytes<1e6,cold:cold<=8e6,frame:integrated.frameP95MS<33.3,
+      server,render,goals:{separate:html.bytes<initial&&Object.keys(shared).length>0,cold:cold<=8e6,frame:integrated.frameP95MS<33.3,
         fps:Math.round(integrated.fps)>=60,downstream:downstreamKBpsPlayer<50,physicalLanP95:null}}
   })
-  report('budget',{unit:'B de cuerpo HTTP con gzip para HTML, caché ideal de opcionales durante una hora. Sin cabeceras ni voz.',
+  report('budget',{html,shared,initial,audio,unit:'Bytes de cuerpo HTTP con gzip. El primer acceso incluye página, motor, juego y estilos. El total en frío suma audio, baliza y texturas. Caché ideal de recursos compartidos y opcionales. Sin cabeceras ni voz.',
     browserGPU:profiles[0].gpu,optional,maps})
   console.table(maps.map(m=>({map:m.map,cold:m.cold,...m.goals})))
 }finally{server.close()}

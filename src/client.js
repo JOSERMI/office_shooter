@@ -70,7 +70,7 @@ window.addEventListener('keydown',e=>{
   if(e.code==='Enter'||e.code==='BracketLeft'||e.code==='BracketRight')train(e.code==='Enter'?series:+(e.code==='BracketRight'))
 })
 settings($('help'),prefs)
-let map=0,lan=invited||location.search.includes('lan='),active=false,local,state,myId=0
+let map=0,lan=invited||!!document.documentElement.dataset.lan||location.search.includes('lan='),active=false,local,state,myId=0
 let yaw=0,pitch=0,round=-1,match=-1,locked=false,rtt=0,accum=0,last=performance.now()
 let remote,predictor,alive=false
 import {feedback} from './feedback.js'
@@ -85,7 +85,14 @@ $('sound').onclick=async()=>{
   $('sound').setAttribute('aria-pressed',String(sound))
   $('sound').title=(sound?'Silenciar':'Activar sonido')+' (M)'
   $('wave').setAttribute('d',sound?'M16 8q4 4 0 8m3-11q7 7 0 14':'m16 9 6 6m0-6-6 6')
-  await soundscape.enable(sound)
+  try{await soundscape.enable(sound)}
+  catch{
+    await soundscape.enable(false)
+    sound=false
+    $('sound').setAttribute('aria-pressed','false')
+    $('sound').title='No se pudo activar el sonido. Revisá los archivos locales e intentá de nuevo.'
+    $('wave').setAttribute('d','m16 8 6 6m0-6-6 6')
+  }
 }
 $('testAudio').onclick=async()=>{
   if(!sound)await $('sound').onclick()

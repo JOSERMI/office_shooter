@@ -1,0 +1,13 @@
+// Public surface of the shared engine, tree-shaken by esbuild.
+export {
+  AdditiveBlending,BackSide,BoxGeometry,BufferAttribute,CanvasTexture,CircleGeometry,
+  Color,CylinderGeometry,DataTexture,DirectionalLight,DoubleSide,DynamicDrawUsage,
+  Float32BufferAttribute,FogExp2,Group,HemisphereLight,IcosahedronGeometry,InstancedMesh,
+  LinearFilter,LinearMipmapLinearFilter,Matrix4,Mesh,MeshBasicMaterial,MeshLambertMaterial,
+  MeshStandardMaterial,Object3D,OctahedronGeometry,PCFShadowMap,PerspectiveCamera,
+  PlaneGeometry,PointLight,RedFormat,RepeatWrapping,RingGeometry,Scene,ShaderMaterial,
+  SphereGeometry,Sprite,SpriteMaterial,SRGBColorSpace,TextureLoader,TorusGeometry,
+  Vector3,WebGLRenderer
+} from 'three'
+export {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+export {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'

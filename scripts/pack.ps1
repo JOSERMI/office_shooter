@@ -4,8 +4,14 @@ $stage = Join-Path $root (".tmp/pack-" + [Guid]::NewGuid().ToString("N"))
 foreach ($folder in "dist","src","node_modules","assets") {
     New-Item -Path (Join-Path $stage $folder) -ItemType Directory -Force | Out-Null
 }
+$manifest = Get-Content -Raw -LiteralPath (Join-Path $root 'dist/manifest.json') | ConvertFrom-Json
+$files=@('manifest.json') + $manifest.pages + $manifest.shared + @($manifest.audio,$manifest.notices)
+foreach ($name in $files) {
+    if ($name -notmatch '^[\w-]+\.(html|js|css|txt|json)$') { throw "Nombre de archivo no válido" }
+    Copy-Item -LiteralPath (Join-Path $root "dist/$name") -Destination (Join-Path $stage "dist/$name")
+}
 $runtime = @(
-    "package.json", "server.js", "dist/Turno-Cero.html",
+    "package.json", "server.js",
     "src/wire.js", "src/voice-relay.js", "src/voice-signal.js", "src/results.js", "src/host.js", "src/maps.js", "src/sim.js", "src/room.js",
     "src/protocol.js", "src/names.js", "src/interpolation.js",
     "src/transport.js", "src/view.js", "src/bots.js", "src/arsenal.js", "src/shop.js",

@@ -1,4 +1,15 @@
-import {samples} from './samples.js'
+// Load the local sound bank only after explicit activation. Using a classic
+// script also keeps practice functional when launched without an HTTP server.
+let audio
+function samples(){
+  return audio??=new Promise((resolve,reject)=>{
+    const script=document.createElement('script')
+    script.src=document.documentElement.dataset.audio
+    script.onload=()=>resolve(window.TurnoAudio.samples)
+    script.onerror=()=>{audio=null;script.remove();reject(Error('No se pudo cargar el banco de audio local'))}
+    document.head.append(script)
+  })
+}
 import {locationMix} from './spatial.js'
 import {maps} from './maps.js'
 export function mixer(prefs){
@@ -13,7 +24,7 @@ export function mixer(prefs){
       output.threshold.value=-22;output.ratio.value=8;output.connect(ctx.destination)
     }
     await ctx.resume()
-    await Promise.all(Object.entries(samples).map(async([key,src])=>{
+    await Promise.all(Object.entries(await samples()).map(async([key,src])=>{
       if(!bank[key])bank[key]=await ctx.decodeAudioData(Uint8Array.from(atob(src.split(',')[1]),c=>c.charCodeAt(0)).buffer)
     }))
   }

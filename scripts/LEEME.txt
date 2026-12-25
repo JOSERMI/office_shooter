@@ -1,7 +1,9 @@
-TURNO CERO    /    CANDIDATA 0.6.0
+TURNO CERO    /    CANDIDATA 0.7.0
 
 PRÁCTICA SIN RED
 Abrí dist/Turno-Cero.html en Chrome o Edge de escritorio con WebGL 2.
+Mantené los archivos de dist juntos al copiar. El HTML usa los estilos y
+scripts locales de esa carpeta. El sonido se carga solo cuando lo activás.
 Elegí Práctica, elegí Dársena o Azotea y tocá Jugar ahora.
 
 RED LOCAL
@@ -21,7 +23,8 @@ No hace falta instalar paquetes npm. Usalo en una LAN privada autorizada.
    En una red aislada de laboratorio podés aceptar el aviso del .cmd o usar
    node server.js --lan --lab --bind IP
    Ese modo sin certificado usa HTTP sin cifrar. Evitá compartir secretos.
-2. Abrí la URL Solo anfitrión. Guardala en privado. En Abrir salas LAN,
+2. La ruta /LAN.html abre directamente el modo LAN en el servidor.
+   Abrí la URL Solo anfitrión. Guardala en privado. En Abrir salas LAN,
    elegí alias, mapa, equipos y formato. Pulsá Crear partida.
 3. Usá Copiar enlace y pasalo al grupo. Si el navegador impide copiar,
    pulsá Ctrl+C con la dirección seleccionada. Cada invitado abre ese enlace,
@@ -82,6 +85,12 @@ Al apuntar con Faro usás la mira telescópica. Trueno se recarga cartucho
 a cartucho. Podés interrumpir la recarga al disparar si ya hay munición.
 El retroceso se acumula en ráfagas. Dejá recuperar la puntería o agachate.
 Para una notebook lenta elegí Integrado y reducí el movimiento del arma.
+
+RESPUESTA EN 5V5
+Al retomar después de una pausa larga se sincroniza la vista con la sala.
+Un corte de red o una pausa de Windows todavía pueden congelar la imagen.
+Si ocurre, anotá el mapa, la hora y si afectó a uno o a todos los jugadores.
+El panel muestra la bajada, el ping p95 y la variación entre estados.
 
 PRUEBA DE OFICINA
 Abrí Prueba-LAN.html en una pestaña aparte para comparar la referencia
