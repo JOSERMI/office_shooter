@@ -1,0 +1,163 @@
+{
+  "version": "0.6.0",
+  "node": "v24.12.0",
+  "test": "compare-reverse",
+  "bytes": 996971,
+  "gzip": 369612,
+  "scope": "Local. Medir RTT y GPU reales en las PCs de la oficina.",
+  "results": [
+    {
+      "map": 0,
+      "server": {
+        "loopP95MS": 17.121,
+        "loopMaxMS": 22.807,
+        "userUS": 250000,
+        "systemUS": 125000,
+        "percentOneCore": 4.682,
+        "peakBytes": {
+          "heap": 14943696,
+          "rss": 71401472
+        }
+      },
+      "clientLoopMaxMS": 23.396,
+      "clientLoopP95MS": 16.425,
+      "version": "0.6.0",
+      "lastAckMS": {
+        "n": 1600,
+        "p50": 32.177,
+        "p95": 44.168,
+        "p99": 110.641,
+        "max": 129.317
+      },
+      "rttMS": {
+        "n": 760,
+        "p50": 0.505,
+        "p95": 1.231,
+        "p99": 3.013,
+        "max": 8.308
+      },
+      "gapMS": {
+        "n": 1590,
+        "p50": 49.878,
+        "p95": 64.689,
+        "p99": 66.172,
+        "max": 67.039
+      }
+    },
+    {
+      "map": 0,
+      "server": {
+        "loopP95MS": 17.318,
+        "loopMaxMS": 23.167,
+        "userUS": 312000,
+        "systemUS": 297000,
+        "percentOneCore": 7.61,
+        "peakBytes": {
+          "heap": 15456192,
+          "rss": 72249344
+        }
+      },
+      "clientLoopMaxMS": 23.183,
+      "clientLoopP95MS": 16.384,
+      "version": "0.5.0",
+      "lastAckMS": {
+        "n": 1600,
+        "p50": 111.783,
+        "p95": 136.72,
+        "p99": 143.107,
+        "max": 147.968
+      },
+      "rttMS": {
+        "n": 760,
+        "p50": 0.517,
+        "p95": 1.447,
+        "p99": 3.628,
+        "max": 4.669
+      },
+      "gapMS": {
+        "n": 1590,
+        "p50": 49.841,
+        "p95": 66.779,
+        "p99": 68.287,
+        "max": 72.057
+      }
+    },
+    {
+      "map": 1,
+      "server": {
+        "loopP95MS": 16.146,
+        "loopMaxMS": 23.839,
+        "userUS": 547000,
+        "systemUS": 250000,
+        "percentOneCore": 9.963,
+        "peakBytes": {
+          "heap": 15309456,
+          "rss": 72400896
+        }
+      },
+      "clientLoopMaxMS": 23.855,
+      "clientLoopP95MS": 16.228,
+      "version": "0.5.0",
+      "lastAckMS": {
+        "n": 1600,
+        "p50": 111.511,
+        "p95": 128.444,
+        "p99": 137.73,
+        "max": 142.974
+      },
+      "rttMS": {
+        "n": 760,
+        "p50": 0.749,
+        "p95": 2.518,
+        "p99": 2.988,
+        "max": 3.129
+      },
+      "gapMS": {
+        "n": 1590,
+        "p50": 49.984,
+        "p95": 61.986,
+        "p99": 63.004,
+        "max": 63.967
+      }
+    },
+    {
+      "map": 1,
+      "server": {
+        "loopP95MS": 16.155,
+        "loopMaxMS": 20.611,
+        "userUS": 266000,
+        "systemUS": 47000,
+        "percentOneCore": 3.912,
+        "peakBytes": {
+          "heap": 14562656,
+          "rss": 71639040
+        }
+      },
+      "clientLoopMaxMS": 20.66,
+      "clientLoopP95MS": 16.269,
+      "version": "0.6.0",
+      "lastAckMS": {
+        "n": 1600,
+        "p50": 20.888,
+        "p95": 41.298,
+        "p99": 114.548,
+        "max": 131.375
+      },
+      "rttMS": {
+        "n": 760,
+        "p50": 0.47,
+        "p95": 1.596,
+        "p99": 2.167,
+        "max": 2.24
+      },
+      "gapMS": {
+        "n": 1590,
+        "p50": 49.745,
+        "p95": 63.427,
+        "p99": 64.557,
+        "max": 65.096
+      }
+    }
+  ],
+  "method": "Dos procesos locales. 10 jugadores, 8 s por mapa y versión, movimiento y disparos, entradas retenidas seis pasos cada dos segundos por cliente. Edad de la última entrada confirmada al recibir cada estado en el cliente, ping WS y separación entre estados."
+}

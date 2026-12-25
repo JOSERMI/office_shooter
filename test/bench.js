@@ -29,6 +29,7 @@ try{
       c.ws.on('message',d=>{
         const state=JSON.parse(d)
         if(state.type==='error')errors.push(state.message)
+        if(state.type==='state')c.step=state.step
         if(!measuring)return
         rx+=d.length
         if(state.type!=='state')return
@@ -55,7 +56,7 @@ try{
       const t=performance.now()
       clients.forEach((c,i)=>{
         const yaw=Math.sin((t-start)*.001+i)*.6+(i%2?2.5:0)
-        const m=JSON.stringify({type:'input',match:1,round:1,frames:[encode(seq,{f:1,yaw,pitch:0,fire:true})]})
+        const m=JSON.stringify({type:'input',match:1,round:1,tick:c.step??0,frames:[encode(seq,{f:1,yaw,pitch:0,fire:true})]})
         tx+=Buffer.byteLength(m);c.ws.send(m)
         if(seq%12===1)c.ws.ping(String(t))
       })

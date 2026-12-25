@@ -1,0 +1,233 @@
+{
+  "version": "0.6.0",
+  "node": "v24.12.0",
+  "test": "capacity",
+  "bytes": 996971,
+  "gzip": 369612,
+  "scope": "Local. Medir RTT y GPU reales en las PCs de la oficina.",
+  "maps": [
+    {
+      "map": 0,
+      "server": {
+        "loopP95MS": 16.261,
+        "loopMaxMS": 21.807,
+        "userUS": 140000,
+        "systemUS": 46000,
+        "percentOneCore": 2.324,
+        "peakBytes": {
+          "heap": 14201440,
+          "rss": 70483968
+        }
+      },
+      "clientLoopP95MS": 16.458,
+      "clientLoopMaxMS": 21.774,
+      "rttMS": {
+        "samples": 240,
+        "p50": 0.841,
+        "p95": 1.744,
+        "p99": 2.154,
+        "max": 2.261
+      },
+      "betweenMS": {
+        "samples": 954,
+        "p50": 49.682,
+        "p95": 63.058,
+        "p99": 64.517,
+        "max": 69.656
+      },
+      "seconds": 8.004,
+      "players": 6,
+      "snapshotsPerSecond": 19.989,
+      "bytesPerSnapshot": 624.97,
+      "downstreamKBpsPlayer": 12.492,
+      "upstreamKBpsPlayer": 4.716,
+      "serverOutboundMbps": 0.6
+    },
+    {
+      "map": 1,
+      "server": {
+        "loopP95MS": 16.22,
+        "loopMaxMS": 23.118,
+        "userUS": 281000,
+        "systemUS": 250000,
+        "percentOneCore": 6.634,
+        "peakBytes": {
+          "heap": 14846984,
+          "rss": 71634944
+        }
+      },
+      "clientLoopP95MS": 16.196,
+      "clientLoopMaxMS": 23.216,
+      "rttMS": {
+        "samples": 240,
+        "p50": 0.673,
+        "p95": 1.449,
+        "p99": 1.875,
+        "max": 2.218
+      },
+      "betweenMS": {
+        "samples": 954,
+        "p50": 48.941,
+        "p95": 63.096,
+        "p99": 69.088,
+        "max": 69.855
+      },
+      "seconds": 8.003,
+      "players": 6,
+      "snapshotsPerSecond": 19.991,
+      "bytesPerSnapshot": 578.998,
+      "downstreamKBpsPlayer": 11.575,
+      "upstreamKBpsPlayer": 4.718,
+      "serverOutboundMbps": 0.556
+    },
+    {
+      "map": 0,
+      "server": {
+        "loopP95MS": 16.196,
+        "loopMaxMS": 19.89,
+        "userUS": 203000,
+        "systemUS": 219000,
+        "percentOneCore": 5.268,
+        "peakBytes": {
+          "heap": 14944208,
+          "rss": 71991296
+        }
+      },
+      "clientLoopP95MS": 16.384,
+      "clientLoopMaxMS": 21.692,
+      "rttMS": {
+        "samples": 320,
+        "p50": 1.393,
+        "p95": 2.342,
+        "p99": 2.788,
+        "max": 2.897
+      },
+      "betweenMS": {
+        "samples": 1264,
+        "p50": 49.951,
+        "p95": 62.417,
+        "p99": 63.363,
+        "max": 63.51
+      },
+      "seconds": 8.009,
+      "players": 8,
+      "snapshotsPerSecond": 19.852,
+      "bytesPerSnapshot": 707.016,
+      "downstreamKBpsPlayer": 14.036,
+      "upstreamKBpsPlayer": 4.713,
+      "serverOutboundMbps": 0.898
+    },
+    {
+      "map": 1,
+      "server": {
+        "loopP95MS": 15.335,
+        "loopMaxMS": 20.201,
+        "userUS": 329000,
+        "systemUS": 187000,
+        "percentOneCore": 6.444,
+        "peakBytes": {
+          "heap": 13866480,
+          "rss": 72024064
+        }
+      },
+      "clientLoopP95MS": 15.475,
+      "clientLoopMaxMS": 20.234,
+      "rttMS": {
+        "samples": 320,
+        "p50": 0.971,
+        "p95": 2.409,
+        "p99": 2.863,
+        "max": 3.176
+      },
+      "betweenMS": {
+        "samples": 1272,
+        "p50": 50.15,
+        "p95": 58.115,
+        "p99": 61,
+        "max": 64.064
+      },
+      "seconds": 8.007,
+      "players": 8,
+      "snapshotsPerSecond": 19.983,
+      "bytesPerSnapshot": 660.791,
+      "downstreamKBpsPlayer": 13.205,
+      "upstreamKBpsPlayer": 4.715,
+      "serverOutboundMbps": 0.845
+    },
+    {
+      "map": 0,
+      "server": {
+        "loopP95MS": 16.13,
+        "loopMaxMS": 22.528,
+        "userUS": 453000,
+        "systemUS": 109000,
+        "percentOneCore": 7.014,
+        "peakBytes": {
+          "heap": 17740944,
+          "rss": 78860288
+        }
+      },
+      "clientLoopP95MS": 16.302,
+      "clientLoopMaxMS": 22.397,
+      "rttMS": {
+        "samples": 400,
+        "p50": 0.918,
+        "p95": 1.706,
+        "p99": 2.08,
+        "max": 2.273
+      },
+      "betweenMS": {
+        "samples": 1590,
+        "p50": 50.104,
+        "p95": 61.079,
+        "p99": 63.588,
+        "max": 63.728
+      },
+      "seconds": 8.012,
+      "players": 10,
+      "snapshotsPerSecond": 19.969,
+      "bytesPerSnapshot": 806.005,
+      "downstreamKBpsPlayer": 16.095,
+      "upstreamKBpsPlayer": 4.712,
+      "serverOutboundMbps": 1.288
+    },
+    {
+      "map": 1,
+      "server": {
+        "loopP95MS": 16.876,
+        "loopMaxMS": 20.906,
+        "userUS": 234000,
+        "systemUS": 140000,
+        "percentOneCore": 4.658,
+        "peakBytes": {
+          "heap": 17827896,
+          "rss": 79196160
+        }
+      },
+      "clientLoopP95MS": 16.908,
+      "clientLoopMaxMS": 20.972,
+      "rttMS": {
+        "samples": 410,
+        "p50": 0.755,
+        "p95": 1.838,
+        "p99": 2.144,
+        "max": 2.761
+      },
+      "betweenMS": {
+        "samples": 1590,
+        "p50": 50.198,
+        "p95": 57.997,
+        "p99": 63.983,
+        "max": 65.979
+      },
+      "seconds": 8.029,
+      "players": 10,
+      "snapshotsPerSecond": 19.928,
+      "bytesPerSnapshot": 758.809,
+      "downstreamKBpsPlayer": 15.121,
+      "upstreamKBpsPlayer": 4.711,
+      "serverOutboundMbps": 1.21
+    }
+  ],
+  "errors": []
+}

@@ -2,7 +2,7 @@ import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {gzipSync} from 'node:zlib'
 export function distribution(values) {
   const a=values.slice().sort((a,b)=>a-b)
-  return {samples:a.length,p50:a[Math.floor(a.length*.5)],p95:a[Math.floor(a.length*.95)]}
+  return {samples:a.length,p50:a[Math.floor(a.length*.5)],p95:a[Math.floor(a.length*.95)],p99:a[Math.floor(a.length*.99)],max:a.at(-1)}
 }
 export function report(test,data) {
   mkdirSync('reports',{recursive:true})

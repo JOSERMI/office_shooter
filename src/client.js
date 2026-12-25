@@ -108,7 +108,7 @@ function mode(isLan) {
   lan=isLan
   $('network').setAttribute('aria-pressed',String(lan))
   $('practice').setAttribute('aria-pressed',String(!lan))
-  $('modeInfo').textContent=lan?'Salas de 2 a 6 plazas':'1 jugador + 5 bots'
+  $('modeInfo').textContent=lan?'Salas de 2 a 10 plazas':'1 jugador + 5 bots'
   play.firstElementChild.textContent=lan?'Abrir salas LAN':'Jugar ahora'
   $('error').textContent=lan && location.protocol==='file:'?'Para la LAN, abrí el enlace del servidor. El archivo local permite practicar sin red.':''
   play.disabled=lan && location.protocol==='file:'
@@ -150,7 +150,7 @@ function lock() {
 function resetNetwork() {
   remote=new RemoteFrames();predictor=new Predictor()
   state=null;round=match=-1;alive=false
-  frames=fps=0;last=sampleAt=performance.now();accum=0;nextRadar=nextBoard=frames=0
+  frames=fps=0;last=sampleAt=performance.now();accum=0;nextRadar=nextBoard=0
   soundscape.reset()
 }
 function lobbyScreen(i){
@@ -163,7 +163,7 @@ function lobbyScreen(i){
 function receive(g,id,arena,ping){
   if(!active){
     map=arena;myId=id;active=true;menu.hidden=true;hud.hidden=false
-    last=sampleAt=performance.now();accum=0
+    last=sampleAt=performance.now();accum=0;nextRadar=nextBoard=frames=0
   }
   myId=id;rtt=ping
   const p=g.players[id]

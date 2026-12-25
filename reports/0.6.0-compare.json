@@ -1,0 +1,111 @@
+{
+  "version": "0.6.0",
+  "node": "v24.12.0",
+  "test": "compare",
+  "bytes": 996971,
+  "gzip": 369612,
+  "scope": "Local. Medir RTT y GPU reales en las PCs de la oficina.",
+  "results": [
+    {
+      "map": 0,
+      "version": "0.5.0",
+      "lastAckMS": {
+        "n": 1590,
+        "p50": 113.943,
+        "p95": 131.75,
+        "p99": 135.986,
+        "max": 138.074
+      },
+      "rttMS": {
+        "n": 760,
+        "p50": 0.678,
+        "p95": 2.099,
+        "p99": 2.697,
+        "max": 16.388
+      },
+      "gapMS": {
+        "n": 1580,
+        "p50": 50.49,
+        "p95": 58.8,
+        "p99": 64.123,
+        "max": 66.259
+      }
+    },
+    {
+      "map": 0,
+      "version": "0.6.0",
+      "lastAckMS": {
+        "n": 1510,
+        "p50": 23.399,
+        "p95": 106.341,
+        "p99": 157.086,
+        "max": 327.302
+      },
+      "rttMS": {
+        "n": 760,
+        "p50": 2.433,
+        "p95": 52.871,
+        "p99": 271.32,
+        "max": 275.054
+      },
+      "gapMS": {
+        "n": 1500,
+        "p50": 49.478,
+        "p95": 77.895,
+        "p99": 132.126,
+        "max": 427.881
+      }
+    },
+    {
+      "map": 1,
+      "version": "0.6.0",
+      "lastAckMS": {
+        "n": 1590,
+        "p50": 11.937,
+        "p95": 51.41,
+        "p99": 111.344,
+        "max": 135.533
+      },
+      "rttMS": {
+        "n": 760,
+        "p50": 1.118,
+        "p95": 2.481,
+        "p99": 3.891,
+        "max": 3.948
+      },
+      "gapMS": {
+        "n": 1580,
+        "p50": 50.106,
+        "p95": 58.812,
+        "p99": 61.622,
+        "max": 75.129
+      }
+    },
+    {
+      "map": 1,
+      "version": "0.5.0",
+      "lastAckMS": {
+        "n": 1590,
+        "p50": 113.668,
+        "p95": 130.548,
+        "p99": 142.384,
+        "max": 151.876
+      },
+      "rttMS": {
+        "n": 760,
+        "p50": 1.454,
+        "p95": 2.644,
+        "p99": 3.259,
+        "max": 3.779
+      },
+      "gapMS": {
+        "n": 1580,
+        "p50": 49.907,
+        "p95": 62.311,
+        "p99": 66.155,
+        "max": 66.543
+      }
+    }
+  ],
+  "method": "Dos procesos locales. 10 jugadores, 8 s por mapa y versión, movimiento y disparos, entradas retenidas seis pasos cada dos segundos por cliente. Edad de la última entrada confirmada al recibir cada estado en el cliente, ping WS y separación entre estados."
+}

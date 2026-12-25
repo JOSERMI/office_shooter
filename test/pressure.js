@@ -4,7 +4,7 @@ import {chromium} from 'playwright-core'
 import {InputQueue,encode} from '../src/protocol.js'
 import {report} from './report.js'
 import assert from 'node:assert/strict'
-import {mkdirSync,writeFileSync} from 'node:fs'
+import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 const tail=values=>{
   const a=[...values].sort((a,b)=>a-b)
   const at=k=>a[Math.ceil(k*a.length)-1]
@@ -35,6 +35,9 @@ const queue={ageMS:tail(ages),skipped,presses,delivered}
 assert.equal(presses,delivered)
 console.log(queue)
 if(process.argv.includes('--input'))process.exit()
+assert.equal(JSON.parse(readFileSync('package.json')).version,'0.6.0')
+assert.equal(process.argv[2],'p4')
+assert.ok(tail(ages).p95<34)
 const browser=await chromium.launch({channel:'chrome',headless:true})
 const src=(await build({stdin:{contents:`
   import {renderer} from './src/render.js'
@@ -67,7 +70,7 @@ const src=(await build({stdin:{contents:`
 `,resolveDir:process.cwd()},bundle:true,write:false})).outputFiles[0].text
 const views=[],errors=[]
 const dir='capturas/'+process.argv[2]
-assert.match(process.argv[2],/^p[34]$/)
+const baseline=JSON.parse(readFileSync("reports/0.5.0-pressure.json"))
 mkdirSync(dir,{recursive:true})
 try{
   const page=await browser.newPage({viewport:{width:1280,height:720}})
@@ -83,6 +86,7 @@ try{
     writeFileSync(dir+'/grupo-'+id+'.webp',Buffer.from(preview.split(',')[1],'base64'))
   }
   assert.deepEqual(errors,[])
+  for(const v of views)assert.ok(v.calls.p95<baseline.views[v.id].calls.p95)
   report('pressure',{queue,views,method:'10 colas, pausas de 6 pasos cada 120. Chrome local, 720p Equilibrado, 9 operadores, 30 cuadros de preparación y 180 de muestra sin red.'})
   console.log(views)
 }finally{await browser.close()}

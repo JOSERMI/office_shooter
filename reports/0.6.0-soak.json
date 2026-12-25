@@ -1,0 +1,55 @@
+{
+  "version": "0.6.0",
+  "node": "v24.12.0",
+  "test": "soak",
+  "bytes": 996971,
+  "gzip": 369612,
+  "scope": "Local. Medir RTT y GPU reales en las PCs de la oficina.",
+  "mode": "2 salas 5v5, reloj fijo y sockets en loopback",
+  "simulatedSeconds": 1800,
+  "realSeconds": 120,
+  "fixed": {
+    "matches": [
+      2,
+      3
+    ],
+    "drops": 60,
+    "peak": 1,
+    "heapAfterGC": [
+      8254976,
+      8726200,
+      8812568,
+      8801072,
+      8824216,
+      8832680
+    ]
+  },
+  "sockets": {
+    "counts": [
+      23948,
+      23938
+    ],
+    "errors": 0,
+    "resumes": 6,
+    "maxQueue": 0,
+    "memoryRSS": [
+      100782080,
+      114307072,
+      124403712,
+      124571648,
+      124526592,
+      125136896,
+      125014016,
+      125112320,
+      125370368,
+      125562880,
+      125288448,
+      125767680
+    ],
+    "cpuMicroseconds": {
+      "user": 10140000,
+      "system": 5282000
+    },
+    "loopP95ms": 23.167
+  }
+}

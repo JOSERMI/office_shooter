@@ -7,7 +7,7 @@ let sheet
 function textures(){
   const c=document.createElement('canvas')
   c.width=c.height=1024
-  const ctx=c.getContext('2d')
+  const ctx=c.getContext('2d',{willReadFrequently:true})
   let seed=837
   const rand=()=>((seed=seed*16807%2147483647)/2147483647)
   const fill=(ink,...r)=>{ctx.fillStyle=ink;ctx.fillRect(...r)}

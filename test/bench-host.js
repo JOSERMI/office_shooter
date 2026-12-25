@@ -2,7 +2,14 @@
 import {monitorEventLoopDelay} from 'node:perf_hooks'
 import {startHost} from './peers.js'
 
-const {server,base,origin}=await startHost()
+async function reference(){
+  const {lobby}=await import('../.tmp/p4-reference/server.js')
+  const server=lobby().listen(0,'127.0.0.1')
+  await new Promise(resolve=>server.once('listening',resolve))
+  const base='127.0.0.1:'+server.address().port
+  return {server,base,origin:'http://'+base}
+}
+const {server,base,origin}=await (process.argv.includes('--previous')?reference():startHost())
 const loop=monitorEventLoopDelay({resolution:5})
 let cpu,started,timer,peak
 function sample(){

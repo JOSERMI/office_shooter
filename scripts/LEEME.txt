@@ -1,4 +1,4 @@
-TURNO CERO    /    CANDIDATA 0.5.0
+TURNO CERO    /    CANDIDATA 0.6.0
 
 PRÁCTICA SIN RED
 Abrí dist/Turno-Cero.html en Chrome o Edge de escritorio con WebGL 2.
@@ -68,6 +68,14 @@ el anfitrión puede intercambiar puestos antes de iniciar. Revisen el equipo
 y la voz tras cambiar de lado. Todos deben usar la misma versión del servidor.
 En el HUD, kB/s mide la bajada del juego sin voz. El p95 mide el tiempo de
 ida y vuelta en ms. El símbolo Δ indica la variación entre estados.
+
+RENDIMIENTO
+La resolución 3D baja gradualmente hasta el 75 % de cada dimensión si la
+carga sostenida deja menos de 45 FPS. Se recupera tras varios segundos
+por encima de 57 FPS. Los textos conservan su tamaño. En Integrado se
+simplifica antes el equipo lejano. Apuntar con aumento recupera detalle.
+El servidor conserva las pulsaciones y recorta movimientos atrasados.
+En cada PC usá una sola pestaña activa del juego.
 
 DISPARO
 Al apuntar con Faro usás la mira telescópica. Trueno se recarga cartucho
