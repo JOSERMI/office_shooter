@@ -1,4 +1,4 @@
-TURNO CERO    /    CANDIDATA 0.3
+TURNO CERO    /    CANDIDATA 0.4
 
 PRÁCTICA SIN RED
 Abrí dist/Turno-Cero.html en Chrome o Edge de escritorio con WebGL 2.
@@ -48,9 +48,15 @@ El perfil Oficina es el predeterminado. Ajustes y calidad en Controles.
 Los avisos de Three.js y Barlow están incluidos en el HTML. El servidor
 incluye node_modules/ws/LICENSE y assets/CREDITOS.md. Efectos de Sound.
 
+HISTORIAL DE SALA
+El anfitrión puede consultar y vaciar las últimas diez partidas. Al crear
+la sala puede habilitar la descarga manual de JSON. Por defecto el archivo
+omite alias y nombres de equipos. Cerrar la sala borra el historial del
+servidor. Las descargas locales se conservan hasta que las borres.
+
 PRUEBA DE OFICINA
 Abrí Prueba-LAN.html en una pestaña aparte para comparar la referencia
-0.2.0 con esta candidata. Conservá cada versión en su propia carpeta.
+0.2.0 con la versión medida. Conservá cada versión en su propia carpeta.
 Con el mismo grupo medí ambos lados de cada mapa. Anotá el ping cada
 30 segundos y los FPS de la notebook más lenta. En la candidata jugá
 al menos 10 minutos por mapa. Si hay suficientes PCs repetí con otra

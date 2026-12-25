@@ -119,6 +119,16 @@ for(const [map,size] of [[0,1],[1,2],[0,3]])test('partida completa y revancha ·
       await until('ready')
     }
   }
+  const b=clients[1]
+  b.send('clearResults')
+  assert.match((await b.next('error')).message,/anfitrión/)
+  a.send('results')
+  const history=await a.next('results')
+  assert.deepEqual(history.matches.map(m=>m.match),[2,1])
+  assert.ok(history.matches.every(m=>m.seconds>0&&m.players.length===2*size&&m.score.includes(4)))
+  assert.equal(history.allowExport,false)
+  a.send('clearResults')
+  assert.deepEqual((await a.next('results')).matches,[])
   a.send('close')
   await Promise.all(clients.map(c=>c.next('closed')))
   for(const c of clients)c.ws.close()

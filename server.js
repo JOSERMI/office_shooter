@@ -20,6 +20,7 @@ export function lobby(options={}) {
   }))
   function dispose(r){
     rooms.delete(r.code)
+    r.results.clear()
     for(const peer of peers)if(peer.room===r){
       peer.room=peer.member=null
       send(peer.ws,{type:'closed',message:'El anfitrión cerró la sala'})
@@ -97,6 +98,12 @@ export function lobby(options={}) {
       } else if(m.type==='team')r.change(s,m.team)
       else {
         check(peer.admin,'Solo el anfitrión administra la sala')
+        if(m.type==='results'||m.type==='clearResults'){
+          if(m.type==='clearResults')r.results.clear()
+          const data={type:'results',matches:r.results.matches,allowExport:r.results.allowExport}
+          for(const x of r.members.values())if(x.peer?.admin&&(x===s||m.type==='clearResults'))send(x.peer.ws,data)
+          return
+        }
         if(m.type==='start')r.start()
         else if(m.type==='rename')r.rename(m.teams)
         else if(m.type==='lock')r.locked=!r.locked

@@ -1,3 +1,4 @@
+import {sessionPanel} from './session.js'
 import {HELLO} from './protocol.js'
 import {maps} from './maps.js'
 import {scoreboard} from './board.js'
@@ -20,10 +21,13 @@ export function network(handlers){
   const send=(type,body={})=>{
     if(socket?.readyState===1&&socket.bufferedAmount<8192)socket.send(JSON.stringify({...body,type}))
   }
+  const results=sessionPanel(send)
   const notify=message=>{$('notice').textContent=message}
   const modal=()=>{if(!dialog.open)dialog.showModal()}
   const clean=()=>{
     clearInterval(beat);clearTimeout(retry)
+    muted.clear();results.reset()
+    $('results').replaceChildren();delete $('results').dataset.key
     if(socket){socket.onclose=null;socket.close();socket=null}
   }
   function quit(message=''){
@@ -57,6 +61,7 @@ export function network(handlers){
     $('startMatch').textContent=room.phase==='match'?'Revancha':'Iniciar'
     $('startMatch').disabled=!room.members.every(s=>s.ready&&!s.away)||(!room.fill&&room.members.length<room.size*2)
     $('backGame').hidden=waiting
+    $('session').hidden=!admin
     $('hostBar').hidden=!admin
     $('editTeams').hidden=!admin||room.phase!=='lobby'
     $('lockRoom').textContent=room.locked?'Desbloquear':'Bloquear'
@@ -119,7 +124,9 @@ export function network(handlers){
       seat=m;expires=0;notify('');$('inviteUrl').hidden=true
       handlers.reset()
     }
+    if(m.type==='results'&&seat&&admin)results.show(m)
     if(m.type==='room'&&seat){
+      if(room?.phase!==m.phase)results.reset()
       room=m;handlers.ceiling(m.tactical);paint()
       if(room.phase==='lobby'){showMenu=false;handlers.lobby(room.map);modal()}
       else if(room.paused||showMenu){modal()}
@@ -151,7 +158,7 @@ export function network(handlers){
     socket.onopen=()=>{if(socket===current)send('hello',{...HELLO,host:secret||undefined})}
     socket.onmessage=e=>{if(current===socket)packet(JSON.parse(e.data))}
     socket.onclose=e=>{
-      clearInterval(beat)
+      clearInterval(beat);results.reset()
       if(e.code===4000||e.code===4003||!seat)return quit(e.reason||'Servidor no disponible.')
       if(!expires)expires=Date.now()+30000
       if(Date.now()>=expires)return quit('Venció la reserva de 30 segundos.')
@@ -166,7 +173,7 @@ export function network(handlers){
       else send('ping',{at:performance.now(),rtt:ping||0})
     },1500)
   }
-  $('createGame').onclick=()=>send('create',{skin,tactical:$('allowTactical').checked,standard:$('standard').checked,name:$('playerName').value,title:$('roomName').value,
+  $('createGame').onclick=()=>send('create',{skin,allowExport:$('allowExport').checked,tactical:$('allowTactical').checked,standard:$('standard').checked,name:$('playerName').value,title:$('roomName').value,
     skill:$('skill').selectedIndex,beacon:$('beacon').checked,market:$('market').checked,size:Number($('size').value),map:$('arena').selectedIndex,fill:$('fill').checked,
     teams:[$('teamA').value,$('teamB').value]})
   $('refresh').onclick=()=>send('list')

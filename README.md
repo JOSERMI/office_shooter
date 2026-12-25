@@ -1,4 +1,4 @@
-# Turno Cero · 0.3.0
+# Turno Cero · 0.4.0
 
 FPS táctico de oficina para partidas de 1 contra 1, 2 contra 2 o 3 contra 3 en Dársena y Azotea. Cada jugador necesita Chrome o Edge de escritorio con WebGL 2. Solo la PC que aloja la partida necesita Node.js 22 o posterior.
 
@@ -31,6 +31,12 @@ Usá una red privada autorizada. Evitá publicar el puerto en Internet. Las sala
 - Para HTTPS y WSS, configurá `TC_CERT` y `TC_KEY` con las rutas a archivos PEM del certificado y la clave privada. El certificado debe ser válido para la IP y de confianza en los equipos. Ejecutá `node server.js --lan --bind IP` reemplazando IP por la IPv4 del anfitrión.
 - En un laboratorio aislado, sin certificado, el lanzador de Windows pide confirmar el uso de HTTP y WebSocket sin cifrado. El comando equivalente es `node server.js --lan --lab --bind IP`. Los códigos y el acceso del anfitrión viajan sin cifrar en ese modo.
 - Se escucha en una sola interfaz. `PORT` cambia el puerto TCP predeterminado 8787 y `ROOMS` permite de 1 a 16 salas, con 4 por defecto.
+
+## Consultar una revancha
+
+En **Esc → Ver sala → Historial de la sala**, el anfitrión puede consultar las últimas diez partidas terminadas. Cada entrada incluye mapa, modo, tanteo, tiempo de juego sin pausas y contribuciones por equipo. El historial vive en memoria, se conserva entre revanchas y cambios de mapa y se borra al cerrar la sala. **Vaciar historial** pide confirmación. El resultado de la partida actual sigue visible hasta la revancha.
+
+Para descargar un JSON, activá la exportación local al crear la sala. Por defecto se sustituyen los alias y nombres de equipo por etiquetas genéricas. La descarga es manual y permanece en el equipo incluso si se vacía la sala.
 
 ## Cómo se gana
 
@@ -85,7 +91,7 @@ Abrí [Prueba-LAN.html](scripts/Prueba-LAN.html) desde la carpeta extraída en u
 
 Registrá la experiencia de cada lado y los FPS mínimos de la notebook más lenta. Con dos o más PCs físicas, jugá como mínimo diez minutos de la candidata por mapa y anotá el ping cada 30 segundos. Si alcanza el grupo, repetí con dos salas. Usá una ficha nueva para cada configuración. El formulario calcula el percentil 95 de las lecturas manuales y las diferencias entre versiones. Descargá el JSON antes de cerrar la pestaña. La ficha no persiste ni transmite datos. Un borrador o una prueba automática no acreditan una sesión física.
 
-## Mediciones de la candidata
+## Mediciones de la referencia 0.3.0
 
 El [informe de rendimiento](reports/0.3.0-budget.json) usa kB y MB decimales. El HTML pesa 957.102 bytes y el servidor lo entrega en 353.070 bytes con gzip. El servidor simula 60 pasos y publica 20 estados por segundo. Cada cliente predice su movimiento y suaviza el del resto.
 

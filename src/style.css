@@ -135,7 +135,15 @@ td:first-child{text-align:left;overflow-wrap:anywhere}
 #hostBar{margin-top:16px;flex-wrap:wrap}
 #hostBar button{height:32px;font-size:12px;flex:auto}
 #editTeams{margin-bottom:14px;color:#b6cee2;font-size:14px}
-#editTeams summary{cursor:pointer}
+#editTeams summary,#session summary{cursor:pointer}
+#session{margin-top:14px;border:1px solid #38526b;padding:11px 14px;border-radius:5px}
+#session>summary{color:var(--sun)}
+#session p{font-size:14px}
+#matchList{max-height:35vh;overflow:auto;margin:12px 0}
+#matchList summary{padding:9px 6px;background:#0a1725;margin-top:4px}
+#matchList td{font-size:13px;padding:4px}
+#session .line{align-items:center;margin:10px 0;flex-wrap:wrap}
+#session #clearResults{font-size:12px;height:30px;color:#ffb5ac}
 #feed{max-width:28vw;overflow-wrap:anywhere;font-size:clamp(12px,1vw,16px)}
 #endRoom{color:#ffb9b0!important}
 #notice,.bindingMessage{color:#ffdc7a;margin-top:12px;font-size:14px}

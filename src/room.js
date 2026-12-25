@@ -1,3 +1,4 @@
+import {Results} from './results.js'
 import {outfit} from './skin.js'
 import {Events} from './interpolation.js'
 import {randomBytes} from 'node:crypto'
@@ -30,6 +31,7 @@ export class Room {
     this.title=normalizeName(options.title,'Sala '+code.slice(0,4))
     this.members=new Map()
     this.match=0
+    this.results=new Results(options.allowExport)
     this.events=new Events()
     this.game=null
     this.paused=false
@@ -92,6 +94,7 @@ export class Room {
       if(m){
         m.since=0;m.late=m.ready=false
         m.queue=new InputQueue()
+        if(p.uid!==m.uid&&this.game.round>1)this.results.retire(p)
         if(p.uid!==m.uid)Object.assign(p,{kills:0,deaths:0,assists:0,botKills:0,points:0,damage:0,goals:0})
         Object.assign(p,m.skin,{name:m.name,uid:m.uid,bot:false,u:{}})
       }
@@ -112,6 +115,7 @@ export class Room {
   disconnect(m){
     this.members.delete(m.id)
     if(this.game && !m.late){
+      if(!this.waiting)this.results.retire(this.game.players[m.id])
       this.game.leave(m.id)
       const p=this.game.players[m.id]
       p.uid=null
@@ -138,6 +142,7 @@ export class Room {
       p.u=p.hp&&cmd?cmd:{use:!!(p.hp&&p.u.use&&m.gap<=5),gap:true}
     }
     g.tick()
+    if(g.phase==='match')this.results.finish(g,this.match)
     if(round!==g.round)this.seatPlayers()
     if(phase!==g.phase||round!==g.round)this.broadcast?.()
   }

@@ -41,7 +41,7 @@
     <button id="training"><svg><use href="#rifle"/></svg>Galería de tiro <span>5 armas ↗</span></button>
     <p id="error" role="status"></p>
   </main>
-  <footer><span>PREVIEW &nbsp; / &nbsp; V0.3</span><span id="sceneLabel">01 &nbsp; / &nbsp; DÁRSENA</span></footer>
+  <footer><span>PREVIEW &nbsp; / &nbsp; V0.4</span><span id="sceneLabel">01 &nbsp; / &nbsp; DÁRSENA</span></footer>
 </section>
 <dialog id="dressing">
   <h2>Vestuario</h2>
@@ -120,6 +120,7 @@
         <label>Dificultad de bots<select id="skill"><option>Inicial</option><option selected>Normal</option><option>Experto</option></select></label>
         <label class="check"><input type="checkbox" id="standard"> Uniformes estándar obligatorios</label>
         <label class="check"><input type="checkbox" id="allowTactical"> Permitir perfil Táctico · adultos</label>
+        <label class="check"><input type="checkbox" id="allowExport"> Habilitar exportación local de resultados</label>
         <button id="createGame">Crear partida</button>
       </section>
     </div>
@@ -141,6 +142,20 @@
     <div id="results" hidden></div>
     <div class="line" id="readyLine"><button id="ready">Estoy listo</button><button id="startMatch">Iniciar</button></div>
     <button id="backGame" hidden>Volver a la partida</button>
+    <details id="session" hidden>
+      <summary>Historial de la sala</summary>
+      <p>Últimas 10 partidas · Se borra al cerrar la sala.</p>
+      <div id="matchList"></div>
+      <div id="exportResults" class="line" hidden>
+        <label class="check"><input type="checkbox" id="exportNames"> Incluir alias y nombres de equipo</label>
+        <button id="saveResults" class="subtle">Descargar JSON</button>
+      </div>
+      <button id="clearResults" class="subtle" disabled>Vaciar historial</button>
+      <div class="line" id="confirmClear" hidden>
+        <span>¿Borrar todos los resultados anteriores?</span>
+        <button class="subtle" id="cancelClear">Cancelar</button><button id="doClear">Vaciar</button>
+      </div>
+    </details>
     <div id="hostBar" hidden>
       <button id="lockRoom">Bloquear</button>
       <button id="changeMap">Cambiar mapa</button>
