@@ -35,8 +35,8 @@ const queue={ageMS:tail(ages),skipped,presses,delivered}
 assert.equal(presses,delivered)
 console.log(queue)
 if(process.argv.includes('--input'))process.exit()
-assert.equal(JSON.parse(readFileSync('package.json')).version,'0.6.0')
-assert.equal(process.argv[2],'p4')
+assert.equal(JSON.parse(readFileSync('package.json')).version,'0.7.0')
+assert.equal(process.argv[2],'p5')
 assert.ok(tail(ages).p95<34)
 const browser=await chromium.launch({channel:'chrome',headless:true})
 const src=(await build({stdin:{contents:`
