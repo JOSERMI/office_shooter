@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {pavement} from './scenery.js'
 import {surface} from './detail.js'
 import {maps} from './maps.js'
 
@@ -11,9 +12,15 @@ export function finish(scene,id){
  ctx.scale(512/m.width,512/m.depth);ctx.translate(m.width/2,m.depth/2)
  ctx.shadowColor='#090e19';ctx.shadowBlur=14;ctx.fillStyle='#303542'
  for(const b of m.blocks)ctx.fillRect(b.left,b.near,b.w,b.d)
+ ctx.fillStyle='#171d2450'
+ for(const b of m.blocks){
+   ctx.shadowBlur=22
+   ctx.shadowOffsetX=b.h*4;ctx.shadowOffsetY=b.h*3
+   ctx.fillRect(b.left,b.near,b.w,b.d)
+ }
  const light=new T.CanvasTexture(c)
  const floor=new T.Mesh(new T.PlaneGeometry(m.width,m.depth),new T.MeshStandardMaterial({
-   color:id?0x75839b:0xc4b8a5,roughness:.88,lightMap:light,lightMapIntensity:.85
+   color:id?0x8792ac:0xcdbfa6,map:pavement(id),roughness:.93,aoMap:light,aoMapIntensity:.81
  }))
  floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor)
  function apply(mesh,maps,n){

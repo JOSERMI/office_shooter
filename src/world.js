@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {grain,fittings} from './scenery.js'
 import {box,bar,cyl,bake,group,pi} from './shapes.js'
 import {finish} from './finish.js'
 import {maps,level,sectors} from './maps.js'
@@ -7,17 +8,21 @@ const gold=0xffb634, ivory=0xfff5d8, ink=0x283a49
 function sky(scene,night) {
   const sky=new T.Mesh(new T.SphereGeometry(170,36,24),new T.ShaderMaterial({
     side:T.BackSide,depthWrite:false,
-    uniforms:{zenith:{value:new T.Color(night?0x353677:0x2184bd)},
+    uniforms:{noiseMap:{value:grain(128)},zenith:{value:new T.Color(night?0x353677:0x2184bd)},
       horizon:{value:new T.Color(night?0xff9492:0xffefd0)},
       mid:{value:new T.Color(night?0x7368ab:0x77bcd1)}},
     vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:`varying vec3 v;uniform vec3 zenith,horizon,mid;
+    fragmentShader:`varying vec3 v;uniform vec3 zenith,mid,horizon;uniform sampler2D noiseMap;
       void main(){
         vec3 p=normalize(v);float h=max(0.,p.y);
         vec3 c=mix(horizon,mid,smoothstep(0.,.33,h));
         c=mix(c,zenith,smoothstep(.2,.75,h));
-        float sun=dot(p,normalize(vec3(.38,.26,-1.)));
-        c+=vec3(1.,.78,.46)*(pow(max(sun,0.),24.)*.4+smoothstep(.996,.9963,sun)*1.7);
+        vec2 uv=p.xz/(.035+max(.0,p.y))*.043;
+        float wisps=texture2D(noiseMap,uv).r*.48+texture2D(noiseMap,uv*2.52).r*.29+
+          texture2D(noiseMap,uv*5.32).r*.16+texture2D(noiseMap,uv*12.).r*.07;
+        c=mix(c,mix(mid,horizon,.67),smoothstep(.42,.69,wisps)*.71*smoothstep(.01,.21,h));
+        float sun=dot(p,normalize(vec3(-.82,.56,-1.)));
+        c+=vec3(1.,.78,.46)*(pow(max(sun,0.),24.)*.4+smoothstep(.99971,.99983,sun)*1.35);
         gl_FragColor=vec4(c,1.);
         #include <colorspace_fragment>
       }`
@@ -146,6 +151,7 @@ export function world(id) {
   scene.add(sun,new T.HemisphereLight(night?0xb4bfd3:0xfffcff,night?0x484747:0xb1c7ed,1.88))
   const g=new T.Group(),far=new T.Group(),w=m.width,d=m.depth
   scene.detail=finish(scene,id)
+  fittings(g,m,night)
   for(let i=-14;i<17;i+=4) {
     box(g,night?0x40465a:0x908879,i,.002,0,.028,.004,d)
     box(g,night?0x40465a:0x908879,0,.002,i,w,.004,.028)
@@ -213,13 +219,6 @@ export function world(id) {
     if(night) for(let y=ht-1;y>0;y-=1.8) {
       if(rand()>.35) box(far,rand()>.5?0xffc277:0x9ce4ff,x,y,z-Math.sign(z)*2.51,4,.25,.02,false)
       if(rand()>.5) box(far,0xffc996,x-Math.sign(x)*2.51,y,z,.02,.26,4,false)
-    }
-  }
-  for(let i=0;i<18;i++) {
-    const x=rand()*126-63,z=i%2===0? -65:65,h=rand()*21+9
-    for(let j=0;j<6;j++) {
-      const size=rand()*5+3
-      box(far,night?0xffb598:0xfffcf1,x+rand()*10,h+rand()*1.8,z+rand()*4,size*1.8,size*.42,size,false)
     }
   }
   scene.skyline=bake(far,false)

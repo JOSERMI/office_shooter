@@ -1,6 +1,6 @@
 import {reloadTime} from './arsenal.js'
 import * as T from 'three'
-import {box,bar,cyl,bake,group,pi} from './shapes.js'
+import {box,bar,cyl,bake,group,pi,cushion,sleeve} from './shapes.js'
 
 const dark=0x111924, black=0x0b111b, steel=0x404e5f, edge=0x738393, sand=0xffb51d
 const accent=[0x39dcff,0xff5432], armor=[0x315776,0xa53c29]
@@ -8,6 +8,35 @@ export const finishes=[0x334052,0xd17b24,0x827457]
 const lengths=[.37,.65,.92,.99,1.17]
 function gun(g,id=2,finish=0) {
   const metal=finishes[finish]
+  // Receiver controls, machined rails, sling loops and front crown.
+  const length=lengths[id],rear=id===0?0:.17
+  for(const s of [-1,1]){
+    const x=s*.061
+    box(g,black,x,.026,-.215,.009,.041,.141)
+    box(g,steel,x,.025,-.205,.014,.029,.113)
+    for(const z of [-.32,-.116,-.061]){
+      cyl(g,edge,x,.009,z,.011,.012,10).rotation.z=pi/2
+      box(g,black,x*1.1,.009,z,.005,.004,.014).rotation.x=-.7
+    }
+    for(let k=0;k<5;k++)box(g,dark,x,.071,-.079+.013*k,.006,.032,.006).rotation.x=.18
+    if(rear){
+      cushion(g,dark,s*.035,.047,rear,.032,.068,.23)
+      for(let k=0;k<4;k++)box(g,steel,s*.051,.045,.091+k*.029,.008,.038,.012)
+      box(g,black,s*.052,-.015,.238,.019,.055,.05)
+      cyl(g,edge,s*.061,-.015,.238,.013,.006,10).rotation.z=pi/2
+    }
+  }
+  const h=id===2?.021:.027
+  cyl(g,edge,0,h,-length,.042,.013,18).rotation.x=pi/2
+  cyl(g,black,0,h,-length-.009,.031,.012,16).rotation.x=pi/2
+  for(let k=0;k<3;k++)cyl(g,dark,0,h,-length+.028+.023*k,.047,.012,16).rotation.x=pi/2
+  if(id===4){
+    for(const z of [-.47,-.435,-.4,.067,.034,.002])
+      cyl(g,dark,0,.191,z,.081,.009,20).rotation.x=pi/2
+    cyl(g,steel,.065,.19,-.18,.039,.075,16).rotation.z=pi/2
+    cyl(g,0x142a3b,0,.191,.091,.055,.013,24).rotation.x=pi/2
+  }
+
   if(id!==2){
     const length=lengths[id],short=id===0
     box(g,dark,0,0,-.15,.105,.116,short?.35:.48)
@@ -68,11 +97,18 @@ function makeHands(id,glove,finish) {
   gun(g,id,finish)
   const support=new T.Group()
   const shift=id===0?.346:id===1?.066:0
-  bar(support,0x34526a,[-.43,-.47,.03],[-.118,-.13,-.405],.147,.153)
-  bar(support,gloves[glove],[-.212,-.24,-.29],[-.093,-.102,-.45],.145,.134)
+  sleeve(support,0x34526a,[-.43,-.47,.03],[-.118,-.13,-.405],.107,.74)
+  for(let j=0;j<4;j++){
+    const v=j*.02
+    sleeve(support,0x233850,[-.258+v,-.28+v,-.221-v],[-.244+v,-.266+v,-.235-v],.098-j*.003,.96)
+  }
+  sleeve(support,gloves[glove],[-.212,-.24,-.29],[-.093,-.102,-.45],.087,.81)
   bar(support,sand,[-.176,-.21,-.329],[-.16,-.19,-.35],.148,.14)
-  box(support,gloves[glove],-.048,-.068,-.46,.158,.119,.156)
-  for(let i=0;i<4;i++) box(support,gloves[glove],-.078,-.034,-.516+i*.036,.053,.108,.031).rotation.z=-.32
+  cushion(support,gloves[glove],-.048,-.068,-.46,.158,.119,.156)
+  for(let i=0;i<4;i++){
+    cushion(support,gloves[glove],-.078,-.034,-.516+i*.036,.053,.108,.033).rotation.z=-.32
+    cushion(support,dark,-.101,-.042,-.516+i*.036,.017,.045,.028)
+  }
   bar(g,0x385574,[.32,-.36,.28],[.05,-.135,0],.142,.16)
   box(g,gloves[glove],.018,-.105,-.052,.136,.15,.132)
   const root=bake(g,false),hand=bake(support,false)
@@ -172,6 +208,29 @@ function body(team,style,glove) {
     if(team)box(head,a,side*.16,.124,.02,.078,.071,.223,false)
     else box(head,0x426385,side*.193,.063,.008,.064,.183,.203)
   }
+  // Webbing, buckles, fabric reinforcement and ballistic eyewear.
+  for(const s of [-1,1]){
+    cushion(torso,coat,s*.21,.339,.14,.126,.347,.087)
+    for(let k=0;k<4;k++){
+      box(torso,steel,s*.218,.23+k*.065,.178,.077,.023,.024)
+      box(torso,steel,s*.212,.23+k*.065,-.179,.061,.028,.015)
+    }
+    cushion(torso,dark,s*.123,.117,-.213,.112,.167,.085)
+    box(torso,edge,s*.123,.145,-.259,.058,.027,.013)
+    cushion(head,0x291c11,s*.078,.012,-.206,.141,.082,.04).rotation.y=-s*.18
+    cushion(head,0x86512a,s*.077,.023,-.223,.118,.043,.028).rotation.y=-s*.18
+    bar(head,0xffc563,[s*.035,.043,-.244],[s*.117,.035,-.229],.009)
+    for(let k=0;k<3;k++)box(head,dark,s*.119,.179,-.105+k*.062,.049,.026,.034).rotation.z=-s*.78
+    cyl(head,dark,s*.106,-.101,-.139,.056,.036,10).rotation.x=pi/2
+    for(let k=-1;k<=1;k++)box(head,steel,s*.106,-.104+k*.017,-.162,.071,.006,.009)
+    bar(head,black,[s*.122,.115,-.158],[s*.174,.04,-.102],.026)
+  }
+  bar(head,steel,[.206,-.039,.02],[.193,-.122,-.117],.014)
+  bar(head,steel,[.193,-.122,-.117],[.069,-.132,-.205],.014)
+  cushion(head,dark,.065,-.13,-.207,.081,.04,.053)
+  cushion(head,black,0,.162,-.188,.102,.116,.058)
+  box(head,steel,0,.163,-.221,.064,.053,.017)
+  for(const s of [-1,1])box(head,dark,s*.019,.162,-.231,.012,.024,.012)
   const torsoMesh=bake(g,false)
   const arms=new T.Group()
   // Weapon pivots are shared by all five models.
@@ -179,7 +238,7 @@ function body(team,style,glove) {
     const elbow=s<0?[-.32,1.07,-.48]:[.375,1.103,-.246]
     const hand=s<0?[.045,1.287,-.894]:[.146,1.278,-.497]
     const shoulder=[s*.282,1.4,-.066]
-    bar(arms,coat,shoulder,elbow,.198,.211)
+    sleeve(arms,coat,shoulder,elbow,.121,.82)
     const patch=group(arms,...shoulder)
     patch.rotation.x=s<0?.78:.48
     cyl(patch,coat,0,-.07,0,.151,.229,8,.87)
@@ -187,23 +246,25 @@ function body(team,style,glove) {
     cyl(patch,dark,0,-.202,0,.137,.064,8,1.085)
     box(patch,black,s*.135,-.023,.012,.024,.121,.157)
     for(let j=0;j<3;j++) box(patch,sand,s*.15,-.02,-.026+j*.036,.013,.067,.024).rotation.x=-.28
-    bar(arms,style===1?coat:dark,elbow,hand,style===0?.184:.153,.161)
+    sleeve(arms,style===1?coat:dark,elbow,hand,style===0?.106:.095,.76)
     if(style===1)cyl(patch,0xffe2a3,0,-.108,0,.155,.032,10,1,false)
     if(style===2)box(patch,a,s*.139,.048,0,.026,.061,.117,false)
-    box(arms,steel,...elbow,.195,.153,.169)
-    box(arms,gloves[glove],...hand,.127,.141,.162)
+    cushion(arms,steel,...elbow,.193,.166,.171)
+    cushion(arms,gloves[glove],...hand,.127,.141,.162)
   }
   return [torsoMesh,bake(arms,false)]
 }
 function leg(team,s) {
   const g=new T.Group(),color=team?0x53373a:0x263949
-  bar(g,color,[0,0,0],[0,-.47,-.067],.201,.223)
+  sleeve(g,color,[0,0,0],[0,-.47,-.067],.127,.75)
   box(g,black,0,-.196,-.027,.214,.065,.234)
   box(g,steel,s*.096,-.232,-.034,.127,.197,.174)
   const thigh=bake(g,false),lower=new T.Group()
-  bar(lower,color,[0,-.46,-.063],[0,-.793,.005],.17,.18)
-  box(lower,dark,0,-.476,-.143,.175,.194,.113)
-  box(lower,black,0,-.808,-.04,.191,.181,.29)
+  sleeve(lower,color,[0,-.46,-.063],[0,-.793,.005],.099,.88)
+  cushion(lower,dark,0,-.476,-.143,.175,.194,.113)
+  cushion(lower,black,0,-.808,-.04,.191,.181,.29)
+  box(lower,0x16181c,0,-.886,-.049,.194,.039,.318)
+  for(let j=0;j<3;j++)box(lower,steel,0,-.43-.038*j,-.196,.104,.013,.012)
   const leg=new T.Group(),knee=group(leg,0,-.46,-.063),shin=bake(lower,false)
   shin.position.set(0,.46,.063);knee.add(shin);leg.add(thigh)
   return leg

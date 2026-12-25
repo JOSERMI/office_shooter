@@ -1,0 +1,201 @@
+[
+  {
+    "path": "capturas/realismo/0-0-1280-base.webp",
+    "map": 0,
+    "index": 0,
+    "width": 1280,
+    "profile": "",
+    "replay": null,
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "gpuSamples": 0,
+    "gpuP95": null,
+    "resources": [
+      {
+        "name": "concrete_floor_worn_02_diff_1k.webp",
+        "bytes": 20182
+      },
+      {
+        "name": "concrete_floor_worn_02_nor_gl_1k.webp",
+        "bytes": 66742
+      },
+      {
+        "name": "concrete_floor_worn_02_rough_1k.webp",
+        "bytes": 4296
+      },
+      {
+        "name": "worn_corrugated_iron_diff_1k.webp",
+        "bytes": 40878
+      },
+      {
+        "name": "worn_corrugated_iron_nor_gl_1k.webp",
+        "bytes": 37516
+      },
+      {
+        "name": "worn_corrugated_iron_rough_1k.webp",
+        "bytes": 19628
+      },
+      {
+        "name": "rusty_metal_06_diff_1k.webp",
+        "bytes": 78830
+      },
+      {
+        "name": "rusty_metal_06_nor_gl_1k.webp",
+        "bytes": 932
+      },
+      {
+        "name": "rusty_metal_06_rough_1k.webp",
+        "bytes": 13146
+      }
+    ],
+    "heapPeak": 42376211,
+    "peakMS": 43.900000002235174,
+    "stats": {
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "heap": 41758064,
+      "renderer": "WebKit WebGL",
+      "drawCalls": 81,
+      "triangles": 55978,
+      "textures": 20,
+      "geometries": 62,
+      "profile": "equilibrado"
+    },
+    "fps": 61.3967766688738,
+    "p95": 43.900000002235174
+  },
+  {
+    "path": "capturas/realismo/0-1-1280-base.webp",
+    "map": 0,
+    "index": 1,
+    "width": 1280,
+    "profile": "",
+    "replay": null,
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "gpuSamples": 0,
+    "gpuP95": null,
+    "resources": [],
+    "heapPeak": 42792448,
+    "peakMS": 25.599999997764826,
+    "stats": {
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "heap": 42875451,
+      "renderer": "WebKit WebGL",
+      "drawCalls": 70,
+      "triangles": 55896,
+      "textures": 20,
+      "geometries": 62,
+      "profile": "equilibrado"
+    },
+    "fps": 85.4700854721265,
+    "p95": 25.599999997764826
+  },
+  {
+    "path": "capturas/realismo/0-2-1280-base.webp",
+    "map": 0,
+    "index": 2,
+    "width": 1280,
+    "profile": "",
+    "replay": null,
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "gpuSamples": 0,
+    "gpuP95": null,
+    "resources": [],
+    "heapPeak": 43672127,
+    "peakMS": 23.700000002980232,
+    "stats": {
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "heap": 43763034,
+      "renderer": "WebKit WebGL",
+      "drawCalls": 86,
+      "triangles": 62402,
+      "textures": 20,
+      "geometries": 63,
+      "profile": "equilibrado"
+    },
+    "fps": 75.61436673180859,
+    "p95": 23.700000002980232
+  },
+  {
+    "path": "capturas/realismo/1-0-1280-base.webp",
+    "map": 1,
+    "index": 0,
+    "width": 1280,
+    "profile": "",
+    "replay": null,
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "gpuSamples": 0,
+    "gpuP95": null,
+    "resources": [],
+    "heapPeak": 45490306,
+    "peakMS": 60.099999997764826,
+    "stats": {
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "heap": 44766421,
+      "renderer": "WebKit WebGL",
+      "drawCalls": 59,
+      "triangles": 54280,
+      "textures": 28,
+      "geometries": 76,
+      "profile": "equilibrado"
+    },
+    "fps": 57.55395683453237,
+    "p95": 60.099999997764826
+  },
+  {
+    "path": "capturas/realismo/1-1-1280-base.webp",
+    "map": 1,
+    "index": 1,
+    "width": 1280,
+    "profile": "",
+    "replay": null,
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "gpuSamples": 0,
+    "gpuP95": null,
+    "resources": [],
+    "heapPeak": 45146189,
+    "peakMS": 17.099999997764826,
+    "stats": {
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "heap": 16526080,
+      "renderer": "WebKit WebGL",
+      "drawCalls": 59,
+      "triangles": 54280,
+      "textures": 28,
+      "geometries": 76,
+      "profile": "equilibrado"
+    },
+    "fps": 87.62322015620084,
+    "p95": 17.099999997764826
+  },
+  {
+    "path": "capturas/realismo/1-2-1280-base.webp",
+    "map": 1,
+    "index": 2,
+    "width": 1280,
+    "profile": "",
+    "replay": null,
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "gpuSamples": 0,
+    "gpuP95": null,
+    "resources": [],
+    "heapPeak": 17148784,
+    "peakMS": 23.099999997764826,
+    "stats": {
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "heap": 17218791,
+      "renderer": "WebKit WebGL",
+      "drawCalls": 60,
+      "triangles": 54312,
+      "textures": 28,
+      "geometries": 77,
+      "profile": "equilibrado"
+    },
+    "fps": 71.5563506256412,
+    "p95": 23.099999997764826
+  }
+]

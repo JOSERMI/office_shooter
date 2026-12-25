@@ -74,7 +74,7 @@ try{
     await p.addScriptTag({content:src})
     for(const width of perf?[1280,1920]:[1280]){
       await p.setViewportSize({width,height:width*9/16})
-      for(const map of cut?[0]:[0,1])for(const [index,pos] of (cut||perf?[[0,map?13:16,0]]:[[0,map?13:16,0],[0,6,.04],[map?13:-13,9,map?-.25:.18]]).entries()){
+      for(const map of cut?[0]:[0,1])for(const [index,pos] of (cut||perf?[[0,map?13:16,0]]:[[0,map?13:16,0],[map?2:0,6,map?-.12:.04],[map?13:-13,9,map?-.25:.18]]).entries()){
         const {url,...metrics}=await p.evaluate(args=>window.run(args),[map,...pos,profile,perf,cut])
         const data=Buffer.from(url.split(',')[1],'base64')
         assert.ok(data.length>4000)
