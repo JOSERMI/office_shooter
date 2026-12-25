@@ -1,3 +1,4 @@
+import {stateReader} from '../src/wire.js'
 import {WebSocket} from 'ws'
 import {once} from 'node:events'
 import {HELLO} from '../src/protocol.js'
@@ -10,9 +11,11 @@ export async function startHost(options={}){
 }
 export async function connect(host,admin=false) {
   const ws=new WebSocket('ws://'+host.base+'/play',{origin:host.origin})
-  const queue=[],pending=[]
+  const queue=[],pending=[],read=stateReader()
   ws.on('message',raw=>{
-    const message=JSON.parse(raw)
+    const message=read(JSON.parse(raw))
+    if(!message)return
+    ws.emit('packet',message)
     const i=pending.findIndex(p=>p.check(message))
     if(i>=0)pending.splice(i,1)[0].ok(message)
     else if(message.type!=='state')queue.push(message)

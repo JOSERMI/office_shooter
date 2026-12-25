@@ -61,8 +61,7 @@ async function sockets(){
   const clients=[],counts=[0,0],lag=monitorEventLoopDelay({resolution:10})
   let errors=0,maxQueue=0,resumes=0
   const observe=(c,map)=>{
-    c.ws.on('message',raw=>{
-      const m=JSON.parse(raw)
+    c.ws.on('packet',m=>{
       if(m.type==='error')errors++
       if(m.type!=='state')return
       if(!m.players.every(p=>p.name.startsWith(map+'-')))errors++

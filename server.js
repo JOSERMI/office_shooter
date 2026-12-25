@@ -1,3 +1,4 @@
+import {stateWriter} from './src/wire.js'
 import {voiceRoom} from './src/voice-relay.js'
 import {call} from './src/radio.js'
 import {order} from './src/shop.js'
@@ -45,6 +46,7 @@ export function lobby(options={}) {
     }
     ws.on('close',()=>{peers.delete(peer);leave(true)})
     const attach=(room,member)=>{
+      member.encodeState=stateWriter()
       peer.room=room;peer.member=member;member.peer=peer;member.ticket=token()
       send(ws,{type:'seat',ticket:member.ticket,id:member.id,uid:member.uid,code:room.code})
       room.broadcast()
@@ -153,7 +155,7 @@ export function lobby(options={}) {
       if(tick%(options.sendEvery??3)||!r.game)continue
       for(const p of r.members.values()){
         const ws=p.peer?.ws
-        if(ws&&ws.bufferedAmount<8192)send(ws,{type:'state',tick,match:r.match,ack:p.queue.ack,...perspective(r.game,p)})
+        if(ws&&ws.bufferedAmount<8192)send(ws,p.encodeState({type:'state',tick,match:r.match,ack:p.queue.ack,...perspective(r.game,p)}))
       }
     }
   })

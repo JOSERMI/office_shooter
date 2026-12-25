@@ -1,5 +1,5 @@
 // Versions change when a client would simulate incompatible movement or geometry.
-export const VERSION='tc4/maps2/arms1'
+export const VERSION='tc5/maps2/arms2/rows1'
 export const HELLO={type:'hello',version:VERSION}
 export function decode(value) {
   if(!Array.isArray(value)||value.length!==6||!value.every(Number.isFinite))return

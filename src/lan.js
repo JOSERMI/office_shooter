@@ -1,3 +1,4 @@
+import {stateReader} from './wire.js'
 import {teamVoice} from './voice.js'
 import {sessionPanel} from './session.js'
 import {HELLO} from './protocol.js'
@@ -168,7 +169,12 @@ export function network(handlers){
     const current=socket
     seen=Date.now()
     socket.onopen=()=>{if(socket===current)send('hello',{...HELLO,host:secret||undefined})}
-    socket.onmessage=e=>{if(current===socket)packet(JSON.parse(e.data))}
+    const read=stateReader()
+    socket.onmessage=e=>{
+      if(current!==socket)return
+      const data=read(JSON.parse(e.data))
+      if(data)packet(data)
+    }
     socket.onclose=e=>{
       voice.stop();clearInterval(beat);results.reset()
       if(e.code===4000||e.code===4003||!seat)return quit(e.reason||'Servidor no disponible.')
