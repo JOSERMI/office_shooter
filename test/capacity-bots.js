@@ -4,7 +4,8 @@ import {distribution,report} from './report.js'
 import {readFileSync} from 'node:fs'
 
 const version=JSON.parse(readFileSync('package.json')).version
-const {maps}=JSON.parse(readFileSync('reports/'+version+'-capacity.json'))
+const routesOnly=process.argv.includes('--routes')
+const {maps}=routesOnly?{maps:[]}:JSON.parse(readFileSync('reports/'+version+'-capacity.json'))
 const groups=[]
 for(const size of [3,4,5])for(const map of [0,1]){
   const rounds=[],cpu=process.cpuUsage()
@@ -26,17 +27,17 @@ for(const size of [3,4,5])for(const map of [0,1]){
   const {user,system}=process.cpuUsage(cpu)
   const count=2*size
   const net=maps.find(m=>m.players===count&&m.map===map)
-  assert.ok(net&&net.snapshotsPerSecond>17)
+  if(!routesOnly)assert.ok(net&&net.snapshotsPerSecond>17)
   const area=new Game(map).map
   const totalArea=area.width*area.depth
-  const bytes=net.downstreamKBpsPlayer
+  const bytes=net?.downstreamKBpsPlayer
   groups.push({map:area.name,players:count,areaM2:totalArea,grossM2PerSeat:totalArea/count,
     simulationCPUPercentOneCore:(user+system)*60/(ticks*10000),ticks,
     contactSeconds:distribution(rounds.map(r=>r.contact).filter(Number.isFinite)),
     stallsPerSeatPerRound:rounds.reduce((n,r)=>n+r.stalls,0)/(count*rounds.length),
-    draws:rounds.filter(r=>r.winner<0).length,downstreamKBpsPlayer:bytes,under50:bytes<50,rounds})
+    draws:rounds.filter(r=>r.winner<0).length,downstreamKBpsPlayer:bytes,under50:net?bytes<50:undefined,rounds})
 }
-report('capacity-bots',{method:'12 rondas de bots por grupo, semillas 80 a 91, dos lados y dos modos. CPU de simulación sin sockets.',
-  recommendation:'Máximo 3v3 en la LAN. Formatos mayores solo en loopback.',groups})
+report(routesOnly?'routes':'capacity-bots',{method:'12 rondas de bots por grupo, semillas 80 a 91, dos lados y dos modos. CPU de simulación sin sockets.',
+  groups})
 console.table(groups.map(({map,players,grossM2PerSeat,simulationCPUPercentOneCore,stallsPerSeatPerRound,draws,under50})=>
   ({map,players,grossM2PerSeat,simulationCPUPercentOneCore,stallsPerSeatPerRound,draws,under50})))

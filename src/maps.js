@@ -77,6 +77,15 @@ export function navigation(m) {
   const open=cells.map(p=>!blocked(m,p.x,p.z,.41))
   const nearest=p=>{
     let d=Infinity, id=-1
+    // Fast path in open space. Resolve ties in the original grid order.
+    const x=Math.floor(p.x+w/2),z=Math.floor(p.z+m.depth/2)
+    for(let j=z-1;j<=z+1;j++)for(let k=x-1;k<=x+1;k++){
+      const i=j*w+k
+      if(k<0||k>=w||!open[i])continue
+      const c=cells[i],r=(c.x-p.x)**2+(c.z-p.z)**2
+      if(r<d){d=r;id=i}
+    }
+    if(d<=2.25)return id
     for(let i=0;i<n;i++) if(open[i]) {
       const c=cells[i],r=(c.x-p.x)**2+(c.z-p.z)**2
       if(r<d) {d=r;id=i}
