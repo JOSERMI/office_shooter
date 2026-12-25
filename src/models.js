@@ -1,6 +1,6 @@
 import {reloadTime} from './arsenal.js'
 import * as T from 'three'
-import {box,bar,cyl,bake,group,pi,contour,cushion,sleeve,distanceDetail} from './shapes.js'
+import {box,bar,cyl,bake,group,pi,contour,cushion,sleeve,distanceDetail,joinFar} from './shapes.js'
 
 const dark=0x111924, black=0x0b111b, steel=0x404e5f, edge=0x738393, sand=0xffb51d
 const accent=[0x39dcff,0xff5432], armor=[0x315776,0xa53c29]
@@ -350,10 +350,11 @@ function body(team,style,glove) {
 }
 function armPose(team,style,glove,short){
   const a=accent[team],coat=fabrics[team][style],arms=new T.Group()
+  const support=new T.Group(),pivot=[-.284,1.086,-.447]
   // Weapon pivots are shared by all five models.
   for(const s of [-1,1]) {
-    const elbow=s<0?[-.284,1.086,-.447]:[.32,1.091,-.244]
-    const hand=s<0?(short?[.05,1.266,-.569]:[.045,1.287,-.894]):[.146,1.278,-.497]
+    const elbow=s<0?pivot:[.32,1.091,-.244]
+    const hand=s<0?(short?[.057,1.284,-.51]:[.078,1.322,-.894]):[.146,1.278,-.497]
     const shoulder=[s*.251,1.4,-.066]
     sleeve(arms,coat,shoulder,elbow,.123,.8)
     for(let i=1;i<5;i++){
@@ -368,13 +369,31 @@ function armPose(team,style,glove,short){
     cyl(patch,dark,0,-.202,0,.121,.05,12,1.085)
     box(patch,black,s*.135,-.023,.012,.024,.121,.157)
     for(let j=0;j<3;j++) box(patch,sand,s*.15,-.02,-.026+j*.036,.013,.067,.024).rotation.x=-.28
-    sleeve(arms,style===1?coat:dark,elbow,hand,style===0?.106:.095,.76)
+    const fore=s<0?support:arms
+    const joint=t=>elbow.map((x,k)=>x*(1-t)+t*hand[k])
+    sleeve(fore,style===1?coat:dark,elbow,joint(.84),style===0?.106:.095,.76)
+    sleeve(fore,0x41433d,joint(.69),joint(.78),.089,.94)
+    sleeve(fore,gloves[glove],joint(.76),hand,.082,.87)
     if(style===1)cyl(patch,0xffe2a3,0,-.108,0,.143,.023,10,1,false)
     if(style===2)box(patch,a,s*.139,.048,0,.026,.061,.117,false)
     cushion(arms,steel,...elbow,.193,.166,.171)
-    cushion(arms,gloves[glove],...hand,.127,.141,.162)
+    cushion(fore,gloves[glove],...hand,.128,.13,.148)
+    if(s<0){
+      for(let i=0;i<4;i++){
+        const z=hand[2]-.048+i*.032
+        cushion(fore,gloves[glove],.043,hand[1]+.059,z,.053,.086,.031).rotation.z=.31
+        box(fore,0x4d5352,.016,hand[1]+.066,z,.011,.032,.023)
+      }
+      sleeve(fore,gloves[glove],[.046,hand[1],hand[2]+.055],[.024,hand[1]+.118,hand[2]+.034],.026,.8)
+    }
   }
-  return bake(arms,false,true)
+  const fixed=bake(arms,false,true),forearm=bake(support,false,true)
+  const hinge=group(fixed,...pivot)
+  hinge.name='support'
+  forearm.position.fromArray(pivot).negate()
+  hinge.add(forearm)
+  joinFar(fixed,forearm)
+  return fixed
 }
 function leg(team,s) {
   const g=new T.Group(),color=team?0x53373a:0x263949
@@ -416,7 +435,7 @@ export function operator(team,style=0,glove=0) {
   actor.userData={team,style,glove};actor.bones={upper,head:vest.getObjectByName('helmet'),shoulders,left,right,kneeL:left.children[0],kneeR:right.children[0]}
   let current,mesh,far=false,closeGrip
   actor.detail=value=>{
-    if(far!==value){far=value;distanceDetail(actor,far)}
+    if(far!==value){far=value;distanceDetail(actor,far);actor.bones.support.visible=!far}
   }
   actor.equip=(id=2,paint=0)=>{
     const key=id*3+paint
@@ -434,6 +453,8 @@ export function operator(team,style=0,glove=0) {
       shoulders.remove(closeGrip);shoulders.add(arms)
       distanceDetail(arms,far)
     }
+    actor.bones.support=(id===0?closeGrip:arms).getObjectByName('support')
+    actor.bones.support.visible=!far
     if(!third.has(key)){
       const h=new T.Group();gun(h,id,paint)
       if(id!==3)box(h,steel,0,-.15,id===0?-.04:-.24,.08,.21,.12)
@@ -441,6 +462,7 @@ export function operator(team,style=0,glove=0) {
     }
     mesh=third.get(key).clone();mesh.position.set(.106,-.03,-.44);mesh.rotation.x=.033
     shoulders.add(mesh);current=key
+    actor.muzzle=point=>actor.worldToLocal(mesh.localToWorld(point.set(0,.025,-lengths[id]-.04)))
     if(far)distanceDetail(mesh,true)
   }
   actor.equip()

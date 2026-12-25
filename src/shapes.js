@@ -111,6 +111,14 @@ gear.onBeforeCompile=shader=>{
       else outgoingLight+=.038*rim*rim;
       #include <opaque_fragment>`)
 }
+// These meshes share their bind coordinates. At range the reload reads
+// from the shoulders, so render a single combined low-detail arm pair.
+export function joinFar(base,limb){
+  const geom=base.children[0].geometry
+  const reduced=mergeGeometries([simplified.get(geom),simplified.get(limb.children[0].geometry)])
+  simplified.set(geom,reduced)
+  full.set(reduced,geom)
+}
 export function distanceDetail(actor,far){
   actor.traverse(o=>{
     const geometry=(far?simplified:full).get(o.geometry)

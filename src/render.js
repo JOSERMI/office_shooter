@@ -205,7 +205,6 @@ export function renderer(canvas,profile='equilibrado') {
       }else slot.last=null
       if(!actor.visible) continue
       actor.equip(q.weapon,q.paint)
-      fire.position.z=-.44-[.37,.65,.92,.99,1.17][q.weapon??2]
       actor.position.set(q.x,base(q),q.z)
       actor.scale.y=1
       actor.children[3].position.y=(.032-(q.y||0))/actor.scale.y
@@ -213,6 +212,7 @@ export function renderer(canvas,profile='equilibrado') {
       pose(actor,q,dt,state.beacon?.user===q.id,false)
       marker.visible=q.team===p.team
       fire.visible=!!motion&&q.flash>.05
+      if(fire.visible)actor.muzzle(fire.position)
     }
     const sway=fx.step(scenes[map],state,p,yaw,pitch,dt,motion)
     const scale=motion*(aim?.09:1)
