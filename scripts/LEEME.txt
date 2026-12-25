@@ -48,6 +48,13 @@ El perfil Oficina es el predeterminado. Ajustes y calidad en Controles.
 Los avisos de Three.js y Barlow están incluidos en el HTML. El servidor
 incluye node_modules/ws/LICENSE y assets/CREDITOS.md. Efectos de Sound.
 
+VOZ OPCIONAL
+Usá HTTPS y permití voz al crear. Para participar, aceptá conectar el
+micrófono en la sala y autorizá al navegador. En ronda mantené Z para
+transmitir. Esc > Ver sala permite silenciar compañeros y desconectar
+el micrófono. La voz se conecta entre pares locales y puede revelar
+la IP local a compañeros. Sin permiso o sin conexión usá T para avisos.
+
 HISTORIAL DE SALA
 El anfitrión puede consultar y vaciar las últimas diez partidas. Al crear
 la sala puede habilitar la descarga manual de JSON. Por defecto el archivo

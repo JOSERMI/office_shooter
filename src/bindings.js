@@ -6,7 +6,7 @@ export const actions={
   lookU:['Mirar arriba','ArrowUp'],lookD:['Mirar abajo','ArrowDown'],
   switchGun:['Cambiar arma','KeyQ','WheelDown'],take:['Recoger','KeyG'],
   smoke:['Humo','KeyH'],flash:['Destello','KeyV'],fake:['Señuelo','KeyB'],
-  call:['Radio','KeyT'],use:['Usar baliza','KeyE'],board:['Marcador','Tab'],mute:['Sonido','KeyM']
+  talk:['Pulsar para hablar','KeyZ'],call:['Radio','KeyT'],use:['Usar baliza','KeyE'],board:['Marcador','Tab'],mute:['Sonido','KeyM']
 }
 export function preset(lefty=false){
   const keys=Object.fromEntries(Object.entries(actions).map(([name,[,first,second]])=>[name,[first,second||'']]))
@@ -19,6 +19,7 @@ export function preset(lefty=false){
 export function assign(keys,action,index,code){
   if(['Escape','MetaLeft','MetaRight'].includes(code))return 'Tecla reservada'
   for(const [name,pair] of Object.entries(keys)){
+    if(action==='talk'&&code?.startsWith('Wheel'))return 'Elegí un botón o tecla que puedas mantener'
     if(code&&pair.some((v,i)=>v===code&&(name!==action||i!==index)))return 'En uso por '+actions[name][0]
   }
   if(!code&&!keys[action][1-index])return 'Mantené al menos un control'
@@ -33,6 +34,11 @@ export function loadPreferences(){
   const fallback=defaults()
   try{
     const raw=JSON.parse(localStorage.getItem(storageKey))
+    if(raw?.keys&&typeof raw.keys==='object'&&!raw.keys.talk){
+      const used=Object.values(raw.keys).flat()
+      const code=[...'ZXYPJKNOLUIGQHFVEBTRMACDSW'].map(letter=>'Key'+letter).concat('Backquote').find(k=>!used.includes(k))
+      raw.keys.talk=[code||'','']
+    }
     if(!raw||Object.keys(actions).some(id=>!Array.isArray(raw.keys[id])||raw.keys[id].length!==2||
       raw.keys[id].some(code=>typeof code!=='string'||code==='Escape')))return fallback
     return {...fallback,...raw}

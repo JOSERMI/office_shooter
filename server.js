@@ -1,3 +1,4 @@
+import {voiceRoom} from './src/voice-relay.js'
 import {call} from './src/radio.js'
 import {order} from './src/shop.js'
 import {perspective} from './src/view.js'
@@ -61,9 +62,11 @@ export function lobby(options={}) {
           check(peer.admin,'Solo el anfitrión crea salas')
           check(rooms.size<(options.limit||4),'Se alcanzó el límite de salas')
           const room=new Room(roomCode(rooms),m)
+          if(options.tls&&m.allowVoice===true)room.voice=voiceRoom(room,send)
           room.broadcast=()=>{
             const packet=room.info()
             for(const x of room.members.values())send(x.peer?.ws,packet)
+            room.voice?.sync()
           }
           room.publish=event=>{
             for(const m of room.members.values())send(m.peer?.ws,{type:'event',event})
@@ -76,6 +79,7 @@ export function lobby(options={}) {
         check(found,'Código de sala incorrecto o vencido')
         return attach(found,m.type==='resume'?found.resume(m.ticket,Date.now()):found.join(m.name,-1,m.skin))
       }
+      if(m.type==='voiceSignal'||m.type==='voiceJoin')return r.voice?.receive(s,m)
       if(m.type==='radio')return call(r,s,m.index,Date.now(),(x,data)=>send(x.peer?.ws,data))
       if(m.type==='order'){
         if(!s.late&&r.game&&m.round===r.game.round&&m.match===r.match)
@@ -143,6 +147,7 @@ export function lobby(options={}) {
     for(const r of rooms.values()){
       if(!r.members.size&&now-r.lastActive>(options.emptyMs??60000)){dispose(r);continue}
       r.tick(now)
+      r.voice?.sync()
       if(tick%(options.sendEvery??3)||!r.game)continue
       for(const p of r.members.values()){
         const ws=p.peer?.ws

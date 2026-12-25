@@ -1,3 +1,4 @@
+import {teamVoice} from './voice.js'
 import {sessionPanel} from './session.js'
 import {HELLO} from './protocol.js'
 import {maps} from './maps.js'
@@ -22,15 +23,17 @@ export function network(handlers){
     if(socket?.readyState===1&&socket.bufferedAmount<8192)socket.send(JSON.stringify({...body,type}))
   }
   const results=sessionPanel(send)
+  const voice=teamVoice(send,muted,handlers.keys)
   const notify=message=>{$('notice').textContent=message}
   const modal=()=>{if(!dialog.open)dialog.showModal()}
   const clean=()=>{
     clearInterval(beat);clearTimeout(retry)
-    muted.clear();results.reset()
+    voice.stop();muted.clear();results.reset()
     $('results').replaceChildren();delete $('results').dataset.key
     if(socket){socket.onclose=null;socket.close();socket=null}
   }
   function quit(message=''){
+    voice.stop()
     if(seat)send('leave')
     clean()
     seat=room=null;showMenu=false;events.serial=0
@@ -45,6 +48,7 @@ export function network(handlers){
     if(!room)return
     const mine=room.members.find(x=>x.uid===seat.uid)
     if(!mine)return
+    voice.configure(mine.id,room.voice)
     seat.id=mine.id
     const waiting=['lobby','match'].includes(room.phase)
     $('joinPanel').hidden=true;$('inRoom').hidden=false
@@ -83,6 +87,7 @@ export function network(handlers){
         if(x&&x.uid!==seat.uid&&Math.floor(mine.id/3)===t){
           const mute=button(muted.has(x.uid)?'Oír':'Silenciar',()=>{
             if(muted.has(x.uid))muted.delete(x.uid);else muted.add(x.uid)
+            voice.mute(x.uid)
             paint()
           })
           row.append(mute)
@@ -128,13 +133,16 @@ export function network(handlers){
     if(m.type==='room'&&seat){
       if(room?.phase!==m.phase)results.reset()
       room=m;handlers.ceiling(m.tactical);paint()
+      if(room.phase!=='live'||room.paused)voice.playing(false)
       if(room.phase==='lobby'){showMenu=false;handlers.lobby(room.map);modal()}
       else if(room.paused||showMenu){modal()}
       else if(room.phase!=='match')dialog.close()
     }
+    if((m.type==='voicePeers'||m.type==='voiceSignal')&&seat)return voice.packet(m)
     if(m.type==='radio'&&!muted.has(m.uid))handlers.radio(m.text)
     if(m.type==='event'&&events.accept(m.event))handlers.event(m.event)
     if(m.type==='state'&&room&&seat){
+      voice.playing(m.phase==='live'&&!m.observer&&!!m.players[seat.id].hp&&!room.paused)
       if(m.phase==='match'){
         if(handlers.active())handlers.lobby(room.map)
         showMenu=true
@@ -158,7 +166,7 @@ export function network(handlers){
     socket.onopen=()=>{if(socket===current)send('hello',{...HELLO,host:secret||undefined})}
     socket.onmessage=e=>{if(current===socket)packet(JSON.parse(e.data))}
     socket.onclose=e=>{
-      clearInterval(beat);results.reset()
+      voice.stop();clearInterval(beat);results.reset()
       if(e.code===4000||e.code===4003||!seat)return quit(e.reason||'Servidor no disponible.')
       if(!expires)expires=Date.now()+30000
       if(Date.now()>=expires)return quit('Venció la reserva de 30 segundos.')
@@ -173,7 +181,7 @@ export function network(handlers){
       else send('ping',{at:performance.now(),rtt:ping||0})
     },1500)
   }
-  $('createGame').onclick=()=>send('create',{skin,allowExport:$('allowExport').checked,tactical:$('allowTactical').checked,standard:$('standard').checked,name:$('playerName').value,title:$('roomName').value,
+  $('createGame').onclick=()=>send('create',{skin,allowVoice:$('allowVoice').checked,allowExport:$('allowExport').checked,tactical:$('allowTactical').checked,standard:$('standard').checked,name:$('playerName').value,title:$('roomName').value,
     skill:$('skill').selectedIndex,beacon:$('beacon').checked,market:$('market').checked,size:Number($('size').value),map:$('arena').selectedIndex,fill:$('fill').checked,
     teams:[$('teamA').value,$('teamB').value]})
   $('refresh').onclick=()=>send('list')
@@ -214,6 +222,6 @@ export function network(handlers){
       $('connectInfo').textContent='Conectando…'
       modal();connect()
     },
-    send,quit,menu(){showMenu=true;paint();modal()}
+    send,quit,talk:voice.transmit,menu(){showMenu=true;paint();modal()}
   }
 }

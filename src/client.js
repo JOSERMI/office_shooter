@@ -182,6 +182,7 @@ function receive(g,id,arena,ping){
 }
 function resume(){pause.close();buttons.reset();lock()}
 const connection=network({
+  keys:()=>prefs.keys,
   briefing(id){
     $('brief').querySelector('img').src=thumbnails[id]
     $('brief').querySelector('b').textContent=sectors[id].join('   /   ')
@@ -205,7 +206,8 @@ const {buttons,neutral}=listen(canvas,prefs,{
     if(lan&&state?.phase==='live'){neutral();unlock();$('wheel').showModal()}
   },
   mute(){$('sound').click()},
-  neutral(){if(lan&&active)connection.send('stop')}
+  talk(on){if(lan)connection.talk(on)},
+  neutral(){if(lan&&active){connection.talk(false);connection.send('stop')}}
 })
 $('resume').onclick=resume
 $('roomMenu').onclick=()=>{pause.close();connection.menu()}

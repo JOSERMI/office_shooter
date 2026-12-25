@@ -41,6 +41,7 @@ export class Room {
   get seats(){return [0,3,1,4,2,5].slice(0,2*this.size)}
   get waiting(){return !this.game || this.game.phase==='match'}
   get sides(){return this.game?.sides??[0,1]}
+  team(id){return Math.floor(id/3)}
   available(team=-1) {
     return this.seats.find(i=>!this.members.has(i)&&(team===-1||Math.floor(i/3)===team))
   }
@@ -61,7 +62,7 @@ export class Room {
     const id=this.available(team)
     requireRule(id!==undefined,'Equipo completo')
     this.members.delete(m.id)
-    m.id=id;m.ready=false
+    m.voice=null;m.id=id;m.ready=false
     this.members.set(id,m)
   }
   rename(teams){
@@ -70,7 +71,7 @@ export class Room {
     for(const m of this.members.values())m.ready=false
   }
   info(){
-    return {type:'room',code:this.code,title:this.title,size:this.size,beacon:this.beacon,market:this.market,map:this.map,fill:this.fill,
+    return {type:'room',voice:!!this.voice,code:this.code,title:this.title,size:this.size,beacon:this.beacon,market:this.market,map:this.map,fill:this.fill,
       tactical:this.tactical,locked:this.locked,teams:this.teams,paused:this.paused,phase:this.game?.phase||'lobby',match:this.match,
       members:[...this.members.values()].map(({id,name,uid,ready,late,until})=>
         ({id,name,uid,ready,late,away:!!until}))}
@@ -103,7 +104,7 @@ export class Room {
     }
   }
   reserve(m,now){
-    m.peer=null;m.queue.clear();m.until=now+30000
+    m.voice=null;m.peer=null;m.queue.clear();m.until=now+30000
     if(this.game&&!m.late)this.game.players[m.id].u={}
   }
   resume(key,now){

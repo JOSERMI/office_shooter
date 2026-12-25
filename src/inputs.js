@@ -40,21 +40,26 @@ export function listen(canvas,prefs,actions){
     if(!buttons.action(code))return
     e.preventDefault()
     const a=!e.repeat&&buttons.down(code)
+    if(a==='talk'&&e.isTrusted)actions.talk(true)
     if(a==='mute')actions.mute()
     if(a==='call')actions.radio()
   }
   window.addEventListener('keydown',e=>press(e,e.code))
-  window.addEventListener('keyup',e=>buttons.up(e.code))
+  function release(code){
+    buttons.up(code)
+    if(buttons.action(code)==='talk')actions.talk(false)
+  }
+  window.addEventListener('keyup',e=>release(e.code))
   canvas.addEventListener('mousedown',e=>{
     if(!actions.active())return
     drag=true
     if(document.pointerLockElement!==canvas)actions.lock()
     press(e,pointerCode(e))
   })
-  window.addEventListener('mouseup',e=>{drag=false;buttons.up(pointerCode(e))})
+  window.addEventListener('mouseup',e=>{drag=false;release(pointerCode(e))})
   canvas.addEventListener('wheel',e=>{
     const code=pointerCode(e)
-    press(e,code);buttons.up(code)
+    press(e,code);release(code)
   },{passive:false})
   window.addEventListener('mousemove',e=>{
     if(actions.active()&&(drag||document.pointerLockElement===canvas))actions.look(e.movementX,e.movementY)

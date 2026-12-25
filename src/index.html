@@ -76,7 +76,7 @@
 </dialog>
 <div id="hud" hidden>
   <div id="guide"><svg><use href="#role"/></svg><span></span></div>
-  <div id="signal" role="status"></div><div id="feedback"></div>
+  <div id="voiceActive" role="status"></div><div id="signal" role="status"></div><div id="feedback"></div>
   <canvas id="radar" width="300" height="300"></canvas>
   <div id="status"></div>
   <div id="score"><b id="blue"></b><div><span id="round"></span><strong id="timer"></strong></div><b id="red"></b></div>
@@ -121,6 +121,7 @@
         <label class="check"><input type="checkbox" id="standard"> Uniformes estándar obligatorios</label>
         <label class="check"><input type="checkbox" id="allowTactical"> Permitir perfil Táctico · adultos</label>
         <label class="check"><input type="checkbox" id="allowExport"> Habilitar exportación local de resultados</label>
+        <label class="check"><input type="checkbox" id="allowVoice"><span id="voicePolicy">Permitir voz opcional por equipo</span></label>
         <button id="createGame">Crear partida</button>
       </section>
     </div>
@@ -131,6 +132,10 @@
     <input readonly id="inviteUrl" aria-label="Enlace para invitados" hidden>
     <div id="brief"><img alt=""><div><b></b><small>1–5 Equipo · Q Cambiar · E Baliza · H Humo · T Radio</small></div></div>
     <div id="squads"></div>
+    <div id="voiceBar">
+      <div><b>Voz de equipo</b><small id="voiceHint" role="status"></small></div>
+      <button id="voiceJoin" class="subtle" hidden>Aceptar y conectar micrófono</button>
+    </div>
     <details id="editTeams" hidden>
       <summary>Editar nombres de equipos</summary>
       <div class="line">

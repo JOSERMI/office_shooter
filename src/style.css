@@ -215,6 +215,12 @@ dialog .subtle{background:#26394b;color:white}
 #wheel button:nth-child(2){grid-area:2/1}
 #wheel button:nth-child(3){grid-area:2/3}
 #wheel button:last-child{grid-area:3/2}
+#voiceActive:not(:empty){position:absolute;left:2.4vw;bottom:29%;background:#092033ee;border-left:4px solid var(--ice);padding:8px 12px;color:var(--ice);max-width:45vw;overflow-wrap:anywhere}
+#voiceBar{display:flex;gap:12px;align-items:center;justify-content:space-between;background:#071521a6;padding:10px 12px;border-radius:4px;margin:10px 0}
+#voiceBar b{color:var(--ice);font-size:14px}
+#voiceBar small{display:block;color:#c4d7df;line-height:1.3}
+#voiceBar #voiceJoin{font-size:12px;max-width:190px;flex-shrink:0}
+#voiceBar #voiceJoin[aria-pressed=true]{border:1px solid var(--heat)}
 #signal:not(:empty){position:absolute;left:2.4vw;bottom:22%;padding:10px;background:#07121cf0;border-left:4px solid var(--sun)}
 
 #training span{margin-left:auto}

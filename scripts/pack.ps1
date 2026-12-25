@@ -6,7 +6,7 @@ foreach ($folder in "dist","src","node_modules","assets") {
 }
 $runtime = @(
     "package.json", "server.js", "dist/Turno-Cero.html",
-    "src/results.js", "src/host.js", "src/maps.js", "src/sim.js", "src/room.js",
+    "src/voice-relay.js", "src/voice-signal.js", "src/results.js", "src/host.js", "src/maps.js", "src/sim.js", "src/room.js",
     "src/protocol.js", "src/names.js", "src/interpolation.js",
     "src/transport.js", "src/view.js", "src/bots.js", "src/arsenal.js", "src/shop.js",
     "src/utility.js", "src/beacon.js", "src/skin.js", "src/radio.js", "assets/CREDITOS.md"
