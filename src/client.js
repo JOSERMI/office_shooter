@@ -9,16 +9,26 @@ const $=id=>document.getElementById(id)
 const cards=[...document.querySelectorAll('.maps button')]
 const canvas=$('game'),menu=$('menu'),hud=$('hud'),pause=$('pause'),play=$('play')
 const prefs=loadPreferences()
-$('quality').value=prefs.quality||'equilibrado'
+import {quality,profiles} from './graphics.js'
+const initialQuality=quality(prefs.quality)
+$('quality').value=initialQuality
+$('qualityHint').textContent=profiles[initialQuality].hint
+$('adaptive').checked=prefs.adaptive!==false
+$('adaptive').onchange=()=>{
+  prefs.adaptive=$('adaptive').checked
+  scene.adapt(prefs.adaptive)
+  savePreferences(prefs)
+}
 $('quality').onchange=()=>{
   prefs.quality=$('quality').value;savePreferences(prefs)
-  $('qualityHint').textContent='Se aplica al volver a abrir el juego.'
+  $('qualityHint').textContent=profiles[prefs.quality].hint+
+    (initialQuality===prefs.quality?'':' · Volvé a abrir el juego para aplicar el cambio.')
 }
 import dock from '../assets/maps/arena0.webp'
 import roof from '../assets/maps/arena1.webp'
 const thumbnails=[dock,roof]
 let scene
-try {scene=renderer(canvas,prefs.quality)} catch(e) {
+try {scene=renderer(canvas,initialQuality);scene.adapt($('adaptive').checked)} catch(e) {
   $('error').textContent='No se pudo iniciar WebGL 2. Revisá la aceleración gráfica del navegador.'
   $('loading').hidden=true
   play.disabled=true

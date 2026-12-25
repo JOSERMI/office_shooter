@@ -70,8 +70,9 @@
   <label><input type="checkbox" id="practiceBeacon"> Practicar baliza al iniciar</label>
   <label>Bots de práctica<select id="practiceSkill"><option>Inicial</option><option selected>Normal</option><option>Experto</option></select></label>
   <button id="testAudio" class="subtle">Probar izquierda cerca y derecha lejos</button>
-  <label>Calidad gráfica<select id="quality"><option value="integrado">Integrado</option><option value="equilibrado">Equilibrado</option><option value="alto">Alto</option></select></label>
-  <p id="qualityHint">Se aplica en el próximo inicio.</p>
+  <label>Calidad gráfica<select id="quality"><option value="integrado">Integrado</option><option value="equilibrado">Equilibrado</option><option value="alto">Alto</option><option value="ultra">Ultra</option></select></label>
+  <p id="qualityHint" aria-live="polite"></p>
+  <label><input type="checkbox" id="adaptive"> Ajustar resolución según los FPS</label>
   <button id="closeHelp">Volver</button>
 </dialog>
 <div id="hud" hidden>

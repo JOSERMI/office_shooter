@@ -35,6 +35,13 @@ try{
   }
   const audio=(await size('/'+manifest.audio)).bytes
   const initial=html.bytes+Object.values(shared).reduce((sum,s)=>sum+s.bytes,0)
+  const catalog=(await size('/v4/catalog.json')).bytes
+  const rigs={}
+  for(const file of manifest.rigs){
+    rigs[file]=await size('/'+file)
+    assert.match(rigs[file].cache,/immutable/)
+  }
+  const withModels=initial+catalog+Object.values(rigs).reduce((sum,s)=>sum+s.bytes,0)
   const optional={}
   for(const folder of ['models','pbr'])for(const file of readdirSync('assets/'+folder)){
     optional[file]=await size('/v3/'+file)
@@ -47,19 +54,19 @@ try{
     const items=Object.entries(optional).filter(([key])=>key.endsWith('.webp')&&(!map||key.startsWith('concrete')))
     const textures=items.reduce((sum,[,file])=>sum+file.bytes,0)
     const beacon=optional['baliza'+map+'.glb'].bytes
-    const cold=initial+audio+textures+beacon
+    const cold=withModels+audio+textures+beacon
     const samples=profiles.filter(v=>v.map===map)
-    assert.equal(new Set(samples.map(v=>v.profile+'-'+v.width)).size,6)
+    assert.equal(new Set(samples.map(v=>v.profile+'-'+v.width)).size,8)
     const render=samples.map(v=>({
       profile:v.profile,width:v.width,render:[v.stats.renderWidth,v.stats.renderHeight],
       fps:v.fps,frameP95MS:v.p95,framePeakMS:v.peakMS,gpuP95MS:v.gpuP95,jsPeakBytes:v.heapPeak
     }))
     const integrated=render.find(v=>v.width===1280&&v.profile==='integrado')
-    return {map,players:10,textures,beacon,cold,ifCached:html.bytes,downstreamKBpsPlayer,loopbackP95MS:rttMS.p95,
+    return {map,players:10,textures,beacon,cold,ifCached:html.bytes+catalog,downstreamKBpsPlayer,loopbackP95MS:rttMS.p95,
       server,render,goals:{separate:html.bytes<initial&&Object.keys(shared).length>0,cold:cold<=8e6,frame:integrated.frameP95MS<33.3,
         fps:Math.round(integrated.fps)>=60,downstream:downstreamKBpsPlayer<50,physicalLanP95:null}}
   })
-  report('budget',{html,shared,initial,audio,unit:'Bytes de cuerpo HTTP con gzip. El primer acceso incluye página, motor, juego y estilos. El total en frío suma audio, baliza y texturas. Caché ideal de recursos compartidos y opcionales. Sin cabeceras ni voz.',
+  report('budget',{html,shared,initial,catalog,rigs,withModels,audio,unit:'Bytes de cuerpo HTTP con gzip. El primer acceso incluye página, motor, juego y estilos. El total en frío suma catálogo, seis GLB, audio, baliza y texturas. Caché ideal de recursos compartidos y opcionales. Sin cabeceras ni voz.',
     browserGPU:profiles[0].gpu,optional,maps})
   console.table(maps.map(m=>({map:m.map,cold:m.cold,...m.goals})))
 }finally{server.close()}

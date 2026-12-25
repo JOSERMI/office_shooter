@@ -73,7 +73,7 @@ const src=(await build({stdin:{contents:`
 const results=[]
 try{
   const perf=tag==='perfiles',cut=tag==='corte',guns=tag==='armas'
-  for(const profile of cut?['integrado','alto']:perf?['integrado','equilibrado','alto']:['']){
+  for(const profile of cut?['integrado','alto']:perf?['integrado','equilibrado','alto','ultra']:['']){
     const p=await browser.newPage()
     p.on('pageerror',e=>console.error(e))
     await p.route(origin+'/',r=>r.fulfill({contentType:'text/html',body:'<canvas></canvas>'}))
@@ -84,6 +84,8 @@ try{
       await p.setViewportSize({width,height:width*9/16})
       for(const map of cut||guns?[0]:[0,1])for(const [index,pos] of (guns?Array(5).fill([0,16,0]):tag==='impactos'?[[0,map?12:4.4,0]]:cut||perf?[[0,map?13:16,0]]:[[0,map?13:16,0],[map?2:0,6,map?-.12:.04],[map?13:-13,9,map?-.25:.18]]).entries()){
         const {url,...metrics}=await p.evaluate(args=>window.run(args),[map,...pos,profile,perf,cut,tag==='impactos',guns?index:null])
+        assert.equal(metrics.stats.rig,profile==='integrado'?'ligero':'glb')
+        if(perf&&profile!=='integrado')assert.ok(metrics.stats.skinned>0)
         const data=Buffer.from(url.split(',')[1],'base64')
         assert.ok(data.length>4000)
         const path=dir+'/'+[map,index,width,profile||'base'].join('-')+'.webp'

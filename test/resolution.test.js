@@ -1,8 +1,18 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {profiles,quality,density} from '../src/graphics.js'
 import {Resolution,distant} from '../src/resolution.js'
 import {operator} from '../src/models.js'
 
+test('presupuesto de píxeles y sombras según calidad',()=>{
+  assert.equal(quality('__proto__'),'equilibrado')
+  for(const config of Object.values(profiles)){
+    assert.equal(Math.round(density(config,3840,2160,2)*2160),config.height)
+  }
+  assert.equal(density(profiles.ultra,1280,720,1),1.25)
+  assert.equal(profiles.integrado.shadow,0)
+  assert.deepEqual(Object.values(profiles).map(p=>p.hz),[0,0,15,30])
+})
 test('la resolución ignora tirones aislados y recupera con margen sostenido',()=>{
   const r=new Resolution()
   const run=(n,fps)=>{for(let i=0;i<n;i++)r.update(1/fps)}

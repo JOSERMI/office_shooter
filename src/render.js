@@ -1,3 +1,4 @@
+import {quality,profiles,density} from './graphics.js'
 import {collection} from './rig-library.js'
 import {reflections} from './outfitting.js'
 import {Resolution,distant} from './resolution.js'
@@ -48,7 +49,8 @@ function flash(parent,x,y,z,size) {
   return light
 }
 export function renderer(canvas,profile='equilibrado') {
-  const low=profile==='integrado',high=profile==='alto'
+  profile=quality(profile)
+  const config=profiles[profile],low=!config.shadow,high=!!config.hz
   const gl=new T.WebGLRenderer({canvas,antialias:!low,alpha:false})
   gl.autoClear=false
   gl.shadowMap.enabled=!low
@@ -57,7 +59,12 @@ export function renderer(canvas,profile='equilibrado') {
   const scenes=maps.map((_,i)=>world(i))
   for(const s of scenes){
     const sun=s.children.find(x=>x.isDirectionalLight)
-    if(!high)sun.shadow.mapSize.set(1024,1024)
+    if(config.shadow)sun.shadow.mapSize.set(config.shadow,config.shadow)
+    if(high){
+      const rim=new T.DirectionalLight(0xb9d8ff,profile==='ultra'?.56:.38)
+      rim.position.set(-2,3,-4)
+      s.add(rim)
+    }
     s.skyline.visible=!low
   }
   let library,menuSkin,playing=false
@@ -66,7 +73,10 @@ export function renderer(canvas,profile='equilibrado') {
   const ready=low?Promise.resolve():collection().then(data=>{
     library=data
     const env=reflections()
-    for(const stage of [...scenes,title,view])stage.environment=env
+    for(const stage of [...scenes,title,view]){
+      stage.environment=env
+      stage.environmentIntensity=high?1:.72
+    }
     gunKey=-1
     status.rigState='glb'
     if(!playing&&menuSkin)preview(...menuSkin)
@@ -104,8 +114,14 @@ export function renderer(canvas,profile='equilibrado') {
   }
   const actors=[]
   const baked=new Set()
+  let elapsed=0,previousMap=-1
   function draw(map,top) {
-    if(!baked.has(map)){gl.shadowMap.needsUpdate=true;baked.add(map)}
+    if(!baked.has(map)||(high&&(!playing||previousMap!==map||elapsed>=1/config.hz))){
+      gl.shadowMap.needsUpdate=true
+      baked.add(map)
+      previousMap=map
+      elapsed=high?elapsed%(1/config.hz):0
+    }
     gl.info.autoReset=false;gl.info.reset();gl.clear()
     gl.render(scenes[map],camera)
     if(top) {gl.clearDepth();gl.render(top,front)}
@@ -130,9 +146,14 @@ export function renderer(canvas,profile='equilibrado') {
     hero.rotation.y=1
     draw(id,thumb?null:title)
   }
-  const resolution=new Resolution()
+  let adaptive=true,resolution=new Resolution()
+  function adapt(enabled){
+    adaptive=enabled
+    resolution=new Resolution()
+    resize()
+  }
   function resize() {
-    const ratio=resolution.scale*Math.min(low?.78:high?1.4:1,devicePixelRatio,Math.sqrt((low?960*540:high?1920*1080:1600*900)/(innerWidth*innerHeight)))
+    const ratio=resolution.scale*density(config,innerWidth,innerHeight,devicePixelRatio)
     gl.setSize(Math.floor(innerWidth*ratio),Math.floor(innerHeight*ratio),false)
     camera.aspect=front.aspect=innerWidth/innerHeight
     front.updateProjectionMatrix()
@@ -164,7 +185,8 @@ export function renderer(canvas,profile='equilibrado') {
   }
   function frame(map,state,who,yaw,pitch,aim,dt,fov=74,motion=1) {
     playing=true
-    if(!document.hidden&&resolution.update(dt))resize()
+    elapsed+=dt
+    if(adaptive&&!document.hidden&&resolution.update(dt))resize()
     preload(map)
     if(map!==lightMap){
       lightMap=map
@@ -201,7 +223,7 @@ export function renderer(canvas,profile='equilibrado') {
       }
       const data=actors[q.id]
       if((q.hp||q.seen)&&q.id!==who){
-        const limit=(high?11:low?3.8:5)/(aim?handlingFor(p.weapon??2).zoom:1)
+        const limit=config.near/(aim?handlingFor(p.weapon??2).zoom:1)
         data.far=distant(Math.hypot(q.x-p.x,q.z-p.z),data.far,limit)
         const full=library&&!data.far
         const key=full?'rig':'lite'
@@ -236,6 +258,7 @@ export function renderer(canvas,profile='equilibrado') {
       }else slot.last=null
       if(!actor.visible) continue
       actor.equip(q.weapon,q.paint)
+      if(actor.advance&&!high&&!baked.has(map))actor.traverse(o=>{o.castShadow=false})
       actor.position.set(q.x,base(q),q.z)
       actor.scale.y=1
       data.shade.position.y=(.032-(q.y||0))/actor.scale.y
@@ -280,6 +303,6 @@ export function renderer(canvas,profile='equilibrado') {
     hero.advance?.({weapon:2},.1)
     title.add(hero);panorama(map)
   }
-  const stats=()=>({rig:status.rigState,skinned:actors.filter(a=>a.actor.visible&&a.actor.advance).length,scale:resolution.scale,renderWidth:canvas.width,renderHeight:canvas.height,heap:performance.memory?.usedJSHeapSize??null,renderer:gl.getContext().getParameter(gl.getContext().RENDERER),drawCalls:gl.info.render.calls,triangles:gl.info.render.triangles,textures:gl.info.memory.textures,geometries:gl.info.memory.geometries,profile})
-  return {stats,ready,warm,preview,preload,panorama,resize,frame}
+  const stats=()=>({rig:status.rigState,adaptive,shadowHz:config.hz,skinned:actors.filter(a=>a.actor.visible&&a.actor.advance).length,scale:resolution.scale,renderWidth:canvas.width,renderHeight:canvas.height,heap:performance.memory?.usedJSHeapSize??null,renderer:gl.getContext().getParameter(gl.getContext().RENDERER),drawCalls:gl.info.render.calls,triangles:gl.info.render.triangles,textures:gl.info.memory.textures,geometries:gl.info.memory.geometries,profile})
+  return {stats,adapt,ready,warm,preview,preload,panorama,resize,frame}
 }

@@ -40,7 +40,10 @@ function surface(base,style){
   const name=base.name
   const key=name+(name==='fabric'?style:0)
   if(!surfaces.has(key)){
-    const m=base.clone()
+    const m=name==='glass'?new T.MeshPhysicalMaterial({
+      color:base.color,roughness:base.roughness,metalness:base.metalness,
+      clearcoat:.85,clearcoatRoughness:.12,emissive:0x051116
+    }):base.clone()
     m.vertexColors=true
     m.envMapIntensity=name==='glass'?1.65:name==='steel'?.82:.43
     if(name!=='glass'){
@@ -81,7 +84,7 @@ export function dress(root,{team=0,style=0,glove=0,paint=0}={}){
     if(!m.isMesh)return
     m.geometry=dyed(m.geometry,team,style,glove,paint)
     m.material=surface(m.material,style)
-    m.receiveShadow=true
+    m.castShadow=m.receiveShadow=true
   })
   return root
 }
