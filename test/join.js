@@ -10,7 +10,7 @@ import {connect} from './peers.js'
 import {encode} from '../src/protocol.js'
 
 const previous=process.argv.includes('--previous')
-const folder=previous?'.tmp/p8-reference/':''
+const folder=previous?'.tmp/p9-reference/':''
 const version=JSON.parse(readFileSync(folder+'package.json')).version
 const channel=process.env.BROWSER||'chrome'
 const rounds=Number(process.env.TRIALS||1)

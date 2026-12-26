@@ -8,7 +8,7 @@ import {spawn} from 'node:child_process'
 import assert from 'node:assert/strict'
 import {web} from '../src/host.js'
 
-const dir='capturas/p8',samples=630
+const dir='capturas/p9',samples=630
 mkdirSync(dir,{recursive:true})
 const src=(await build({stdin:{contents:`
   import {renderer} from './src/render.js'
@@ -50,7 +50,7 @@ const src=(await build({stdin:{contents:`
     ctx.fillStyle=grad;ctx.fillRect(0,540,1280,180)
     ctx.fillStyle='#ffc035';ctx.fillRect(44,611,4,66)
     ctx.font='bold 15px Arial'
-    ctx.fillText('T U R N O   C E R O     /     '+(map?'AZOTEA':'DÁRSENA')+'     /     0.10.0',65,626)
+    ctx.fillText('T U R N O   C E R O     /     '+(map?'AZOTEA':'DÁRSENA')+'     /     0.11.0',65,626)
     ctx.fillStyle='white';ctx.font='bold 36px Arial'
     ctx.fillText(intro?'Operadores':drill?'Movimiento   ·   Guardia':arms[id].name+'   ·   '+arms[id].type,64,670)
     ctx.fillStyle='#ffffff39';ctx.fillRect(44,699,1192,3)

@@ -170,7 +170,9 @@ td:first-child{text-align:left;overflow-wrap:anywhere}
 #results:not([hidden])~#readyLine{margin-top:6px}
 #roomPanel:has(#results:not([hidden])) #squads,#roomPanel:has(#results:not([hidden])) .invite{display:none}
 #pause .subtle{background:#2a4057;color:white;margin-top:10px}
-#help{padding:24px}
+#help{padding:0 0 18px}
+#help[open]{display:flex;flex-direction:column;overflow:hidden}
+#help .settingsList{overflow:auto;overscroll-behavior:contain;scroll-padding:10px;padding:16px 24px 12px}
 #help .choice button{flex:1}
 .bindings{display:grid;grid-template-columns:2fr 1fr 1fr;align-items:center;gap:5px}
 .bindings button{height:30px;font-size:12px;padding:0}
@@ -182,7 +184,7 @@ td:first-child{text-align:left;overflow-wrap:anywhere}
 .targetTest b{font-size:24px;color:var(--reticle);transform:scale(var(--scale))}
 #cross{transform:translate(-50%,-50%) scale(calc(var(--scale) * var(--bloom,1)));filter:drop-shadow(0 1px 1px #000) drop-shadow(1px 0 1px #111)}
 #cross:before,#cross:after{background:linear-gradient(90deg,var(--reticle) 33%,transparent 33% 67%,var(--reticle) 67%)}
-#help #closeHelp{position:sticky;bottom:0;z-index:2}
+#help #closeHelp{flex-shrink:0;width:auto;margin:14px 24px 0}
 @media(max-height:780px){#roomPanel{padding:16px 22px}#roomPanel p,.roomTop{margin:6px 0}#roomPanel h2{font-size:32px}#roomPanel label{margin-top:6px}#squads{margin:10px 0}}
 @media(max-width:650px){#roomPanel{padding:14px}#squads{grid-template-columns:1fr}.line{flex-wrap:wrap}#roomPanel label{min-width:90px}}
 

@@ -1,4 +1,4 @@
-TURNO CERO    /    CANDIDATA 0.10.0
+TURNO CERO    /    CANDIDATA 0.11.0
 
 PRÁCTICA SIN RED
 Abrí dist/Turno-Cero.html en Chrome o Edge de escritorio con WebGL 2.
@@ -78,7 +78,7 @@ Integrado usa modelos ligeros hasta 540p. Equilibrado, el valor inicial,
 muestra operadores GLB cercanos y sombras fijas hasta 900p. Alto llega a
 1080p y Ultra a 1440p, ambos con sombras móviles. Si faltan modelos, el
 juego recurre a los ligeros. No borres los archivos GLB ni offline de dist.
-Usá la misma versión 0.10.0 en todos los equipos.
+Usá la misma versión 0.11.0 en todos los equipos.
 
 RENDIMIENTO
 Podés desactivar el ajuste automático de resolución en Controles.
@@ -88,6 +88,14 @@ por encima de 57 FPS. Los textos conservan su tamaño. En Integrado se
 simplifica antes el equipo lejano. Apuntar con aumento recupera detalle.
 El servidor conserva las pulsaciones y recorta movimientos atrasados.
 En cada PC usá una sola pestaña activa del juego.
+
+LOCUTOR ARGENTINO
+En Controles elegí una de las veinte frases y pulsá Probar voz.
+En partida activá el sonido con M. El volumen del locutor se regula
+aparte. A cero se silencian los anuncios sin perder música ni efectos.
+Solo destacados conserva primera baja, rachas y eliminación de equipo.
+Los alias quedan en pantalla. Los audios se reproducen desde esta PC.
+Cuando un compañero transmite, el locutor baja de volumen.
 
 SONIDO Y BAJAS
 Pulsá Activar sonido en el menú o M en la partida. La música baja al

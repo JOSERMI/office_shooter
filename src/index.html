@@ -60,30 +60,32 @@
   <button id="cancelRange" class="subtle">Volver</button>
 </dialog>
 <dialog id="help">
-  <h2>Controles</h2>
-  <p>Eliminá al otro equipo. Si se acaba el tiempo, gana el que tenga más sobrevivientes. La primera escuadra en ganar 4 rondas se lleva la partida.</p>
-  <section id="booth" aria-label="Locutor">
-    <div><b>Locutor</b><span>Buenos Aires</span>
-      <select id="callMode" aria-label="Avisos del locutor">
-        <option value="all">Bajas y rachas</option><option value="highlights">Solo destacados</option>
-      </select>
-    </div>
-    <label>Volumen<input type="range" min="0" max="100" id="announcer"><output id="callLevel" for="announcer"></output></label>
-    <div><select id="callSample" aria-label="Frase de prueba"></select>
-      <button id="testCaller" type="button">Probar voz</button></div>
-    <small id="callHint" role="status"></small>
-  </section>
-  <dl><dt>Moverse</dt><dd>W A S D</dd><dt>Mirar</dt><dd>Mouse o flechas</dd>
-    <dt>Disparar</dt><dd>Clic izquierdo o F</dd><dt>Apuntar</dt><dd>Clic derecho</dd>
-    <dt>Caminar con precisión</dt><dd>Shift</dd><dt>Recargar</dt><dd>R</dd>
-    <dt>Ver marcador</dt><dd>Tab</dd><dt>Alternar sonido</dt><dd>M</dd><dt>Menú</dt><dd>Esc</dd></dl>
-  <label>Sensibilidad del mouse <input id="sensitivity" type="range" min="3" max="30" value="12"></label>
-  <label><input type="checkbox" id="practiceBeacon"> Practicar baliza al iniciar</label>
-  <label>Bots de práctica<select id="practiceSkill"><option>Inicial</option><option selected>Normal</option><option>Experto</option></select></label>
-  <button id="testAudio" class="subtle">Probar izquierda cerca y derecha lejos</button>
-  <label>Calidad gráfica<select id="quality"><option value="integrado">Integrado</option><option value="equilibrado">Equilibrado</option><option value="alto">Alto</option><option value="ultra">Ultra</option></select></label>
-  <p id="qualityHint" aria-live="polite"></p>
-  <label><input type="checkbox" id="adaptive"> Ajustar resolución según los FPS</label>
+  <div class="settingsList">
+    <h2>Controles</h2>
+    <p>Eliminá al otro equipo. Si se acaba el tiempo, gana el que tenga más sobrevivientes. La primera escuadra en ganar 4 rondas se lleva la partida.</p>
+    <section id="booth" aria-label="Locutor">
+      <div><b>Locutor</b><span>Buenos Aires</span>
+        <select id="callMode" aria-label="Avisos del locutor">
+          <option value="all">Bajas y rachas</option><option value="highlights">Solo destacados</option>
+        </select>
+      </div>
+      <label>Volumen<input type="range" min="0" max="100" id="announcer"><output id="callLevel" for="announcer"></output></label>
+      <div><select id="callSample" aria-label="Frase de prueba"></select>
+        <button id="testCaller" type="button">Probar voz</button></div>
+      <small id="callHint" role="status"></small>
+    </section>
+    <dl><dt>Moverse</dt><dd>W A S D</dd><dt>Mirar</dt><dd>Mouse o flechas</dd>
+      <dt>Disparar</dt><dd>Clic izquierdo o F</dd><dt>Apuntar</dt><dd>Clic derecho</dd>
+      <dt>Caminar con precisión</dt><dd>Shift</dd><dt>Recargar</dt><dd>R</dd>
+      <dt>Ver marcador</dt><dd>Tab</dd><dt>Alternar sonido</dt><dd>M</dd><dt>Menú</dt><dd>Esc</dd></dl>
+    <label>Sensibilidad del mouse <input id="sensitivity" type="range" min="3" max="30" value="12"></label>
+    <label><input type="checkbox" id="practiceBeacon"> Practicar baliza al iniciar</label>
+    <label>Bots de práctica<select id="practiceSkill"><option>Inicial</option><option selected>Normal</option><option>Experto</option></select></label>
+    <button id="testAudio" class="subtle">Probar izquierda cerca y derecha lejos</button>
+    <label>Calidad gráfica<select id="quality"><option value="integrado">Integrado</option><option value="equilibrado">Equilibrado</option><option value="alto">Alto</option><option value="ultra">Ultra</option></select></label>
+    <p id="qualityHint" aria-live="polite"></p>
+    <label><input type="checkbox" id="adaptive"> Ajustar resolución según los FPS</label>
+  </div>
   <button id="closeHelp">Volver</button>
 </dialog>
 <div id="injury" aria-hidden="true"></div>
