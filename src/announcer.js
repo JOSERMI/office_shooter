@@ -49,16 +49,16 @@ export class Announcer {
       const call=chooseCall(row,me,g.round,g.observer)
       if(highlights&&call.priority<9)continue
       if(this.pending&&this.pending.priority>call.priority)continue
-      this.pending={...call,after:now+75,until:now+(call.priority>=9?2300:1300)}
+      this.pending={...call,from:row[0],to:row[1],wipe:row[8],after:now+75,until:now+(call.priority>=9?2300:1300)}
     }
     this.seen=latest
   }
-  take(now,busy){
+  take(now,busy,format=cue=>cue.key){
     const cue=this.pending
     if(!cue)return
     if(now>cue.until){this.pending=null;return}
     if(busy||now<cue.after)return
     this.pending=null
-    return cue.key
+    return format(cue)
   }
 }
