@@ -78,7 +78,23 @@ export function studio(connect=connectSound,save=saveTake){
       if(req.method==='GET'&&takes.has(req.url)){
         if(req.headers['sec-fetch-site']!=='same-origin')return send(403,{})
         const {file,type}=takes.get(req.url)
-        return send(200,await readFile(file),type)
+        // Players request byte ranges to determine duration and seek in a take.
+        const data=await readFile(file),size=data.length
+        res.setHeader('Accept-Ranges','bytes')
+        const range=/^bytes=(\d*)-(\d*)$/.exec(req.headers.range||'')
+        if(range&&(range[1]||range[2])){
+          const start=range[1]?Number(range[1]):Math.max(0,size-Number(range[2]))
+          const end=range[1]&&range[2]?Math.min(Number(range[2]),size-1):size-1
+          if(start>end){
+            res.setHeader('Content-Range','bytes */'+size)
+            return send(416,{})
+          }
+          res.setHeader('Content-Range',`bytes ${start}-${end}/${size}`)
+          res.setHeader('Content-Length',end-start+1)
+          return send(206,data.subarray(start,end+1),type)
+        }
+        res.setHeader('Content-Length',size)
+        return send(200,data,type)
       }
       if(req.method!=='POST'||!['/sound/voices','/sound/create','/sound/render'].includes(req.url))return send(404,{})
       if(req.headers.origin!==origin||req.headers['content-type']!=='application/json'||req.headers['x-turno-cero']!=='sound'){

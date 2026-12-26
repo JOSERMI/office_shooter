@@ -429,6 +429,18 @@
         "sha256": "2e567a57b8001cecb6bbdd490271a418067ad79608681cdea4ec79196a8dd6ce"
       }
     },
+    "locutor-demo": {
+      "archivo": "assets/audio/locutor/demo.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "4686c98c6fa8b24d834c5e2c9ded5e36cd7df00fd03329c9707e83dacce41a0e",
+      "bytes": 63476,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "63476",
+        "sha256": "4686c98c6fa8b24d834c5e2c9ded5e36cd7df00fd03329c9707e83dacce41a0e"
+      }
+    },
     "locutor-double": {
       "archivo": "assets/audio/locutor/double.mp3",
       "licencia": "Original · Sound",

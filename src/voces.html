@@ -24,17 +24,20 @@
 <header><div class="wrap row">
   <div class="logo"><svg viewBox="0 0 46 32" aria-hidden="true"><path d="M7 13v7m8-13v18m8-23v28m8-23v18m8-12v7"/></svg>TURNO CERO</div>
   <span class="brand">Audio</span>
+  <nav class="modes" aria-label="Motor de voz"><button id="browserMode" aria-pressed="true">Navegador</button><button id="soundMode" aria-pressed="false">Generar con Sound</button></nav>
   <a class="browser" href="#soporte"><i id="dot"></i><span id="browser">Detectando navegador…</span></a>
 </div></header>
 <main class="wrap">
   <div class="intro row">
-    <div><h1>Probador de <em>voces</em></h1>
+    <div><h1 id="title">Probador de <em>voces</em></h1>
+      <p id="subtitle" hidden>Sound · Locución con inteligencia artificial</p>
       <p id="counts">Buscando voces en este navegador…</p></div>
+    <button id="syncLibrary" class="subtle" aria-label="Actualizar biblioteca" hidden><svg><use href="#rotate"/></svg>Actualizar biblioteca</button>
     <button id="refresh" class="subtle" aria-label="Actualizar voces" title="Actualizar voces"><svg><use href="#rotate"/></svg>Actualizar voces</button>
   </div>
   <div class="desk">
     <section class="panel script">
-      <div class="row"><h2><svg><use href="#txt"/></svg><label for="text">Texto de prueba</label></h2><span id="count"></span></div>
+      <div class="row"><h2><svg><use href="#txt"/></svg><label id="textLabel" for="text">Texto de prueba</label></h2><span id="count"></span></div>
       <textarea id="text" maxlength="500" rows="4" spellcheck="false" placeholder="Escribí una frase o elegí un ejemplo…">¡Rogelio hizo puré a Fentanilo! ¡Doble baja!</textarea>
       <div class="samples" aria-label="Ejemplos">
         <button data-line="Rogelio. Fentanilo. Nahuel. Nicolás. María José.">Nombres</button>
@@ -42,6 +45,22 @@
         <button data-line="¡Tres al hilo, che! ¡Ya van cuatro, qué bestia! ¡Se llevó a toda la oficina!">Racha</button>
         <button data-line="¡Atención, equipo! Quedan quince segundos. Cubran la entrada del muelle.">Equipo</button>
         <button id="clear">Borrar</button>
+      </div>
+      <div id="soundOutput" hidden>
+        <div class="cloudAction">
+          <button type="button" class="primary" id="generate" disabled><svg><use href="#speaker"/></svg>Generar locución</button>
+          <p>Sound recibe el texto y la dirección de voz. Requiere Internet y puede consumir tu cuota.</p>
+        </div>
+        <div id="progress" role="status" aria-live="polite"></div>
+        <div class="take">
+          <div class="row"><h3 id="takeTitle">Muestra del locutor</h3><span id="tag">Audio de IA</span></div>
+          <p id="takeText">¡Rogelio hizo puré a Fentanilo! ¡Doble baja!</p>
+          <audio id="takeAudio" controls preload="metadata" aria-label="Escuchar la toma" src="../assets/audio/locutor/demo.mp3"></audio>
+          <div class="row">
+            <label id="historyLabel" hidden>Toma <select id="history"></select></label>
+            <div class="formats"><a id="wav" hidden download="Turno-Cero.wav">WAV ↓</a><a id="mp3" download="Turno-Cero.mp3">MP3 ↓</a></div>
+          </div>
+        </div>
       </div>
       <div class="player">
         <div class="scope">
@@ -57,6 +76,29 @@
         <button id="compare" disabled><svg><use href="#swap"/></svg>Comparar A y B</button>
         <p id="notice" role="alert" hidden></p>
       </div>
+    </section>
+    <section id="soundPanel" class="panel settings" hidden>
+      <div class="row"><h2><svg><use href="#sliders"/></svg>Voz de Sound</h2>
+        <button id="newVoice" disabled>＋ Crear voz</button></div>
+      <div id="connectHelp" hidden>
+        <h3>Generador en esta PC</h3>
+        <p>En la carpeta del proyecto, iniciá <code>npm run voces</code> con Codex y Sound disponibles.</p>
+        <a href="http://127.0.0.1:8792/Voces.html#sound">Abrir el generador local ↗</a>
+      </div>
+      <fieldset id="soundOptions" disabled>
+        <label>Biblioteca privada<select id="casting"></select></label>
+        <details class="voiceDetails"><summary>Descripción de la voz <svg><use href="#arrow"/></svg></summary><p id="description"></p></details>
+        <div class="filters">
+          <label>Interpretación<select id="style">
+            <option value="relato">Relato deportivo</option><option value="epico">Épica</option>
+            <option value="humor">Con humor</option><option value="seco">Táctica</option>
+          </select></label>
+          <label>Duración (s)<input id="duration" type="number" min="2" max="60" step=".1" value="4.8" required></label>
+        </div>
+        <label class="auto"><input type="checkbox" id="autoTime" checked> Estimar duración según el texto</label>
+        <label>Dirección de voz <span>· opcional</span><textarea id="note" rows="3" maxlength="240" placeholder="Por ejemplo, arrancá con calma y festejá la última palabra."></textarea></label>
+        <p>La voz elegida lee la frase completa, incluidos los nombres nuevos. Las tomas se guardan en esta PC y quedan fuera del juego.</p>
+      </fieldset>
     </section>
     <section class="panel settings">
       <div class="row"><h2><svg><use href="#sliders"/></svg>Ajustes de voz</h2>
@@ -95,6 +137,18 @@
   </details>
   <footer>Las pruebas son independientes de la partida. <span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> Escuchar &nbsp; <kbd>Esc</kbd> Detener</span></footer>
 </main>
+<dialog id="createDialog" class="panel settings" aria-labelledby="createTitle">
+  <form id="createForm">
+    <h2 id="createTitle">Crear una voz con Sound</h2>
+    <p>Describí una voz adulta ficticia. La muestra orienta el acento y la interpretación.</p>
+    <label>Descripción de la voz<textarea id="design" rows="4" maxlength="900" required placeholder="Timbre, edad, acento, ritmo y personalidad…"></textarea></label>
+    <label>Guion de muestra · 8 a 12 segundos<textarea id="scriptHint" rows="4" maxlength="450" required>Se abre la ronda en el puerto, hay movimiento al fondo del galpón y todavía queda tiempo para dar vuelta este partido entre compañeros de oficina.</textarea></label>
+    <label class="auto"><input type="checkbox" id="authorize" required> Autorizo guardar una voz nueva en mi biblioteca privada de Sound. No puedo borrarla desde esta página.</label>
+    <p id="createStatus" role="status"></p>
+    <div class="tools row"><button id="dismiss" type="button">Cancelar</button><button class="primary" id="saveVoice">Crear y guardar</button></div>
+  </form>
+</dialog>
 <script src="voces.js"></script>
+<script src="voces-sound.js"></script>
 </body>
 </html>

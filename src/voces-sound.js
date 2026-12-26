@@ -1,0 +1,161 @@
+'use strict'
+// The portable file contains only the demo. Personal voices are fetched
+// exclusively from the dedicated loopback studio, never from a LAN host.
+{
+  const mode=$('soundMode'),browserMode=$('browserMode')
+  const audio=$('takeAudio'),dialog=$('createDialog')
+  const allowed=location.protocol==='http:'&&location.hostname==='127.0.0.1'
+  const takes=[{text:$('takeText').textContent,urls:{mp3:audio.getAttribute('src')}}]
+  let available=[],busy=false,online=false
+  function status(message='',error=false){
+    $('progress').textContent=message
+    $('progress').classList.toggle('alert',error)
+  }
+  function selectTake(index){
+    const {text,urls}=takes[index]
+    $('takeTitle').textContent=index?'Toma '+index:'Muestra del locutor'
+    $('takeText').textContent=text
+    audio.pause()
+    audio.src=urls.wav||urls.mp3
+    for(const ext of ['wav','mp3']){
+      const a=$(ext)
+      a.hidden=!urls[ext]
+      if(urls[ext])a.href=urls[ext]
+      else a.removeAttribute('href')
+    }
+    $('history').value=String(index)
+  }
+  $('history').append(new Option('Muestra',0))
+  $('mp3').href=takes[0].urls.mp3
+  $('history').onchange=()=>selectTake(Number($('history').value))
+  function controls(){
+    const disabled=busy||!online
+    $('soundOptions').disabled=disabled||!available.length
+    $('generate').disabled=disabled||!available.length||!$('text').value.trim()
+    $('generate').setAttribute('aria-busy',String(busy))
+    $('newVoice').disabled=disabled
+    $('syncLibrary').disabled=busy||!allowed
+    $('saveVoice').disabled=$('dismiss').disabled=busy
+  }
+  async function request(op,body={}){
+    if(!allowed)throw Error('Abrí la página desde el generador local.')
+    const response=await fetch('/sound/'+op,{method:'POST',redirect:'error',
+      headers:{'Content-Type':'application/json','X-Turno-Cero':'sound'},body:JSON.stringify(body)})
+    if(response.status===404||!response.headers.get('content-type')?.includes('application/json'))throw Error('Este servidor solo ofrece las pruebas del navegador.')
+    const data=await response.json()
+    if(!response.ok)throw Error(data.error||'No se pudo completar la operación.')
+    return data
+  }
+  function showDescription(){
+    $('description').textContent=available.find(v=>v.key===$('casting').value)?.description||''
+  }
+  function library(data){
+    const key=data.selected||$('casting').value
+    available=data.voices
+    online=true
+    $('connectHelp').hidden=true
+    const entries=available.map((v,i)=>[v.key,v.original?'Locutor argentino · Turno Cero':v.description.slice(0,65)||'Voz '+(i+1)])
+    options($('casting'),entries,available.some(v=>v.key===key)?key:available[0]?.key)
+    showDescription()
+    status(available.length?'':'No hay voces guardadas. Creá una para empezar.')
+  }
+  async function sync(){
+    if(busy)return
+    busy=true;controls();status('Conectando con tu biblioteca de Sound…')
+    try{library(await request('voices'))}
+    catch(e){
+      online=false
+      $('connectHelp').hidden=false
+      status(e.message,true)
+    }finally{busy=false;controls()}
+  }
+  function estimate(){
+    const automatic=$('autoTime').checked
+    $('duration').readOnly=automatic
+    if(automatic){
+      const text=$('text').value.trim()
+      const words=text.split(/\s+/).length
+      $('duration').value=Math.min(60,Math.max(2,1.1+text.length/12,words/3)).toFixed(1)
+    }
+  }
+  $('casting').onchange=showDescription
+  $('autoTime').onchange=estimate
+  $('text').addEventListener('input',()=>{controls();estimate()})
+  for(const el of document.querySelectorAll('[data-line],#clear'))el.addEventListener('click',()=>{controls();estimate()})
+  $('syncLibrary').onclick=sync
+  $('generate').onclick=async()=>{
+    if(!online||busy||!$('duration').reportValidity())return
+    const input={voice:$('casting').value,style:$('style').value,text:$('text').value.trim(),
+      note:$('note').value.trim(),seconds:$('duration').valueAsNumber,consent:'generate'}
+    if(!input.text)return
+    if(input.text.split(/\s+/).length>input.seconds*4){
+      status('Hay demasiadas palabras para esa duración. Aumentá los segundos o acortá la frase.',true)
+      return
+    }
+    audio.pause()
+    busy=true;controls()
+    status('Generando en Sound… Dejá la página abierta hasta que termine.')
+    try{
+      const data=await request('render',input)
+      const index=takes.push({text:input.text,urls:data.urls})-1
+      $('history').append(new Option('Toma '+index,index))
+      $('historyLabel').hidden=false
+      selectTake(index)
+      status('Toma lista para escuchar. '+(data.warning||''))
+    }catch(e){status(e.message,true)}
+    finally{busy=false;controls()}
+  }
+  $('newVoice').onclick=()=>{
+    $('authorize').checked=false
+    $('createStatus').textContent=''
+    dialog.showModal()
+  }
+  $('dismiss').onclick=()=>dialog.close()
+  dialog.oncancel=e=>{if(busy)e.preventDefault()}
+  $('createForm').onsubmit=async e=>{
+    e.preventDefault()
+    if(busy||!$('authorize').checked)return
+    const description=$('design').value.trim(),sample=$('scriptHint').value.trim()
+    if(!description||sample.split(/\s+/).length<20){
+      $('createStatus').textContent='Completá la descripción y escribí una muestra de al menos 20 palabras.'
+      return
+    }
+    busy=true;controls()
+    $('createStatus').textContent='Creando la voz privada en Sound…'
+    try{
+      library(await request('create',{description,sample,consent:'save-one-private-voice'}))
+      dialog.close();status('Voz guardada y seleccionada para la próxima toma.')
+    }catch(e){
+      $('authorize').checked=false
+      $('createStatus').textContent=e.message
+    }finally{busy=false;controls()}
+  }
+  function switchMode(sound){
+    finish('Detenido',true)
+    audio.pause()
+    document.body.classList.toggle('sound',sound)
+    mode.setAttribute('aria-pressed',String(sound))
+    browserMode.setAttribute('aria-pressed',String(!sound))
+    for(const id of ['soundPanel','soundOutput','syncLibrary'])$(id).hidden=!sound
+    for(const sel of ['.player','.desk > .settings:not(#soundPanel)','#soporte','#refresh','#counts','.browser','footer span']){
+      document.querySelector(sel).hidden=sound
+    }
+    $('title').innerHTML=sound?'Generador de <em>voces</em>':'Probador de <em>voces</em>'
+    $('subtitle').hidden=!sound
+    $('textLabel').textContent=sound?'Guion del locutor':'Texto de prueba'
+    if(sound){
+      estimate();controls()
+      if(!allowed)$('connectHelp').hidden=false
+      else if(!online&&!busy)sync()
+    }else draw()
+  }
+  function openMode(sound){
+    window.history.replaceState(null,'',sound?'#sound':'#navegador')
+    switchMode(sound)
+  }
+  mode.onclick=()=>openMode(true)
+  browserMode.onclick=()=>openMode(false)
+  window.addEventListener('hashchange',()=>switchMode(location.hash==='#sound'))
+  window.addEventListener('beforeunload',e=>{if(busy){e.preventDefault();e.returnValue=true}})
+  if(location.hash==='#sound')switchMode(true)
+}

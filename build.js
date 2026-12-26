@@ -56,13 +56,15 @@ const page=read('src/index.html')
 const pages=['Turno-Cero.html','LAN.html']
 writeFileSync('dist/'+pages[0],page)
 writeFileSync('dist/'+pages[1],page.replace('<html ','<html data-lan="1" ').replace('FPS táctico</title>','LAN</title>'))
-// A single portable document for testing the browser's own speech service.
+// A single portable document for browser speech and the optional local Sound studio.
 // Include the font license even when the file is copied out of the ZIP.
 const labStyle=read('src/voces.css').replace('../assets/titulos.woff2',
   'data:font/woff2;base64,'+readFileSync('assets/titulos.woff2').toString('base64'))
 const lab=read('src/voces.html')
   .replace('<link rel="stylesheet" href="voces.css">',()=>'<style>'+labStyle+'</style>')
   .replace('<script src="voces.js"></script>',()=>'<script>'+read('src/voces.js')+'</script>')
+  .replace('<script src="voces-sound.js"></script>',()=>'<script>'+read('src/voces-sound.js')+'</script>')
+  .replace('../assets/audio/locutor/demo.mp3','data:audio/mpeg;base64,'+readFileSync('assets/audio/locutor/demo.mp3').toString('base64'))
   .replace('</body>',()=>'<!-- Barlow · '+read('assets/OFL.txt')+' -->\n</body>')
 pages.push('Voces.html')
 writeFileSync('dist/Voces.html',lab)

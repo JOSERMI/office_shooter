@@ -730,6 +730,16 @@
         "bytes": "183212",
         "sha256": "c4db2e5adadb15ef004b29924502619d7591a537785980dd45316aaa96017008"
       }
+    },
+    "locutor-demo": {
+      "destino": "audio/locutor/demo.mp3",
+      "manual": true,
+      "licencia": "Original · Sound",
+      "datos": {
+        "autor": "Sound",
+        "bytes": "63476",
+        "sha256": "4686c98c6fa8b24d834c5e2c9ded5e36cd7df00fd03329c9707e83dacce41a0e"
+      }
     }
   }
 }

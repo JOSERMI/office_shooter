@@ -8,13 +8,23 @@ FPS táctico de oficina para partidas de 1 contra 1 hasta 5 contra 5 en Dársena
 
 ## Probador de voces
 
-Abrí [Voces.html](dist/Voces.html) con doble clic o visitá `/Voces.html` en el servidor compilado. La página usa la síntesis del navegador para leer todo el texto. Funciona por separado del locutor grabado y de las preferencias del juego.
+Abrí [Voces.html](dist/Voces.html) con doble clic o visitá `/Voces.html` en el servidor compilado. La pestaña **Navegador** usa la síntesis del navegador para leer todo el texto. Podés escuchar la [muestra del locutor](assets/audio/locutor/demo.mp3) sin conexión en **Generar con Sound**. Las dos pruebas son independientes de la partida.
 
 1. Elegí **Este equipo** para probar las voces locales. La opción **En línea** pide confirmación antes de enviar la frase al motor remoto.
 2. Escribí una frase, elegí el idioma y la voz, y ajustá velocidad, tono y volumen. En **Más opciones** podés repetir la frase, cambiar las pausas o indicar un idioma de lectura.
 3. Cambiá entre **A** y **B** para editar dos configuraciones. **Comparar A y B** lee el mismo texto con ambas. Los cambios duran hasta que cierres o recargues la página.
 
 La sección **Compatibilidad** indica qué detectó el navegador. La lista de voces depende del equipo. Consultá [compatibilidad por versión](https://caniuse.com/speech-synthesis) y [parámetros de síntesis](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisUtterance).
+
+### Generar con la voz del juego
+
+Para producir audios nuevos en tu PC necesitás Internet, el comando `codex` con sesión iniciada y el complemento Sound con acceso a tu biblioteca. En la carpeta del repositorio, ejecutá `npm run build` y después `npm run voces`. Abrí el [generador local](http://127.0.0.1:8792/Voces.html#sound). El servicio escucha solo en `127.0.0.1`. Podés cambiar el puerto con `VOCES_PORT`. El servidor de la partida y el HTML abierto con doble clic permiten escuchar la muestra. La biblioteca privada queda en el servicio local.
+
+1. Elegí **Locutor argentino · Turno Cero** en tu biblioteca. Escribí la frase con los nombres completos. Elegí la interpretación y la duración estimada o manual, de 2 a 60 segundos. Podés agregar indicaciones de actuación.
+2. Pulsá **Generar locución** y dejá la página abierta. Sound recibe el texto y las indicaciones, y puede consumir cuota. Cada toma se genera completa con la misma voz.
+3. Escuchá las tomas y descargá el WAV o el MP3 si tenés FFmpeg en el PATH. El historial de la pestaña se pierde al recargar. Los archivos quedan en `.tmp/sound-studio/` en esta PC. Guardá los que quieras conservar. El juego mantiene su banco de audios.
+
+**Crear voz** permite describir una voz ficticia y escribir un guion de muestra. Al marcar la autorización y pulsar **Crear y guardar**, Sound guarda una voz nueva en tu biblioteca privada. Esta página no permite borrarla.
 
 ## Locutor argentino y nombres de jugadores
 
@@ -170,6 +180,7 @@ En la raíz del repo ejecutá `npm ci` y `npm run build`. Para generar el ZIP en
 | `npm run lan:lab -- --bind IP` | Permitir una prueba HTTP en una red aislada |
 | `npm test` | Verificar simulación, red y partidos con 2, 4, 6, 8 y 10 clientes WebSocket de reloj controlado |
 | `node test/voice-lab.js` | Probar el HTML autónomo, selección de voces, comparación A/B, controles y compatibilidad |
+| `node test/sound-browser.js` | Probar el generador, la autorización, el reproductor y las descargas con Sound simulado, sin consumir cuota |
 | `node test/names-browser.js` | Probar un alias libre con la voz instalada, si está disponible, y el deletreo sin conexión |
 | `node test/announcer-browser.js` | Verificar escucha desde disco, ajustes, rachas, atenuación de la música y fin de partida 5v5 |
 | `npm run smoke` | Probar práctica, invitación y reconexión en Chrome instalado. CHROME_PATH admite otra ruta y CAPTURES elige el destino de capturas |

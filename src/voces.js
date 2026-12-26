@@ -304,7 +304,7 @@ $('pause').onclick=()=>{
 $('stop').onclick=()=>finish('Detenido',true)
 window.addEventListener('pagehide',()=>finish('Detenido',true))
 document.addEventListener('keydown',e=>{
-  if(e.repeat)return
+  if(e.repeat||document.body.classList.contains('sound'))return
   if(e.key==='Escape'&&job)$('stop').click()
   if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('play').click()}
 })

@@ -40,6 +40,7 @@ Generado por `utilero` a partir de `utilero.lock.json`: no se edita a mano. Los 
 | locutor-codes | puesto a mano | - | Original · Sound |
 | locutor-death | puesto a mano | - | Original · Sound |
 | locutor-defeat | puesto a mano | - | Original · Sound |
+| locutor-demo | puesto a mano | - | Original · Sound |
 | locutor-double | puesto a mano | - | Original · Sound |
 | locutor-double-against | puesto a mano | - | Original · Sound |
 | locutor-down | puesto a mano | - | Original · Sound |
