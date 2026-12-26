@@ -1,6 +1,6 @@
 import {execFile} from 'node:child_process'
 import {promisify} from 'node:util'
-import {open,readFile,mkdir} from 'node:fs/promises'
+import {open,readFile,mkdir,writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {randomUUID} from 'node:crypto'
 import {setTimeout as sleep} from 'node:timers/promises'
@@ -91,7 +91,7 @@ async function download(link,path){
   }finally{await file.close()}
 }
 
-export async function saveTake(files){
+export async function saveTake(files,edit){
   const key=randomUUID()
   const dir=join('.tmp','sound-studio',key)
   await mkdir(dir,{recursive:true})
@@ -104,6 +104,11 @@ export async function saveTake(files){
   }catch{throw new StudioError('Sound respondió pero la descarga del audio no se pudo verificar. Revisá tu biblioteca.')}
   try{await download(files.dat,base+'.dat')}catch{warnings.push('No se pudo guardar el archivo de continuación.')}
   const audio={wav:base+'.wav'}
+  if(edit){
+    const data=edit(await readFile(audio.wav))
+    audio.wav=join(dir,'corte.wav')
+    await writeFile(audio.wav,data,{flag:'wx',mode:0o600})
+  }
   try{
     const mp3=join(dir,'locutor.mp3')
     await run('ffmpeg',['-v','error','-n','-i',audio.wav,'-codec:a','libmp3lame','-q:a','2',mp3],{windowsHide:true,timeout:30000})

@@ -6,3 +6,4 @@ dist/
 host.json
 *.key
 *.pem
+.locutor/
