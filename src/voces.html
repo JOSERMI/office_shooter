@@ -53,7 +53,12 @@
         </div>
         <div id="progress" role="status" aria-live="polite"></div>
         <div class="take">
-          <div class="row"><h3 id="takeTitle">Muestra del locutor</h3><span id="tag">Audio de IA</span></div>
+          <div class="row"><h3 id="takeTitle">Comparar locutores</h3><span id="tag">Audio de IA</span></div>
+          <div id="demos" role="group" aria-label="Escuchar y elegir locutor argentino">
+            <button data-cast="original" aria-pressed="true"><svg><use href="#playIcon"/></svg>Original</button>
+            <button data-cast="seco" aria-pressed="false" data-audio="../assets/audio/locutor/seco.mp3"><svg><use href="#playIcon"/></svg>Seco</button>
+            <button data-cast="futbol" aria-pressed="false" data-audio="../assets/audio/locutor/futbol.mp3"><svg><use href="#playIcon"/></svg>Fútbol</button>
+          </div>
           <p id="takeText">¡Rogelio hizo puré a Fentanilo! ¡Doble baja!</p>
           <audio id="takeAudio" controls preload="metadata" aria-label="Escuchar la toma" src="../assets/audio/locutor/demo.mp3"></audio>
           <div class="row">

@@ -51,10 +51,12 @@ Generado por `utilero` a partir de `utilero.lock.json`: no se edita a mano. Los 
 | locutor-four | puesto a mano | - | Original · Sound |
 | locutor-four-against | puesto a mano | - | Original · Sound |
 | locutor-friend | puesto a mano | - | Original · Sound |
+| locutor-futbol | puesto a mano | - | Original · Sound |
 | locutor-head | puesto a mano | - | Original · Sound |
 | locutor-loss | puesto a mano | - | Original · Sound |
 | locutor-names | puesto a mano | - | Original · Sound |
 | locutor-perfect | puesto a mano | - | Original · Sound |
+| locutor-seco | puesto a mano | - | Original · Sound |
 | locutor-smash | puesto a mano | - | Original · Sound |
 | locutor-sweep | puesto a mano | - | Original · Sound |
 | locutor-triple | puesto a mano | - | Original · Sound |

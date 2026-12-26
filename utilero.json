@@ -740,6 +740,26 @@
         "bytes": "63476",
         "sha256": "4686c98c6fa8b24d834c5e2c9ded5e36cd7df00fd03329c9707e83dacce41a0e"
       }
+    },
+    "locutor-seco": {
+      "destino": "audio/locutor/seco.mp3",
+      "manual": true,
+      "licencia": "Original · Sound",
+      "datos": {
+        "autor": "Sound",
+        "bytes": "59084",
+        "sha256": "475dbb9abfe8568a1d73a3b53c17f043546a7fb74b7d24dfb389b7c8ec40fd42"
+      }
+    },
+    "locutor-futbol": {
+      "destino": "audio/locutor/futbol.mp3",
+      "manual": true,
+      "licencia": "Original · Sound",
+      "datos": {
+        "autor": "Sound",
+        "bytes": "64220",
+        "sha256": "adc4ce9ef3f299b682d74c44eb03eb2f63b49a8919bfc395591c82b7fd9e18e3"
+      }
     }
   }
 }

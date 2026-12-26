@@ -6,24 +6,56 @@
   const audio=$('takeAudio'),dialog=$('createDialog')
   const allowed=location.protocol==='http:'&&location.hostname==='127.0.0.1'
   const takes=[{text:$('takeText').textContent,urls:{mp3:audio.getAttribute('src')}}]
-  let available=[],busy=false,online=false
+  let available=[],busy=false,online=false,chosen=''
+  const demos=[...document.querySelectorAll('#demos button')]
+  const demoUrl=audio.getAttribute('src')
+  const labels={original:'Locutor argentino · Turno Cero',seco:'Comando seco · Turno Cero',futbol:'Relator de fútbol · Turno Cero'}
+  function cast(v){
+    if(v.original)return 'original'
+    if(v.description.startsWith(labels.seco))return 'seco'
+    if(v.description.startsWith(labels.futbol))return 'futbol'
+    return ''
+  }
+  function chooseDemo(){
+    const voice=available.find(v=>cast(v)===chosen)
+    if(!voice){
+      if(online)status('Esta muestra se puede escuchar, pero su voz no está en tu biblioteca.',true)
+      return
+    }
+    $('casting').value=voice.key
+    $('style').value=chosen==='seco'?'seco':'relato'
+    showDescription()
+    status()
+  }
+  function highlight(){
+    for(const b of demos)b.setAttribute('aria-pressed',String($('history').value==='0'&&b.dataset.cast===(chosen||'original')))
+  }
+  for(const button of demos)button.onclick=()=>{
+    chosen=button.dataset.cast
+    takes[0].urls.mp3=button.dataset.audio||demoUrl
+    selectTake(0)
+    if(!busy)chooseDemo()
+    audio.play().catch(e=>{if(e.name!=='AbortError')status('Pulsá reproducir en el control de audio.',true)})
+  }
   function status(message='',error=false){
     $('progress').textContent=message
     $('progress').classList.toggle('alert',error)
   }
   function selectTake(index){
     const {text,urls}=takes[index]
-    $('takeTitle').textContent=index?'Toma '+index:'Muestra del locutor'
+    $('takeTitle').textContent=index?'Toma '+index:'Comparar locutores'
     $('takeText').textContent=text
     audio.pause()
     audio.src=urls.wav||urls.mp3
     for(const ext of ['wav','mp3']){
       const a=$(ext)
+      a.download='Turno-Cero-'+(index?'toma-'+index:chosen||'original')+'.'+ext
       a.hidden=!urls[ext]
       if(urls[ext])a.href=urls[ext]
       else a.removeAttribute('href')
     }
     $('history').value=String(index)
+    highlight()
   }
   $('history').append(new Option('Muestra',0))
   $('mp3').href=takes[0].urls.mp3
@@ -34,6 +66,7 @@
     $('generate').disabled=disabled||!available.length||!$('text').value.trim()
     $('generate').setAttribute('aria-busy',String(busy))
     $('newVoice').disabled=disabled
+    for(const b of demos)b.disabled=busy&&online
     $('syncLibrary').disabled=busy||!allowed
     $('saveVoice').disabled=$('dismiss').disabled=busy
   }
@@ -54,10 +87,11 @@
     available=data.voices
     online=true
     $('connectHelp').hidden=true
-    const entries=available.map((v,i)=>[v.key,v.original?'Locutor argentino · Turno Cero':v.description.slice(0,65)||'Voz '+(i+1)])
+    const entries=available.map((v,i)=>[v.key,labels[cast(v)]||v.description.slice(0,65)||'Voz '+(i+1)])
     options($('casting'),entries,available.some(v=>v.key===key)?key:available[0]?.key)
     showDescription()
     status(available.length?'':'No hay voces guardadas. Creá una para empezar.')
+    if(chosen&&!data.selected&&!key)chooseDemo()
   }
   async function sync(){
     if(busy)return

@@ -29,7 +29,9 @@ La sección **Compatibilidad** indica qué detectó el navegador. La lista de vo
 
 Para producir audios nuevos en tu PC necesitás Internet, el comando `codex` con sesión iniciada y el complemento Sound con acceso a tu biblioteca. En la carpeta del repositorio, ejecutá `npm run build` y después `npm run voces`. Abrí el [generador local](http://127.0.0.1:8792/Voces.html#sound). El servicio escucha solo en `127.0.0.1`. Podés cambiar el puerto con `VOCES_PORT`. El servidor de la partida y el HTML abierto con doble clic permiten escuchar la muestra. La biblioteca privada queda en el servicio local.
 
-1. Elegí **Locutor argentino · Turno Cero** en tu biblioteca. Escribí la frase con los nombres completos. Elegí la interpretación y la duración estimada o manual, de 2 a 60 segundos. Podés agregar indicaciones de actuación.
+En **Comparar locutores**, pulsá [Original](assets/audio/locutor/demo.mp3), [Seco](assets/audio/locutor/seco.mp3) o [Fútbol](assets/audio/locutor/futbol.mp3). Los tres leen la misma jugada de Rogelio y Fentanilo. Las muestras están incluidas en el HTML. Si la voz está en tu biblioteca, el botón también la selecciona para la próxima toma. Las pruebas no cambian el locutor original que usa la LAN.
+
+1. Elegí una voz en tu biblioteca. Escribí la frase con los nombres completos. Elegí la interpretación y la duración estimada o manual, de 2 a 60 segundos. Podés agregar indicaciones de actuación.
 2. Pulsá **Generar locución** y dejá la página abierta. Sound recibe el texto y las indicaciones, y puede consumir cuota. Cada toma se genera completa con la misma voz.
 3. Escuchá las tomas y descargá el WAV o el MP3 si tenés FFmpeg en el PATH. El historial de la pestaña se pierde al recargar. Los archivos quedan en `.tmp/sound-studio/` en esta PC. Guardá los que quieras conservar. El juego mantiene su banco de audios.
 
