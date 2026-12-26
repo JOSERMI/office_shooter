@@ -29,6 +29,6 @@ test('racha individual con ventana móvil, barrida de equipo y alias de ambos la
   assert.equal(b.to,'BOT · Roco')
   assert.equal(b.from,'BOT · Vega')
   assert.match(b.detail,/cabeza/)
-  assert.deepEqual(Array.from({length:6},(_,i)=>bulletin(['A','B',0,0,false,1,i+1],1).verb),
+  assert.deepEqual(Array.from({length:6},(_,i)=>bulletin(['A','B',0,0,false,1,i+1,i?2:1],1).verb),
     ['mató a','liquidó a','hizo puré a','mandó a ver al Barbudo a','reventó a','le dio fin a'])
 })

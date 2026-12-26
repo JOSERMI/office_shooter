@@ -5,7 +5,8 @@ import {maps,sectors,sector} from './maps.js'
 import {Game,DT,clamp,angle} from './sim.js'
 import {mixer} from './sound.js'
 import {Announcer} from './announcer.js'
-import {callouts} from './callouts.js'
+import {Reporter} from './report.js'
+import {normalizeName} from './names.js'
 import {setupBooth} from './booth.js'
 
 const $=id=>document.getElementById(id)
@@ -93,7 +94,8 @@ function resetLife(){
   life.reset();injury.style.opacity='0'
   document.body.classList.remove('fallen','falling')
 }
-const soundscape=mixer(prefs),caller=new Announcer()
+const soundscape=mixer(prefs),caller=new Announcer(),reporter=new Reporter()
+const describe=cue=>reporter.report(cue,prefs.sayNames)
 function clearCalls(){
   caller.reset()
   soundscape.silenceCall()
@@ -279,11 +281,11 @@ document.onpointerlockchange=()=>{
   } else if(locked)stop()
 }
 play.onclick=()=>{
-  if(lan){connection.open(map,'',look);return}
+  if(lan){connection.open(map,normalizeName(prefs.nickname,''),look);return}
   resetNetwork()
   local=new Game(map,771,false,$('practiceBeacon').checked)
   local.skill=$('practiceSkill').selectedIndex
-  const id=local.join('Local')
+  const id=local.join(normalizeName(prefs.nickname,'Tano'))
   Object.assign(local.players[id],look)
   receive(local,id,map,0);lock()
 }
@@ -422,9 +424,9 @@ function animate(now) {
   document.body.classList.toggle('falling',!!fall)
   const dir=alive?yaw:fall?.yaw??p.yaw
   hud.style.setProperty('--veil',Math.min(.98,(p.blind||0)*2))
-  const line=caller.take(now,!!soundscape.speaking)
+  const line=caller.take(now,!!soundscape.speaking,describe)
   if(line)soundscape.say(line,false,chat)
-  set('commentary',prefs.subtitles&&soundscape.speaking?callouts[soundscape.speaking]:'')
+  set('commentary',prefs.subtitles?soundscape.speaking||'':'')
   soundscape.frame(g,p,map,dir)
   react(g,me,!lan||allowed,alive)
   scene.frame(map,g,p.id,dir,alive?pitch:fall?.pitch??p.pitch,buttons.aim&&alive,dt,prefs.fov,prefs.motion/100,fall)

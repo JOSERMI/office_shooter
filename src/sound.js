@@ -11,6 +11,7 @@ function samples(){
   })
 }
 import {locationMix} from './spatial.js'
+import {installedVoice,playReport} from './narration.js'
 import {maps} from './maps.js'
 export function mixer(prefs){
   const bank={},active=new Map(),last=new Map()
@@ -20,7 +21,7 @@ export function mixer(prefs){
   // a footstep, and the next line starts only after the previous one ends.
   let call,callGain,callLevel=-1
   function silenceCall(){
-    if(call)call.node.stop()
+    call?.playback?.stop()
     call=null
   }
   function balance(chat){
@@ -31,17 +32,16 @@ export function mixer(prefs){
     callGain.gain.setTargetAtTime(value,ctx.currentTime,chat ? .022 : .09)
     callLevel=value
   }
-  function say(key,preview=false,chat=false){
-    if(!enabled||!bank[key]||!prefs.announcer||document.hidden||call)return false
-    const node=ctx.createBufferSource()
-    call={key,node,preview}
-    node.buffer=bank[key]
+  function say(cue,preview=false,chat=false){
+    if(!enabled||!bank.names||!prefs.announcer||document.hidden||call)return false
+    const current={preview}
+    call=current
     callLevel=.77*prefs.announcer/100*(chat ? .21 : 1)
     callGain.gain.cancelScheduledValues(ctx.currentTime)
     callGain.gain.setValueAtTime(callLevel,ctx.currentTime)
-    node.connect(callGain)
-    node.onended=()=>{if(call?.node===node)call=null}
-    node.start()
+    current.playback=playReport(ctx,bank,callGain,cue,()=>{
+      if(call===current)call=null
+    })
     return true
   }
   function music(phase,chat=false){
@@ -71,6 +71,7 @@ export function mixer(prefs){
       bedGain=ctx.createGain()
       bedGain.gain.value=0;bedGain.connect(output)
     }
+    installedVoice()
     await ctx.resume()
     decoding??=samples().then(data=>Promise.all(Object.entries(data).map(async([key,src])=>{
       if(bank[key])return
@@ -148,7 +149,7 @@ export function mixer(prefs){
     }
   }
   return {frame,play,enable,music,wound,say,silenceCall,
-    get speaking(){return call?.key},
+    get speaking(){return call?.playback?.text},
     get previewing(){return !!call?.preview},
     reset(){silenceCall();last.clear();nextCry=duckUntil=0}
   }

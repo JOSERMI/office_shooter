@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {bulletin} from '../src/notices.js'
 import {callouts} from '../src/callouts.js'
 import {Announcer,chooseCall} from '../src/announcer.js'
 import {segments} from '../src/recordings.js'
@@ -37,8 +38,9 @@ test('un alias libre tiene voz local o deletreo y nunca se interpreta como nombr
 test('la baja corriente y el duelo anuncian ambos nombres y rotan los once verbos',()=>{
   const r=new Reporter(),keys=new Set()
   for(let i=0;i<11;i++){
-    const c=r.report({key:i?'death':'first',priority:i?6:9,wipe:!i,from:'Nico',to:'Flor'},true)
+    const c=r.report({key:i?'death':'first',round:1,number:i+1,priority:i?6:9,wipe:!i,from:'Nico',to:'Flor'},true)
     keys.add(c.key)
+    assert.equal(bulletin(['Nico','Flor',0,12,false,2,i+1,1,!i],1).verb,captions[c.key])
     assert.equal(c.text,'Nico '+captions[c.key]+' Flor')
     assert.equal(read(partsFor(c,null)).join(' '),c.text)
   }

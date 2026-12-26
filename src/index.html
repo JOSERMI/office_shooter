@@ -70,6 +70,12 @@
         </select>
       </div>
       <label>Volumen<input type="range" min="0" max="100" id="announcer"><output id="callLevel" for="announcer"></output></label>
+      <div class="nameTest">
+        <label>Tu alias · práctica y LAN<input id="callAlias" list="recordedNames" placeholder="Tano" maxlength="16" autocomplete="off"></label>
+        <label>Rival de prueba<input id="callRival" list="recordedNames" placeholder="Nico" maxlength="16" autocomplete="off"></label>
+        <datalist id="recordedNames"></datalist>
+      </div>
+      <label class="named"><input id="sayNames" type="checkbox"> Nombrar jugadores</label>
       <div><select id="callSample" aria-label="Frase de prueba"></select>
         <button id="testCaller" type="button">Probar voz</button></div>
       <small id="callHint" role="status"></small>
@@ -119,7 +125,7 @@
     <h2>Partidas locales</h2>
     <p id="connectInfo">Conectando al servidor…</p>
     <div id="forms" hidden>
-      <label>Tu alias<input id="playerName" maxlength="16" placeholder="Jugador" autocomplete="off"></label>
+      <label>Tu alias<input id="playerName" list="recordedNames" maxlength="16" placeholder="Jugador" autocomplete="off"></label>
       <div class="line"><label>Código de invitación<input id="code" maxlength="8" autocomplete="off" placeholder="8 caracteres"></label><button id="joinGame">Entrar</button></div>
       <div id="rooms"></div>
       <button class="subtle" id="refresh">Actualizar lista</button>

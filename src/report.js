@@ -5,6 +5,7 @@ const fold=s=>s.toLowerCase().normalize('NFD').replace(/n\u0303/g,'ñ').replace(
 const roster=new Map(names.map(([key,text])=>[fold(text),key]))
 const codes=new Map(alphabet.map(([key,c])=>[c,key]))
 export const links=sayings.slice(0,11).map(([key])=>key)
+export const linkFor=(round,n)=>links[(round+n-2)%links.length]
 const phrases=Object.fromEntries(sayings.map(([key,label])=>[key,label]))
 export const captions={...callouts,...phrases}
 
@@ -80,12 +81,12 @@ export class Reporter {
     this.counts.set(group,(i+1)%choices.length)
     return choices[i]
   }
-  report({key,from,to,wipe,priority},named){
+  report({key,from,to,wipe,priority,round,number},named){
     // Even the first kill is a wipe in a duel. Call both players there.
     if(named&&(priority<9||wipe&&key==='first')){
-      return line(this.pick('elimination',links),from,to)
+      return {...line(linkFor(round,number),from,to),fallback:key}
     }
     const selected=this.pick(key,variants[key])
-    return line(selected,named?from:'')
+    return {...line(selected,named?from:''),fallback:selected}
   }
 }
