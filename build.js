@@ -56,6 +56,16 @@ const page=read('src/index.html')
 const pages=['Turno-Cero.html','LAN.html']
 writeFileSync('dist/'+pages[0],page)
 writeFileSync('dist/'+pages[1],page.replace('<html ','<html data-lan="1" ').replace('FPS táctico</title>','LAN</title>'))
+// A single portable document for testing the browser's own speech service.
+// Include the font license even when the file is copied out of the ZIP.
+const labStyle=read('src/voces.css').replace('../assets/titulos.woff2',
+  'data:font/woff2;base64,'+readFileSync('assets/titulos.woff2').toString('base64'))
+const lab=read('src/voces.html')
+  .replace('<link rel="stylesheet" href="voces.css">',()=>'<style>'+labStyle+'</style>')
+  .replace('<script src="voces.js"></script>',()=>'<script>'+read('src/voces.js')+'</script>')
+  .replace('</body>',()=>'<!-- Barlow · '+read('assets/OFL.txt')+' -->\n</body>')
+pages.push('Voces.html')
+writeFileSync('dist/Voces.html',lab)
 const manifest={pages,shared:[motor,game,css],audio,notices,rigs,offline,worker}
 writeFileSync('dist/manifest.json',JSON.stringify(manifest,null,2)+'\n')
 for(const file of Object.values(manifest).flat())console.log(file,readFileSync('dist/'+file).length,'bytes')

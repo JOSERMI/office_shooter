@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Probador de voces · Turno Cero</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="voces.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+  <symbol id="rotate" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></symbol>
+  <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></symbol>
+  <symbol id="sliders" viewBox="0 0 24 24"><path d="M3 6h5m4 0h9M3 12h12m4 0h2M3 18h2m4 0h12"/><circle cx="10" cy="6" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
+  <symbol id="txt" viewBox="0 0 24 24"><path d="M3 5h18v4M3 9V5m9 0v14m-4 0h8"/></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+  <symbol id="swap" viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="playIcon" viewBox="0 0 24 24"><path class="solid" d="M5 3v18l15-9Z"/></symbol>
+  <symbol id="pauseIcon" viewBox="0 0 24 24"><path class="solid" d="M5 4h5v16H5zm9 0h5v16h-5z"/></symbol>
+  <symbol id="stopIcon" viewBox="0 0 24 24"><rect class="solid" x="5" y="5" width="14" height="14" rx="2"/></symbol>
+</svg>
+<header><div class="wrap row">
+  <div class="logo"><svg viewBox="0 0 46 32" aria-hidden="true"><path d="M7 13v7m8-13v18m8-23v28m8-23v18m8-12v7"/></svg>TURNO CERO</div>
+  <span class="brand">Audio</span>
+  <a class="browser" href="#soporte"><i id="dot"></i><span id="browser">Detectando navegador…</span></a>
+</div></header>
+<main class="wrap">
+  <div class="intro row">
+    <div><h1>Probador de <em>voces</em></h1>
+      <p id="counts">Buscando voces en este navegador…</p></div>
+    <button id="refresh" class="subtle" aria-label="Actualizar voces" title="Actualizar voces"><svg><use href="#rotate"/></svg>Actualizar voces</button>
+  </div>
+  <div class="desk">
+    <section class="panel script">
+      <div class="row"><h2><svg><use href="#txt"/></svg><label for="text">Texto de prueba</label></h2><span id="count"></span></div>
+      <textarea id="text" maxlength="500" rows="4" spellcheck="false" placeholder="Escribí una frase o elegí un ejemplo…">¡Rogelio hizo puré a Fentanilo! ¡Doble baja!</textarea>
+      <div class="samples" aria-label="Ejemplos">
+        <button data-line="Rogelio. Fentanilo. Nahuel. Nicolás. María José.">Nombres</button>
+        <button data-line="¡Rogelio hizo puré a Fentanilo! ¡Doble baja!">Baja</button>
+        <button data-line="¡Tres al hilo, che! ¡Ya van cuatro, qué bestia! ¡Se llevó a toda la oficina!">Racha</button>
+        <button data-line="¡Atención, equipo! Quedan quince segundos. Cubran la entrada del muelle.">Equipo</button>
+        <button id="clear">Borrar</button>
+      </div>
+      <div class="player">
+        <div class="scope">
+          <div class="row"><span id="status" role="status">En espera</span><span id="clock">00:00.0</span></div>
+          <canvas id="wave" aria-hidden="true"></canvas>
+          <div class="row"><span id="playing"></span><span id="pass"></span></div>
+        </div>
+        <div class="controls">
+          <button class="primary" id="play" title="Ctrl + Enter" disabled><svg><use href="#playIcon"/></svg>Escuchar <span id="which">A</span></button>
+          <button id="pause" disabled><svg><use href="#pauseIcon"/></svg><span>Pausar</span></button>
+          <button id="stop" title="Esc" disabled><svg><use href="#stopIcon"/></svg>Detener</button>
+        </div>
+        <button id="compare" disabled><svg><use href="#swap"/></svg>Comparar A y B</button>
+        <p id="notice" role="alert" hidden></p>
+      </div>
+    </section>
+    <section class="panel settings">
+      <div class="row"><h2><svg><use href="#sliders"/></svg>Ajustes de voz</h2>
+        <div class="profiles" role="group" aria-label="Configuración en edición">
+          <button id="a" aria-pressed="true">A</button><button id="b" aria-pressed="false">B</button>
+        </div>
+      </div>
+      <p class="abIntro">A y B guardan ajustes distintos para el mismo texto.</p>
+      <div class="filters">
+        <label>Origen<select id="source"><option value="local">Este equipo</option><option value="remote">En línea</option></select></label>
+        <label>Idioma<select id="filter"></select></label>
+      </div>
+      <label>Voz<select id="voice"></select></label>
+      <p id="hint" role="status"></p>
+      <div id="knobs"></div>
+      <details id="advanced">
+        <summary>Más opciones <svg><use href="#arrow"/></svg></summary>
+        <div class="filters">
+          <label>Repeticiones<select id="repeat"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+          <label>Pausa entre lecturas<select id="gap"><option value="0">Sin pausa</option><option value="250">0,25 s</option><option value="500" selected>0,5 s</option><option value="1000">1 s</option><option value="2000">2 s</option></select></label>
+        </div>
+        <label>Idioma de lectura<input id="lang" type="text" maxlength="48" placeholder="Automático según la voz" spellcheck="false" autocomplete="off"></label>
+        <p>Opcional. Usá un código como es-AR o es-MX. La voz puede ignorar el cambio de idioma o limitar el tono y la velocidad.</p>
+        <div class="row tools"><button id="copy">Copiar A en B</button><button id="reset">Restablecer A</button></div>
+      </details>
+    </section>
+  </div>
+  <details id="soporte" class="panel">
+    <summary><svg><use href="#globe"/></svg><strong>Compatibilidad</strong><span id="compat"></span><svg><use href="#arrow"/></svg></summary>
+    <div class="info">
+      <section><h3>En este equipo</h3><p id="details"></p><p id="result">Probá una frase para confirmar la reproducción.</p></section>
+      <section><h3>Navegadores actuales</h3>
+        <p>Chrome, Edge, Firefox, Safari y Opera admiten síntesis de voz. También Chrome en Android y Safari en iOS. La pausa, el catálogo y los ajustes efectivos dependen del sistema y del motor de voz.</p>
+        <p><a href="https://caniuse.com/speech-synthesis" target="_blank" rel="noopener noreferrer">Compatibilidad por versión ↗</a> · <a href="https://developer.mozilla.org/es/docs/Web/API/SpeechSynthesisUtterance" target="_blank" rel="noopener noreferrer">API de voz ↗</a></p></section>
+    </div>
+  </details>
+  <footer>Las pruebas son independientes de la partida. <span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> Escuchar &nbsp; <kbd>Esc</kbd> Detener</span></footer>
+</main>
+<script src="voces.js"></script>
+</body>
+</html>

@@ -6,6 +6,16 @@ FPS táctico de oficina para partidas de 1 contra 1 hasta 5 contra 5 en Dársena
 
 ![Tano hizo puré a Delta en Dársena](capturas/p10/baja.jpg)
 
+## Probador de voces
+
+Abrí [Voces.html](dist/Voces.html) con doble clic o visitá `/Voces.html` en el servidor compilado. La página usa la síntesis del navegador para leer todo el texto. Funciona por separado del locutor grabado y de las preferencias del juego.
+
+1. Elegí **Este equipo** para probar las voces locales. La opción **En línea** pide confirmación antes de enviar la frase al motor remoto.
+2. Escribí una frase, elegí el idioma y la voz, y ajustá velocidad, tono y volumen. En **Más opciones** podés repetir la frase, cambiar las pausas o indicar un idioma de lectura.
+3. Cambiá entre **A** y **B** para editar dos configuraciones. **Comparar A y B** lee el mismo texto con ambas. Los cambios duran hasta que cierres o recargues la página.
+
+La sección **Compatibilidad** indica qué detectó el navegador. La lista de voces depende del equipo. Consultá [compatibilidad por versión](https://caniuse.com/speech-synthesis) y [parámetros de síntesis](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisUtterance).
+
 ## Locutor argentino y nombres de jugadores
 
 Abrí **Controles → Locutor**, escribí tu alias y el de un rival de prueba, elegí una de las 50 expresiones y pulsá **Probar voz**. La prueba activa el sonido del juego. Al entrar directamente en una partida, usá **M** para activar el audio. El volumen inicial del locutor es del 75 %. Llevá el control a cero para silenciar solo su voz.
@@ -159,6 +169,7 @@ En la raíz del repo ejecutá `npm ci` y `npm run build`. Para generar el ZIP en
 | `npm run lan -- --bind IP` | Iniciar con TLS en la interfaz elegida |
 | `npm run lan:lab -- --bind IP` | Permitir una prueba HTTP en una red aislada |
 | `npm test` | Verificar simulación, red y partidos con 2, 4, 6, 8 y 10 clientes WebSocket de reloj controlado |
+| `node test/voice-lab.js` | Probar el HTML autónomo, selección de voces, comparación A/B, controles y compatibilidad |
 | `node test/names-browser.js` | Probar un alias libre con la voz instalada, si está disponible, y el deletreo sin conexión |
 | `node test/announcer-browser.js` | Verificar escucha desde disco, ajustes, rachas, atenuación de la música y fin de partida 5v5 |
 | `npm run smoke` | Probar práctica, invitación y reconexión en Chrome instalado. CHROME_PATH admite otra ruta y CAPTURES elige el destino de capturas |
