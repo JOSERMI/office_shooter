@@ -16,10 +16,39 @@ export function mixer(prefs){
   const bank={},active=new Map(),last=new Map()
   let ctx,output,enabled=false,decoding,bed,bedGain
   let level=-1,duckUntil=0,nextCry=0,variant=0
-  function music(phase){
+  // Speech owns a single channel outside the effects pool. It never evicts
+  // a footstep, and the next line starts only after the previous one ends.
+  let call,callGain,callLevel=-1
+  function silenceCall(){
+    if(call)call.node.stop()
+    call=null
+  }
+  function balance(chat){
+    if(!call)return
+    if(document.hidden||!prefs.announcer){silenceCall();return}
+    const value=.77*prefs.announcer/100*(chat ? .21 : 1)
+    if(value===callLevel)return
+    callGain.gain.setTargetAtTime(value,ctx.currentTime,chat ? .022 : .09)
+    callLevel=value
+  }
+  function say(key,preview=false,chat=false){
+    if(!enabled||!bank[key]||!prefs.announcer||document.hidden||call)return false
+    const node=ctx.createBufferSource()
+    call={key,node,preview}
+    node.buffer=bank[key]
+    callLevel=.77*prefs.announcer/100*(chat ? .21 : 1)
+    callGain.gain.cancelScheduledValues(ctx.currentTime)
+    callGain.gain.setValueAtTime(callLevel,ctx.currentTime)
+    node.connect(callGain)
+    node.onended=()=>{if(call?.node===node)call=null}
+    node.start()
+    return true
+  }
+  function music(phase,chat=false){
+    balance(chat)
     if(!bed)return
     const mix=phase==='live' ? .47 : phase==='pause' ? .33 : 1
-    const gain=document.hidden ? 0 : .62*mix*prefs.music/100*(ctx.currentTime<duckUntil ? .32 : 1)
+    const gain=document.hidden ? 0 : .62*mix*prefs.music/100*(call||chat ? .18 : ctx.currentTime<duckUntil ? .32 : 1)
     if(gain===level)return
     bedGain.gain.setTargetAtTime(gain,ctx.currentTime,gain<level?.045:.32)
     level=gain
@@ -27,6 +56,7 @@ export function mixer(prefs){
   async function enable(on){
     enabled=on
     if(!on){
+      silenceCall()
       for(const node of active.keys())node.stop()
       active.clear()
       bed?.stop();bed=null;level=-1
@@ -36,6 +66,8 @@ export function mixer(prefs){
       ctx=new AudioContext()
       output=ctx.createDynamicsCompressor()
       output.threshold.value=-22;output.ratio.value=8;output.connect(ctx.destination)
+      callGain=ctx.createGain()
+      callGain.connect(output)
       bedGain=ctx.createGain()
       bedGain.gain.value=0;bedGain.connect(output)
     }
@@ -115,5 +147,9 @@ export function mixer(prefs){
       once('fake'+q.x+q.z,Math.floor(tick/22),()=>play('gun2',pan,gain))
     }
   }
-  return {frame,play,enable,music,wound,reset(){last.clear();nextCry=duckUntil=0}}
+  return {frame,play,enable,music,wound,say,silenceCall,
+    get speaking(){return call?.key},
+    get previewing(){return !!call?.preview},
+    reset(){silenceCall();last.clear();nextCry=duckUntil=0}
+  }
 }

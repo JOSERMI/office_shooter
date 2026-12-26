@@ -12,7 +12,7 @@ export function settings(dialog,prefs){
     <p class="bindingMessage">Elegí una acción para cambiar su tecla.</p><div class="bindings"></div>
     <div class="sliders"></div>
     <div class="targetTest"><span>Prueba de mira</span><b>+</b><small>Girás 0°</small></div>`
-  dialog.querySelector('label')?.remove()
+  dialog.querySelector('#sensitivity').closest('label').remove()
   const options=[
     ['sensitivity','Sensibilidad',3,30],['multiplier','Al apuntar (%)',25,100],['vertical','Invertir eje vertical'],
     ['toggle','Alternar apuntado'],['fov','Campo vertical (°)',58,90],['color','Color de mira'],['size','Tamaño de mira',14,38],

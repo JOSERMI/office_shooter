@@ -275,3 +275,19 @@ dialog .subtle{background:#26394b;color:white}
  box-shadow:inset 0 0 1.6vmin #ff1e16cf}
 body.fallen #game,body.fallen #hud{filter:grayscale(1);transition:filter .36s ease-out}
 body.falling :is(#scope,#cross,#hit,#vitals,#tips,#radar,#status,#flow,#mission){visibility:hidden}
+
+#booth{background:linear-gradient(115deg,#193449,#102537);padding:14px 16px;border:1px solid #456076;border-radius:7px;margin:18px 0}
+#booth div,#booth label{display:flex;align-items:center;gap:10px}
+#booth b{font:24px Titular;text-transform:uppercase}
+#booth span{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ice)}
+#booth #callMode{margin-left:auto}
+#booth label{font-size:15px;margin:10px 0}
+#booth input{flex:1;width:auto;min-width:0}
+#booth output{color:var(--sun);width:50px;text-align:right}
+#booth #callSample{flex:1;min-width:0}
+#testCaller{width:auto;height:40px;padding:0 16px;margin:0}
+#booth small{display:block;color:#c7daec;line-height:1.35;margin-top:10px}
+#commentary:not(:empty){position:absolute;left:50%;transform:translateX(-50%);bottom:18%;text-align:center;
+  font:clamp(15px,1.42vw,24px) Barlow;background:#06111fec;border-radius:4px;padding:.35em .75em;max-width:54vw}
+#commentary:not(:empty):before{content:'LOCUTOR';color:var(--sun);font-size:.66em;letter-spacing:.1em;vertical-align:middle;margin-right:.9em}
+@media(max-width:540px){#booth span{display:none}#booth select{font-size:13px;padding:7px}#testCaller{font-size:12px;padding:0 10px}}

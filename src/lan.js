@@ -174,7 +174,9 @@ export function network(handlers){
       // Let the final impact and fall play before showing the match results.
       if(m.phase!=='match')finishAt=0
       if(m.phase==='match'&&handlers.active()&&!showMenu&&!finishAt)finishAt=performance.now()+1550
-      if(m.phase==='match'&&(!handlers.active()||showMenu||performance.now()>=finishAt)){
+      // Give the last multi-kill time to finish, even if another cue was playing.
+      const finished=m.phase==='match'&&performance.now()>=finishAt&&(!handlers.pendingCall()||performance.now()>=finishAt+2900)
+      if(m.phase==='match'&&(!handlers.active()||showMenu||finished)){
         if(handlers.active())handlers.lobby(room.map)
         showMenu=true
         modal()
@@ -271,6 +273,6 @@ export function network(handlers){
       $('connectInfo').textContent='Conectando…'
       modal();connect()
     },
-    send,quit,talk:voice.transmit,menu(){showMenu=true;paint();modal()}
+    send,quit,talk:voice.transmit,speaking:voice.speaking,menu(){showMenu=true;paint();modal()}
   }
 }

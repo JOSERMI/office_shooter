@@ -3,6 +3,7 @@ import {readFileSync,mkdirSync,mkdtempSync} from 'node:fs'
 import {X509Certificate,createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import {startHost} from './peers.js'
+import {Game} from '../src/sim.js'
 import assert from 'node:assert/strict'
 
 // Isolated, temporary certificate. Trust only this public key in the test browser.
@@ -15,7 +16,9 @@ const tls={cert:readFileSync(dir+'/test.crt'),key:readFileSync(dir+'/test.key')}
 const pin=createHash('sha256').update(new X509Certificate(tls.cert).publicKey.export({type:'spki',format:'der'})).digest('base64')
 const channel=process.env.BROWSER||'chrome'
 const browser=await chromium.launch({channel,headless:true,args:['--ignore-certificate-errors-spki-list='+pin]})
-let step,tick=0
+let step,tick=0,game
+const advance=Game.prototype.tick
+Game.prototype.tick=function(){game=this;advance.call(this)}
 const host=await startHost({tls,schedule:fn=>{step=fn;return ()=>{}}})
 const origin='https://'+host.base,errors=[]
 const page=async admin=>{
@@ -25,7 +28,17 @@ const page=async admin=>{
   p.on('request',r=>{if(new URL(r.url()).origin!==origin)errors.push('Solicitud no local')})
   p.on('websocket',ws=>{if(ws.url()!=='wss://'+host.base+'/play')errors.push('Señalización externa')})
   await p.addInitScript(()=>{
-    // No real input, recording, oscillator or sound. A silent, initially unattached stream.
+    // Silent fake microphone. Inspect the gain on the separate game voice channel.
+    const edges=new WeakMap(),connect=AudioNode.prototype.connect,start=AudioBufferSourceNode.prototype.start
+    AudioNode.prototype.connect=function(node,...args){
+      edges.set(this,node)
+      return connect.call(this,node,...args)
+    }
+    AudioBufferSourceNode.prototype.start=function(...args){
+      const out=edges.get(this)
+      if(!this.loop&&edges.get(out) instanceof DynamicsCompressorNode)window.locutor=out.gain
+      return start.apply(this,args)
+    }
     // Wait for the authoritative live state before sending the first key.
     const worker=window.Worker
     window.Worker=class extends worker{
@@ -58,6 +71,7 @@ const page=async admin=>{
     }
   })
   await p.goto(origin+'/'+(admin?'#host='+host.server.admin:'?lan=1'))
+  if(admin)await p.click('#sound')
   await p.click('#play')
   await p.fill('#playerName',admin?'Sol':'Nube')
   return p
@@ -87,7 +101,7 @@ try{
   await b.click('#voiceJoin')
   for(const p of [a,b])await p.waitForFunction(()=>pcs.some(x=>x.connectionState==='connected'))
   await a.waitForFunction(()=>document.querySelector('#voiceHint').innerText.includes('1 compañero'))
-  if(channel==='chrome')await a.screenshot({path:'capturas/voz.jpg',quality:88})
+  if(channel==='chrome')await a.screenshot({path:(process.env.CAPTURES||'capturas')+'/voz.jpg',quality:88})
   const mute=a.locator('#squads button',{hasText:'Silenciar'})
   await mute.click()
   assert.equal(await a.evaluate(()=>players.at(-1).muted),true)
@@ -108,21 +122,28 @@ try{
     await p.waitForFunction(()=>testMic.enabled&&pcs.at(-1).getSenders()[0].track===testMic)
     const other=p===a?b:a
     await other.waitForFunction(()=>document.querySelector('#voiceActive').innerText.includes('VOZ'))
+    if(p===b){
+      const shooter=game.players.find(q=>q.name==='Sol')
+      game.shoot(shooter,{victim:game.players.find(q=>q.team!==shooter.team&&q.hp),head:true})
+      for(let j=0;j<4;j++)step(++tick,Date.now())
+      await a.waitForFunction(()=>window.locutor&&locutor.value>0&&locutor.value<.15&&document.querySelector('#commentary').textContent)
+    }
     if(p===a)await p.keyboard.up('z')
     else await p.evaluate(()=>window.dispatchEvent(new Event('blur')))
     await p.waitForFunction(()=>!testMic.enabled&&pcs.at(-1).getSenders()[0].track===null)
     await p.keyboard.up('z')
     await other.waitForFunction(()=>!document.querySelector('#voiceActive').textContent)
+    if(p===b)await a.waitForFunction(()=>locutor.value>.42)
   }
   if(!await b.isVisible('#roomMenu'))await b.keyboard.press('Escape')
   await b.click('#roomMenu');await b.click('#leaveRoom')
   await b.waitForFunction(()=>testMic.readyState==='ended')
   await a.waitForFunction(()=>pcs.at(-1).connectionState==='closed')
   assert.deepEqual(errors,[])
-  console.log(channel,'· HTTPS/WSS, permiso denegado, sin micro real, par local, dos sentidos, mute, cambio de equipo, desenfoque y salida OK')
+  console.log(channel,'· HTTPS/WSS, permiso denegado, sin micro real, par local, dos sentidos, locutor atenuado, mute, cambio de equipo, desenfoque y salida OK')
 }catch(error){
   console.log(errors)
   for(const p of [a,b])if(p)console.log(await p.evaluate(()=>[document.querySelector('#voiceHint')?.innerText,
     window.pcs?.map(pc=>[pc.connectionState,pc.iceConnectionState,pc.signalingState,pc.localDescription?.type,pc.remoteDescription?.type]),window.calls,document.querySelector('#notice').textContent,window.phase,window.testMic?.enabled,document.querySelectorAll('dialog[open]').length,document.querySelector('#voiceActive')?.textContent]))
   throw error
-}finally{await browser.close();host.server.close()}
+}finally{Game.prototype.tick=advance;await browser.close();host.server.close()}

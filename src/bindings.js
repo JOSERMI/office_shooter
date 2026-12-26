@@ -28,7 +28,7 @@ export function assign(keys,action,index,code){
 }
 const storageKey='tc.preferences.2'
 export function defaults(){
-  return {keys:preset(),sensitivity:12,multiplier:65,vertical:false,toggle:false,tactical:false,blood:false,voice:false,language:false,effects:56,music:34,cries:62,ambience:24,radio:48,hudSize:100,motion:100,subtitles:true,dark:true,contrast:false,fov:74,color:'#deff94',size:22}
+  return {keys:preset(),sensitivity:12,multiplier:65,vertical:false,toggle:false,tactical:false,blood:false,voice:false,language:false,effects:56,music:34,announcer:75,highlights:false,cries:62,ambience:24,radio:48,hudSize:100,motion:100,subtitles:true,dark:true,contrast:false,fov:74,color:'#deff94',size:22}
 }
 export function loadPreferences(){
   const fallback=defaults()

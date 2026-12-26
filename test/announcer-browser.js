@@ -1,0 +1,141 @@
+// Run against the actual client bundle and a controlled local match.
+// The optional demo taps this page's game mix only, never the microphone.
+import {chromium} from 'playwright-core'
+import {mkdirSync,writeFileSync} from 'node:fs'
+import {pathToFileURL} from 'node:url'
+import {resolve} from 'node:path'
+import {startHost} from './peers.js'
+import {Game} from '../src/sim.js'
+import {callouts} from '../src/callouts.js'
+import assert from 'node:assert/strict'
+
+const dir=process.env.CAPTURES||'.tmp/p9'
+mkdirSync(dir,{recursive:true})
+const channel=process.env.BROWSER||'chrome'
+const demo=process.argv.includes('--demo')
+const browser=await chromium.launch({channel,headless:true})
+const {server,origin}=await startHost()
+const errors=[]
+let game
+const tick=Game.prototype.tick
+Game.prototype.tick=function(){
+  game=this
+  this.phase='live';this.step++;this.time+=1/60
+  this.left=68;this.score=[2,1]
+  for(const p of this.players)for(const k of ['hit','flash','hurt'])p[k]=Math.max(0,p[k]-1/60)
+}
+function observe(record){
+  const edges=new WeakMap(),connect=AudioNode.prototype.connect
+  const start=AudioBufferSourceNode.prototype.start
+  window.log={lines:0,peak:0,live:0}
+  AudioNode.prototype.connect=function(destination,...args){
+    edges.set(this,destination)
+    if(record&&destination===this.context.destination){
+      const out=this.context.createMediaStreamDestination()
+      connect.call(this,out)
+      const recorder=new MediaRecorder(out.stream,{mimeType:'audio/webm;codecs=opus'})
+      const chunks=[]
+      recorder.ondataavailable=e=>chunks.push(e.data)
+      window.begin=()=>recorder.start()
+      window.finish=()=>new Promise(resolve=>{
+        recorder.onstop=()=>{
+          const reader=new FileReader()
+          reader.onload=()=>resolve(reader.result.split(',')[1])
+          reader.readAsDataURL(new Blob(chunks))
+        }
+        recorder.stop()
+      })
+    }
+    return connect.call(this,destination,...args)
+  }
+  AudioBufferSourceNode.prototype.start=function(...args){
+    const gain=edges.get(this)
+    if(this.loop)window.bed=gain
+    else if(gain instanceof GainNode&&edges.get(gain) instanceof DynamicsCompressorNode){
+      log.lines++;log.live++;log.peak=Math.max(log.peak,log.live)
+      const begin=this.context.currentTime
+      this.addEventListener('ended',()=>{
+        log.live--
+        window.played=this.context.currentTime-begin
+        window.expected=this.buffer.duration
+      })
+    }
+    return start.apply(this,args)
+  }
+}
+try{
+  const p=await browser.newPage({viewport:{width:1280,height:720}})
+  p.on('pageerror',e=>errors.push(e.message))
+  p.on('request',r=>{if(!r.url().startsWith(origin)&&!r.url().startsWith('file:'))errors.push('Acceso externo')})
+  await p.addInitScript(observe,demo)
+  const shot=name=>p.screenshot({path:dir+'/'+name+'.jpg',quality:92})
+  await p.goto(pathToFileURL(resolve('dist/Turno-Cero.html')).href)
+  await p.click('#controls')
+  assert.equal(await p.locator('#callSample option').count(),Object.keys(callouts).length)
+  await p.selectOption('#callSample','barbudo')
+  await p.click('#testCaller')
+  await p.waitForFunction(()=>log.lines===1)
+  await p.locator('#announcer').press('Home')
+  await p.waitForFunction(()=>log.live===0)
+  assert.ok(await p.isDisabled('#testCaller'))
+  await p.selectOption('#callMode','highlights')
+  await p.reload()
+  await p.click('#controls')
+  assert.equal(await p.inputValue('#callMode'),'highlights')
+  assert.equal(await p.inputValue('#announcer'),'0')
+  await p.goto(origin+'/#host='+server.admin)
+  await p.click('#controls')
+  await p.evaluate(()=>document.fonts.ready)
+  await shot('controles')
+  await p.click('#closeHelp')
+  await p.click('#sound')
+  await p.waitForFunction(()=>window.bed)
+  await p.click('#play')
+  await p.fill('#playerName','Tano')
+  await p.selectOption('#size','5')
+  await p.check('#fill')
+  await p.click('#createGame')
+  await p.click('#ready')
+  await p.click('#startMatch')
+  await p.waitForFunction(()=>document.querySelector('#timer').textContent==='1:08')
+  const me=game.players.find(q=>q.name==='Tano')
+  await p.waitForTimeout(1500)
+  if(demo)await p.evaluate(()=>begin())
+  const announce=async(i,key)=>{
+    game.shoot(me,{victim:game.players[5+i],head:true})
+    await p.waitForFunction(text=>document.querySelector('#commentary').textContent===text,callouts[key])
+    await p.waitForTimeout(180)
+    assert.ok(await p.evaluate(()=>bed.gain.value<.064))
+    if(key==='triple')await shot('triplete')
+    await p.waitForFunction(()=>!log.live)
+    await p.waitForTimeout(225)
+  }
+  for(const [i,key] of ['first','double','triple','four','perfect'].entries())await announce(i,key)
+  assert.deepEqual(await p.evaluate(()=>log),{lines:5,peak:1,live:0})
+  if(demo)writeFileSync('.tmp/p9demo.webm',Buffer.from(await p.evaluate(()=>finish()),'base64'))
+  game.spawn()
+  await p.waitForFunction(()=>!document.querySelector('#feed').textContent)
+  game.shoot(game.players[5],{victim:me,head:true})
+  await p.waitForFunction(()=>log.live===1)
+  await p.keyboard.press('m')
+  await p.waitForFunction(()=>log.live===0&&!document.querySelector('#commentary').textContent)
+  await p.keyboard.press('m')
+  await p.waitForTimeout(400)
+  assert.equal(await p.evaluate(()=>log.lines),6)
+  game.spawn()
+  await p.waitForFunction(()=>!document.querySelector('#feed').textContent)
+  for(let i=5;i<10;i++)game.shoot(me,{victim:game.players[i],head:true})
+  game.phase='match';game.winner=me.team;game.score=[4,2]
+  await p.waitForFunction(text=>document.querySelector('#commentary').textContent===text,callouts.perfect)
+  // The results dialog may not truncate the long five-kill call.
+  await p.waitForFunction(()=>!log.live)
+  assert.equal(await p.evaluate(()=>log.lines),7)
+  assert.ok(await p.evaluate(()=>window.played>=window.expected-.08))
+  await p.waitForSelector('#roomPanel[open]')
+  assert.deepEqual(errors,[])
+  console.log(channel,'· prueba offline, volumen, preferencias, cinco bajas 5v5, música, subtítulos, voz sin solapamientos, silencio y aviso final completo OK')
+}finally{
+  Game.prototype.tick=tick
+  await browser.close()
+  server.close()
+}

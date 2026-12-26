@@ -62,6 +62,17 @@
 <dialog id="help">
   <h2>Controles</h2>
   <p>Eliminá al otro equipo. Si se acaba el tiempo, gana el que tenga más sobrevivientes. La primera escuadra en ganar 4 rondas se lleva la partida.</p>
+  <section id="booth" aria-label="Locutor">
+    <div><b>Locutor</b><span>Buenos Aires</span>
+      <select id="callMode" aria-label="Avisos del locutor">
+        <option value="all">Bajas y rachas</option><option value="highlights">Solo destacados</option>
+      </select>
+    </div>
+    <label>Volumen<input type="range" min="0" max="100" id="announcer"><output id="callLevel" for="announcer"></output></label>
+    <div><select id="callSample" aria-label="Frase de prueba"></select>
+      <button id="testCaller" type="button">Probar voz</button></div>
+    <small id="callHint" role="status"></small>
+  </section>
   <dl><dt>Moverse</dt><dd>W A S D</dd><dt>Mirar</dt><dd>Mouse o flechas</dd>
     <dt>Disparar</dt><dd>Clic izquierdo o F</dd><dt>Apuntar</dt><dd>Clic derecho</dd>
     <dt>Caminar con precisión</dt><dd>Shift</dd><dt>Recargar</dt><dd>R</dd>
@@ -88,6 +99,7 @@
   <div id="vitals"><div id="hp"></div><div id="ammo"></div></div>
   <div id="tips">R &nbsp; Recarga &nbsp; · &nbsp; TAB &nbsp; Marcador &nbsp; · &nbsp; ESC &nbsp; Menú</div>
   <div id="mission" style="position:absolute;top:16%;left:50%;transform:translateX(-50%);color:#ffe065;text-shadow:1px 1px 3px black"></div><div id="supply"></div>
+  <div id="commentary" aria-live="polite"></div>
   <div id="board" hidden></div>
 </div>
 <dialog id="wheel" aria-label="Radio de equipo"></dialog>

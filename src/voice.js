@@ -7,6 +7,7 @@ export function teamVoice(send,muted,keys){
   const available=secure&&!!navigator.mediaDevices?.getUserMedia&&!!window.RTCPeerConnection
   const join=$('voiceJoin'),hint=$('voiceHint'),hud=$('voiceActive')
   const links=new Map()
+  let chatBusy=false
   let track,self,seat,allowed=false,pending=false,attempt=0,live=false,talking=false
   $('allowVoice').disabled=!secure
   if(!secure)$('voicePolicy').textContent='Voz disponible en HTTPS · La radio funciona sin micrófono'
@@ -18,6 +19,7 @@ export function teamVoice(send,muted,keys){
     const connected=peers.filter(p=>p.pc.connectionState==='connected')
     const active=connected.filter(p=>p.speaking&&!muted.has(p.uid)).map(p=>p.name)
     if(talking)active.unshift('Transmitiendo')
+    chatBusy=active.length>0
     hud.textContent=active.length?'VOZ  /  '+active.join(' · '):''
     hint.textContent=message||(!available?'Se necesita HTTPS y micrófono. Usá T para la radio.':
       !allowed?'El anfitrión dejó la voz apagada. Usá T para la radio.':
@@ -161,7 +163,7 @@ export function teamVoice(send,muted,keys){
   window.addEventListener('pagehide',stop)
   window.addEventListener('blur',()=>transmit(false))
   document.addEventListener('visibilitychange',()=>{if(document.hidden)transmit(false)})
-  return {stop,configure,packet,transmit,
+  return {stop,configure,packet,transmit,speaking:()=>chatBusy,
     playing(value){
       if(live===value)return
       live=value

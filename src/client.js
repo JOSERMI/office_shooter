@@ -4,6 +4,9 @@ import {renderer} from './render.js'
 import {maps,sectors,sector} from './maps.js'
 import {Game,DT,clamp,angle} from './sim.js'
 import {mixer} from './sound.js'
+import {Announcer} from './announcer.js'
+import {callouts} from './callouts.js'
+import {setupBooth} from './booth.js'
 
 const $=id=>document.getElementById(id)
 const cards=[...document.querySelectorAll('.maps button')]
@@ -90,7 +93,13 @@ function resetLife(){
   life.reset();injury.style.opacity='0'
   document.body.classList.remove('fallen','falling')
 }
-const soundscape=mixer(prefs)
+const soundscape=mixer(prefs),caller=new Announcer()
+function clearCalls(){
+  caller.reset()
+  soundscape.silenceCall()
+  set('commentary','')
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearCalls()})
 const react=feedback($('feedback'),soundscape,prefs)
 let allowed=false
 let sampleAt=0,frames=0,fps=0
@@ -98,6 +107,7 @@ let sound=false
 // Keep the office preview quiet until a player explicitly enables it.
 $('sound').onclick=async()=>{
   sound=!sound
+  if(!sound)clearCalls()
   $('sound').setAttribute('aria-pressed',String(sound))
   $('soundLabel').textContent=sound?'Silenciar':'Activar sonido'
   $('sound').title=(sound?'Silenciar':'Activar sonido')+' (M)'
@@ -112,6 +122,7 @@ $('sound').onclick=async()=>{
     $('wave').setAttribute('d','m16 8 6 6m0-6-6 6')
   }
 }
+setupBooth(prefs,soundscape,async()=>{if(!sound)await $('sound').onclick()})
 $('testAudio').onclick=async()=>{
   if(!sound)await $('sound').onclick()
   soundscape.play('metal0',-.95,1)
@@ -184,6 +195,7 @@ function lock() {
   try{canvas.requestPointerLock()?.catch(()=>{})}catch{}
 }
 function resetNetwork() {
+  clearCalls()
   remote=new RemoteFrames();predictor=new Predictor()
   state=null;round=match=-1;alive=false
   frames=fps=0;last=sampleAt=performance.now();accum=0;nextRadar=nextBoard=0
@@ -193,6 +205,7 @@ function lobbyScreen(i){
   if(!active&&i===map&&!menu.hidden)return
   $('wheel').close();$('signal').textContent=''
   resetLife()
+  clearCalls()
   allowed=false;$('feedback').replaceChildren()
   active=false;unlock();buttons.reset();pause.close()
   hud.hidden=true;menu.hidden=false
@@ -210,6 +223,8 @@ function receive(g,id,arena,ping){
     round=g.round;match=g.match;yaw=p.yaw;pitch=p.pitch
     buttons.reset();accum=0
   }
+  const audible=sound&&prefs.announcer>0&&running()&&!document.hidden
+  caller.read(g,p,performance.now(),audible,prefs.highlights)
   const damage=life.receive(p,g.observer,yaw,pitch)
   if(damage&&running())soundscape.wound(damage,!p.hp)
   const nowAlive=!!p.hp&&!g.observer
@@ -230,6 +245,7 @@ const connection=network({
     $('brief').querySelector('b').textContent=sectors[id].join('   /   ')
   },
   radio:announce,ceiling(value){allowed=value===true},reset:resetNetwork,lobby:lobbyScreen,resume,active:()=>active,state:receive,
+  pendingCall:()=>!!(caller.pending||soundscape.speaking),
   home(message){lobbyScreen(map);mode(true);$('error').textContent=message},
   event(e){if(e.type==='result')buttons.reset()}
 })
@@ -374,8 +390,12 @@ function animate(now) {
   requestAnimationFrame(animate)
   const dt=frameSeconds(now-last,lan);last=now
   const playing=running()&&state
-  soundscape.music(playing?state.phase:active?'pause':'menu')
-  if(!playing)return
+  const chat=lan&&connection.speaking()
+  soundscape.music(playing?state.phase:active?'pause':'menu',chat)
+  if(!playing||document.hidden){
+    if(!soundscape.previewing&&(caller.pending||soundscape.speaking))clearCalls()
+    if(!playing)return
+  }
   frames++
   if(now-sampleAt>=1000){fps=Math.round(1000*frames/(now-sampleAt));sampleAt=now;frames=0}
   yaw=angle(yaw+(buttons.has('lookR')-buttons.has('lookL'))*dt*1.95)
@@ -402,6 +422,9 @@ function animate(now) {
   document.body.classList.toggle('falling',!!fall)
   const dir=alive?yaw:fall?.yaw??p.yaw
   hud.style.setProperty('--veil',Math.min(.98,(p.blind||0)*2))
+  const line=caller.take(now,!!soundscape.speaking)
+  if(line)soundscape.say(line,false,chat)
+  set('commentary',prefs.subtitles&&soundscape.speaking?callouts[soundscape.speaking]:'')
   soundscape.frame(g,p,map,dir)
   react(g,me,!lan||allowed,alive)
   scene.frame(map,g,p.id,dir,alive?pitch:fall?.pitch??p.pitch,buttons.aim&&alive,dt,prefs.fov,prefs.motion/100,fall)
