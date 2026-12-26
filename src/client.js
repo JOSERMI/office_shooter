@@ -246,6 +246,7 @@ const connection=network({
     $('brief').querySelector('img').src=thumbnails[id]
     $('brief').querySelector('b').textContent=sectors[id].join('   /   ')
   },
+  aliases:members=>soundscape.roster(members),
   radio:announce,ceiling(value){allowed=value===true},reset:resetNetwork,lobby:lobbyScreen,resume,active:()=>active,state:receive,
   pendingCall:()=>!!(caller.pending||soundscape.speaking),
   home(message){lobbyScreen(map);mode(true);$('error').textContent=message},

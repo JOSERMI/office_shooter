@@ -31,7 +31,17 @@ function join(ctx,bank,keys){
 // Use only local Spanish voices for an unknown alias, never the system
 // default. The offline alphabet remains available on machines without one.
 export function playReport(ctx,bank,gain,cue,onEnd){
-  let queue=partsFor(cue,cue.parts.some(p=>p.speech)?installedVoice():null)
+  // Snapshot the selected clips before starting a multi-part announcement.
+  // A player may leave while a local fallback is speaking the first name.
+  const recordings=Object.create(bank)
+  const parts=cue.parts.map((part,i)=>{
+    const clip=part.name&&bank.aliases?.get(part.name)
+    if(!clip)return part
+    const key='alias:'+i
+    recordings[key]=clip
+    return key
+  })
+  let queue=partsFor({parts},parts.some(p=>p.speech)?installedVoice():null)
   if(!queue){
     cue=line(cue.fallback||'friend')
     queue=cue.parts.slice()
@@ -78,7 +88,7 @@ export function playReport(ctx,bank,gain,cue,onEnd){
     const keys=[]
     while(typeof queue[0]==='string')keys.push(queue.shift())
     source=ctx.createBufferSource()
-    source.buffer=join(ctx,bank,keys)
+    source.buffer=join(ctx,recordings,keys)
     source.connect(gain)
     source.onended=()=>{source=null;advance()}
     source.start()

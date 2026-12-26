@@ -1,7 +1,8 @@
+param([switch]$Preview)
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $stage = Join-Path $root (".tmp/pack-" + [Guid]::NewGuid().ToString("N"))
-foreach ($folder in "dist","src","node_modules","assets") {
+foreach ($folder in "dist","src","node_modules","assets","scripts") {
     New-Item -Path (Join-Path $stage $folder) -ItemType Directory -Force | Out-Null
 }
 $manifest = Get-Content -Raw -LiteralPath (Join-Path $root 'dist/manifest.json') | ConvertFrom-Json
@@ -12,6 +13,8 @@ foreach ($name in $files) {
 }
 $runtime = @(
     "package.json", "server.js",
+    "src/report.js", "src/recordings.js", "src/callouts.js",
+    "scripts/alias-cache.js", "scripts/sound-client.js", "scripts/sound-clips.js", "scripts/voice-studio.js",
     "src/wire.js", "src/voice-relay.js", "src/voice-signal.js", "src/results.js", "src/host.js", "src/maps.js", "src/sim.js", "src/room.js",
     "src/protocol.js", "src/names.js", "src/interpolation.js",
     "src/transport.js", "src/view.js", "src/bots.js", "src/arsenal.js", "src/shop.js",
@@ -35,14 +38,17 @@ foreach($file in Get-ChildItem -LiteralPath $stage -File -Recurse){
     $hashes[$relative]=(Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
 }
 $hashes | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $stage 'hashes.json') -Encoding UTF8
-Compress-Archive -Path (Join-Path $stage '*') -DestinationPath (Join-Path $root "dist/Turno-Cero-LAN.zip") -Force
+$archive = if ($Preview) { Join-Path $root "dist/Turno-Cero-LAN-preview.zip" } else { Join-Path $root "dist/Turno-Cero-LAN.zip" }
+Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $archive -Force
 $check = Join-Path $root (".tmp/check-" + [Guid]::NewGuid().ToString("N"))
-Expand-Archive -LiteralPath (Join-Path $root "dist/Turno-Cero-LAN.zip") -DestinationPath $check
+Expand-Archive -LiteralPath $archive -DestinationPath $check
 $version=(Get-Content -LiteralPath (Join-Path $stage 'package.json') -Raw | ConvertFrom-Json).version
 Copy-Item -LiteralPath (Join-Path $check 'host.example.json') -Destination (Join-Path $check 'host.json')
 foreach ($boot in 1,2) {
     node (Join-Path $root "test/package.js") $check
     if ($LASTEXITCODE -ne 0) { throw "Falló el arranque del ZIP extraído" }
 }
-Copy-Item -LiteralPath (Join-Path $root 'dist/Turno-Cero-LAN.zip') -Destination (Join-Path $root "dist/Turno-Cero-LAN-$version.zip") -Force
-Get-Item -LiteralPath (Join-Path $root "dist/Turno-Cero-LAN.zip") | Select-Object Name,Length
+if (!$Preview) {
+    Copy-Item -LiteralPath $archive -Destination (Join-Path $root "dist/Turno-Cero-LAN-$version.zip") -Force
+}
+Get-Item -LiteralPath $archive | Select-Object Name,Length

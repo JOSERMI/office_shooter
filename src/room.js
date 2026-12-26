@@ -86,8 +86,8 @@ export class Room {
   info(){
     return {type:'room',voice:!!this.voice,code:this.code,title:this.title,size:this.size,beacon:this.beacon,market:this.market,map:this.map,fill:this.fill,
       tactical:this.tactical,locked:this.locked,teams:this.teams,paused:this.paused,phase:this.game?.phase||'lobby',match:this.match,
-      members:[...this.members.values()].map(({id,name,uid,ready,late,until})=>
-        ({id,name,uid,ready,late,away:!!until}))}
+      members:[...this.members.values()].map(({id,name,uid,ready,late,until,nameAudio})=>
+        ({id,name,uid,ready,late,away:!!until,...(nameAudio?{nameAudio}:{})}))}
   }
   start(){
     requireRule(this.waiting,'Ya hay una partida en curso')

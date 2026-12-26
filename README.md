@@ -6,6 +6,15 @@ FPS táctico de oficina para partidas de 1 contra 1 hasta 5 contra 5 en Dársena
 
 ![Tano hizo puré a Delta en Dársena](capturas/p10/baja.jpg)
 
+## Nombres del locutor en LAN
+
+Para preparar el [ZIP de prueba con nombres automáticos](dist/Turno-Cero-LAN-preview.zip), ejecutá `npm run build` y `./scripts/pack.ps1 -Preview` en PowerShell. El anfitrión puede usar `npm start`, `npm run lan` o el lanzador del paquete actualizado. Sound necesita Internet, el comando `codex` y la cuenta que tiene guardado el locutor original. La LAN funciona sin esos requisitos. El proceso de la partida se conecta directamente al complemento y no necesita que el probador esté abierto.
+
+- El cupo por servidor es de 20 alias nuevos por día UTC. Cambiá `TC_NOMBRES` entre 0 y 100 en el entorno o en `host.json` del lanzador. Con 0 solo se reproducen grabaciones disponibles. Las solicitudes usan la cuota de Sound. Cada nombre se pide en una toma de 30 segundos con repeticiones y se recorta una sola lectura para jugar.
+- Al entrar se usa el nombre definitivo de la sala, incluidos los sufijos de duplicados. Se unifican mayúsculas y separadores de palabras. Los nombres y dígitos que ya se pueden armar con las grabaciones incluidas se resuelven en el navegador.
+- Conservá la carpeta privada `.locutor/` del anfitrión entre actualizaciones. Los clips y comprobantes se guardan allí, y las tomas originales en `.tmp/sound-studio/`. Quedan fuera de Git y del ZIP. Solo se publica el clip de una plaza activa o reservada. Las grabaciones generadas pueden variar en pronunciación. Una solicitud de resultado incierto queda registrada para evitar otra generación automática.
+- Para probar la integración, ejecutá `node test/alias-browser.js` tras compilar. Usa dos jugadores y un proveedor simulado, sin gastar cuota de Sound.
+
 ## Probador de voces
 
 Abrí [Voces.html](dist/Voces.html) con doble clic o visitá `/Voces.html` en el servidor compilado. La pestaña **Navegador** usa la síntesis del navegador para leer todo el texto. Podés escuchar la [muestra del locutor](assets/audio/locutor/demo.mp3) sin conexión en **Generar con Sound**. Las dos pruebas son independientes de la partida.
@@ -32,7 +41,8 @@ Abrí **Controles → Locutor**, escribí tu alias y el de un rival de prueba, e
 
 - **Nombrar jugadores** viene activado. Probá «Tano» y «Nico» con «le picó el boleto a». El rival solo sirve para la prueba. Tu alias queda guardado en el navegador para la próxima práctica y se ofrece al entrar en LAN. En la sala podés editarlo. En partida manda el nombre confirmado por el servidor, incluido el número que distingue a dos jugadores con el mismo nombre.
 - La lista incluye **75 nombres y apodos** grabados con el locutor, entre ellos los diez bots. Las bajas comunes nombran a quien dispara y a quien cae. La primera baja, las rachas y los cierres de equipo destacan al autor. En un duelo se nombran ambos. Al desmarcar la opción se mantienen los avisos y los alias quedan en pantalla.
-- Para otros alias el navegador busca una voz **instalada en la PC** que hable español y da prioridad a la argentina. El timbre puede cambiar en esa parte. Sin una voz compatible, deletrea con el abecedario y los dígitos grabados. Si el alfabeto tampoco está disponible se usa un aviso genérico. Ningún alias se envía a servicios externos de voz.
+- Al crear una sala o entrar en la LAN, el servidor busca el alias en su caché. Si falta y la casilla **Locutor argentino** está marcada, envía el alias al complemento Sound del anfitrión y guarda la grabación para las próximas partidas. Desmarcala antes de entrar para evitar una generación nueva. El control **Nombrar jugadores** decide qué escuchás en tu PC.
+- Podés jugar mientras se prepara el audio. **Escuchar mi alias** permite comprobarlo en la sala. Cuando está listo, todos los clientes de esa sala reciben el mismo clip para bajas y rachas. Durante la espera, en práctica o sin Sound, se usa la voz local española, el deletreo grabado o un aviso genérico.
 - **Bajas y rachas** distingue tus jugadas, las de tus compañeros y las del rival. **Solo destacados** anuncia la primera baja de la ronda, las rachas de dos a cinco y la eliminación de un equipo.
 - El locutor deja terminar la frase actual y prioriza la jugada más importante cuando coinciden varias bajas. Las bajas de antes de una reconexión quedan fuera de la locución.
 - **Subtítulos de avisos** muestra la frase que está sonando. La música baja durante la locución y las grabaciones bajan cuando alguien habla por el canal del equipo. La voz del sistema toma el volumen al iniciar cada nombre.

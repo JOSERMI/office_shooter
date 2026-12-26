@@ -57,13 +57,14 @@ export function setupBooth(prefs,mix,activate){
     const a=normalizeName(alias.value,'Tano')
     const b=normalizeName(rival.value,'Nico',[a])
     const cue=line(sample.value,named.checked?a:'',b)
-    const free=cue.parts.filter(p=>p.speech)
+    const free=cue.parts.filter(p=>p.speech&&!mix.hasAlias(p.name))
+    const recorded=cue.parts.some(p=>p.name&&mix.hasAlias(p.name))
     const voice=free.length&&installedVoice()
     if(free.some(p=>!p.spelling.length)&&!voice){
       hint.textContent='Ese alfabeto necesita una voz local en español. Probá otro alias.'
       return
     }
-    hint.textContent=cue.text+(free.length?(voice?' · Voz local de la PC':' · Deletreo'):'')
+    hint.textContent=cue.text+(free.length?(voice?' · Voz local de la PC':' · Deletreo'):recorded?' · Locutor del servidor':'')
     if(!mix.say(cue,true))hint.textContent='No se pudo reproducir. Revisá el sonido del juego.'
   }
   $('help').addEventListener('close',()=>{if(mix.previewing)mix.silenceCall()})

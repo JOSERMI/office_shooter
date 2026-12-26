@@ -43,6 +43,18 @@ export function web(options={}) {
   const files=new Map()
   const serve=async(req,res)=>{
     const path=req.url.split('?')[0]
+    // Only an opaque seat identifier can address audio. The cache directory,
+    // archive of takes and Sound API are never served over this port.
+    const alias=/^\/v4\/alias\/([\w-]{12})\.(wav|mp3)$/.exec(path)
+    if(alias&&['GET','HEAD'].includes(req.method)){
+      const clip=options.memberAudio?.(alias[1])
+      if(!clip||clip.ext!==alias[2]){res.writeHead(404);res.end();return}
+      res.writeHead(200,{'Content-Type':clip.ext==='mp3'?'audio/mpeg':'audio/wav',
+        'Content-Length':clip.bytes.length,'Cache-Control':'private,no-store',
+        'Cross-Origin-Resource-Policy':'same-origin','X-Content-Type-Options':'nosniff'})
+      res.end(req.method==='GET'?clip.bytes:undefined)
+      return
+    }
     if(['GET','HEAD'].includes(req.method)&&/^\/v3\/(baliza[01]\.glb|(?:concrete_floor_worn_02|rusty_metal_06|worn_corrugated_iron)_(?:diff|nor_gl|rough)_1k\.webp)$/.test(path)){
       const model=path.endsWith('.glb')
       try{
@@ -91,6 +103,9 @@ export function clock(step) {
 }
 export function start(factory) {
   const options=config()
+  options.nameLimit=Number(process.env.TC_NOMBRES??20)
+  if(!Number.isInteger(options.nameLimit)||options.nameLimit<0||options.nameLimit>100)throw Error('TC_NOMBRES debe estar entre 0 y 100')
+  console.log(options.nameLimit?'Locutor · Sound para alias nuevos, hasta '+options.nameLimit+' tomas por día en esta PC.':'Locutor · Solo audios locales.')
   const server=factory(options)
   server.on('error',e=>{
     console.error(e.code==='EADDRINUSE'?'Puerto ocupado. Elegí otro PORT o cerrá el otro host.':e.message)

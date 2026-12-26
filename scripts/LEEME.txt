@@ -96,9 +96,17 @@ para la próxima práctica y se ofrece al entrar en LAN.
 En partida activá el sonido con M. El volumen del locutor se regula
 aparte. A cero se silencian los anuncios sin perder música ni efectos.
 Solo destacados conserva primera baja, rachas y eliminación de equipo.
-La lista ofrece 75 nombres y apodos con la voz original. Para otros
-alias, el juego busca una voz local en español o deletrea las letras
-y números disponibles. La voz puede variar entre PCs. Desmarcá
+La lista ofrece 75 nombres y apodos con la voz original. En LAN, si
+dejás marcado Locutor argentino al entrar, el servidor puede enviar tu
+alias nuevo a Sound y guardar la grabación en .locutor/ para otras
+partidas. Escuchar mi alias permite revisarla. Se necesita el comando
+codex con sesión, Sound, Internet y acceso a la voz original del juego.
+Cada alias nuevo usa una toma de 30 segundos con repeticiones y el
+juego reproduce un solo recorte. El límite diario UTC es 20. Configurá
+TC_NOMBRES en host.json de 0 a 100. Con 0 solo usa audios disponibles.
+Conservá .locutor/ al actualizar y mantené privados los originales
+de .tmp/sound-studio/. Mientras llega el clip o si falla, la PC usa
+su voz en español, el deletreo o un anuncio genérico. Desmarcá
 Nombrar jugadores si preferís que los alias queden solo en pantalla.
 Cuando un compañero transmite, el locutor baja de volumen.
 

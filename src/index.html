@@ -126,6 +126,8 @@
     <p id="connectInfo">Conectando al servidor…</p>
     <div id="forms" hidden>
       <label>Tu alias<input id="playerName" list="recordedNames" maxlength="16" placeholder="Jugador" autocomplete="off"></label>
+      <label class="check" id="namePolicy" hidden><input type="checkbox" id="recordName" checked>
+        <span>Locutor argentino · Si mi alias es nuevo, enviarlo a Sound y guardar su audio en el servidor.</span></label>
       <div class="line"><label>Código de invitación<input id="code" maxlength="8" autocomplete="off" placeholder="8 caracteres"></label><button id="joinGame">Entrar</button></div>
       <div id="rooms"></div>
       <button class="subtle" id="refresh">Actualizar lista</button>
@@ -151,6 +153,7 @@
   </section>
   <section id="inRoom" hidden>
     <h2 id="roomTitle"></h2><p id="roomSummary"></p>
+    <div id="nameStatus" hidden><span id="nameMessage" role="status"></span><button id="hearName" class="subtle" hidden>Escuchar mi alias</button></div>
     <div class="invite"><span>Código <b id="roomCode"></b></span><button class="subtle" id="inviteBtn">Copiar enlace</button></div>
     <input readonly id="inviteUrl" aria-label="Enlace para invitados" hidden>
     <div id="brief"><img alt=""><div><b></b><small>1–5 Equipo · Q Cambiar · E Baliza · H Humo · T Radio</small></div></div>

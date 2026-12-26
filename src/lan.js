@@ -33,10 +33,17 @@ export function network(handlers){
     $('results').replaceChildren();delete $('results').dataset.key
     if(socket){socket({type:'close'});socket=null}
   }
+  const demo=document.createElement('audio')
+  $('hearName').onclick=()=>{
+    demo.currentTime=0
+    demo.play().catch(()=>notify('No se pudo escuchar el alias.'))
+  }
   function quit(message=''){
     voice.stop()
     if(seat)send('leave')
     clean()
+    demo.pause();demo.removeAttribute('src')
+    handlers.aliases([])
     seat=room=null;showMenu=false;events.serial=0
     dialog.close()
     handlers.home(message)
@@ -68,6 +75,16 @@ export function network(handlers){
     const mine=room.members.find(x=>x.uid===seat.uid)
     if(!mine)return
     voice.configure(mine.id,room.voice)
+    const recorded=['mp3','wav'].includes(mine.nameAudio)
+    $('nameStatus').hidden=!mine.nameAudio
+    $('nameMessage').textContent=recorded?'Tu alias ya está grabado.':
+      mine.nameAudio==='pending'?'Preparando tu alias. Ya podés jugar.':'Se usará la voz local o el deletreo.'
+    $('hearName').hidden=!recorded
+    if(recorded){
+      const url='/v4/alias/'+mine.uid+'.'+mine.nameAudio
+      if(demo.getAttribute('src')!==url){demo.preload='none';demo.src=url}
+    }
+    if(room.phase==='live')demo.pause()
     seat.id=mine.id
     const stride=Math.max(3,room.size)
     const waiting=['lobby','match'].includes(room.phase)
@@ -141,6 +158,7 @@ export function network(handlers){
   function packet(m){
     if(m.type==='welcome'){
       admin=m.admin
+      $('namePolicy').hidden=!m.recordNames
       if(seat){send('resume',{code:seat.code,ticket:seat.ticket});return}
       $('connectInfo').textContent=admin?'Anfitrión · Creá una sala o ingresá con un código.':'Pedile el código al anfitrión o usá su enlace de invitación.'
       $('forms').hidden=false;$('createPanel').hidden=!admin
@@ -160,6 +178,7 @@ export function network(handlers){
     if(m.type==='results'&&seat&&admin)results.show(m)
     if(m.type==='room'&&seat){
       if(room?.phase!==m.phase)results.reset()
+      handlers.aliases(m.members)
       room=m;handlers.ceiling(m.tactical);paint()
       if(room.phase!=='live'||room.paused)voice.playing(false)
       if(room.phase==='lobby'){showMenu=false;handlers.lobby(room.map);modal()}
@@ -228,11 +247,11 @@ export function network(handlers){
       retry=setTimeout(connect,700)
     }
   }
-  $('createGame').onclick=()=>send('create',{skin,allowVoice:$('allowVoice').checked,allowExport:$('allowExport').checked,tactical:$('allowTactical').checked,standard:$('standard').checked,name:$('playerName').value,title:$('roomName').value,
+  $('createGame').onclick=()=>send('create',{skin,recordName:$('recordName').checked,allowVoice:$('allowVoice').checked,allowExport:$('allowExport').checked,tactical:$('allowTactical').checked,standard:$('standard').checked,name:$('playerName').value,title:$('roomName').value,
     skill:$('skill').selectedIndex,beacon:$('beacon').checked,market:$('market').checked,size:Number($('size').value),map:$('arena').selectedIndex,fill:$('fill').checked,
     teams:[$('teamA').value,$('teamB').value]})
   $('refresh').onclick=()=>send('list')
-  $('joinGame').onclick=()=>send('join',{skin,name:$('playerName').value,code:$('code').value})
+  $('joinGame').onclick=()=>send('join',{skin,recordName:$('recordName').checked,name:$('playerName').value,code:$('code').value})
   $('inviteBtn').onclick=async()=>{
     const input=$('inviteUrl')
     input.hidden=false;input.select()

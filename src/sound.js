@@ -10,11 +10,18 @@ function samples(){
     document.head.append(script)
   })
 }
+import {roomClips} from './room-clips.js'
 import {locationMix} from './spatial.js'
 import {installedVoice,playReport} from './narration.js'
 import {maps} from './maps.js'
 export function mixer(prefs){
   const bank={},active=new Map(),last=new Map()
+  const updateAliases=roomClips(bank)
+  let members=[]
+  function roster(list){
+    members=list
+    updateAliases(list,enabled?ctx:null)
+  }
   let ctx,output,enabled=false,decoding,bed,bedGain
   let level=-1,duckUntil=0,nextCry=0,variant=0
   // Speech owns a single channel outside the effects pool. It never evicts
@@ -73,6 +80,7 @@ export function mixer(prefs){
     }
     installedVoice()
     await ctx.resume()
+    roster(members)
     decoding??=samples().then(data=>Promise.all(Object.entries(data).map(async([key,src])=>{
       if(bank[key])return
       const base64=src.split(',')[1]
@@ -148,7 +156,7 @@ export function mixer(prefs){
       once('fake'+q.x+q.z,Math.floor(tick/22),()=>play('gun2',pan,gain))
     }
   }
-  return {frame,play,enable,music,wound,say,silenceCall,
+  return {roster,hasAlias:name=>bank.aliases.has(name),frame,play,enable,music,wound,say,silenceCall,
     get speaking(){return call?.playback?.text},
     get previewing(){return !!call?.preview},
     reset(){silenceCall();last.clear();nextCry=duckUntil=0}

@@ -1,3 +1,4 @@
+import {aliasCache,aliasText} from './scripts/alias-cache.js'
 import {stateWriter,statePrefix,encodeRows} from './src/wire.js'
 import {voiceRoom} from './src/voice-relay.js'
 import {call} from './src/radio.js'
@@ -15,7 +16,23 @@ function send(ws,packet) {
 }
 
 export function lobby(options={}) {
-  const server=web(options),rooms=new Map(),peers=new Set()
+  const rooms=new Map(),peers=new Set()
+  const aliases=options.aliases??(options.nameLimit==null?null:aliasCache({limit:options.nameLimit}))
+  const server=web({...options,memberAudio(uid){
+    for(const r of rooms.values())for(const member of r.members.values()){
+      if(member.uid===uid)return member.clip
+    }
+  }})
+  function prepareName(room,member,allowNew){
+    if(!aliases||!aliasText(member.name))return
+    member.nameAudio='pending'
+    aliases.obtain(member.name,allowNew).then(clip=>{
+      if(room.members.get(member.id)!==member)return
+      member.clip=clip
+      member.nameAudio=clip?.ext||'local'
+      room.broadcast()
+    })
+  }
   server.admin=token()
   const list=()=>[...rooms.values()].map(r=>({
     title:r.title,map:r.map,count:r.members.size,capacity:2*r.size,locked:r.locked
@@ -32,7 +49,7 @@ export function lobby(options={}) {
   function connect(ws,hello){
     const peer={ws,admin:hello.host===server.admin,room:null,member:null,last:Date.now()}
     peers.add(peer)
-    send(ws,{type:'welcome',admin:peer.admin,maxTeamSize:5,rooms:list()})
+    send(ws,{type:'welcome',admin:peer.admin,maxTeamSize:5,recordNames:!!aliases?.enabled,rooms:list()})
     function leave(reserve=false){
       const r=peer.room
       if(!r)return
@@ -43,7 +60,8 @@ export function lobby(options={}) {
       r.broadcast()
     }
     ws.on('close',()=>{peers.delete(peer);leave(true)})
-    const attach=(room,member)=>{
+    const attach=(room,member,recordName)=>{
+      if(recordName!==undefined)prepareName(room,member,recordName)
       member.encodeState=stateWriter();member.nextIdle=0
       peer.room=room;peer.member=member;member.peer=peer;member.ticket=token()
       send(ws,{type:'seat',ticket:member.ticket,id:member.id,uid:member.uid,code:room.code})
@@ -74,12 +92,13 @@ export function lobby(options={}) {
             for(const m of room.members.values())send(m.peer?.ws,{type:'event',event})
           }
           rooms.set(room.code,room)
-          return attach(room,room.join(m.name,-1,m.skin))
+          return attach(room,room.join(m.name,-1,m.skin),m.recordName===true)
         }
         check(['join','resume'].includes(m.type),'Elegí una sala')
         const found=typeof m.code==='string'&&rooms.get(m.code.trim().toUpperCase())
         check(found,'Código de sala incorrecto o vencido')
-        return attach(found,m.type==='resume'?found.resume(m.ticket,Date.now()):found.join(m.name,-1,m.skin))
+        if(m.type==='resume')return attach(found,found.resume(m.ticket,Date.now()))
+        return attach(found,found.join(m.name,-1,m.skin),m.recordName===true)
       }
       if(m.type==='voiceSignal'||m.type==='voiceJoin')return r.voice?.receive(s,m)
       if(m.type==='radio')return call(r,s,m.index,Date.now(),(x,data)=>send(x.peer?.ws,data))
@@ -173,7 +192,7 @@ export function lobby(options={}) {
       }
     }
   })
-  server.on('close',()=>{stop();rooms.clear();peers.clear()})
+  server.on('close',()=>{stop();rooms.clear();peers.clear();aliases?.close()})
   return server
 }
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href)start(lobby)
