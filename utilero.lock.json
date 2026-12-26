@@ -369,6 +369,246 @@
         "variante": "tonemapped"
       }
     },
+    "locutor-barbudo": {
+      "archivo": "assets/audio/locutor/barbudo.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "f27a685cb1cc5464eaa5a89990766a5b9933f616dc7ef600a4aa0b607841f882",
+      "bytes": 21284,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "21284",
+        "sha256": "f27a685cb1cc5464eaa5a89990766a5b9933f616dc7ef600a4aa0b607841f882"
+      }
+    },
+    "locutor-death": {
+      "archivo": "assets/audio/locutor/death.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "2c890581dc5ab250ae682dec3b105da6641143119814b61e573b6156ed40b30e",
+      "bytes": 14444,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "14444",
+        "sha256": "2c890581dc5ab250ae682dec3b105da6641143119814b61e573b6156ed40b30e"
+      }
+    },
+    "locutor-defeat": {
+      "archivo": "assets/audio/locutor/defeat.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "2e567a57b8001cecb6bbdd490271a418067ad79608681cdea4ec79196a8dd6ce",
+      "bytes": 14084,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "14084",
+        "sha256": "2e567a57b8001cecb6bbdd490271a418067ad79608681cdea4ec79196a8dd6ce"
+      }
+    },
+    "locutor-double": {
+      "archivo": "assets/audio/locutor/double.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "c2fdb1081c1fd9fbb9312998843541172179b06a8f22c47b95432afeb5bc4d34",
+      "bytes": 15164,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "15164",
+        "sha256": "c2fdb1081c1fd9fbb9312998843541172179b06a8f22c47b95432afeb5bc4d34"
+      }
+    },
+    "locutor-double-against": {
+      "archivo": "assets/audio/locutor/doubleAgainst.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "11dcdcf26af591d9fb3e85fa83bcbfd01d82bfce28ebb3468cb77ee80dfc5db2",
+      "bytes": 14804,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "14804",
+        "sha256": "11dcdcf26af591d9fb3e85fa83bcbfd01d82bfce28ebb3468cb77ee80dfc5db2"
+      }
+    },
+    "locutor-down": {
+      "archivo": "assets/audio/locutor/down.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "41dcf0f6121f3f898b2e31bc3b644bce1eea9e7433fee88a6beb8ddc2658c9ab",
+      "bytes": 15164,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "15164",
+        "sha256": "41dcf0f6121f3f898b2e31bc3b644bce1eea9e7433fee88a6beb8ddc2658c9ab"
+      }
+    },
+    "locutor-finish": {
+      "archivo": "assets/audio/locutor/finish.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "201f06e9d00e97c5b0b153ff07ab165aa9a2a8ba86338fcc2ee155ec95aaa775",
+      "bytes": 15524,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "15524",
+        "sha256": "201f06e9d00e97c5b0b153ff07ab165aa9a2a8ba86338fcc2ee155ec95aaa775"
+      }
+    },
+    "locutor-first": {
+      "archivo": "assets/audio/locutor/first.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "ebaf40e5a706afb80bf34a0ae2b54028c44030c741bd0e5b82352bf8b345b2af",
+      "bytes": 15524,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "15524",
+        "sha256": "ebaf40e5a706afb80bf34a0ae2b54028c44030c741bd0e5b82352bf8b345b2af"
+      }
+    },
+    "locutor-five": {
+      "archivo": "assets/audio/locutor/five.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "bd3357627ab849b433d8741f8c03cb3ae0a1c366157280cce831d8d63780248e",
+      "bytes": 16964,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "16964",
+        "sha256": "bd3357627ab849b433d8741f8c03cb3ae0a1c366157280cce831d8d63780248e"
+      }
+    },
+    "locutor-five-against": {
+      "archivo": "assets/audio/locutor/fiveAgainst.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "46d5328b968cdfa7e235878170084c741e33b7b510f266b932b23d7a0210c702",
+      "bytes": 17684,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "17684",
+        "sha256": "46d5328b968cdfa7e235878170084c741e33b7b510f266b932b23d7a0210c702"
+      }
+    },
+    "locutor-four": {
+      "archivo": "assets/audio/locutor/four.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "14caf78fa74f24ab690d47df5e93ae686b8498182bf89419a9fccc58dfe178f9",
+      "bytes": 15164,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "15164",
+        "sha256": "14caf78fa74f24ab690d47df5e93ae686b8498182bf89419a9fccc58dfe178f9"
+      }
+    },
+    "locutor-four-against": {
+      "archivo": "assets/audio/locutor/fourAgainst.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "8300ded45aee13e86dc5c31ec9283d29e786208aa7dbf162de8b70f80cb4558b",
+      "bytes": 16964,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "16964",
+        "sha256": "8300ded45aee13e86dc5c31ec9283d29e786208aa7dbf162de8b70f80cb4558b"
+      }
+    },
+    "locutor-friend": {
+      "archivo": "assets/audio/locutor/friend.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "3607edcf87beef504eca3575fba01a5f57a9cc5d260484ca3aef47abc011a210",
+      "bytes": 13724,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "13724",
+        "sha256": "3607edcf87beef504eca3575fba01a5f57a9cc5d260484ca3aef47abc011a210"
+      }
+    },
+    "locutor-head": {
+      "archivo": "assets/audio/locutor/head.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "1ae5580bf82a515f5fe06282e74fda43c47625876dbcf771ad44302ae27c8f38",
+      "bytes": 15884,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "15884",
+        "sha256": "1ae5580bf82a515f5fe06282e74fda43c47625876dbcf771ad44302ae27c8f38"
+      }
+    },
+    "locutor-loss": {
+      "archivo": "assets/audio/locutor/loss.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "2efc19d3214fe6294044ddc373b525badde6ed5a4effd80f4a5251c2647b542c",
+      "bytes": 17684,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "17684",
+        "sha256": "2efc19d3214fe6294044ddc373b525badde6ed5a4effd80f4a5251c2647b542c"
+      }
+    },
+    "locutor-perfect": {
+      "archivo": "assets/audio/locutor/perfect.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "b86b6ada4191c2598253bd939a9401742e470c0254e42bd558dee9b8f2476aa0",
+      "bytes": 21284,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "21284",
+        "sha256": "b86b6ada4191c2598253bd939a9401742e470c0254e42bd558dee9b8f2476aa0"
+      }
+    },
+    "locutor-smash": {
+      "archivo": "assets/audio/locutor/smash.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "9b5ebfe98a486918d6abd92b04330b7376a10c2b021ccdf9de8bbd5a249d75f3",
+      "bytes": 14084,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "14084",
+        "sha256": "9b5ebfe98a486918d6abd92b04330b7376a10c2b021ccdf9de8bbd5a249d75f3"
+      }
+    },
+    "locutor-sweep": {
+      "archivo": "assets/audio/locutor/sweep.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "6a77da57da01a4d07f230f4c40be24edf838b82e5b9e623f88e4d6f9de0cb919",
+      "bytes": 14444,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "14444",
+        "sha256": "6a77da57da01a4d07f230f4c40be24edf838b82e5b9e623f88e4d6f9de0cb919"
+      }
+    },
+    "locutor-triple": {
+      "archivo": "assets/audio/locutor/triple.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "71105b8be91c6d5ae922b4c49421396d48d650a05e2ba9bdd22b29c3b993e5d5",
+      "bytes": 14444,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "14444",
+        "sha256": "71105b8be91c6d5ae922b4c49421396d48d650a05e2ba9bdd22b29c3b993e5d5"
+      }
+    },
+    "locutor-triple-against": {
+      "archivo": "assets/audio/locutor/tripleAgainst.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "05ccb37df0fb13121dc63047c02367b53e799bd2af3629a317f64ff07fd56987",
+      "bytes": 14444,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "14444",
+        "sha256": "05ccb37df0fb13121dc63047c02367b53e799bd2af3629a317f64ff07fd56987"
+      }
+    },
     "maps-arena0-webp": {
       "archivo": "assets/maps/arena0.webp",
       "licencia": "Original · Turno Cero",

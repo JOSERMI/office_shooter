@@ -35,6 +35,26 @@ Generado por `utilero` a partir de `utilero.lock.json`: no se edita a mano. Los 
 | concrete_floor_worn_02-nor_gl | - | - | CC0-1.0 |
 | concrete_floor_worn_02-rough | - | - | CC0-1.0 |
 | industrial-sunset | - | - | CC0-1.0 |
+| locutor-barbudo | puesto a mano | - | Original · Sound |
+| locutor-death | puesto a mano | - | Original · Sound |
+| locutor-defeat | puesto a mano | - | Original · Sound |
+| locutor-double | puesto a mano | - | Original · Sound |
+| locutor-double-against | puesto a mano | - | Original · Sound |
+| locutor-down | puesto a mano | - | Original · Sound |
+| locutor-finish | puesto a mano | - | Original · Sound |
+| locutor-first | puesto a mano | - | Original · Sound |
+| locutor-five | puesto a mano | - | Original · Sound |
+| locutor-five-against | puesto a mano | - | Original · Sound |
+| locutor-four | puesto a mano | - | Original · Sound |
+| locutor-four-against | puesto a mano | - | Original · Sound |
+| locutor-friend | puesto a mano | - | Original · Sound |
+| locutor-head | puesto a mano | - | Original · Sound |
+| locutor-loss | puesto a mano | - | Original · Sound |
+| locutor-perfect | puesto a mano | - | Original · Sound |
+| locutor-smash | puesto a mano | - | Original · Sound |
+| locutor-sweep | puesto a mano | - | Original · Sound |
+| locutor-triple | puesto a mano | - | Original · Sound |
+| locutor-triple-against | puesto a mano | - | Original · Sound |
 | maps-arena0-webp | puesto a mano | - | Original · Turno Cero |
 | maps-arena1-webp | puesto a mano | - | Original · Turno Cero |
 | models-baliza0-glb | puesto a mano | - | Original · Turno Cero |
