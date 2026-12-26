@@ -4,7 +4,7 @@ import {tracePauses} from './pauses.js'
 import {startHost} from './peers.js'
 
 async function reference(){
-  const {lobby}=await import('../.tmp/p9-reference/server.js')
+  const {lobby}=await import('../.tmp/p10-reference/server.js')
   const server=lobby().listen(0,'127.0.0.1')
   await new Promise(resolve=>server.once('listening',resolve))
   const base='127.0.0.1:'+server.address().port

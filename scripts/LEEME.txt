@@ -1,4 +1,4 @@
-TURNO CERO    /    CANDIDATA 0.11.0
+TURNO CERO    /    CANDIDATA 0.12.0
 
 PRÁCTICA SIN RED
 Abrí dist/Turno-Cero.html en Chrome o Edge de escritorio con WebGL 2.
@@ -78,7 +78,7 @@ Integrado usa modelos ligeros hasta 540p. Equilibrado, el valor inicial,
 muestra operadores GLB cercanos y sombras fijas hasta 900p. Alto llega a
 1080p y Ultra a 1440p, ambos con sombras móviles. Si faltan modelos, el
 juego recurre a los ligeros. No borres los archivos GLB ni offline de dist.
-Usá la misma versión 0.11.0 en todos los equipos.
+Usá la misma versión 0.12.0 en todos los equipos.
 
 RENDIMIENTO
 Podés desactivar el ajuste automático de resolución en Controles.
@@ -90,11 +90,16 @@ El servidor conserva las pulsaciones y recorta movimientos atrasados.
 En cada PC usá una sola pestaña activa del juego.
 
 LOCUTOR ARGENTINO
-En Controles elegí una de las veinte frases y pulsá Probar voz.
+En Controles, escribí tu alias y un rival de prueba, elegí una de las
+50 expresiones y pulsá Probar voz. Tu alias se guarda en este navegador
+para la próxima práctica y se ofrece al entrar en LAN.
 En partida activá el sonido con M. El volumen del locutor se regula
 aparte. A cero se silencian los anuncios sin perder música ni efectos.
 Solo destacados conserva primera baja, rachas y eliminación de equipo.
-Los alias quedan en pantalla. Los audios se reproducen desde esta PC.
+La lista ofrece 75 nombres y apodos con la voz original. Para otros
+alias, el juego busca una voz local en español o deletrea las letras
+y números disponibles. La voz puede variar entre PCs. Desmarcá
+Nombrar jugadores si preferís que los alias queden solo en pantalla.
 Cuando un compañero transmite, el locutor baja de volumen.
 
 SONIDO Y BAJAS

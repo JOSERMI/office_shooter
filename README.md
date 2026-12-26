@@ -1,19 +1,22 @@
-# Turno Cero · 0.11.0
+# Turno Cero · 0.12.0
 
 FPS táctico de oficina para partidas de 1 contra 1 hasta 5 contra 5 en Dársena y Azotea. Cada jugador necesita Chrome o Edge de escritorio con WebGL 2. Solo la PC que aloja la partida necesita Node.js 22 o posterior.
 
-[Escuchar la jugada](capturas/p9/locutor.mp3) · [Ver los controles](capturas/p9/controles.jpg) · [Ver el impacto](capturas/p8/impacto.jpg) · [Ver la caída](capturas/p8/caida.jpg) · [Abrir el paquete de oficina](dist/Turno-Cero-LAN-0.11.0.zip)
+[Escuchar la jugada](capturas/p10/locutor.mp3) · [Ver los controles](capturas/p10/controles.jpg) · [Ver el impacto](capturas/p8/impacto.jpg) · [Ver la caída](capturas/p8/caida.jpg) · [Abrir el paquete de oficina](dist/Turno-Cero-LAN-0.12.0.zip)
 
-![Triplete con subtítulos en Dársena](capturas/p9/triplete.jpg)
+![Tano hizo puré a Delta en Dársena](capturas/p10/baja.jpg)
 
-## Locutor argentino
+## Locutor argentino y nombres de jugadores
 
-Abrí **Controles → Locutor**, elegí una de las veinte frases y pulsá **Probar voz**. La prueba activa el sonido del juego. Al entrar directamente en una partida, usá **M** para activar el audio. El volumen inicial del locutor es del 75 %. Llevá el control a cero para silenciar solo su voz.
+Abrí **Controles → Locutor**, escribí tu alias y el de un rival de prueba, elegí una de las 50 expresiones y pulsá **Probar voz**. La prueba activa el sonido del juego. Al entrar directamente en una partida, usá **M** para activar el audio. El volumen inicial del locutor es del 75 %. Llevá el control a cero para silenciar solo su voz.
 
+- **Nombrar jugadores** viene activado. Probá «Tano» y «Nico» con «le picó el boleto a». El rival solo sirve para la prueba. Tu alias queda guardado en el navegador para la próxima práctica y se ofrece al entrar en LAN. En la sala podés editarlo. En partida manda el nombre confirmado por el servidor, incluido el número que distingue a dos jugadores con el mismo nombre.
+- La lista incluye **75 nombres y apodos** grabados con el locutor, entre ellos los diez bots. Las bajas comunes nombran a quien dispara y a quien cae. La primera baja, las rachas y los cierres de equipo destacan al autor. En un duelo se nombran ambos. Al desmarcar la opción se mantienen los avisos y los alias quedan en pantalla.
+- Para otros alias el navegador busca una voz **instalada en la PC** que hable español y da prioridad a la argentina. El timbre puede cambiar en esa parte. Sin una voz compatible, deletrea con el abecedario y los dígitos grabados. Si el alfabeto tampoco está disponible se usa un aviso genérico. Ningún alias se envía a servicios externos de voz.
 - **Bajas y rachas** distingue tus jugadas, las de tus compañeros y las del rival. **Solo destacados** anuncia la primera baja de la ronda, las rachas de dos a cinco y la eliminación de un equipo.
 - El locutor deja terminar la frase actual y prioriza la jugada más importante cuando coinciden varias bajas. Las bajas de antes de una reconexión quedan fuera de la locución.
-- **Subtítulos de avisos** muestra la frase que está sonando. Los alias se ven en el historial. La música baja durante la locución y el locutor baja al hablar por el canal del equipo.
-- Los clips originales generados con Sound se reproducen en el navegador. No se envían alias ni audio a servicios de locución. El modo de avisos y el volumen se guardan en ese navegador.
+- **Subtítulos de avisos** muestra la frase que está sonando. La música baja durante la locución y las grabaciones bajan cuando alguien habla por el canal del equipo. La voz del sistema toma el volumen al iniciar cada nombre.
+- Los clips originales generados con Sound se reproducen en el navegador. El modo de avisos y el volumen se guardan en ese navegador.
 
 
 ## Sonido y avisos de combate
@@ -35,9 +38,9 @@ En la [galería de tiro](capturas/galeria.jpg) elegí dos armas y alterná las s
 
 ## Armar una partida en la oficina
 
-Usá la versión **0.11.0** en el servidor y en todos los navegadores. Cerrá las pestañas anteriores y abrí el enlace del nuevo servidor. Esta versión mantiene el protocolo de apuntado de la 0.8.0.
+Usá la versión **0.12.0** en el servidor y en todos los navegadores. Cerrá las pestañas anteriores y abrí el enlace del nuevo servidor. Esta versión mantiene el protocolo de apuntado de la 0.8.0.
 
-1. Extraé el [ZIP del anfitrión](dist/Turno-Cero-LAN-0.11.0.zip) completo en una PC con Node.js. El ZIP incluye la dependencia del servidor. Los invitados solo necesitan su navegador.
+1. Extraé el [ZIP del anfitrión](dist/Turno-Cero-LAN-0.12.0.zip) completo en una PC con Node.js. El ZIP incluye la dependencia del servidor. Los invitados solo necesitan su navegador.
 2. Ejecutá `Iniciar-LAN.cmd` y verificá la dirección de red que imprime. Si hay varias redes, copiá `host.example.json` a `host.json` y guardá la IPv4 de la oficina en `BIND`. El lanzador lee ese archivo y verifica los hashes al iniciar. También podés ejecutar `node diagnose.js --check` en la carpeta extraída.
 3. Abrí la URL **Solo anfitrión**. Mantenela privada porque el fragmento `#host` da acceso a la administración. En **Abrir salas LAN** completá tu alias, nombre de sala, mapa, formato y equipos. Para diez personas elegí **5 vs 5** en lugar del valor inicial de tres por lado. Elegí si querés completar con bots y pulsá **Crear partida**.
 4. Pasá al grupo la URL de **Copiar enlace**. La invitación lleva solo el código de ocho caracteres. Si el navegador bloquea el portapapeles, pulsá Ctrl+C con la dirección seleccionada. También podés abrir `/LAN.html` en el servidor y escribir el código. La raíz `/` mantiene las invitaciones anteriores y la entrada del anfitrión.
@@ -156,6 +159,7 @@ En la raíz del repo ejecutá `npm ci` y `npm run build`. Para generar el ZIP en
 | `npm run lan -- --bind IP` | Iniciar con TLS en la interfaz elegida |
 | `npm run lan:lab -- --bind IP` | Permitir una prueba HTTP en una red aislada |
 | `npm test` | Verificar simulación, red y partidos con 2, 4, 6, 8 y 10 clientes WebSocket de reloj controlado |
+| `node test/names-browser.js` | Probar un alias libre con la voz instalada, si está disponible, y el deletreo sin conexión |
 | `node test/announcer-browser.js` | Verificar escucha desde disco, ajustes, rachas, atenuación de la música y fin de partida 5v5 |
 | `npm run smoke` | Probar práctica, invitación y reconexión en Chrome instalado. CHROME_PATH admite otra ruta y CAPTURES elige el destino de capturas |
 | `npm run join` | Medir la entrada 5v5 en ambos mapas e inyectar una pausa de 244 ms en la página |
@@ -168,15 +172,15 @@ En la raíz del repo ejecutá `npm ci` y `npm run build`. Para generar el ZIP en
 
 ## Comparar dos versiones en la oficina
 
-Abrí [Prueba-LAN.html](scripts/Prueba-LAN.html) desde la carpeta extraída en una pestaña aparte. Usá los datos reales de la referencia 0.2.0 o extraé su [ZIP](dist/Turno-Cero-LAN-0.2.0.zip) en otra carpeta y probalo antes de la candidata. Si partís de un clon, la referencia se puede compilar desde el commit `b4f3677` en una copia separada. Seleccioná en la ficha la candidata probada, 0.3.0, 0.4.0, 0.5.0, 0.6.0, 0.7.0, 0.8.0, 0.9.0, 0.10.0 o 0.11.0. Detené cada servidor antes de iniciar el siguiente en la misma IP y puerto.
+Abrí [Prueba-LAN.html](scripts/Prueba-LAN.html) desde la carpeta extraída en una pestaña aparte. Usá los datos reales de la referencia 0.2.0 o extraé su [ZIP](dist/Turno-Cero-LAN-0.2.0.zip) en otra carpeta y probalo antes de la candidata. Si partís de un clon, la referencia se puede compilar desde el commit `b4f3677` en una copia separada. Seleccioná en la ficha la candidata probada, 0.3.0, 0.4.0, 0.5.0, 0.6.0, 0.7.0, 0.8.0, 0.9.0, 0.10.0, 0.11.0 o 0.12.0. Detené cada servidor antes de iniciar el siguiente en la misma IP y puerto.
 
 Registrá la experiencia de cada lado y los FPS mínimos de la notebook más lenta. Con dos o más PCs físicas, jugá como mínimo diez minutos de la candidata por mapa y anotá el ping cada 30 segundos. Si alcanza el grupo, repetí con dos salas. Usá una ficha nueva para cada configuración. El formulario calcula el percentil 95 de las lecturas manuales y las diferencias entre versiones. Descargá el JSON antes de cerrar la pestaña. La ficha no persiste ni transmite datos. Un borrador o una prueba automática no acreditan una sesión física.
 
-## Verificación de 0.11.0
+## Verificación de 0.12.0
 
-El [ensayo de Chrome](reports/0.11.0-chrome.json) usa el ZIP extraído y verifica práctica offline, las dos arenas, la entrada LAN y la reconexión. La [matriz de partidas](reports/matriz.json) usa clientes locales. Para la comparación entre versiones, extraé el ZIP de la 0.10.0 en `.tmp/p9-reference`. Ejecutá `node test/join.js --previous` y luego `npm run join`. El banco de audio completo se carga al habilitar el sonido.
+El [ensayo de Chrome](reports/0.12.0-chrome.json) usa el ZIP extraído y verifica práctica offline, las dos arenas, la entrada LAN y la reconexión. La [matriz de partidas](reports/matriz.json) usa clientes locales. Para la comparación entre versiones, extraé el ZIP de la 0.11.0 en `.tmp/p10-reference`. Ejecutá `node test/join.js --previous` y luego `npm run join`. El banco de audio completo se carga al habilitar el sonido.
 
-La muestra de voz corresponde a cinco bajas en una ronda controlada. Para capturar la mezcla del juego desde el navegador, ejecutá `node test/announcer-browser.js --demo`. Guarda el audio en `.tmp/p9demo.webm` sin abrir el micrófono.
+La muestra de voz reproduce la segunda de dos rondas controladas con diez puestos. Para capturar la mezcla del juego desde el navegador, ejecutá `node test/announcer-browser.js --demo`. Guarda el audio en `.tmp/p10-mix.webm` sin abrir el micrófono.
 
 ## Mediciones históricas de 0.9.0 en 5v5
 
