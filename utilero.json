@@ -700,6 +700,36 @@
         "bytes": "21284",
         "sha256": "b86b6ada4191c2598253bd939a9401742e470c0254e42bd558dee9b8f2476aa0"
       }
+    },
+    "locutor-names": {
+      "destino": "audio/locutor/names.mp3",
+      "manual": true,
+      "licencia": "Original · Sound",
+      "datos": {
+        "autor": "Sound",
+        "bytes": "455660",
+        "sha256": "bbfc4c7f3a6508b9053bf8ae33032830ce259d9e8ca35a18d8447b1a03a63d3e"
+      }
+    },
+    "locutor-calls": {
+      "destino": "audio/locutor/calls.mp3",
+      "manual": true,
+      "licencia": "Original · Sound",
+      "datos": {
+        "autor": "Sound",
+        "bytes": "328940",
+        "sha256": "0cbf33cc3368fbb6974d88df84f51a1a751b93045b71b7f529227c60e24e7c89"
+      }
+    },
+    "locutor-codes": {
+      "destino": "audio/locutor/codes.mp3",
+      "manual": true,
+      "licencia": "Original · Sound",
+      "datos": {
+        "autor": "Sound",
+        "bytes": "183212",
+        "sha256": "c4db2e5adadb15ef004b29924502619d7591a537785980dd45316aaa96017008"
+      }
     }
   }
 }

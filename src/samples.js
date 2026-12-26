@@ -22,4 +22,7 @@ import cry1 from '../assets/audio/cry1.mp3'
 import cry2 from '../assets/audio/cry2.mp3'
 import cry3 from '../assets/audio/cry3.mp3'
 import {voiceClips} from './voice-clips.js'
-export const samples={...voiceClips,music,gun0,gun1,gun2,gun3,gun4,cry0,cry1,cry2,cry3,metal0,metal1,metal2,step0,step1,step2,reload,case:casing,impact,radio,cloth,wind,breath}
+import names from '../assets/audio/locutor/names.mp3'
+import calls from '../assets/audio/locutor/calls.mp3'
+import codes from '../assets/audio/locutor/codes.mp3'
+export const samples={...voiceClips,names,calls,codes,music,gun0,gun1,gun2,gun3,gun4,cry0,cry1,cry2,cry3,metal0,metal1,metal2,step0,step1,step2,reload,case:casing,impact,radio,cloth,wind,breath}

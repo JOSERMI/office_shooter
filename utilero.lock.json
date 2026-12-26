@@ -381,6 +381,30 @@
         "sha256": "f27a685cb1cc5464eaa5a89990766a5b9933f616dc7ef600a4aa0b607841f882"
       }
     },
+    "locutor-calls": {
+      "archivo": "assets/audio/locutor/calls.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "0cbf33cc3368fbb6974d88df84f51a1a751b93045b71b7f529227c60e24e7c89",
+      "bytes": 328940,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "328940",
+        "sha256": "0cbf33cc3368fbb6974d88df84f51a1a751b93045b71b7f529227c60e24e7c89"
+      }
+    },
+    "locutor-codes": {
+      "archivo": "assets/audio/locutor/codes.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "c4db2e5adadb15ef004b29924502619d7591a537785980dd45316aaa96017008",
+      "bytes": 183212,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "183212",
+        "sha256": "c4db2e5adadb15ef004b29924502619d7591a537785980dd45316aaa96017008"
+      }
+    },
     "locutor-death": {
       "archivo": "assets/audio/locutor/death.mp3",
       "licencia": "Original · Sound",
@@ -547,6 +571,18 @@
         "autor": "Sound",
         "bytes": "17684",
         "sha256": "2efc19d3214fe6294044ddc373b525badde6ed5a4effd80f4a5251c2647b542c"
+      }
+    },
+    "locutor-names": {
+      "archivo": "assets/audio/locutor/names.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "bbfc4c7f3a6508b9053bf8ae33032830ce259d9e8ca35a18d8447b1a03a63d3e",
+      "bytes": 455660,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "455660",
+        "sha256": "bbfc4c7f3a6508b9053bf8ae33032830ce259d9e8ca35a18d8447b1a03a63d3e"
       }
     },
     "locutor-perfect": {

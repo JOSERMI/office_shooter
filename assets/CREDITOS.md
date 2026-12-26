@@ -36,6 +36,8 @@ Generado por `utilero` a partir de `utilero.lock.json`: no se edita a mano. Los 
 | concrete_floor_worn_02-rough | - | - | CC0-1.0 |
 | industrial-sunset | - | - | CC0-1.0 |
 | locutor-barbudo | puesto a mano | - | Original · Sound |
+| locutor-calls | puesto a mano | - | Original · Sound |
+| locutor-codes | puesto a mano | - | Original · Sound |
 | locutor-death | puesto a mano | - | Original · Sound |
 | locutor-defeat | puesto a mano | - | Original · Sound |
 | locutor-double | puesto a mano | - | Original · Sound |
@@ -50,6 +52,7 @@ Generado por `utilero` a partir de `utilero.lock.json`: no se edita a mano. Los 
 | locutor-friend | puesto a mano | - | Original · Sound |
 | locutor-head | puesto a mano | - | Original · Sound |
 | locutor-loss | puesto a mano | - | Original · Sound |
+| locutor-names | puesto a mano | - | Original · Sound |
 | locutor-perfect | puesto a mano | - | Original · Sound |
 | locutor-smash | puesto a mano | - | Original · Sound |
 | locutor-sweep | puesto a mano | - | Original · Sound |
