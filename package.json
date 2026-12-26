@@ -10,6 +10,7 @@
     "models": "node scripts/rig/guardia.js && node scripts/rig/weapons.js",
     "build": "node build.js",
     "start": "node server.js",
+    "voces": "node scripts/voice-studio.js",
     "lan": "node server.js --lan",
     "lan:lab": "node server.js --lan --lab",
     "test": "node --test test/*.test.js",
