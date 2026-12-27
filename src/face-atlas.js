@@ -1,0 +1,30 @@
+import {SRGBColorSpace,TextureLoader} from 'three'
+
+// The portrait grid is also a UV atlas. One decoded texture per page,
+// shared by every team, actor and LOD, including the dressing room.
+let pending
+async function source(){
+  const data=document.documentElement.dataset
+  if(location.protocol!=='file:')return data.portraits
+  // Chrome blocks local WebGL image uploads from another file origin.
+  // Load the same bytes as a data URL only in the stand-alone build.
+  const script=document.createElement('script')
+  script.src=data.localFaces
+  try{
+    await new Promise((ok,fail)=>{
+      script.onload=ok;script.onerror=fail;document.head.append(script)
+    })
+    return window.TurnoFaces
+  }finally{
+    script.remove()
+    delete window.TurnoFaces
+  }
+}
+export function faceAtlas(){
+  return pending??=source().then(async url=>{
+    const texture=await new TextureLoader().loadAsync(url)
+    texture.colorSpace=SRGBColorSpace
+    texture.anisotropy=4
+    return texture
+  })
+}

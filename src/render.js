@@ -1,3 +1,4 @@
+import {faceAtlas} from './face-atlas.js'
 import {actorMarks} from './actor-marks.js'
 import {quality,profiles,density} from './graphics.js'
 import {collection} from './rig-library.js'
@@ -72,6 +73,10 @@ export function renderer(canvas,profile='equilibrado') {
   }
   let library,menuSkin,playing=false
   const status=document.documentElement.dataset
+  faceAtlas().then(()=>{
+    status.faces='ready'
+    if(!playing&&menuSkin)panorama(activeMenu??menuSkin[0])
+  }).catch(()=>{status.faces='missing'})
   status.rigState=low?'ligero':'cargando'
   const ready=low?Promise.resolve():collection().then(data=>{
     library=data

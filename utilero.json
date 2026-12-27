@@ -2,6 +2,11 @@
   "destino": "assets",
   "creditos": true,
   "catalogo": {
+    "retratos-p15": {
+      "manual": true,
+      "destino": "retratos-p15.webp",
+      "licencia": "Atlas creado con ImageGen para Turno Cero a partir de P14 y la referencia de Doctor Doom aportada por el usuario. Uso interno. Derechos del personaje de sus titulares."
+    },
     "retratos-p14": {
       "manual": true,
       "destino": "retratos-p14.webp",

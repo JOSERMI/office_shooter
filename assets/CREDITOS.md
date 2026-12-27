@@ -76,6 +76,7 @@ Generado por `utilero` a partir de `utilero.lock.json`: no se edita a mano. Los 
 | pbr-worn_corrugated_iron_rough_1k-webp | puesto a mano | - | CC0-1.0 |
 | pulso | puesto a mano | - | Efecto original generado con Sound para Turno Cero |
 | retratos-p14 | puesto a mano | - | Arte original de Turno Cero generado con ImageGen. Retratos de juego P14. |
+| retratos-p15 | puesto a mano | - | Atlas creado con ImageGen para Turno Cero a partir de P14 y la referencia de Doctor Doom aportada por el usuario. Uso interno. Derechos del personaje de sus titulares. |
 | rusty_metal_06-diffuse | - | - | CC0-1.0 |
 | rusty_metal_06-nor_gl | - | - | CC0-1.0 |
 | rusty_metal_06-rough | - | - | CC0-1.0 |

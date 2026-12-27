@@ -32,7 +32,8 @@ try{
   await load(origin+'/',false)
   await load(origin+'/LAN.html',true)
   assert.ok(!requests.includes('/'+manifest.audio))
-  // The atlas is requested on first opening the wardrobe.
+  // CSS and the faces in WebGL use the same texture.
+  await p.waitForFunction(()=>document.documentElement.dataset.faces==='ready')
   await p.click('#closet')
   await p.waitForFunction(()=>document.querySelector('#allLooks .portrait')?.offsetWidth>0)
   await p.click('#cancelStyle')
@@ -41,6 +42,7 @@ try{
   assert.equal(requests.filter(p=>p==='/'+manifest.audio).length,1)
   await load(origin+'/?s=TEST',true)
   await load(pathToFileURL(resolve('dist/Turno-Cero.html')).href,false)
+  await p.waitForFunction(()=>document.documentElement.dataset.faces==='ready')
   await audio()
   const lite=await browser.newPage()
   await lite.goto(origin)

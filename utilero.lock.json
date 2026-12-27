@@ -863,6 +863,14 @@
       "tipo": "webp",
       "manual": true
     },
+    "retratos-p15": {
+      "archivo": "assets/retratos-p15.webp",
+      "licencia": "Atlas creado con ImageGen para Turno Cero a partir de P14 y la referencia de Doctor Doom aportada por el usuario. Uso interno. Derechos del personaje de sus titulares.",
+      "sha256": "711bcff5fc443e03c10882bb80cb927287cef3c62a235a12be43d1ad40f1b600",
+      "bytes": 439462,
+      "tipo": "webp",
+      "manual": true
+    },
     "rusty_metal_06-diffuse": {
       "archivo": "assets/original/rusty_metal_06_diff_1k.jpg",
       "candidato": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_06/rusty_metal_06_diff_1k.jpg",

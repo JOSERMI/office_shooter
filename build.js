@@ -34,9 +34,11 @@ const game=await bundle('client','juego',{plugins:[{
     }))
   }
 }]})
-const portraits=asset('retratos','webp',readFileSync('assets/retratos-p14.webp'))
+const faces=readFileSync('assets/retratos-p15.webp')
+const portraits=asset('retratos','webp',faces)
+const localFaces=asset('rostros','js','window.TurnoFaces="data:image/webp;base64,'+faces.toString('base64')+'"')
 const style=(await transform(read('src/style.css'),{loader:'css',minify:true})).code
-  .replaceAll('retratos-p14.webp',portraits)
+  .replaceAll('retratos-p15.webp',portraits)
   .replace(/url\((\w+\.woff2)\)/g,(_,name)=>
     'url(data:font/woff2;base64,'+readFileSync('assets/'+name).toString('base64')+')')
 const css=asset('estilos','css',style)
@@ -54,7 +56,7 @@ const page=read('src/index.html')
   .replace('<style>/* styles */</style>','<link rel="stylesheet" href="'+css+'">')
   .replace('<script>/* client */</script>','<script src="'+motor+'"></script>\n<script src="'+game+'"></script>')
   .replace('<!-- licenses -->','<a hidden href="'+notices+'">Licencias</a>')
-  .replace('<html lang="es">','<html lang="es" data-net-script="'+worker+'" data-local-models="'+offline+'" data-audio="'+audio+'">')
+  .replace('<html lang="es">','<html lang="es" data-net-script="'+worker+'" data-portraits="'+portraits+'" data-local-faces="'+localFaces+'" data-local-models="'+offline+'" data-audio="'+audio+'">')
 const pages=['Turno-Cero.html','LAN.html']
 writeFileSync('dist/'+pages[0],page)
 writeFileSync('dist/'+pages[1],page.replace('<html ','<html data-lan="1" ').replace('FPS táctico</title>','LAN</title>'))
@@ -71,6 +73,6 @@ const lab=read('src/voces.html')
   .replace('</body>',()=>'<!-- Barlow · '+read('assets/OFL.txt')+' -->\n</body>')
 pages.push('Voces.html')
 writeFileSync('dist/Voces.html',lab)
-const manifest={pages,shared:[motor,game,css,portraits],audio,notices,rigs,offline,worker}
+const manifest={pages,shared:[motor,game,css,portraits],audio,notices,rigs,offline,localFaces,worker}
 writeFileSync('dist/manifest.json',JSON.stringify(manifest,null,2)+'\n')
 for(const file of Object.values(manifest).flat())console.log(file,readFileSync('dist/'+file).length,'bytes')
