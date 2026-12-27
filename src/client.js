@@ -1,3 +1,4 @@
+import {radarArt} from './radar.js'
 import {arms} from './arsenal.js'
 import {scoreboard} from './board.js'
 import {renderer} from './render.js'
@@ -163,6 +164,8 @@ const showNotices=notices($('feed'),$('medal'),colors)
 // The 300 px radar is redrawn at a low cadence. Prefer a CPU canvas so its
 // first fill and labels don't queue GPU raster pipelines in front of WebGL.
 const ctx=$('radar').getContext('2d',{willReadFrequently:true})
+const art=radarArt()
+document.fonts.ready.then(()=>art.reset())
 function select(i) {
   map=i
   cards.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))
@@ -271,7 +274,8 @@ function resume(){pause.close();buttons.reset();lock()}
 const connection=network({
   keys:()=>prefs.keys,
   prepare:id=>scene.prepare(id,look),
-  briefing(id){
+  briefing(id,members){
+    if(members)art.prepare(maps[id],members)
     $('brief').querySelector('img').src=thumbnails[id]
     $('brief').querySelector('b').textContent=sectors[id].join('   /   ')
   },
@@ -329,11 +333,9 @@ window.addEventListener('keydown',e=>{
 })
 function radar(g,p,yaw) {
   const m=maps[map],c=ctx
-  c.setTransform(1,0,0,1,0,0);c.fillStyle='#06111eef';c.fillRect(0,0,300,300)
+  c.setTransform(1,0,0,1,0,0)
+  c.clearRect(0,0,300,300);c.drawImage(art.background(m),0,0)
   c.translate(150,150);c.scale(7.6,7.6)
-  c.fillStyle='#253548'; c.fillRect(-m.width/2,-m.depth/2,m.width,m.depth)
-  c.fillStyle='#72879c'
-  for(const b of m.blocks) c.fillRect(b.left,b.near,b.w,b.d)
   if(g.beacon){c.fillStyle='#ffcb27';c.fillRect(g.beacon.x-.65,g.beacon.z-.65,1.3,1.3)}
   if(g.sudden){c.fillStyle='#ffca2766';c.beginPath();c.arc(0,0,4.5,0,7);c.fill()}
   const labels=[]
@@ -347,11 +349,7 @@ function radar(g,p,yaw) {
     if(y!==undefined)labels.push({x,y,name})
   }
   c.save();c.scale(1/7.6,1/7.6)
-  c.font='18px Barlow';c.textAlign='center';c.lineWidth=5;c.lineJoin='round'
-  for(const {x,y,name} of labels){
-    c.strokeStyle='#06111e';c.strokeText(name,x,y,136)
-    c.fillStyle='#eefaff';c.fillText(name,x,y,136)
-  }
+  for(const {x,y,name} of labels)art.draw(c,name,x,y)
   c.restore()
   c.translate(p.x,p.z);c.rotate(yaw);c.fillStyle='#ffce3c'
   c.beginPath();c.moveTo(0,-1.52);c.lineTo(1.02,1);c.lineTo(0,.57);c.lineTo(-1.02,1);c.fill()

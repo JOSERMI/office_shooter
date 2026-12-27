@@ -39,8 +39,8 @@ async function traceEntry(page){
     writeFileSync('.tmp/entry-'+channel+'.json',JSON.stringify(rows))
     await session.detach()
     return rows.filter(([,duration,thread,name])=>thread==='CrGpuMain'&&duration>=15&&
-      name==='RasterDecoderImpl::DoEndRasterCHROMIUM::Flush')
-      .map(([atMS,durationMS])=>({atMS,durationMS}))
+      /::(Flush|FinishPaintRenderPass|FinishPaintCurrentFrame)$/.test(name))
+      .map(([atMS,durationMS,,name])=>({atMS,durationMS,name}))
   }
 }
 function observe(){
@@ -96,6 +96,10 @@ function instrument(){
         if(!sample.firstHUD&&!document.querySelector('#hud').hidden){
           sample.firstHUD=now-sample.clicked
           performance.mark('tc.hud')
+        }
+        if(!sample.drawn&&sample.firstHUD&&document.querySelector('#timer').textContent&&document.querySelector('#blue small')){
+          sample.drawn=now-sample.clicked
+          performance.mark('tc.score')
         }
         sample.transition.push(now-Math.max(last??0,sample.clicked))
       }
@@ -206,13 +210,14 @@ try{
       loop.disable()
       const frame=await p.evaluate(()=>window.sample)
       const network=previous?undefined:timing(host.timeline,received,host.pauses)
-      const result={run,map,readyWait,raster,network,players:10,version,channel,worker:p.workers().length,
+      const result={run,map,readyWait,raster,network,scoreMS:frame.drawn,players:10,version,channel,worker:p.workers().length,
         normal:stats(before.pong),blocked:stats(after.pong),control:stats(control),hostLoopMax:host.loopMaxMS,hostLoopP95:host.loopP95MS,driverLoopMax:loop.max/1e6,
         ack:stats(before.ack),ackBlocked:stats(after.ack),delivery:stats(after.delivery),
         profile:await p.inputValue('#quality'),liveFPS:+(1000*frame.live.length/frame.live.reduce((a,b)=>a+b,0)).toFixed(1),
         firstHUD:+frame.firstHUD.toFixed(1),transitionFrame:stats(frame.transition),entryFrame:stats(frame.entry),liveFrame:stats(frame.live),blockedFrame:stats(frame.stall),
         long:frame.long,flow:await p.innerText('#flow'),pings:after.pong,errors}
       assert.deepEqual(errors,[])
+      if(!previous)assert.ok(frame.drawn>=frame.firstHUD,'Falta el marcador durante la cuenta regresiva')
       if(network)assert.ok(network.matched>=100&&network.matched>=received.length-4,'Faltan pares de envío y llegada')
       assert.ok(result.blockedFrame.max>=225&&result.ackBlocked.n>10)
       results.push(result)

@@ -167,19 +167,17 @@ export function lobby(options={}) {
   }
   transport(server,options,connect)
   const interval=options.sendEvery??3
-  let nextState=interval
+  const deadlines=new WeakMap()
   const stop=(options.schedule??clock)((tick,now,remaining=0)=>{
-    // Send only the final authoritative state of a catch-up run.
-    const publish=!remaining&&tick>=nextState
-    // Resume the original cadence after a late batch. Leave at least
-    // two steps between default snapshots to avoid a one-tick burst.
-    if(publish)nextState=tick+Math.max(Math.min(2,interval),interval-tick%interval)
     for(const peer of peers)if(now-peer.last>(options.idleMs??20000))peer.ws.terminate()
     for(const r of rooms.values()){
       if(!r.members.size&&now-r.lastActive>(options.emptyMs??60000)){dispose(r);continue}
       r.tick(now)
       r.voice?.sync()
-      if(!publish||!r.game)continue
+      // Present a new game on the first complete step. Rejoin the regular
+      // cadence after that, or after a delayed batch, without a one-tick burst.
+      if(remaining||!r.game||tick<(deadlines.get(r.game)??1))continue
+      deadlines.set(r.game,tick+Math.max(Math.min(2,interval),interval-tick%interval))
       const idle=r.paused||r.game.phase==='match'
       let viewFor,prefix
       for(const p of r.members.values()){

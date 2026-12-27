@@ -92,7 +92,7 @@ export function network(handlers){
     $('roomTitle').textContent=room.title
     $('roomSummary').textContent=maps[room.map].name+'  /  '+room.size+' vs '+room.size+
       (room.beacon?'  ·  Baliza':'')+(room.tactical?'  ·  Táctico permitido':'  ·  Oficina')+(room.market?'  ·  Créditos':'  ·  Kits')+(room.fill?'  ·  Con bots':'  ·  Sin bots')+(room.locked?'  ·  Bloqueada':'')+(room.paused?'  ·  En pausa':'')
-    handlers.briefing(room.map)
+    handlers.briefing(room.map,waiting?room.members:null)
     $('roomCode').textContent=room.code
     $('inviteUrl').value=location.origin+'/?s='+room.code
     $('readyLine').hidden=!waiting
@@ -183,7 +183,9 @@ export function network(handlers){
       if(room.phase!=='live'||room.paused)voice.playing(false)
       if(room.phase==='lobby'){showMenu=false;handlers.lobby(room.map);modal()}
       else if(room.paused||showMenu){modal()}
-      else if(room.phase!=='match')dialog.close()
+      // Keep the dialog over the menu until the first world state. Avoid
+      // presenting an unrelated menu frame while switching to the HUD.
+      else if(room.phase!=='match'&&handlers.active())dialog.close()
     }
     if((m.type==='voicePeers'||m.type==='voiceSignal')&&seat)return voice.packet(m)
     if(m.type==='radio'&&!muted.has(m.uid))handlers.radio(m.text)

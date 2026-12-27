@@ -68,7 +68,7 @@ dialog button{height:45px;font-size:15px}
 /* Use solid contrast on the first HUD paint, avoiding cold GPU blur passes. */
 #hud{pointer-events:none}
 #tips{background:#06111ec9;padding:4px 8px;border-radius:3px}
-#radar{inset:3vh auto auto 2.4vw;width:min(16vw,24vh);height:auto;border-radius:6px;border:1px solid #ffffff60}
+#radar{inset:3vh auto auto 2.4vw;width:min(16vw,24vh);height:auto;border:1px solid #ffffff60}
 #status,#tips{position:absolute;font: bold clamp(11px,.92vw,16px) Consolas,monospace;letter-spacing:.04em}
 #status{left:2.4vw;top:calc(4vh + min(16vw,24vh));background:#06111ed9;padding:4px 7px;border-radius:3px}
 #tips{left:50%;bottom:3.4vh;transform:translateX(-50%);white-space:nowrap}
@@ -119,6 +119,8 @@ td:first-child{text-align:left;overflow-wrap:anywhere}
 #help,#roomPanel{width:min(610px,94vw);scrollbar-color:#5d7188 #0b1927;overscroll-behavior:contain}
 #roomPanel{width:min(700px,94vw);border-top:4px solid var(--sun);padding:24px 32px;background:linear-gradient(130deg,#0e1928,#13283b)}
 #roomPanel h2{font-size:clamp(32px,4vw,50px);overflow-wrap:anywhere;white-space:normal}
+/* A flat scrim avoids a full-screen blur pass over the moving canvas. */
+#roomPanel::backdrop{background:#030912cf;backdrop-filter:none}
 #roomPanel h3{font-size:22px;margin:16px 0 6px}
 #roomPanel p{margin:12px 0 18px}
 .line,.roomTop,.choice,.invite,#hostBar,.sliders label,.teamRow{display:flex;align-items:center;justify-content:space-between;gap:12px}
