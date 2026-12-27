@@ -7,6 +7,45 @@ import {distribution,report} from './report.js'
 import {setTimeout as delay} from 'node:timers/promises'
 import assert from 'node:assert/strict'
 
+import {Room} from '../src/room.js'
+import {perspective} from '../src/view.js'
+import {serialize} from '../src/sim.js'
+import {statePrefix,encodeRows,stateWriter,stateReader} from '../src/wire.js'
+
+// Repeat exactly the same inputs independent of OS scheduling. Validate every
+// decoded perspective against what the server authorized at that instant.
+function replay(map){
+  const room=new Room('AC',{size:5,map,beacon:true,market:true})
+  const links=Array.from({length:10},(_,i)=>{
+    const seat=room.join('Player'+i)
+    seat.uid=String(i).padStart(12,'0')
+    seat.ready=true
+    return {seat,write:stateWriter(),read:stateReader(),cache:{}}
+  })
+  room.start()
+  const g=room.game,bytes=[],bursts=[]
+  g.seed=771;g.phase='live';g.left=75
+  for(let tick=1;tick<=480;tick++){
+    for(const p of g.players)p.u={f:1,yaw:Math.sin(tick/60+p.id)*.6+p.team*2.5,fire:true}
+    g.tick()
+    if(tick%3)continue
+    const snapshot=g.snapshot(),prefix=statePrefix(snapshot,tick,1)
+    let total=0
+    for(const {seat,write,read,cache} of links){
+      const view=perspective(g,seat,snapshot)
+      const delta=write({tick,match:1,round:view.round,players:view.players})
+      const raw=encodeRows(prefix,view,delta,tick,cache)
+      const expected={type:'state',tick,match:1,...view,ack:tick}
+      assert.deepEqual(read(JSON.parse(raw)),JSON.parse(serialize(expected)))
+      bytes.push(Buffer.byteLength(raw))
+      total+=bytes.at(-1)
+    }
+    bursts.push(total)
+  }
+  return {map,totalBytes:bursts.reduce((a,b)=>a+b,0),packetBytes:distribution(bytes),burstBytes:distribution(bursts)}
+}
+
+const five=process.argv.includes('--five')
 const capacity=process.argv.includes('--capacity')
 const child=fork(new URL('./bench-host.js',import.meta.url))
 const [host]=await once(child,'message')
@@ -17,7 +56,7 @@ const measure=async action=>{
 }
 const maps=[],errors=[]
 try{
-  for(const count of (capacity?[6,8,10]:[6]))for(const map of [0,1]){
+  for(const count of (five?[10]:capacity?[6,8,10]:[6]))for(const map of [0,1]){
     const clients=[],gaps=[],pings=[]
     let rx=0,tx=0,ticks=0,code,measuring=false
     for(let i=0;i<count;i++){
@@ -73,10 +112,14 @@ try{
     for(const c of clients)c.ws.close()
   }
   console.table(maps)
-  report(capacity?'capacity':'sockets',{maps,errors})
+  if(five){
+    const reference=[0,1].map(replay)
+    report(process.argv.includes('--baseline')?'p11-before':'p11-after',{maps,errors,reference})
+    console.table(reference)
+  }else report(capacity?'capacity':'sockets',{maps,errors})
   assert.deepEqual(errors,[])
-  if(capacity){
-    report('sockets',{maps:maps.filter(m=>m.players===6),errors})
+  if(five||capacity){
+    if(!five)report('sockets',{maps:maps.filter(m=>m.players===6),errors})
     for(const row of maps){
       assert.ok(row.snapshotsPerSecond>=19,'Menos de 19 estados por segundo')
       assert.ok(row.downstreamKBpsPlayer<50,'Se excedió la bajada por jugador')
