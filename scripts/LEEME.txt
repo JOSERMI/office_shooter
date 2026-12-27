@@ -6,6 +6,13 @@ Mantené los archivos de dist juntos al copiar. El HTML usa los estilos y
 scripts locales de esa carpeta. El sonido se carga solo cuando lo activás.
 Elegí Práctica, elegí Dársena o Azotea y tocá Jugar ahora.
 
+ESTUDIO PRIVADO DE VOCES
+Ejecutá npm run voces en esta carpeta y abrí en la misma PC
+http://127.0.0.1:8792/Voces.html#sound. El historial se guarda en .voces/
+aunque cierres el navegador o reinicies el servidor. Conservá esa carpeta
+privada al actualizar. Escuchar y descargar las tomas guardadas funciona sin
+Internet. Generar requiere Codex con sesión, el complemento Sound e Internet.
+
 RED LOCAL
 Solo la PC anfitriona necesita Node.js 22 o posterior. Extraé el ZIP completo.
 No hace falta instalar paquetes npm. Usalo en una LAN privada autorizada.

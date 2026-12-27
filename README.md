@@ -34,7 +34,15 @@ En **Comparar locutores**, pulsá [Original](assets/audio/locutor/demo.mp3), [Se
 1. Elegí una voz en tu biblioteca. Escribí la frase con los nombres completos. Elegí la interpretación y la duración estimada o manual, de 2 a 60 segundos. Podés agregar indicaciones de actuación.
 2. Pulsá **Generar locución** y dejá la página abierta. Sound recibe el texto y las indicaciones, y puede consumir cuota. Cada toma se genera completa con la misma voz.
 3. En **Historial**, cada toma muestra la voz y la interpretación elegidas. Al seleccionarla podés leer el guion, la descripción de la voz, la dirección y los segundos solicitados, con su modo automático o manual. **Usar ajustes** copia esa configuración al editor y conserva tu guion actual. En modo automático se vuelve a estimar su duración.
-4. La pestaña conserva las tomas al recargar si el navegador permite el almacenamiento de sesión. Cerrarla descarta el historial. Descargá **Ajustes** para guardar el guion y los parámetros en JSON junto al WAV o al MP3. El MP3 requiere FFmpeg. Los enlaces de audio duran hasta reiniciar el servicio. Los archivos de audio quedan en `.tmp/sound-studio/` en esta PC. El juego mantiene su banco de audios.
+4. **Usar guion** carga el texto de la toma elegida. **Ajustes** descarga una copia de la ficha en JSON. Podés descargar el WAV y, si FFmpeg estaba disponible al generar, el MP3. Escuchar una toma o reutilizar sus campos no gasta cuota.
+
+### Historial del servidor local
+
+El servicio de `npm run voces` escucha en esta PC, separado del servidor de partidas. Al volver a abrir el [generador](http://127.0.0.1:8792/Voces.html#sound) se carga el historial del servidor. Para ver cambios de otra pestaña usá **Actualizar biblioteca**. Los audios se pueden reproducir y descargar aun sin conexión a Sound. Para generar o seleccionar una voz guardada hace falta que la biblioteca de Sound esté disponible.
+
+El audio y la ficha de cada toma nueva quedan en `.voces/`, junto a la carpeta `scripts/`. El historial persiste al cerrar el navegador y al reiniciar el servidor. Después de reiniciar la PC, ejecutá `npm run voces` desde la misma carpeta. Para guardar una copia o cambiar de instalación, conservá completa la carpeta privada `.voces/`, incluidos los archivos de continuación. Queda fuera de Git, el ZIP y la LAN. Cualquier persona con acceso a la sesión local puede consultar las tomas. No compartas esa carpeta.
+
+Al actualizar se copian los audios anteriores de `.tmp/sound-studio/`. Si seguís con una pestaña de la versión previa, recargala en la misma dirección antes de cerrarla para importar los ajustes que aún estén en esa sesión. Los audios sin información previa figuran como **Audio anterior**. Los ajustes que nunca se guardaron no se reconstruyen.
 
 **Crear voz** permite describir una voz ficticia y escribir un guion de muestra. Al marcar la autorización y pulsar **Crear y guardar**, Sound guarda una voz nueva en tu biblioteca privada. Esta página no permite borrarla.
 

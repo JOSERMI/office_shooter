@@ -53,8 +53,9 @@
         </div>
         <div id="progress" role="status" aria-live="polite"></div>
         <div class="take">
+          <p id="historyInfo" role="status" hidden></p>
           <label id="historyLabel" hidden>Historial<select id="history"></select></label>
-          <div class="row"><h3 id="takeTitle">Comparar locutores</h3><span id="tag">Audio de IA</span></div>
+          <div class="row"><h3 id="takeTitle">Comparar locutores</h3><span id="takeStamp" hidden></span><span id="tag">Audio de IA</span></div>
           <div id="demos" role="group" aria-label="Escuchar y elegir locutor argentino">
             <button data-cast="original" aria-pressed="true"><svg><use href="#playIcon"/></svg>Original</button>
             <button data-cast="seco" aria-pressed="false" data-audio="../assets/audio/locutor/seco.mp3"><svg><use href="#playIcon"/></svg>Seco</button>
@@ -73,6 +74,7 @@
             <p id="takeDescription"></p>
           </details>
           <div class="row takeActions">
+            <button id="reuseText" type="button" hidden>Usar guion</button>
             <button id="reuseSettings" type="button" hidden>Usar ajustes</button>
             <div class="formats"><a id="settingsFile" hidden>Ajustes ↓</a><a id="wav" hidden download="Turno-Cero.wav">WAV ↓</a><a id="mp3" download="Turno-Cero.mp3">MP3 ↓</a></div>
           </div>
@@ -113,7 +115,7 @@
         </div>
         <label class="auto"><input type="checkbox" id="autoTime" checked> Estimar duración según el texto</label>
         <label>Dirección de voz <span>· opcional</span><textarea id="note" rows="3" maxlength="240" placeholder="Por ejemplo, arrancá con calma y festejá la última palabra."></textarea></label>
-        <p>La voz elegida lee la frase completa, incluidos los nombres nuevos. Las tomas se guardan en esta PC y quedan fuera del juego.</p>
+        <p>La voz elegida lee la frase completa, incluidos los nombres nuevos. El servidor guarda el audio, el guion y los ajustes en esta PC. Podés cerrar el navegador y volver a usarlos después.</p>
       </fieldset>
     </section>
     <section class="panel settings">
