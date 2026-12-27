@@ -102,7 +102,13 @@ gear.onBeforeCompile=shader=>{
     .replace('#include <opaque_fragment>',`
       vec3 eye=normalize(vViewPosition);
       float rim=1.-clamp(dot(eye,normal),0.,1.);
-      if(marking>2.5){
+      if(marking>3.5){
+        vec3 refl=reflect(-eye,normal);
+        float light=smoothstep(-.2,.38,refl.y);
+        outgoingLight=outgoingLight*.58+diffuseColor.rgb*(.19+.53*light)
+          +vec3(.62,.66,.68)*pow(max(0.,dot(refl,normalize(vec3(-.4,.7,.48)))),28.)
+          +.18*rim*rim;
+      }else if(marking>2.5){
         vec3 sky=reflect(-eye,normal);
         outgoingLight+=mix(vec3(.046,.014,.005),vec3(.66,.32,.08),smoothstep(-.1,.29,sky.y));
         outgoingLight+=vec3(.36,.56,.74)*rim*rim+vec3(.38)*smoothstep(.95,1.,sky.x);
@@ -141,10 +147,11 @@ export function bake(group,shadows=true,wearable=false) {
         const c=new T.Color(obj.userData.tint)
         for(let i=0;i<attr.count;i++){
           const shade=patch?1:.82+.18*Math.min(1,Math.max(0,shape.attributes.position.getY(i)+.5))
+          if(obj.userData.dye)c.fromBufferAttribute(obj.userData.dye,i)
           attr.setXYZ(i,c.r*shade,c.g*shade,c.b*shade)
         }
         geo.setAttribute('color',attr)
-        if(wearable)geo.setAttribute('insignia',new T.BufferAttribute(new Uint8Array(attr.count).fill(obj.userData.lens?3:obj.userData.fabric?2:+patch),1))
+        if(wearable)geo.setAttribute('insignia',new T.BufferAttribute(new Uint8Array(attr.count).fill(obj.userData.metal?4:obj.userData.lens?3:obj.userData.fabric?2:+patch),1))
         return geo
       }
       const item=painted(obj.geometry)

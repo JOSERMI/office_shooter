@@ -44,7 +44,7 @@ export function roomLooks(send,edit){
   }
 }
 export function closet(scene,getMap,getLook,save){
-  let confirm,rotation=0
+  let confirm,rotation=0,closeUp=false
   const dialog=$('dressing')
   const fields=['style','glove','paint']
   const read=()=>Object.fromEntries(fields.map(k=>[k,$(k).selectedIndex]))
@@ -65,20 +65,26 @@ export function closet(scene,getMap,getLook,save){
       row.append(label,line,n)
       return row
     }))
-    scene.preview(getMap(),$('previewTeam').selectedIndex,kit,arm.id,rotation)
+    scene.preview(getMap(),$('previewTeam').selectedIndex,kit,arm.id,rotation,closeUp)
   }
   function set(kit){
     for(const k of fields)$(k).selectedIndex=kit[k]
     preview()
   }
   function open(kit,team,apply){
-    rotation=0;confirm=apply
+    rotation=0;confirm=apply;zoom(false)
     $('previewTeam').selectedIndex=team;$('exampleWeapon').selectedIndex=2
     $('saveStyle').textContent=apply?'Usar en esta sala':'Guardar vestuario'
     $('previewHint').textContent=apply?'Solo para esta sala. Tu vestuario guardado se conserva.':'La facción y el arma son solo para la vista previa.'
     dialog.showModal();dialog.scrollTop=0;set(kit)
   }
   $('closet').onclick=()=>open(getLook(),0)
+  function zoom(value){
+    closeUp=value
+    $('zoomModel').textContent=value?'Alejar':'Acercar'
+    $('zoomModel').setAttribute('aria-pressed',String(value))
+  }
+  $('zoomModel').onclick=()=>{zoom(!closeUp);preview()}
   $('turnModel').onclick=()=>{rotation=(rotation+1)%4;preview()}
   $('cancelStyle').onclick=()=>dialog.close()
   $('saveStyle').onclick=()=>{(confirm??save)(read());dialog.close()}

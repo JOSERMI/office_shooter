@@ -451,42 +451,7 @@ function body(team,style,glove) {
   cyl(g,0x292a28,0,.969,0,.241,.091,14).scale.z*=.73
   cushion(g,steel,0,.967,-.171,.101,.062,.019)
   for(let i=0;i<4;i++) box(g,steel,-.176+i*.118,.962,.211,.099,.123,.078)
-  const head=group(g,0,1.674,-.101)
-  head.scale.set(.79,.89,.86)
-  contour(head,0x303537,[[-.19,.075,.081,-.047],[-.145,.113,.125,-.035],[-.05,.145,.151,-.019],[.046,.15,.16],[.14,.128,.126]])
-  contour(head,0x20262b,[[-.161,.09,.051,-.127],[-.125,.12,.071,-.136],[-.067,.135,.082,-.133],[-.026,.107,.096,-.124],[.008,.04,.081,-.125]])
-  for(let i=0;i<4;i++)for(const s of [-1,1])
-    bar(head,0x596069,[s*.008,-.058-i*.022,-.219+i*.004],[s*.092,-.07-i*.022,-.176+i*.004],.007)
-  contour(head,black,[[.027,.178,.21],[.061,.184,.219],[.078,.18,.196]],16)
-  contour(head,style===2?0x434949:coat,[[.05,.182,.214],[.105,.185,.203],[.16,.167,.189],[.209,.132,.141],[.234,.071,.087],[.24,.033,.042]],16)
-  for(const s of [-1,1]){
-    const lens=group(head,s*.077,.011,-.192)
-    lens.rotation.y=-s*.34
-    cushion(lens,black,0,0,0,.166,.097,.073)
-    cushion(lens,0x613418,0,.003,-.03,.14,.074,.036).userData.lens=true
-    bar(lens,0xffe4b1,[-.049,.011,-.052],[.039,.024,-.052],.006)
-    bar(head,black,[s*.139,.004,-.151],[s*.163,.054,.034],.029)
-    cyl(head,black,s*.165,-.019,0,.092,.064,12).rotation.z=pi/2
-    cyl(head,steel,s*.194,-.024,0,.068,.03,12,.86).rotation.z=pi/2
-    cushion(head,dark,s*.211,-.02,0,.02,.089,.076)
-    box(head,a,s*.188,.083,0,.018,.037,.128,false)
-    bar(head,black,[s*.163,.076,-.069],[s*.094,.205,-.09],.022)
-    bar(head,0x514c43,[s*.138,-.044,.019],[s*.082,-.164,-.119],.028)
-    for(let j=0;j<3;j++)box(head,steel,s*.174,.124,-.084+.069*j,.028,.037,.051).rotation.z=s*.36
-  }
-  bar(head,steel,[.19,-.036,.012],[.177,-.11,-.164],.014)
-  bar(head,steel,[.177,-.11,-.164],[.061,-.113,-.21],.014)
-  cushion(head,black,.046,-.11,-.212,.066,.035,.042)
-  cushion(head,black,0,.126,-.197,.103,.101,.047)
-  box(head,steel,0,.125,-.223,.064,.067,.017)
-  box(head,black,0,.122,-.237,.039,.041,.022)
-  if(!team){
-    cyl(head,steel,-.181,.104,-.012,.035,.194,10).rotation.x=pi/2
-    cyl(head,0xdceff4,-.181,.104,-.11,.025,.014,10).rotation.x=pi/2
-    bar(head,dark,[-.186,.128,.05],[-.13,.18,.067],.023)
-  }else{
-    contour(torso,0x735448,[[.51,.191,.15],[.546,.205,.161],[.584,.182,.148]])
-  }
+  if(team)contour(torso,0x735448,[[.51,.191,.15],[.546,.205,.161],[.584,.182,.148]])
   // White diamond vs paired chevrons remain distinct in grayscale.
   for(const side of [-1,1]){
     const z=side>0?.294:-.23
@@ -496,7 +461,6 @@ function body(team,style,glove) {
     if(style===0&&side===1)cyl(torso,coat,0,.5,.016,.221,.14,12,1.1).scale.z*=.86
     if(style===1)box(torso,0xffe192,0,.136,z*.93,.409,.035,.026,false)
     if(style===2)box(torso,dark,side*.225,.278,.093,.097,.316,.202)
-    if(team)box(head,0xf8b256,side*.18,.094,.071,.016,.028,.025,false)
   }
   // Webbing, buckles, fabric reinforcement and ballistic eyewear.
   for(const s of [-1,1]){
@@ -517,19 +481,10 @@ function body(team,style,glove) {
     }
     cushion(g,0x282e32,s*.205,.92,-.075,.088,.152,.154)
     box(g,0x726651,s*.247,.94,-.075,.023,.034,.12)
-    bar(head,0x55534c,[s*.07,.218,.039],[s*.155,.12,.061],.013)
-    for(let k=0;k<4;k++)box(head,0x20272e,s*.092,.14,.158-k*.054,.041,.012,.032).rotation.z=-s*.58
-    for(const z of [-.041,.037]){
-      cyl(head,0x747676,s*.212,-.019,z,.009,.014,8).rotation.z=pi/2
-    }
   }
-  // Bake around the neck pivot independently of the chest.
-  head.removeFromParent()
-  head.position.set(0,.098,0)
-  head.rotation.set(0,0,0)
-  const helmet=bake(head,false,true)
-  helmet.position.set(0,1.576,-.101)
-  helmet.name='helmet'
+  const [,helmet]=costume(team,style)
+  for(const mesh of helmet.children)mesh.position.y+=.047
+  helmet.position.set(0,1.576,-.122)
   const torsoMesh=bake(g,false,true)
   torsoMesh.add(helmet)
   return [torsoMesh,armPose(team,style,glove,false)]
@@ -628,6 +583,7 @@ export function operator(team,style=0,glove=0) {
   right.position.set(.128,.9,.08)
   left.rotation.y=.134;right.rotation.y=-.25
   actor.add(left,right)
+  if(style===9){shoulders.scale.x=.86;left.scale.x=right.scale.x=.92}
   actor.userData={team,style,glove};actor.bones={upper,head:vest.getObjectByName('helmet'),shoulders,left,right,kneeL:left.children[0],kneeR:right.children[0]}
   let current,mesh,far=false,closeGrip
   actor.detail=value=>{

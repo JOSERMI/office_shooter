@@ -20,9 +20,18 @@ test('cada conjunto sirve en ambos bandos y mantiene las poses GLB y de reserva'
     o.detail(true);o.equip(0,kit.paint);o.detail(false)
     assert.ok(new Box3().setFromObject(o).max.y>1.7)
     const human=dress(animateGuard(file),{team,...kit})
+    fitCostume(human,team,style)
+    const face=human.getObjectByName('Face')
+    assert.ok(face?.isMesh)
+    assert.equal(face.geometry,o.getObjectByName('Face').geometry)
+    const {position,uv,normal}=face.geometry.attributes
+    assert.ok(position.count>600)
+    for(let i=0;i<position.count;i++){
+      assert.equal(4*Math.floor((1-uv.getY(i))*4)+Math.floor(uv.getX(i)*4),style)
+      assert.ok(Number.isFinite(position.getZ(i)+normal.getZ(i)))
+    }
+    assert.equal(human.getObjectByName('helmet').parent.name,'Head')
     if(style>=3){
-      fitCostume(human,team,style)
-      assert.equal(human.getObjectByName('helmet').parent.name,'Head')
       assert.equal(human.getObjectByName('Outfit').parent.name,'Chest')
       let kept=0
       human.traverse(m=>{if(m.isSkinnedMesh)kept+=m.geometry.index.count})
@@ -31,4 +40,17 @@ test('cada conjunto sirve en ambos bandos y mantiene las poses GLB y de reserva'
     human.advance({weapon:2,moving:true,vz:3},.016)
     assert.ok(human.socket.parent)
   }
+})
+
+test('materiales y costuras de P15 mantienen las posiciones originales',()=>{
+  for(const style of [5,6,7,9,10,13]){
+    const o=operator(0,style)
+    const body=o.getObjectByName('Outfit').children[0]
+    for(const a of Object.values(body.geometry.attributes))assert.ok(a.array.every(Number.isFinite))
+    if(style===7||style===9)assert.ok(body.geometry.attributes.insignia.array.includes(4))
+    o.detail(true);o.detail(false)
+    assert.equal(o.userData.style,style)
+  }
+  assert.equal(styles[7].name,'Doctor Doom')
+  assert.equal(styles[9].name,'Gerencia')
 })

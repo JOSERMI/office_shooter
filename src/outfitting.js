@@ -95,7 +95,7 @@ function surface(base,style){
   }
   return surfaces.get(key)
 }
-function dyed(geo,team,style,glove,paint){
+function dyed(geo,team,style,glove,paint,bones){
   const zone=geo.attributes._zone
   if(!zone)return geo
   if(!cache.has(geo))cache.set(geo,new Map())
@@ -106,7 +106,13 @@ function dyed(geo,team,style,glove,paint){
     const c=geo.attributes.color.clone(),ink=new T.Color()
     for(let i=0;i<c.count;i++){
       const id=zone.getX(i)
-      if(!id)continue
+      if(!id){
+        if(bones&&style===9){
+          const part=bones[geo.attributes.skinIndex.getX(i)].name
+          if(/^(Thigh|Calf|Hips)/.test(part))c.setXYZ(i,c.getX(i)*.19,c.getY(i)*.12,c.getZ(i)*.23)
+        }
+        continue
+      }
       const shade=id===1?Math.max(.5,Math.min(1.1,c.getZ(i)/.242)):1
       ink.setHex(palette[id]).multiplyScalar(id===2?1.6:shade)
       c.setXYZ(i,ink.r,ink.g,ink.b)
@@ -115,6 +121,20 @@ function dyed(geo,team,style,glove,paint){
     const result=new T.BufferGeometry()
     result.setIndex(geo.index)
     for(const [k,v] of Object.entries(geo.attributes))result.setAttribute(k,k==='color'?c:v)
+    if(style===9&&bones){
+      // Taper the sleeves in bind space. Keep the palms fixed to the gun.
+      const pos=geo.attributes.position.clone()
+      for(let i=0;i<pos.count;i++){
+        const name=bones[geo.attributes.skinIndex.getX(i)].name
+        if(!/^(Upper|Fore|Thigh|Calf|Hips)/.test(name))continue
+        const arm=/^(Upper|Fore)/.test(name)
+        const x=pos.getX(i),z=pos.getZ(i)
+        const s=arm?T.MathUtils.smoothstep(z,-.58,-.23):1
+        pos.setX(i,x*(1-(arm?.17:.085)*s))
+        if(arm)pos.setZ(i,z-(z+.114)*.12*s)
+      }
+      result.setAttribute('position',pos)
+    }
     variants.set(key,result)
   }
   return variants.get(key)
@@ -122,8 +142,8 @@ function dyed(geo,team,style,glove,paint){
 export function dress(root,{team=0,style=0,glove=0,paint=0}={}){
   root.traverse(m=>{
     if(!m.isMesh)return
-    m.geometry=dyed(m.geometry,team,style,glove,paint)
-    m.material=surface(m.material,style<3?style:0)
+    m.geometry=dyed(m.geometry,team,style,glove,paint,m.skeleton?.bones)
+    m.material=surface(m.material,style<3?style:1)
     m.castShadow=m.receiveShadow=true
   })
   return root

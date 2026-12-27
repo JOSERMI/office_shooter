@@ -73,7 +73,8 @@ export function renderer(canvas,profile='equilibrado') {
   }
   let library,menuSkin,playing=false
   const status=document.documentElement.dataset
-  faceAtlas().then(()=>{
+  faceAtlas().then(async()=>{
+    await Promise.resolve()
     status.faces='ready'
     if(!playing&&menuSkin)panorama(activeMenu??menuSkin[0])
   }).catch(()=>{status.faces='missing'})
@@ -152,8 +153,9 @@ export function renderer(canvas,profile='equilibrado') {
     }
     camera.updateProjectionMatrix()
     const fitting=menuSkin?.[4]!==undefined
-    hero.position.set(front.aspect*(fitting?.394:.49),fitting?-1.19:-1.43,-2.15)
-    hero.rotation.y=fitting?2.48+menuSkin[4]*Math.PI/2:1
+    if(fitting&&menuSkin[5])hero.position.set(front.aspect*.217,-1.516,-1.21)
+    else hero.position.set(front.aspect*(fitting?.409:.49),fitting?-1.19:-1.43,-2.15)
+    hero.rotation.y=fitting?Math.PI-.51+menuSkin[4]*Math.PI/2:1
     draw(id,thumb?null:title)
   }
   let adaptive=true,resolution=automatic?new AutoResolution(60,refresh):new Resolution()
@@ -429,11 +431,19 @@ export function renderer(canvas,profile='equilibrado') {
     muzzle.scale.setScalar(.17+kick*2.45)
     draw(map,p.hp&&!(aim&&id===4)?view:null)
   }
-  function preview(map,team,skin,arm=2,turn){
-    menuSkin=[map,team,skin,arm,turn]
+  function preview(map,team,skin,arm=2,turn,closeUp=false){
+    menuSkin=[map,team,skin,arm,turn,closeUp]
     title.remove(hero)
     hero=(library?.soldier??operator)(team,skin.style,skin.glove);hero.equip(arm,skin.paint)
     hero.advance?.({weapon:arm},.1)
+    if(turn!==undefined){
+      // Lower the entire grip including the support hand to reveal the chest.
+      const grip=hero.bones?.shoulders??hero.getObjectByName('Aim')
+      grip.rotation.x=-.8
+      grip.rotation.y=-.097
+      const head=hero.bones?.head??hero.getObjectByName('Head')
+      head.rotation.x=-.109
+    }
     title.add(hero);panorama(map)
   }
   const stats=()=>({rig:status.rigState,adaptive,...budget(),skinned:actors.filter(a=>a.actor.visible&&a.actor.advance).length,heap:performance.memory?.usedJSHeapSize??null,renderer:gl.getContext().getParameter(gl.getContext().RENDERER),drawCalls:gl.info.render.calls,triangles:gl.info.render.triangles,textures:gl.info.memory.textures,geometries:gl.info.memory.geometries,profile})

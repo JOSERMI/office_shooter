@@ -2,6 +2,7 @@ import {SRGBColorSpace,TextureLoader} from 'three'
 
 // The portrait grid is also a UV atlas. One decoded texture per page,
 // shared by every team, actor and LOD, including the dressing room.
+export let atlasReady
 let pending
 async function source(){
   const data=document.documentElement.dataset
@@ -25,6 +26,7 @@ export function faceAtlas(){
     const texture=await new TextureLoader().loadAsync(url)
     texture.colorSpace=SRGBColorSpace
     texture.anisotropy=4
+    atlasReady=texture
     return texture
   })
 }

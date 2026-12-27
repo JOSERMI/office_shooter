@@ -344,9 +344,10 @@ body.falling :is(#scope,#cross,#hit,#vitals,#tips,#radar,#status,#flow,#mission)
 #dressing{width:min(485px,49vw);margin-left:4vw;padding:22px 26px;border-top:3px solid var(--sun);
   background:linear-gradient(145deg,#162e41,#0c1725 60%);scrollbar-color:#466686 #0e1724}
 #dressing .closetTop h2{margin:0;font:normal 40px/1 Titular}
-#turnModel,#cancelStyle{color:#e2ecf5;background:#233b50;margin:0;width:auto;height:33px;padding:0 12px;font-size:12px}
+#zoomModel,#turnModel,#cancelStyle{color:#e2ecf5;background:#233b50;margin:0;width:auto;height:33px;padding:0 12px;font-size:12px}
 #cancelStyle{font-size:24px}
-#turnModel{margin-left:auto}
+#turnModel,#zoomModel{margin-left:auto}
+#zoomModel[aria-pressed=true]{color:var(--sun)}
 #dressing .selectedLook small{text-transform:uppercase;color:var(--sun);font-size:11px;letter-spacing:.12em}
 #dressing .selectedLook{background:#0816278c;border:1px solid #62768955;border-radius:6px;padding:8px}
 .outfitFields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
