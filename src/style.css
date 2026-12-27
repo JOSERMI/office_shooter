@@ -282,6 +282,19 @@ dialog .subtle{background:#26394b;color:white}
 body.fallen #game,body.fallen #hud{filter:grayscale(1);transition:filter .36s ease-out}
 body.falling :is(#scope,#cross,#hit,#vitals,#tips,#radar,#status,#flow,#mission){visibility:hidden}
 
+#graphics{background:linear-gradient(115deg,#193449,#102537);padding:14px 16px;border:1px solid #456076;border-radius:7px;margin:18px 0}
+#graphics header,#qualityChange{position:static;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#graphics b{font:24px Titular;text-transform:uppercase}
+#renderBudget{font:13px Consolas,monospace;color:var(--ice)}
+.graphicsFields{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end;margin:10px 0}
+.graphicsFields label{display:grid;gap:5px;min-width:0;color:#d5e5f5}
+.graphicsFields select{width:100%;min-width:0;font-size:16px}
+.graphicsFields #adaptiveField{display:flex;gap:6px;min-height:42px}
+#qualityHint{font-size:14px;line-height:1.4;margin:0}
+#qualityChange{margin-top:10px;border-top:1px solid #456076;padding-top:10px;color:var(--sun);font-size:14px}
+#qualityNote{flex:1;min-width:140px}
+#applyQuality{height:35px;font-size:12px;letter-spacing:.06em;padding:0 12px}
+@media(max-width:460px){.graphicsFields{grid-template-columns:1fr}#renderBudget{font-size:12px}}
 #booth{background:linear-gradient(115deg,#193449,#102537);padding:14px 16px;border:1px solid #456076;border-radius:7px;margin:18px 0}
 #booth div,#booth label{display:flex;align-items:center;gap:10px}
 #booth b{font:24px Titular;text-transform:uppercase}

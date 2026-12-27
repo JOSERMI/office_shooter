@@ -63,6 +63,19 @@
   <div class="settingsList">
     <h2>Controles</h2>
     <p>Eliminá al otro equipo. Si se acaba el tiempo, gana el que tenga más sobrevivientes. La primera escuadra en ganar 4 rondas se lleva la partida.</p>
+    <section id="graphics" aria-label="Gráficos">
+      <header><b>Gráficos</b><span id="renderBudget"></span></header>
+      <div class="graphicsFields">
+        <label>Calidad gráfica<select id="quality" aria-describedby="qualityHint">
+          <option value="automatico">Automático</option><option value="integrado">Integrado</option>
+          <option value="equilibrado">Equilibrado</option><option value="alto">Alto</option><option value="ultra">Ultra</option>
+        </select></label>
+        <label id="targetField">FPS objetivo<select id="fpsTarget" aria-describedby="qualityHint"></select></label>
+        <label id="adaptiveField" hidden><input type="checkbox" id="adaptive"> Ajustar resolución según los FPS</label>
+      </div>
+      <p id="qualityHint" aria-live="polite"></p>
+      <div id="qualityChange" hidden><span id="qualityNote"></span><button type="button" id="applyQuality">Recargar y aplicar</button></div>
+    </section>
     <section id="booth" aria-label="Locutor">
       <div><b>Locutor</b><span>Buenos Aires</span>
         <select id="callMode" aria-label="Avisos del locutor">
@@ -88,9 +101,6 @@
     <label><input type="checkbox" id="practiceBeacon"> Practicar baliza al iniciar</label>
     <label>Bots de práctica<select id="practiceSkill"><option>Inicial</option><option selected>Normal</option><option>Experto</option></select></label>
     <button id="testAudio" class="subtle">Probar izquierda cerca y derecha lejos</button>
-    <label>Calidad gráfica<select id="quality"><option value="integrado">Integrado</option><option value="equilibrado">Equilibrado</option><option value="alto">Alto</option><option value="ultra">Ultra</option></select></label>
-    <p id="qualityHint" aria-live="polite"></p>
-    <label><input type="checkbox" id="adaptive"> Ajustar resolución según los FPS</label>
   </div>
   <button id="closeHelp">Volver</button>
 </dialog>

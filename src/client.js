@@ -14,25 +14,52 @@ const cards=[...document.querySelectorAll('.maps button')]
 const canvas=$('game'),menu=$('menu'),hud=$('hud'),pause=$('pause'),play=$('play')
 const prefs=loadPreferences()
 import {quality,profiles} from './graphics.js'
-const initialQuality=quality(prefs.quality)
+import {fpsTarget,targets} from './resolution.js'
+// Keep manual profiles, including an explicit opt-out from adaptive rendering.
+const initialQuality=quality(prefs.quality??(prefs.adaptive===false?'equilibrado':'automatico'))
+const auto=initialQuality==='automatico'
+prefs.fpsTarget=fpsTarget(prefs.fpsTarget)
 $('quality').value=initialQuality
-$('qualityHint').textContent=profiles[initialQuality].hint
+for(const fps of targets)$('fpsTarget').add(new Option(fps+' FPS',fps))
+$('fpsTarget').value=prefs.fpsTarget
 $('adaptive').checked=prefs.adaptive!==false
-$('adaptive').onchange=()=>{
-  prefs.adaptive=$('adaptive').checked
-  scene.adapt(prefs.adaptive)
-  savePreferences(prefs)
+function showGraphics(){
+  const chosen=$('quality').value,dynamic=chosen==='automatico'
+  const b=scene.budget()
+  $('targetField').hidden=!dynamic
+  $('adaptiveField').hidden=dynamic
+  $('qualityHint').textContent=profiles[chosen].hint+
+    (dynamic&&auto&&b.goal<b.target?' El navegador ronda los '+b.goal+' Hz. Usamos ese objetivo mientras juegues.':'')
+  $('renderBudget').textContent=b.renderWidth+' × '+b.renderHeight+' · '+Math.round(b.scale*100)+' %'
+  $('qualityChange').hidden=chosen===initialQuality
+  $('qualityNote').textContent=active?'Perfil guardado. Volvé a abrir el juego después de la partida para aplicarlo.':'Perfil guardado. Se aplica al recargar.'
+  $('applyQuality').hidden=active
 }
+function openSettings(){
+  showGraphics()
+  $('help').showModal()
+}
+$('applyQuality').onclick=()=>{if(!active)location.reload()}
 $('quality').onchange=()=>{
-  prefs.quality=$('quality').value;savePreferences(prefs)
-  $('qualityHint').textContent=profiles[prefs.quality].hint+
-    (initialQuality===prefs.quality?'':' · Volvé a abrir el juego para aplicar el cambio.')
+  prefs.quality=$('quality').value
+  savePreferences(prefs)
+  showGraphics()
+}
+$('adaptive').onchange=$('fpsTarget').onchange=()=>{
+  prefs.adaptive=$('adaptive').checked
+  prefs.fpsTarget=fpsTarget($('fpsTarget').value)
+  savePreferences(prefs)
+  if($('quality').value===initialQuality){
+    scene.adapt(prefs.adaptive,prefs.fpsTarget)
+    if(!active)scene.panorama(map)
+  }
+  showGraphics()
 }
 import dock from '../assets/maps/arena0.webp'
 import roof from '../assets/maps/arena1.webp'
 const thumbnails=[dock,roof]
 let scene
-try {scene=renderer(canvas,initialQuality);scene.adapt($('adaptive').checked)} catch(e) {
+try {scene=renderer(canvas,initialQuality);scene.adapt($('adaptive').checked,prefs.fpsTarget)} catch(e) {
   $('error').textContent='No se pudo iniciar WebGL 2. Revisá la aceleración gráfica del navegador.'
   $('loading').hidden=true
   play.disabled=true
@@ -155,7 +182,7 @@ function mode(isLan) {
 }
 $('practice').onclick=()=>mode(false)
 $('network').onclick=()=>mode(true)
-$('controls').onclick=()=>$('help').showModal()
+$('controls').onclick=openSettings
 $('closeHelp').onclick=()=>$('help').close()
 $('fullscreen').onclick=async()=>{
   try{await (document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())}
@@ -272,7 +299,7 @@ const {buttons,neutral}=listen(canvas,prefs,{
 })
 $('resume').onclick=resume
 $('roomMenu').onclick=()=>{pause.close();connection.menu()}
-$('pauseSettings').onclick=()=>$('help').showModal()
+$('pauseSettings').onclick=openSettings
 $('exit').onclick=()=>lan?connection.quit():lobbyScreen(map)
 pause.oncancel=e=>e.preventDefault()
 document.onpointerlockchange=()=>{
@@ -354,7 +381,7 @@ function renderHud(g,p,me,dir) {
       b.replaceChildren(small,String(g.score[i]))
     }
   }
-  set('status',sectors[map][sector(p.x)]+' · '+g.teams[me.team]+'  /  '+(lan?'LAN · '+rtt+' ms':'PRÁCTICA')+' · '+(fps||'–')+' FPS')
+  set('status',sectors[map][sector(p.x)]+' · '+g.teams[me.team]+'  /  '+(lan?'LAN · '+rtt+' ms':'PRÁCTICA')+' · '+(fps||'–')+' FPS'+(auto?' · AUTO '+prefs.fpsTarget:''))
   $('status').style.color=colors[me.team]
   set('banner',ready?'Equipo '+g.teams[me.team]+'  ·  '+seconds:g.phase==='live'?'':g.winner<0?'Empate':
     (me.team===g.winner?'Ganaste':'Perdiste')+(g.phase==='match'?' la partida':' la ronda')+' · '+g.reason)

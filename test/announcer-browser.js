@@ -107,7 +107,7 @@ try{
   const initial=await back.boundingBox()
   const area=await list.boundingBox()
   assert.ok(area.y+area.height<=initial.y)
-  await p.locator('#adaptive').scrollIntoViewIfNeeded()
+  await p.locator('#testAudio').scrollIntoViewIfNeeded()
   assert.ok(await list.evaluate(e=>e.scrollTop>0))
   assert.deepEqual(await back.boundingBox(),initial)
   await p.click('#closeHelp')
