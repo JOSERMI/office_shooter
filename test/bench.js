@@ -2,13 +2,13 @@ import {connect} from './peers.js'
 import {monitorEventLoopDelay} from 'node:perf_hooks'
 import {fork} from 'node:child_process'
 import {once} from 'node:events'
-import {encode} from '../src/protocol.js'
+import {encode,inputPacket,VERSION} from '../src/protocol.js'
 import {distribution,report} from './report.js'
 import {setTimeout as delay} from 'node:timers/promises'
 import assert from 'node:assert/strict'
 
 import {Room} from '../src/room.js'
-import {perspective} from '../src/view.js'
+import {perspectives} from '../src/view.js'
 import {serialize} from '../src/sim.js'
 import {statePrefix,encodeRows,stateWriter,stateReader} from '../src/wire.js'
 
@@ -20,7 +20,7 @@ function replay(map){
     const seat=room.join('Player'+i)
     seat.uid=String(i).padStart(12,'0')
     seat.ready=true
-    return {seat,write:stateWriter(),read:stateReader(),cache:{}}
+    return {seat,write:stateWriter(seat.id),read:stateReader(),cache:{}}
   })
   room.start()
   const g=room.game,bytes=[],bursts=[]
@@ -30,9 +30,10 @@ function replay(map){
     g.tick()
     if(tick%3)continue
     const snapshot=g.snapshot(),prefix=statePrefix(snapshot,tick,1)
+    const viewFor=perspectives(g,snapshot)
     let total=0
     for(const {seat,write,read,cache} of links){
-      const view=perspective(g,seat,snapshot)
+      const view=viewFor(seat)
       const delta=write({tick,match:1,round:view.round,players:view.players})
       const raw=encodeRows(prefix,view,delta,tick,cache)
       const expected={type:'state',tick,match:1,...view,ack:tick}
@@ -47,6 +48,7 @@ function replay(map){
 
 const five=process.argv.includes('--five')
 const capacity=process.argv.includes('--capacity')
+if(five&&process.argv.includes('--baseline'))throw Error('La referencia de P11 se mide en el commit de F25-P01')
 const child=fork(new URL('./bench-host.js',import.meta.url))
 const [host]=await once(child,'message')
 const measure=async action=>{
@@ -95,7 +97,7 @@ try{
       const t=performance.now()
       clients.forEach((c,i)=>{
         const yaw=Math.sin((t-start)*.001+i)*.6+(i%2?2.5:0)
-        const m=JSON.stringify({type:'input',match:1,round:1,tick:c.step??0,frames:[encode(seq,{f:1,yaw,pitch:0,fire:true})]})
+        const m=JSON.stringify(inputPacket({match:1,round:1,tick:c.step??0,frames:[encode(seq,{f:1,yaw,pitch:0,fire:true})]}))
         tx+=Buffer.byteLength(m);c.ws.send(m)
         if(seq%12===1)c.ws.ping(String(t))
       })
@@ -114,7 +116,7 @@ try{
   console.table(maps)
   if(five){
     const reference=[0,1].map(replay)
-    report(process.argv.includes('--baseline')?'p11-before':'p11-after',{maps,errors,reference})
+    report('p11-after',{protocol:VERSION,maps,errors,reference})
     console.table(reference)
   }else report(capacity?'capacity':'sockets',{maps,errors})
   assert.deepEqual(errors,[])

@@ -1,5 +1,5 @@
 import {WebSocketServer} from 'ws'
-import {VERSION} from './protocol.js'
+import {VERSION,expandInput} from './protocol.js'
 
 export function transport(server,options,connect) {
   const wss=new WebSocketServer({noServer:true,maxPayload:2048,perMessageDeflate:false})
@@ -24,7 +24,7 @@ export function transport(server,options,connect) {
         if(now-start>=1000){start=now;allow=100}
         if(binary||--allow<0)return ws.close(4002,'Entrada no válida')
         let m
-        try {m=JSON.parse(raw)} catch {return ws.close(4002,'JSON inválido')}
+        try {m=expandInput(JSON.parse(raw))} catch {return ws.close(4002,'JSON inválido')}
         if(typeof m?.type!=='string')return ws.close(4002,'Falta el tipo')
         if(!dispatch) {
           clearTimeout(deadline)

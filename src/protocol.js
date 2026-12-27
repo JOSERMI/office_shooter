@@ -1,6 +1,17 @@
 // Versions change when a client would simulate incompatible movement or geometry.
-export const VERSION='tc6/maps2/arms2/rows2'
+export const VERSION='tc6/maps2/arms2/rows3'
 export const HELLO={type:'hello',version:VERSION}
+// Compact only the frequent input envelope. Frames still go through decode
+// and the same server-side match, round, tick and queue checks.
+export function inputPacket({match,round,tick,frames}){
+  return ['i',match,round,tick,frames]
+}
+export function expandInput(packet){
+  if(!Array.isArray(packet))return packet
+  if(packet.length!==5||packet[0]!=='i')return
+  const [,match,round,tick,frames]=packet
+  return {type:'input',match,round,tick,frames}
+}
 export function decode(value) {
   if(!Array.isArray(value)||value.length!==6||!value.every(Number.isFinite))return
   const [seq,f,r,yaw,pitch,bits]=value

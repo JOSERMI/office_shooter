@@ -3,7 +3,7 @@ import {stateWriter,statePrefix,encodeRows} from './src/wire.js'
 import {voiceRoom} from './src/voice-relay.js'
 import {call} from './src/radio.js'
 import {order} from './src/shop.js'
-import {perspective} from './src/view.js'
+import {perspectives} from './src/view.js'
 import {pathToFileURL} from 'node:url'
 import {web,clock,start} from './src/host.js'
 import {transport} from './src/transport.js'
@@ -62,7 +62,7 @@ export function lobby(options={}) {
     ws.on('close',()=>{peers.delete(peer);leave(true)})
     const attach=(room,member,recordName)=>{
       if(recordName!==undefined)prepareName(room,member,recordName)
-      member.encodeState=stateWriter();member.nextIdle=0
+      member.encodeState=stateWriter(member.id);member.sent={};member.nextIdle=0
       peer.room=room;peer.member=member;member.peer=peer;member.ticket=token()
       send(ws,{type:'seat',ticket:member.ticket,id:member.id,uid:member.uid,code:room.code})
       room.broadcast()
@@ -177,18 +177,19 @@ export function lobby(options={}) {
       r.voice?.sync()
       if(!publish||!r.game)continue
       const idle=r.paused||r.game.phase==='match'
-      let snapshot,prefix
+      let viewFor,prefix
       for(const p of r.members.values()){
         const ws=p.peer?.ws
         if(ws?.readyState!==1||ws.bufferedAmount>=8192||idle&&tick<p.nextIdle)continue
         p.nextIdle=idle?tick+60:0
-        if(!snapshot){
-          snapshot=r.game.snapshot()
+        if(!viewFor){
+          const snapshot=r.game.snapshot()
+          viewFor=perspectives(r.game,snapshot)
           prefix=statePrefix(snapshot,tick,r.match)
         }
-        const view=perspective(r.game,p,snapshot)
+        const view=viewFor(p)
         const delta=p.encodeState({tick,match:r.match,round:view.round,players:view.players})
-        ws.send(encodeRows(prefix,view,delta,p.queue.ack))
+        ws.send(encodeRows(prefix,view,delta,p.queue.ack,p.sent))
       }
     }
   })

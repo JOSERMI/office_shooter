@@ -1,21 +1,29 @@
 import {clear} from './utility.js'
 
-// The scoreboard is public. Transform, vitals and loadout are private.
-export function perspective(g,m,source=g.snapshot()) {
-  const me=g.players[m.id]
-  const eye=(!m.late&&me.hp?me:g.players.find(p=>p.team===me.team&&p.hp&&!p.off))
-  const snapshot={...source}
-  snapshot.observer=m.late
-  snapshot.drops=snapshot.drops.filter(d=>eye&&clear(g,eye,d))
-  snapshot.players=snapshot.players.map(p=>{
-    if(p.team===me.team){
-      if(p.id!==m.id||m.late){const {balance,receipt,spent,impact,...ally}=p;return ally}
-      return p
-    }
-    const {id,team,name,bot,kills,deaths,assists,points,damage,goals,botKills,ping,off}=p
-    const score={id,team,name,bot,kills,deaths,assists,points,damage,goals,botKills,ping,off,alive:!!p.hp}
-    if(!p.hp||!eye||!clear(g,eye,p))return score
-    return {...score,style:p.style,glove:p.glove,paint:p.paint,weapon:p.weapon,x:p.x,y:p.y,z:p.z,yaw:p.yaw,vx:p.vx,vz:p.vz,pitch:p.pitch,aim:p.aim,reload:!!p.reload,moving:p.moving,crouch:p.crouch,flash:p.flash,seen:true}
-  })
-  return snapshot
+// These three versions never include a player's personal balance or impacts.
+// Reuse them only within one immutable snapshot. Visibility is per observer.
+function variants(p){
+  const {balance,receipt,spent,impact,...ally}=p
+  const {id,team,name,bot,kills,deaths,assists,points,damage,goals,botKills,ping,off}=p
+  const score={id,team,name,bot,kills,deaths,assists,points,damage,goals,botKills,ping,off,alive:!!p.hp}
+  const seen={...score,style:p.style,glove:p.glove,paint:p.paint,weapon:p.weapon,x:p.x,y:p.y,z:p.z,yaw:p.yaw,vx:p.vx,vz:p.vz,pitch:p.pitch,aim:p.aim,reload:!!p.reload,moving:p.moving,crouch:p.crouch,flash:p.flash,seen:true}
+  return {ally,score,seen}
+}
+
+export function perspectives(g,source=g.snapshot()){
+  const rows=source.players.map(variants)
+  return m=>{
+    const me=g.players[m.id]
+    const eye=!m.late&&me.hp?me:g.players.find(p=>p.team===me.team&&p.hp&&!p.off)
+    const drops=source.drops.filter(d=>eye&&clear(g,eye,d))
+    const players=source.players.map((p,i)=>{
+      if(p.team===me.team)return p.id===m.id&&!m.late?p:rows[i].ally
+      return p.hp&&eye&&clear(g,eye,p)?rows[i].seen:rows[i].score
+    })
+    return {...source,observer:m.late,drops,players}
+  }
+}
+
+export function perspective(g,m,source){
+  return perspectives(g,source)(m)
 }

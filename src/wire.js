@@ -5,24 +5,35 @@ import {serialize} from './sim.js'
 export function statePrefix(state,tick,match){
   const {beacon,clouds,decoys,market,step,sudden,zone,reason,teams,sides,time,
     round,left,phase,score,winner,feed}=state
-  return serialize({type:'state',tick,match,beacon,clouds,decoys,market,step,sudden,
-    zone,reason,teams,sides,time,round,left,phase,score,winner,feed}).slice(0,-1)+','
+  return {
+    head:serialize({type:'state',tick,match,step,time,round,left,phase}).slice(0,-1),
+    shared:serialize({beacon,clouds,decoys,market,sudden,zone,reason,teams,sides,score,winner,feed})
+  }
 }
-export function encodeRows(prefix,{observer,drops},{base,players},ack){
-  const privatePart=serialize({ack,observer,drops,base,players})
-  return prefix+privatePart.slice(1)
+// Compare serialized values, since the simulation mutates arrays in place.
+// Cache only what was actually sent on this connection, after filtering.
+export function encodeRows({head,shared},{observer,drops},{base,players},ack,cache={}){
+  const visible=drops.length?serialize(drops):'[]'
+  const meta=base!==null&&shared===cache.shared?'null':shared
+  const items=base!==null&&visible===cache.visible?'':',"drops":'+visible
+  cache.shared=shared
+  cache.visible=visible
+  return head+',"meta":'+meta+items+','+serialize({ack,observer,base,players}).slice(1)
 }
 
 // Only fields already authorized by perspective(). Each seat has its own
 // baseline. Negative indices remove fields, including hidden enemy poses.
 const fields=('id team name bot kills deaths points assists damage goals botKills x z yaw used blind weapon vest heat swap serial hp y vy vx vz crouch jumpHeld groundDelay ammo reserve reload pitch flash hit hurt moving balance spent receipt style glove paint uid off ping alive seen impact aim').split(' ')
 
-export function stateWriter(){
-  let previous,lastFull
+export function stateWriter(seat=0){
+  let previous,nextFull
   return state=>{
-    const full=!previous||state.tick-lastFull>=60||state.match!==previous.match||
+    const reset=!previous||state.match!==previous.match||
       state.round!==previous.round||state.players.length!==previous.players.length
-    if(full)lastFull=state.tick
+    const full=reset||state.tick>=nextFull
+    // First state is immediate. Spread periodic full refreshes across ten
+    // seats instead of sending a room-sized burst every second.
+    if(full)nextFull=state.tick+60-(reset?6*(seat%10):0)
     const players=state.players.map((p,i)=>{
       const before=full?null:previous.players[i]
       const row=[]
@@ -41,12 +52,19 @@ export function stateWriter(){
 }
 
 export function stateReader(){
-  let previous
+  let previous,shared
   return packet=>{
     if(packet.type!=='state')return packet
-    const {base,players,...state}=packet
+    const {base,players,meta,...state}=packet
     if(base!==null&&(!previous||base!==previous.tick||state.match!==previous.match||
       state.round!==previous.round||players.length!==previous.players.length))return
+    if(meta!==undefined){
+      if(base===null&&(!meta||!state.drops))return
+      if(meta===null&&!shared)return
+      shared=meta??shared
+      Object.assign(state,shared)
+      state.drops??=previous.drops
+    }
     state.players=players.map((row,i)=>{
       const player=base===null?{}:{...previous.players[i]}
       if(row)for(let j=0;j<row.length;){

@@ -1,7 +1,7 @@
 import {link} from './link.js'
 import {teamVoice} from './voice.js'
 import {sessionPanel} from './session.js'
-import {HELLO} from './protocol.js'
+import {HELLO,inputPacket} from './protocol.js'
 import {maps} from './maps.js'
 import {scoreboard} from './board.js'
 import {Events} from './interpolation.js'
@@ -21,7 +21,7 @@ export function network(handlers){
   const events=new Events()
   let skin,socket,admin=false,room,seat,ping,retry,beat,expires=0,showMenu=false
   const send=(type,body={})=>{
-    socket?.({type:'send',raw:JSON.stringify({...body,type})})
+    socket?.({type:'send',raw:JSON.stringify(type==='input'?inputPacket(body):{...body,type})})
   }
   const results=sessionPanel(send)
   const voice=teamVoice(send,muted,handlers.keys)

@@ -11,6 +11,7 @@ import {encode} from '../src/protocol.js'
 
 const previous=process.argv.includes('--previous')
 const folder=previous?'.tmp/p10-reference/':''
+const {HELLO}=await import(previous?'../.tmp/p10-reference/src/protocol.js':'../src/protocol.js')
 const version=JSON.parse(readFileSync(folder+'package.json')).version
 const channel=process.env.BROWSER||'chrome'
 const rounds=Number(process.env.TRIALS||1)
@@ -38,7 +39,8 @@ function observe(){
       this.addEventListener('tc-input',e=>pending.set(e.detail,performance.now()))
     }
     const m=JSON.parse(raw)
-    if(m.type==='input')for(const f of m.frames)this.dispatchEvent(new CustomEvent('tc-input',{detail:f[0]}))
+    const frames=m[0]==='i'?m[4]:m.type==='input'?m.frames:[]
+    for(const f of frames)this.dispatchEvent(new CustomEvent('tc-input',{detail:f[0]}))
     return send.call(this,raw)
   }
 }
@@ -114,7 +116,7 @@ try{
       await p.waitForSelector('#roomCode')
       const code=await p.innerText('#roomCode')
       for(let i=1;i<10;i++){
-        const c=await connect({base,origin})
+        const c=await connect({base,origin},false,HELLO)
         clients.push(c)
         c.send('join',{code,name:'P'+i})
         await c.next('seat')
