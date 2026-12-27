@@ -1,0 +1,22 @@
+{
+  "version": "0.12.0",
+  "node": "v24.12.0",
+  "test": "p15-sala-msedge",
+  "bytes": 16371,
+  "gzip": 5475,
+  "scope": "Local. Medir RTT y GPU reales en las PCs de la oficina.",
+  "styles": 14,
+  "capes": 3,
+  "classicIcons": 13,
+  "doomIcon": true,
+  "zoom": true,
+  "players": 2,
+  "format": "5v5",
+  "socketPlayers": 8,
+  "bots": 0,
+  "teams": true,
+  "tenSeatSwap": true,
+  "persistence": true,
+  "hostStart": true,
+  "errors": []
+}
