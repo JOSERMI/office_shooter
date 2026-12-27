@@ -5,6 +5,8 @@ export const profiles={
     hint:'Hasta 900p · GLB cercanos, reflejos y sombras fijas'},
   alto:{height:1080,density:1.4,near:11,shadow:2048,hz:15,
     hint:'Hasta 1080p · GLB a media distancia y sombras a 15 Hz'},
+  automatico:{height:1080,density:1,near:11,shadow:1024,hz:15,
+    hint:'Ajusta la resolución, el detalle de los personajes y las sombras durante la partida.'},
   ultra:{height:1440,density:2,near:20,shadow:2048,hz:30,
     hint:'Hasta 1440p · Supermuestreo, GLB lejanos y sombras a 30 Hz'}
 }

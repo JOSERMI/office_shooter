@@ -16,6 +16,72 @@ export class Resolution {
     return this.scale!==old
   }
 }
+export const targets=[30,60,90,120,144]
+export const fpsTarget=value=>targets.includes(Number(value))?Number(value):60
+
+// Estimate the browser's refresh ceiling in menus, away from the 3D load.
+// A 60 Hz browser cannot satisfy a 144 FPS request by shrinking the canvas.
+export class RefreshRate {
+  frames=[]
+  sample(dt){
+    if(!(dt>0&&dt<.05)){this.frames.length=0;return}
+    this.frames.push(dt)
+    if(this.frames.length<30)return
+    this.frames.sort((a,b)=>a-b)
+    this.hz=Math.max(60,Math.round(1/this.frames[7]))
+    this.frames.length=0
+  }
+}
+
+// Each step changes the rendering budget only. Smoke coverage, the HUD and
+// the authoritative simulation are independent of these settings.
+const levels=[
+  {scale:.5,near:0,hz:5},
+  {scale:.625,near:3.8,hz:6},
+  {scale:.75,near:5,hz:8},
+  {scale:.875,near:7,hz:10},
+  {scale:1,near:11,hz:15}
+]
+export class AutoResolution {
+  level=3
+  headroom=0
+  cooldown=0
+  constructor(target,refresh){
+    this.target=fpsTarget(target)
+    this.refresh=refresh
+    this.resetWindow()
+  }
+  get goal(){return Math.min(this.target,this.refresh?.hz??this.target)}
+  get scale(){return levels[this.level].scale}
+  get near(){return levels[this.level].near}
+  get hz(){return levels[this.level].hz}
+  resetWindow(){this.elapsed=this.count=this.worst=0}
+  update(dt){
+    if(!(dt>0)||!Number.isFinite(dt))return false
+    // Discount the single worst frame, including a shader compile or UI hitch.
+    dt=Math.min(dt,.5)
+    this.count++
+    this.worst=Math.max(this.worst,dt)
+    this.elapsed+=dt
+    if(this.elapsed-this.worst<1.5)return false
+    const fps=(this.count-1)/(this.elapsed-this.worst),old=this.level
+    this.resetWindow()
+    if(fps<this.goal*.9){
+      this.level=Math.max(0,old-(fps<this.goal*.65?2:1))
+      this.headroom=0
+      this.cooldown=2
+    }else if(this.cooldown){
+      this.cooldown--
+    }else{
+      this.headroom=fps>=this.goal*.97?this.headroom+1:0
+      if(this.headroom>=4){
+        this.level=Math.min(levels.length-1,old+1)
+        this.headroom=0
+      }
+    }
+    return old!==this.level
+  }
+}
 export function distant(distance,previous,limit){
   return distance>limit+(previous?-.55:.55)
 }

@@ -391,11 +391,13 @@ function renderHud(g,p,me,dir) {
 }
 function animate(now) {
   requestAnimationFrame(animate)
+  const frameTime=(now-last)/1000
   const dt=frameSeconds(now-last,lan);last=now
   const playing=running()&&state
   const chat=lan&&connection.speaking()
   soundscape.music(playing?state.phase:active?'pause':'menu',chat)
   if(!playing||document.hidden){
+    scene.idle(frameTime)
     if(!soundscape.previewing&&(caller.pending||soundscape.speaking))clearCalls()
     if(!playing)return
   }
@@ -430,7 +432,7 @@ function animate(now) {
   set('commentary',prefs.subtitles?soundscape.speaking||'':'')
   soundscape.frame(g,p,map,dir)
   react(g,me,!lan||allowed,alive)
-  scene.frame(map,g,p.id,dir,alive?pitch:fall?.pitch??p.pitch,buttons.aim&&alive,dt,prefs.fov,prefs.motion/100,fall)
+  scene.frame(map,g,p.id,dir,alive?pitch:fall?.pitch??p.pitch,buttons.aim&&alive,dt,prefs.fov,prefs.motion/100,fall,frameTime)
   renderHud(g,p,me,dir)
   life.advance(dt)
 }

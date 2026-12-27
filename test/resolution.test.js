@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {profiles,quality,density} from '../src/graphics.js'
-import {Resolution,distant} from '../src/resolution.js'
+import {Resolution,AutoResolution,RefreshRate,distant,fpsTarget,targets} from '../src/resolution.js'
 import {operator} from '../src/models.js'
 
 test('presupuesto de píxeles y sombras según calidad',()=>{
@@ -11,7 +11,7 @@ test('presupuesto de píxeles y sombras según calidad',()=>{
   }
   assert.equal(density(profiles.ultra,1280,720,1),1.25)
   assert.equal(profiles.integrado.shadow,0)
-  assert.deepEqual(Object.values(profiles).map(p=>p.hz),[0,0,15,30])
+  assert.deepEqual(Object.values(profiles).map(p=>p.hz),[0,0,15,15,30])
 })
 test('la resolución ignora tirones aislados y recupera con margen sostenido',()=>{
   const r=new Resolution()
@@ -20,6 +20,42 @@ test('la resolución ignora tirones aislados y recupera con margen sostenido',()
   run(320,30);assert.equal(r.scale,.75)
   run(100,60);assert.equal(r.scale,.75)
   run(900,60);assert.equal(r.scale,1)
+})
+function sample(r,fps,seconds){
+  for(let i=0;i<seconds*fps;i++)r.update(1/fps)
+}
+test('Automático reacciona a caídas sostenidas, con límites y recuperación gradual',()=>{
+  for(const target of targets){
+    const r=new AutoResolution(target)
+    assert.equal(r.goal,target)
+    sample(r,target,1)
+    r.update(.244)
+    sample(r,target,3)
+    assert.equal(r.scale,.875)
+    r.resetWindow()
+    sample(r,target*.8,2)
+    assert.equal(r.scale,.75)
+    sample(r,6,7)
+    assert.deepEqual([r.scale,r.near,r.hz],[.5,0,5])
+    sample(r,target,6)
+    assert.equal(r.scale,.5)
+    sample(r,target,31)
+    assert.deepEqual([r.scale,r.near,r.hz],[1,11,15])
+  }
+})
+test('un objetivo alto respeta el refresco observado y se recalcula en el menú',()=>{
+  const display=new RefreshRate(),r=new AutoResolution(144,display)
+  for(let n=0;n<30;n++)display.sample(1/60)
+  assert.equal(r.goal,60)
+  assert.equal(r.target,144)
+  sample(r,60,8)
+  assert.equal(r.scale,1)
+  for(let n=0;n<30;n++)display.sample(1/120)
+  assert.equal(r.goal,120)
+  sample(r,60,2)
+  assert.ok(r.scale<1)
+  assert.equal(fpsTarget('90'),90)
+  for(const invalid of [-1,0,59,NaN,{},'ultra',null,Infinity])assert.equal(fpsTarget(invalid),60)
 })
 test('detalle reversible por distancia incluso al cambiar de arma',()=>{
   assert.equal(distant(5.1,false,5),false)

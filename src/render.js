@@ -1,7 +1,7 @@
 import {quality,profiles,density} from './graphics.js'
 import {collection} from './rig-library.js'
 import {reflections} from './outfitting.js'
-import {Resolution,distant} from './resolution.js'
+import {Resolution,AutoResolution,RefreshRate,distant} from './resolution.js'
 import {effects} from './effects.js'
 import {handlingFor} from './arsenal.js'
 import {pose} from './pose.js'
@@ -52,6 +52,7 @@ function flash(parent,x,y,z,size) {
 export function renderer(canvas,profile='equilibrado') {
   profile=quality(profile)
   const config=profiles[profile],low=!config.shadow,high=!!config.hz
+  const automatic=profile==='automatico',refresh=new RefreshRate()
   const gl=new T.WebGLRenderer({canvas,antialias:!low,alpha:false})
   gl.autoClear=false
   gl.shadowMap.enabled=!low
@@ -117,11 +118,12 @@ export function renderer(canvas,profile='equilibrado') {
   const baked=new Set()
   let elapsed=0,previousMap=-1
   function draw(map,top) {
-    if(!baked.has(map)||(high&&(!playing||previousMap!==map||elapsed>=1/config.hz))){
+    const hz=resolution.hz??config.hz
+    if(!baked.has(map)||(high&&(!playing||previousMap!==map||elapsed>=1/hz))){
       gl.shadowMap.needsUpdate=true
       baked.add(map)
       previousMap=map
-      elapsed=high?elapsed%(1/config.hz):0
+      elapsed=high?elapsed%(1/hz):0
     }
     gl.info.autoReset=false;gl.info.reset();gl.clear()
     gl.render(scenes[map],camera)
@@ -149,11 +151,21 @@ export function renderer(canvas,profile='equilibrado') {
     hero.rotation.y=1
     draw(id,thumb?null:title)
   }
-  let adaptive=true,resolution=new Resolution()
-  function adapt(enabled){
-    adaptive=enabled
-    resolution=new Resolution()
-    resize()
+  let adaptive=true,resolution=automatic?new AutoResolution(60,refresh):new Resolution()
+  function adapt(enabled,target){
+    adaptive=automatic||enabled
+    const old=resolution.scale
+    resolution=automatic?new AutoResolution(target,refresh):new Resolution()
+    if(old!==resolution.scale)resize()
+  }
+  function idle(dt){
+    if(!automatic)return
+    resolution.resetWindow()
+    refresh.sample(document.hidden?0:dt)
+  }
+  function budget(){
+    return {scale:resolution.scale,near:resolution.near??config.near,shadowHz:resolution.hz??config.hz,
+      target:resolution.target,goal:resolution.goal,renderWidth:canvas.width,renderHeight:canvas.height}
   }
   function resize() {
     const ratio=resolution.scale*density(config,innerWidth,innerHeight,devicePixelRatio)
@@ -266,10 +278,10 @@ export function renderer(canvas,profile='equilibrado') {
     await next()
     if(!playing&&activeMenu!=null)panorama(activeMenu)
   }
-  function frame(map,state,who,yaw,pitch,aim,dt,fov=74,motion=1,fall=null) {
+  function frame(map,state,who,yaw,pitch,aim,dt,fov=74,motion=1,fall=null,frameTime=dt) {
     playing=true
     elapsed+=dt
-    if(adaptive&&!document.hidden&&resolution.update(dt))resize()
+    if(adaptive&&!document.hidden&&resolution.update(automatic?frameTime:dt))resize()
     preload(map)
     if(map!==lightMap){
       lightMap=map
@@ -306,8 +318,8 @@ export function renderer(canvas,profile='equilibrado') {
       }
       const data=actors[q.id]
       if((q.hp||q.seen)&&q.id!==who){
-        const limit=config.near/(aim?handlingFor(p.weapon??2).zoom:1)
-        data.far=distant(Math.hypot(q.x-p.x,q.z-p.z),data.far,limit)
+        const limit=(resolution.near??config.near)/(aim?handlingFor(p.weapon??2).zoom:1)
+        data.far=!limit||distant(Math.hypot(q.x-p.x,q.z-p.z),data.far,limit)
         const full=library&&!data.far
         const key=full?'rig':'lite'
         const style=q.style||0,glove=q.glove||0
@@ -387,6 +399,6 @@ export function renderer(canvas,profile='equilibrado') {
     hero.advance?.({weapon:2},.1)
     title.add(hero);panorama(map)
   }
-  const stats=()=>({rig:status.rigState,adaptive,shadowHz:config.hz,skinned:actors.filter(a=>a.actor.visible&&a.actor.advance).length,scale:resolution.scale,renderWidth:canvas.width,renderHeight:canvas.height,heap:performance.memory?.usedJSHeapSize??null,renderer:gl.getContext().getParameter(gl.getContext().RENDERER),drawCalls:gl.info.render.calls,triangles:gl.info.render.triangles,textures:gl.info.memory.textures,geometries:gl.info.memory.geometries,profile})
-  return {stats,adapt,ready,warm,prepare,preview,preload,panorama,resize,frame}
+  const stats=()=>({rig:status.rigState,adaptive,...budget(),skinned:actors.filter(a=>a.actor.visible&&a.actor.advance).length,heap:performance.memory?.usedJSHeapSize??null,renderer:gl.getContext().getParameter(gl.getContext().RENDERER),drawCalls:gl.info.render.calls,triangles:gl.info.render.triangles,textures:gl.info.memory.textures,geometries:gl.info.memory.geometries,profile})
+  return {stats,adapt,idle,budget,ready,warm,prepare,preview,preload,panorama,resize,frame}
 }
