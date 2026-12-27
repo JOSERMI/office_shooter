@@ -14,7 +14,8 @@ export function animatedArm(file,id,first=true){
   root.muzzle=receiver.userData.muzzle
   root.tip=root.getObjectByName('Muzzle')
   for(const name of ['SupportHand','TriggerHand'])root.getObjectByName(name).visible=first
-  let age=2,serial,last=0,remaining=0,flash=0
+  const durationCycle=file.animations.find(a=>a.name==='Cycle').duration
+  let age=2,serial,last=0,remaining=0,flash=0,resting=false
   root.animate=(p,dt=0,motion=1)=>{
     if(p.flash>0&&(p.serial!=null?p.serial!==serial:p.flash>flash))age=Math.max(0,.105-p.flash)
     else age+=dt
@@ -25,6 +26,11 @@ export function animatedArm(file,id,first=true){
     last=p.reload
     const {drop,kick}=cycle({...p,reload:remaining},dt,motion)
     root.kick=kick
+    // Once the mechanism is at rest, the arm's parent still tracks the
+    // player. Only sample the local tracks again when a new action starts.
+    const idle=!remaining&&!p.swap&&age>=durationCycle
+    if(idle&&resting)return drop
+    resting=idle
     for(const a of clips){
       const {name,duration:len}=a.getClip()
       a.enabled=name==='Cycle'?!remaining:name==='Reload'?!!remaining:true

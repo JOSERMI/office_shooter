@@ -107,6 +107,16 @@ try{
   }
   assert.deepEqual(errors,[])
   if(p12){
+    if(label==='p12'){
+      const ref=JSON.parse(readFileSync('reports/0.12.0-p12-before-pressure.json'))
+      for(const v of views){
+        const before=ref.views[v.id]
+        assert.equal(v.stats.renderWidth,before.stats.renderWidth)
+        assert.equal(v.stats.renderHeight,before.stats.renderHeight)
+        assert.equal(v.stats.skinned,before.stats.skinned)
+        assert.ok(v.calls.p95<=before.calls.p95-10)
+      }
+    }
     report(label+'-pressure',{views,method:'Chrome local 1280 × 720, Automático a escala fija de 87,5 %, nueve operadores, 30 cuadros de preparación y 180 medidos. Presentación real y simulación fija a 60 pasos/s, sin red.'})
   }else{
     for(const v of views)assert.ok(v.calls.p95<baseline.views[v.id].calls.p95)

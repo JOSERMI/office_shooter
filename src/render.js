@@ -1,3 +1,4 @@
+import {actorMarks} from './actor-marks.js'
 import {quality,profiles,density} from './graphics.js'
 import {collection} from './rig-library.js'
 import {reflections} from './outfitting.js'
@@ -105,14 +106,11 @@ export function renderer(canvas,profile='equilibrado') {
   ink.fillStyle=fade;ink.fillRect(0,0,64,64)
   const footprint=new T.PlaneGeometry(1.28,1.49)
   const shadow=new T.MeshBasicMaterial({map:new T.CanvasTexture(contact),transparent:true,depthWrite:false})
+  const marks=actorMarks(footprint,shadow)
   function bot(team) {
     const actor=operator(team)
-    const shade=new T.Mesh(footprint,shadow)
-    shade.rotation.x=-Math.PI/2; shade.position.y=.032; actor.add(shade)
     const fire=flash(actor,.106,1.42,-1.445,.117)
-    const marker=new T.Mesh(new T.OctahedronGeometry(.085),new T.MeshBasicMaterial({color:0x51faff}))
-    marker.position.y=2.19;actor.add(marker)
-    return {actor,lite:actor,fire,shade,marker,team}
+    return {actor,lite:actor,fire,ally:false,groundY:.032,team}
   }
   const actors=[]
   const baked=new Set()
@@ -135,6 +133,7 @@ export function renderer(canvas,profile='equilibrado') {
     activeMenu=id
     playing=false
     fx.reset()
+    marks.hide()
     for(const {actor} of actors)actor.visible=false
     for(const s of smoke)s.visible=false
     if(thumb) {
@@ -361,10 +360,10 @@ export function renderer(canvas,profile='equilibrado') {
         if(data.actor!==data[key]){
           data.actor.removeFromParent()
           data.actor=data[key]
-          data.actor.add(data.shade,data.fire,data.marker)
+          data.actor.add(data.fire)
         }
       }
-      const {actor,fire,marker}=data
+      const {actor,fire}=data
       if(actor.parent!==scenes[map]) scenes[map].add(actor)
       const slot=actors[q.id]
       if(slot.round!==state.round){slot.round=state.round;slot.last=null;actor.motion=null}
@@ -373,7 +372,7 @@ export function renderer(canvas,profile='equilibrado') {
         const last=slot.last
         actor.position.set(last.x,base(last),last.z)
         actor.visible=actor.advance?actor.advance(last,dt,false,true):pose(actor,last,dt,false,true)
-        fire.visible=marker.visible=false
+        fire.visible=data.ally=false
         continue
       }
       actor.visible=(!fall||q.team===p.team)&&!!(q.hp||q.seen) && q.id!==who&&(p.team===q.team||q.seen||clear(state,p,q))
@@ -387,15 +386,16 @@ export function renderer(canvas,profile='equilibrado') {
       if(actor.advance&&!high&&!baked.has(map))actor.traverse(o=>{o.castShadow=false})
       actor.position.set(q.x,base(q),q.z)
       actor.scale.y=1
-      data.shade.position.y=(.032-(q.y||0))/actor.scale.y
+      data.groundY=(.032-(q.y||0))/actor.scale.y
       actor.rotation.y=-q.yaw
       const using=state.beacon?.user===q.id
       if(actor.advance)actor.advance(q,dt,using,false)
       else pose(actor,q,dt,using,false)
-      marker.visible=q.team===p.team
+      data.ally=q.team===p.team
       fire.visible=!!motion&&q.flash>.05
       if(fire.visible)actor.muzzle(fire.position)
     }
+    marks.update(scenes[map],actors)
     const sway=fx.step(scenes[map],state,p,yaw,pitch,dt,motion)
     const scale=motion*(aim?.09:1)
     const strafe=((p.vx||0)*Math.cos(yaw)+(p.vz||0)*Math.sin(yaw))*.006*scale

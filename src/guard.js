@@ -7,6 +7,18 @@ import {reloadTime} from './arsenal.js'
 // reload to the actual remaining time instead of restarting it on each packet.
 export function animateGuard(gltf){
   const root=clone(gltf.scene),mixer=new T.AnimationMixer(root),actions={}
+  // SkeletonUtils clones a palette per skinned primitive. A single soldier's
+  // clothes and gear can share the same bone texture when bindings agree.
+  let palette
+  root.traverse(mesh=>{
+    if(!mesh.isSkinnedMesh)return
+    const rig=mesh.skeleton
+    if(!palette)palette=rig
+    else if(palette.bones.length===rig.bones.length&&rig.bones.every((bone,i)=>
+      bone===palette.bones[i]&&rig.boneInverses[i].equals(palette.boneInverses[i]))){
+      mesh.skeleton=palette
+    }
+  })
   for(const clip of gltf.animations){
     const a=mixer.clipAction(clip)
     a.paused=true
@@ -20,13 +32,19 @@ export function animateGuard(gltf){
   let stride=0,elapsed=0,air=0,land=0,fall=0,load=0,sidearm=0,previous,impact=0
   const phase=(name,t,weight=1)=>{
     const a=actions[name]
-    a.time=Math.min(.99999,Math.max(0,t))*a.getClip().duration
-    a.setEffectiveWeight(weight)
+    if(weight!==a.weight)a.setEffectiveWeight(weight)
+    if(weight)a.time=Math.min(.99999,Math.max(0,t))*a.getClip().duration
   }
-  const mix=(name,target,dt)=>actions[name].weight+(target-actions[name].weight)*(1-Math.exp(-dt*16))
+  let blend
+  const mix=(name,target)=>{
+    const weight=actions[name].weight
+    // Finish asymptotic fades so inactive clips stop sampling tracks.
+    return Math.abs(weight-target)<.0001?target:weight+(target-weight)*blend
+  }
   root.socket=root.getObjectByName('Socket')
   const fore=root.getObjectByName('ForeL')
   root.advance=(p,dt,using=false,dead=false)=>{
+    blend=1-Math.exp(-dt*16)
     const speed=Math.hypot(p.vx||0,p.vz||0),moving=p.moving&&speed>.08
     const yaw=p.yaw||0,side=(p.vx||0)*Math.cos(yaw)+(p.vz||0)*Math.sin(yaw)
     const back=(p.vx||0)*Math.sin(yaw)-(p.vz||0)*Math.cos(yaw)
@@ -42,7 +60,7 @@ export function animateGuard(gltf){
     for(const n of ['Idle','Walk','Run','Strafe','Crouch','Sneak','Jump','Land','Fall']){
       const t=n==='Fall'?fall:n==='Jump'?air/.64:n==='Land'?1-land/.26:
         n==='Idle'||n==='Crouch'?(elapsed/actions[n].getClip().duration)%1:stride
-      phase(n,t,previous&&!dead&&previous!=='Fall'?mix(n,+(n===base),dt):+(n===base))
+      phase(n,t,previous&&!dead&&previous!=='Fall'?mix(n,+(n===base)):+(n===base))
     }
     previous=base
     land=Math.max(0,land-dt)
@@ -51,7 +69,7 @@ export function animateGuard(gltf){
     const upper=using?'Use':p.swap?'Draw':p.reload?(p.weapon===3?'Insert':'Reload'):p.aim?'AimDown':'Ready'
     for(const n of ['Ready','Use','Draw','Insert','Reload','AimDown']){
       const t=n==='Draw'?1-(p.swap||0)/.38:n==='Insert'||n==='Reload'?load:.5
-      phase(n,t,mix(n,+(n===upper),dt))
+      phase(n,t,mix(n,+(n===upper)))
     }
     phase('Fire',1-(p.flash||0)/.105)
     impact=p.hurt>0?Math.max(impact,p.hurt):Math.max(0,impact-dt)
