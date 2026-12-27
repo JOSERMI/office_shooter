@@ -55,3 +55,19 @@ test('vestuario permitido, desconocido y estándar sin ventaja',()=>{
  }
  assert.deepEqual(stats[0],stats[1])
 })
+
+test('en 5v5 lleno, el pedido de cambio requiere consentimiento y mantiene las skins',()=>{
+  const room=new Room('full',{size:5})
+  const [a,b,c]=Array.from({length:10},(_,i)=>room.join('Jugador '+i,-1,styles[i].kit))
+  a.ready=b.ready=true
+  assert.throws(()=>room.trade(b,a.uid))
+  room.trade(a)
+  assert.equal(a.ready,false)
+  assert.throws(()=>room.trade(c,a.uid))
+  room.trade(b,a.uid)
+  assert.deepEqual([a.id,b.id,a.skin.style,b.skin.style],[room.stride,0,0,1])
+  assert.ok(!a.trade&&!b.trade&&!a.ready&&!b.ready)
+  assert.throws(()=>room.trade(b,a.uid))
+  room.trade(a);room.trade(a)
+  assert.ok(!a.trade)
+})

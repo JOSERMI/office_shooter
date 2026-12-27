@@ -43,14 +43,25 @@
   </main>
   <footer><span>PREVIEW &nbsp; / &nbsp; V{{version}}</span><span id="sceneLabel">01 &nbsp; / &nbsp; DÁRSENA</span></footer>
 </section>
-<dialog id="dressing">
-  <h2>Vestuario</h2>
-  <p>Vista previa · Solo apariencia</p>
-  <label>Facción<select id="previewTeam"><option>▲ Azul</option><option>◆ Coral</option></select></label>
-  <label>Uniforme<select id="style"><option>Chaqueta</option><option>Faena</option><option>Táctico</option></select></label>
-  <label>Guantes<select id="glove"><option>Grafito</option><option>Cuero</option><option>Oliva</option></select></label>
-  <label>Acabado<select id="paint"><option>Pavonado</option><option>Industrial</option><option>Desgaste</option></select></label>
-  <button id="saveStyle">Guardar</button>
+<dialog id="dressing" aria-labelledby="closetTitle">
+  <div class="closetTop"><h2 id="closetTitle">Vestuario</h2><button id="cancelStyle" aria-label="Cerrar sin guardar">×</button></div>
+  <div class="selectedLook">
+    <div id="outfitFace"></div><div><small id="skinSub"></small><strong id="skinTitle"></strong></div>
+    <button id="turnModel" title="Girar el modelo un cuarto de vuelta">↻ Girar</button>
+  </div>
+  <div id="allLooks" class="lookGrid" role="group" aria-label="Combinaciones rápidas"></div>
+  <div class="outfitFields">
+    <label>Uniforme<select id="style"></select></label>
+    <label>Facción<select id="previewTeam"><option>▲ Azul</option><option>◆ Coral</option></select></label>
+    <label>Guantes<select id="glove"><option>Grafito</option><option>Cuero</option><option>Oliva</option></select></label>
+    <label>Acabado<select id="paint"><option>Pavonado</option><option>Industrial</option><option>Desgaste</option></select></label>
+  </div>
+  <div class="weaponSample">
+    <label>Arma de muestra<select id="exampleWeapon"></select></label>
+    <div id="weaponStats"></div>
+  </div>
+  <p id="previewHint"></p>
+  <button id="saveStyle">Guardar vestuario</button>
 </dialog>
 <dialog id="rangeMenu">
   <h2>Galería de tiro</h2>
@@ -148,7 +159,7 @@
           <label>Mapa<select id="arena"><option>Dársena</option><option>Azotea</option></select></label>
           <label>Formato<select id="size"><option value="1">1 vs 1</option><option value="2">2 vs 2</option><option value="3" selected>3 vs 3</option><option value="4">4 vs 4</option><option value="5">5 vs 5</option></select></label>
         </div>
-        <div class="line"><label>▲ Equipo azul<input id="teamA" required placeholder="Ej. Marea" maxlength="16"></label><label>◆ Equipo coral<input id="teamB" required placeholder="Ej. Forja" maxlength="16"></label></div>
+        <div class="line"><label>▲ Equipo azul · obligatorio<input id="teamA" required placeholder="Ej. Marea" maxlength="16"></label><label>◆ Equipo coral · obligatorio<input id="teamB" required placeholder="Ej. Forja" maxlength="16"></label></div>
         <label class="check"><input type="checkbox" id="fill" checked> Completar plazas con bots</label>
         <label class="check"><input type="checkbox" id="market"> Compra con créditos · 12 s de preparación</label>
         <label class="check"><input type="checkbox" id="beacon"> Baliza · ataque y defensa</label>
@@ -167,7 +178,21 @@
     <div class="invite"><span>Código <b id="roomCode"></b></span><button class="subtle" id="inviteBtn">Copiar enlace</button></div>
     <input readonly id="inviteUrl" aria-label="Enlace para invitados" hidden>
     <div id="brief"><img alt=""><div><b></b><small>1–5 Equipo · Q Cambiar · E Baliza · H Humo · T Radio</small></div></div>
-    <div id="squads"></div>
+    <div id="formation">
+      <div id="squads"></div>
+      <section id="roomLooks" aria-label="Selección de apariencia" hidden>
+        <div class="closetTop"><h3>Tu vestuario</h3><small>Solo esta sala</small></div>
+        <div class="selectedLook">
+          <div id="quickFace"></div>
+          <div><strong id="quickName"></strong><small id="quickDesc"></small></div>
+        </div>
+        <div id="quickLooks" class="lookGrid" role="group" aria-label="Elegir combinación rápida"></div>
+        <div id="quickActions">
+          <button class="subtle" id="resetQuick">Mi conjunto</button>
+          <button id="editQuick">Personalizar</button>
+        </div>
+      </section>
+    </div>
     <div id="voiceBar">
       <div><b>Voz de equipo</b><small id="voiceHint" role="status"></small></div>
       <button id="voiceJoin" class="subtle" hidden>Aceptar y conectar micrófono</button>
@@ -189,7 +214,7 @@
       </div>
     </details>
     <div id="results" hidden></div>
-    <div class="line" id="readyLine"><button id="ready">Estoy listo</button><button id="startMatch">Iniciar</button></div>
+    <div class="line" id="readyLine"><span id="readySummary"></span><button id="ready">Estoy listo</button><button id="startMatch">Iniciar</button></div>
     <button id="backGame" hidden>Volver a la partida</button>
     <details id="session" hidden>
       <summary>Historial de la sala</summary>

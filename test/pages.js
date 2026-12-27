@@ -32,6 +32,10 @@ try{
   await load(origin+'/',false)
   await load(origin+'/LAN.html',true)
   assert.ok(!requests.includes('/'+manifest.audio))
+  // The atlas is requested on first opening the wardrobe.
+  await p.click('#closet')
+  await p.waitForFunction(()=>document.querySelector('#allLooks .portrait')?.offsetWidth>0)
+  await p.click('#cancelStyle')
   for(const name of [...manifest.shared,...manifest.rigs])assert.equal(requests.filter(p=>p==='/'+name).length,1,name)
   await audio()
   assert.equal(requests.filter(p=>p==='/'+manifest.audio).length,1)

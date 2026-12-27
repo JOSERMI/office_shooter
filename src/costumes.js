@@ -48,7 +48,7 @@ function headpiece(id){
   }
   if(id===7){
     contour(h,0x432956,[[-.137,.187,.145,.03],[-.04,.146,.155,.012],[.126,.146,.144],[.213,.083,.112,.011],[.237,.018,.028,.037]],16)
-    oval(h,black,0,.027,-.104,.122,.155,.084)
+    oval(h,black,0,.027,-.071,.122,.155,.082)
     contour(h,0xb96838,[[-.102,.045,.034,-.139],[-.043,.09,.058,-.12],[.028,.11,.06,-.123],[.112,.092,.045,-.126],[.16,.013,.02,-.146]],8)
     for(const s of [-1,1]){
       box(h,0x51faf6,s*.049,.04,-.183,.078,.012,.015,false).rotation.z=s*.24
@@ -76,6 +76,11 @@ function headpiece(id){
     }
   }
   oval(h,tone,0,.002,-.116,.021,.032,.021)
+  for(const s of [-1,1]){
+    oval(h,0x683d34,.011*s,-.017,-.133,.005,.003,.003,true)
+    if(id===3||id===4||id===6)for(let i=0;i<5;i++)
+      oval(h,hair,s*(.058+i*.013),.119-.007*i,-.066+i*.012,.027,.04,.027,true)
+  }
   oval(h,id===9?red:0x422423,0,-.045,-.113,.038,id===11?.029:.006,.007)
   if(id===11)for(let i=-2;i<=2;i++)box(h,white,.013*i,-.03,-.12,.01,.014,.005)
   if(id===8)box(h,black,0,.033,-.122,.025,.01,.01)
@@ -128,7 +133,7 @@ function jacket(id,team){
     g.add(stripe)
   }
   if(id===3||id===4){
-    cyl(g,black,0,.148,-.03,.117,.034,18).scale.z=.88
+    cyl(g,black,0,.148,-.03,.117,.034,18).scale.z*=.88
     for(const s of [-1,1])bar(g,black,[0,.081,-.166],[s*.103,.147,-.115],.022)
     box(g,id===4?black:gold,-.125,.01,-.163,.066,.069,.019).rotation.y=.4
     if(id===3){
@@ -148,9 +153,9 @@ function jacket(id,team){
       oval(g,tone,s*.114,.005,-.122,.119,.081,.077)
       for(let i=0;i<3;i++)oval(g,tone,s*.054,-.109-.067*i,-.125,.067,.053,.039)
     }
-    if(id===6)for(let i=0;i<93;i++){
-      const x=Math.sin(i*71)*.185,y=.061-(i%13)*.018+Math.abs(x)*.53
-      const z=y<-.071?-.167:-.201+Math.pow(Math.abs(x)-.11,2)*2
+    if(id===6)for(let i=0;i<144;i++){
+      const x=Math.sin(i*2.4)*.187,y=.001-(i%17)*.009+Math.abs(x)*.35
+      const z=y<-.071?-.166:-.195+Math.pow(Math.abs(x)-.11,2)*1.6+Math.pow(y,2)*3
       if(y<.065)oval(g,0x432d23,x,y,z,.006,.016,.006,true).rotation.z=Math.sin(i)*.73
     }
   }
@@ -166,7 +171,7 @@ function jacket(id,team){
     }
     if(id===10)bar(g,red,[-.178,.146,-.119],[.164,-.335,-.164],.12,.116)
     if(id===7){
-      for(let i=0;i<3;i++)cyl(g,0x493355,0,.069+i*.037,-.025,.244-i*.018,.058,16).scale.z=.87
+      for(let i=0;i<3;i++)cyl(g,0x493355,0,.069+i*.037,-.025,.244-i*.018,.058,16).scale.z*=.87
       for(const s of [-1,1])bar(g,0xce7c45,[s*.174,.046,-.193],[0,-.146,-.176],.036)
     }
   }
@@ -188,7 +193,7 @@ function jacket(id,team){
     for(const sign of [-1,1])box(g,c,-.131,.001,-.18,.018,.073,.01).rotation.z=sign*.79
   }
   // Team insignia and belt stay legible even for outfits without a vest.
-  cyl(g,black,0,-.344,.024,.214,.074,18).scale.z=.82
+  cyl(g,black,0,-.344,.024,.214,.074,18).scale.z*=.82
   for(const side of [-1,1]){
     const z=side*(side===1&&[7,10,13].includes(id)?.35:id===13?.239:.208)
     box(g,a,0,-.281,z,.194,.067,.014,false)

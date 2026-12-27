@@ -1,3 +1,6 @@
+import {portrait,roomLooks} from './closet.js'
+import {styles} from './skin.js'
+import {validTeams} from './names.js'
 import {link} from './link.js'
 import {teamVoice} from './voice.js'
 import {sessionPanel} from './session.js'
@@ -23,6 +26,10 @@ export function network(handlers){
   const send=(type,body={})=>{
     socket?.({type:'send',raw:JSON.stringify(type==='input'?inputPacket(body):{...body,type})})
   }
+  const showLooks=roomLooks(send,(kit,team,apply)=>{
+    send('ready',{value:false})
+    handlers.editLook(kit,team,apply)
+  })
   const results=sessionPanel(send)
   const voice=teamVoice(send,muted,handlers.keys)
   const notify=message=>{$('notice').textContent=message}
@@ -45,6 +52,7 @@ export function network(handlers){
     demo.pause();demo.removeAttribute('src')
     handlers.aliases([])
     seat=room=null;showMenu=false;events.serial=0
+    $('dressing').close()
     dialog.close()
     handlers.home(message)
   }
@@ -53,14 +61,14 @@ export function network(handlers){
     if(!list.length)$('rooms').textContent='Todavía no hay salas abiertas.'
   }
   let preparing,prepared,finishAt=0
-  function stage(id){
+  function stage(id,initial){
     if(id===prepared||id===preparing)return
     preparing=id
     const ready=$('ready')
     ready.disabled=true
     ready.textContent='Preparando mapa…'
     let limit
-    Promise.race([handlers.prepare(id),new Promise(resolve=>{limit=setTimeout(resolve,4500)})])
+    Promise.race([handlers.prepare(id,initial),new Promise(resolve=>{limit=setTimeout(resolve,4500)})])
       .catch(err=>console.warn('Preparación de mapa',err))
       .finally(()=>{
         clearTimeout(limit)
@@ -96,7 +104,10 @@ export function network(handlers){
     $('roomCode').textContent=room.code
     $('inviteUrl').value=location.origin+'/?s='+room.code
     $('readyLine').hidden=!waiting
-    if(waiting)stage(room.map)
+    showLooks(mine,skin,Math.floor(mine.id/stride),waiting,room.standard)
+    if(waiting)stage(room.map,mine.skin)
+    const count=room.members.filter(m=>m.ready&&!m.away).length
+    $('readySummary').textContent=count+' de '+room.members.length+' listos · '+(!room.fill&&room.members.length<room.size*2?'Faltan jugadores':admin?'Vos iniciás la partida':'Inicia el anfitrión')
     $('ready').textContent=preparing===room.map?'Preparando mapa…':mine.ready?'Cancelar listo':'Estoy listo'
     $('ready').setAttribute('aria-pressed',String(mine.ready))
     $('startMatch').hidden=!admin
@@ -123,12 +134,19 @@ export function network(handlers){
     $('results').hidden=room.phase!=='match'
     $('squads').replaceChildren(...room.teams.map((name,t)=>{
       const card=document.createElement('article')
-      card.append(text('h3',(t?'◆ ':'▲ ')+name))
+      const occupied=room.members.filter(m=>Math.floor(m.id/stride)===t).length
+      const label=text('h3',(t?'◆ ':'▲ ')+name)
+      label.append(text('small',occupied+' / '+room.size));card.append(label)
       for(let j=0;j<room.size;j++){
         const x=room.members.find(m=>m.id===t*stride+j)
         const row=document.createElement('div');row.className='teamRow'
-        row.append(text('span',x?x.name+(x.uid===seat.uid?' · Vos':''):room.fill?'Bot':'Libre'))
-        const status=text('small',!x?'':x.away?'Reservado':x.late?'Espera':!waiting?'En juego':x.ready?'Listo':'Sin confirmar')
+        const id=x?x.skin?.style??0:room.fill?14:15
+        row.append(portrait(id))
+        const who=text('span',x?x.name+(x.uid===seat.uid?' · Vos':''):room.fill?'Bot':'Libre')
+        if(x)who.append(text('em',styles[id].name))
+        else row.classList.add('unclaimed')
+        row.append(who)
+        const status=text('small',!x?'':x.away?'Reservado':x.late?'Espera':!waiting?'En juego':x.trade?'Pide cambio':x.ready?'Listo':'Sin confirmar')
         if(x?.ready)status.className='ok'
         row.append(status)
         if(x&&x.uid!==seat.uid&&Math.floor(mine.id/stride)===t){
@@ -150,6 +168,11 @@ export function network(handlers){
       }
       if(waiting&&Math.floor(mine.id/stride)!==t){
         const btn=button('Cambiarme',()=>send('team',{team:t}));btn.classList.add('change')
+        const offer=room.members.find(x=>x.trade&&!x.away&&Math.floor(x.id/stride)===t)
+        if(offer||occupied>=room.size||mine.trade){
+          btn.textContent=offer?'Intercambiar con '+offer.name:mine.trade?'Cancelar pedido':'Pedir intercambio'
+          btn.onclick=()=>send('trade',{uid:offer?.uid})
+        }
         card.append(btn)
       }
       return card
@@ -172,6 +195,7 @@ export function network(handlers){
     }
     if(m.type==='closed')return quit(m.message)
     if(m.type==='seat'){
+      dialog.scrollTop=0
       seat=m;expires=0;notify('');$('inviteUrl').hidden=true
       handlers.reset()
     }
@@ -179,7 +203,9 @@ export function network(handlers){
     if(m.type==='room'&&seat){
       if(room?.phase!==m.phase)results.reset()
       handlers.aliases(m.members)
+      const entered=$('inRoom').hidden
       room=m;handlers.ceiling(m.tactical);paint()
+      if(entered)dialog.scrollTop=0
       if(room.phase!=='live'||room.paused)voice.playing(false)
       if(room.phase==='lobby'){showMenu=false;handlers.lobby(room.map);modal()}
       else if(room.paused||showMenu){modal()}
@@ -249,9 +275,20 @@ export function network(handlers){
       retry=setTimeout(connect,700)
     }
   }
-  $('createGame').onclick=()=>send('create',{skin,recordName:$('recordName').checked,allowVoice:$('allowVoice').checked,allowExport:$('allowExport').checked,tactical:$('allowTactical').checked,standard:$('standard').checked,name:$('playerName').value,title:$('roomName').value,
+  $('createGame').onclick=()=>{
+    const teams=[$('teamA').value,$('teamB').value]
+    if(!validTeams(teams)){
+      const field=$(teams[0].trim().length<2?'teamA':'teamB')
+      field.focus()
+      field.setCustomValidity('Escribí dos nombres distintos de 2 a 16 caracteres. Usá letras, números, espacios o guiones.')
+      field.reportValidity();field.setCustomValidity('')
+      return
+    }
+    notify('')
+    send('create',{skin,recordName:$('recordName').checked,allowVoice:$('allowVoice').checked,allowExport:$('allowExport').checked,tactical:$('allowTactical').checked,standard:$('standard').checked,name:$('playerName').value,title:$('roomName').value,
     skill:$('skill').selectedIndex,beacon:$('beacon').checked,market:$('market').checked,size:Number($('size').value),map:$('arena').selectedIndex,fill:$('fill').checked,
-    teams:[$('teamA').value,$('teamB').value]})
+    teams})
+  }
   $('refresh').onclick=()=>send('list')
   $('joinGame').onclick=()=>send('join',{skin,recordName:$('recordName').checked,name:$('playerName').value,code:$('code').value})
   $('inviteBtn').onclick=async()=>{

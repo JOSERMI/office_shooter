@@ -146,8 +146,9 @@ export function renderer(canvas,profile='equilibrado') {
       camera.fov=57
     }
     camera.updateProjectionMatrix()
-    hero.position.set(front.aspect*.49,-1.43,-2.15)
-    hero.rotation.y=1
+    const fitting=menuSkin?.[4]!==undefined
+    hero.position.set(front.aspect*(fitting?.394:.49),fitting?-1.19:-1.43,-2.15)
+    hero.rotation.y=fitting?2.48+menuSkin[4]*Math.PI/2:1
     draw(id,thumb?null:title)
   }
   let adaptive=true,resolution=automatic?new AutoResolution(60,refresh):new Resolution()
@@ -423,11 +424,11 @@ export function renderer(canvas,profile='equilibrado') {
     muzzle.scale.setScalar(.17+kick*2.45)
     draw(map,p.hp&&!(aim&&id===4)?view:null)
   }
-  function preview(map,team,skin){
-    menuSkin=[map,team,skin]
+  function preview(map,team,skin,arm=2,turn){
+    menuSkin=[map,team,skin,arm,turn]
     title.remove(hero)
-    hero=(library?.soldier??operator)(team,skin.style,skin.glove);hero.equip(2,skin.paint)
-    hero.advance?.({weapon:2},.1)
+    hero=(library?.soldier??operator)(team,skin.style,skin.glove);hero.equip(arm,skin.paint)
+    hero.advance?.({weapon:arm},.1)
     title.add(hero);panorama(map)
   }
   const stats=()=>({rig:status.rigState,adaptive,...budget(),skinned:actors.filter(a=>a.actor.visible&&a.actor.advance).length,heap:performance.memory?.usedJSHeapSize??null,renderer:gl.getContext().getParameter(gl.getContext().RENDERER),drawCalls:gl.info.render.calls,triangles:gl.info.render.triangles,textures:gl.info.memory.textures,geometries:gl.info.memory.geometries,profile})

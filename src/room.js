@@ -72,8 +72,18 @@ export class Room {
     const id=this.available(team)
     requireRule(id!==undefined,'Equipo completo')
     this.members.delete(m.id)
-    m.voice=null;m.id=id;m.ready=false
+    m.voice=null;m.id=id;m.ready=false;m.trade=false
     this.members.set(id,m)
+  }
+  trade(m,uid){
+    requireRule(this.waiting,'Esperá al final de la partida')
+    if(uid){
+      const other=[...this.members.values()].find(x=>x.uid===uid)
+      requireRule(other?.trade,'Ya no está disponible ese cambio')
+      return this.swap(m.uid,uid)
+    }
+    m.trade=!m.trade
+    if(m.trade)m.ready=false
   }
   swap(a,b){
     requireRule(this.waiting,'Esperá al final de la partida')
@@ -83,7 +93,7 @@ export class Room {
     const id=x.id
     x.id=y.id;y.id=id
     for(const p of [x,y]){
-      p.ready=false;p.voice=null;p.queue.clear()
+      p.ready=p.trade=false;p.voice=null;p.queue.clear()
       this.members.set(p.id,p)
     }
   }
@@ -95,8 +105,8 @@ export class Room {
   info(){
     return {type:'room',voice:!!this.voice,code:this.code,title:this.title,size:this.size,beacon:this.beacon,market:this.market,map:this.map,fill:this.fill,
       standard:this.standard,tactical:this.tactical,locked:this.locked,teams:this.teams,paused:this.paused,phase:this.game?.phase||'lobby',match:this.match,
-      members:[...this.members.values()].map(({id,name,uid,skin,ready,late,until,nameAudio})=>
-        ({id,name,uid,skin:{...skin},ready,late,away:!!until,...(nameAudio?{nameAudio}:{})}))}
+      members:[...this.members.values()].map(({id,name,uid,skin,ready,late,trade,until,nameAudio})=>
+        ({id,name,uid,skin:{...skin},ready,late,trade:!!trade,away:!!until,...(nameAudio?{nameAudio}:{})}))}
   }
   start(){
     requireRule(this.waiting,'Ya hay una partida en curso')
@@ -126,7 +136,7 @@ export class Room {
     }
   }
   reserve(m,now){
-    m.voice=null;m.peer=null;m.queue.clear();m.until=now+30000
+    m.trade=false;m.voice=null;m.peer=null;m.queue.clear();m.until=now+30000
     if(this.game&&!m.late)this.game.players[m.id].u={}
   }
   resume(key,now){

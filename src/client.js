@@ -76,22 +76,11 @@ import {network,invited} from './lan.js'
 import {order,priceList} from './shop.js'
 import {Range} from './range.js'
 import {outfit} from './skin.js'
+import {closet} from './closet.js'
 let look=outfit(prefs)
-function preview(){
-  const skin={}
-  for(const k of Object.keys(look))skin[k]=$(k).selectedIndex
-  scene.preview(map,$('previewTeam').selectedIndex,skin)
-  return skin
-}
-$('closet').onclick=()=>{
-  for(const k of Object.keys(look))$(k).selectedIndex=look[k]
-  $('dressing').showModal();preview()
-}
-$('dressing').onchange=preview
-$('dressing').onclose=()=>scene.preview(map,0,look)
-$('saveStyle').onclick=()=>{
-  look=preview();warm(look);Object.assign(prefs,look);savePreferences(prefs);$('dressing').close()
-}
+const editLook=closet(scene,()=>map,()=>look,kit=>{
+  look=kit;warm(look);Object.assign(prefs,look);savePreferences(prefs)
+})
 let series=0,previous=''
 for(const [i,id] of ['gunA','gunB'].entries()){
   for(const a of arms)$(id).add(new Option(a.name+' · '+a.type,a.id))
@@ -247,6 +236,7 @@ function lobbyScreen(i){
 }
 function receive(g,id,arena,ping){
   if(!active){
+    if($('dressing').open)$('dressing').close()
     map=arena;myId=id;active=true;menu.hidden=true;hud.hidden=false
     last=sampleAt=performance.now();accum=0;nextRadar=nextBoard=frames=0
   }
@@ -273,7 +263,8 @@ function receive(g,id,arena,ping){
 function resume(){pause.close();buttons.reset();lock()}
 const connection=network({
   keys:()=>prefs.keys,
-  prepare:id=>scene.prepare(id,look),
+  editLook,
+  prepare:(id,skin)=>scene.prepare(id,skin??look),
   briefing(id,members){
     if(members)art.prepare(maps[id],members)
     $('brief').querySelector('img').src=thumbnails[id]

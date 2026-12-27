@@ -125,9 +125,11 @@ export function lobby(options={}) {
       if(m.type==='ready'){
         check(r.waiting,'Partida en curso')
         s.ready=m.value===true
+        if(s.ready)s.trade=false
       } else if(m.type==='skin'){
         if(!r.changeSkin(s,m.skin))return
       } else if(m.type==='team')r.change(s,m.team)
+      else if(m.type==='trade')r.trade(s,m.uid)
       else {
         check(peer.admin,'Solo el anfitrión administra la sala')
         if(m.type==='results'||m.type==='clearResults'){

@@ -323,3 +323,121 @@ body.falling :is(#scope,#cross,#hit,#vitals,#tips,#radar,#status,#flow,#mission)
   font:clamp(15px,1.42vw,24px) Barlow;background:#06111fec;border-radius:4px;padding:.35em .75em;max-width:54vw;overflow-wrap:anywhere}
 #commentary:not(:empty):before{content:'LOCUTOR';color:var(--sun);font-size:.66em;letter-spacing:.1em;vertical-align:middle;margin-right:.9em}
 @media(max-width:540px){#booth span{display:none}#booth select{font-size:13px;padding:7px}#testCaller{font-size:12px;padding:0 10px}}
+
+/* The same 4 × 4 sheet supplies the personal kit, the roster and all choices. */
+.portrait{display:block;flex:none;aspect-ratio:1;background:#0a1420 url(retratos-p14.webp) no-repeat;background-size:400% 400%;border-radius:4px}
+.closetTop,.selectedLook,#quickActions{display:flex;align-items:center;gap:12px}
+.closetTop{justify-content:space-between}
+.closetTop small,.selectedLook small,#readySummary{color:#a7bccb;font:13px Barlow;letter-spacing:.04em}
+.selectedLook .portrait{width:60px;box-shadow:0 0 0 1px #ffffff35}
+.selectedLook strong,.selectedLook small{display:block}
+.selectedLook strong{font:normal 32px/1.12 Titular;text-transform:uppercase}
+.selectedLook{margin:12px 0}
+.lookGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:10px 0}
+#roomPanel .lookGrid button,#dressing .lookGrid button{
+  position:relative;display:block;border-radius:5px;width:100%;aspect-ratio:1;height:auto;padding:0;
+  border:2px solid #415260;margin:0;background:#081827;overflow:hidden}
+.lookGrid button .portrait{width:100%;border-radius:0}
+#roomPanel .lookGrid button[aria-pressed=true],#dressing .lookGrid button[aria-pressed=true]{border-color:var(--sun);box-shadow:0 0 0 1px var(--sun)}
+.lookGrid button[aria-pressed=true]::after{content:'✓';position:absolute;right:0;bottom:0;background:var(--sun);color:#101a23;font:bold 12px Arial;padding:1px 2px 0 4px;border-radius:6px 0 0}
+.lookGrid button:hover,.lookGrid button:focus-visible{filter:brightness(1.23)}
+#dressing{width:min(485px,49vw);margin-left:4vw;padding:22px 26px;border-top:3px solid var(--sun);
+  background:linear-gradient(145deg,#162e41,#0c1725 60%);scrollbar-color:#466686 #0e1724}
+#dressing .closetTop h2{margin:0;font:normal 40px/1 Titular}
+#turnModel,#cancelStyle{color:#e2ecf5;background:#233b50;margin:0;width:auto;height:33px;padding:0 12px;font-size:12px}
+#cancelStyle{font-size:24px}
+#turnModel{margin-left:auto}
+#dressing .selectedLook small{text-transform:uppercase;color:var(--sun);font-size:11px;letter-spacing:.12em}
+#dressing .selectedLook{background:#0816278c;border:1px solid #62768955;border-radius:6px;padding:8px}
+.outfitFields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#dressing .outfitFields label,#dressing .weaponSample label{display:grid;gap:5px;grid-template-columns:100%;margin:0;min-width:0;color:#b6cad9}
+#dressing select{width:100%;min-width:0;background:#0a1724;color:white;border:1px solid #40576c;border-radius:4px;padding:7px;font:15px Barlow;height:36px}
+.weaponSample{display:grid;grid-template-columns:1fr 1.4fr;align-items:center;gap:14px;margin-top:14px;padding-top:12px;border-top:1px solid #ffffff26}
+#weaponStats div{display:grid;grid-template-columns:68px 1fr 44px;align-items:center;gap:6px;color:#a9c3d3;font-size:12px;line-height:1.6}
+#weaponStats i{height:4px;background:linear-gradient(to right,var(--ice) var(--value),#34495c var(--value))}
+#weaponStats b{text-align:right;color:white}
+#dressing p{margin:12px 0;font-size:13px}
+#saveStyle{height:42px;margin:0}
+body:has(#dressing[open]) :is(#menu,#roomPanel){visibility:hidden;opacity:0;pointer-events:none}
+body:has(#dressing[open]) #roomPanel::backdrop{background:none}
+#dressing::backdrop{background:linear-gradient(90deg,#041020ac 0%,#04102099 43%,#07142425 75%,#04112052)}
+@media(max-height:670px){
+ #dressing{padding:12px 20px;width:min(430px,49vw)}
+ #dressing .selectedLook{margin:7px 0;padding:6px}
+ #dressing .selectedLook .portrait{width:46px}
+ #dressing .selectedLook strong{font-size:26px}
+ #dressing .closetTop h2{font-size:32px}
+ #dressing .weaponSample{padding-top:8px;margin-top:8px}
+ #dressing p{margin:6px 0}
+}
+
+#roomPanel:has(#inRoom:not([hidden])){width:min(1190px,96vw);max-height:96vh;background:linear-gradient(132deg,#102435,#0a1523 62%,#142635);padding:16px 22px}
+#roomPanel:has(#inRoom:not([hidden])) .roomTop{margin:0 0 8px}
+#roomPanel:has(#inRoom:not([hidden])) #leaveRoom{height:32px}
+#roomPanel #roomTitle{font:normal 34px/1 Titular}
+#inRoom .invite{float:right;gap:14px;margin-top:-56px;border-radius:5px;padding:5px 7px 5px 13px}
+#roomPanel #roomSummary{font-size:14px;color:#acc3d5;margin:4px 0 10px}
+#roomTitle,#roomSummary{max-width:calc(100% - 375px)}
+#roomPanel #inviteBtn{height:34px}
+#formation{display:grid;grid-template-columns:minmax(0,2fr) minmax(297px,1fr);align-items:stretch;gap:14px;margin:12px 0;clear:both}
+#formation:has(#roomLooks[hidden]){grid-template-columns:1fr}
+#formation #squads{margin:0}
+#squads article{min-width:0;border-radius:6px;padding:12px 14px}
+#squads h3{display:flex;justify-content:space-between;align-items:center;gap:8px;font:normal 24px/1.1 Titular}
+#squads h3 small{font:14px Barlow;white-space:nowrap}
+.teamRow .portrait{width:36px}
+.teamRow span{line-height:1.1}
+.teamRow em{display:block;font:12px Barlow;color:#abc0d2;margin-top:2px}
+.teamRow.unclaimed{opacity:.62}
+#squads .change:disabled,#quickActions button:disabled{cursor:default}
+#roomLooks{min-width:0;background:#192c40;border:1px solid #344e62;padding:12px 14px;border-radius:6px;display:flex;flex-direction:column;justify-content:center}
+#roomLooks .closetTop h3{font:normal 22px Titular;color:var(--sun);margin:0}
+#roomLooks .selectedLook{margin:8px 0}
+#roomLooks .selectedLook strong{font-size:26px}
+#quickFace .portrait{width:50px}
+#quickActions{gap:8px}
+#roomPanel #quickActions button{flex:1;white-space:nowrap;font-size:12px;height:34px;padding:0 4px}
+#quickActions #editQuick{background:var(--sun)}
+#roomPanel #readyLine{align-items:center;position:sticky;bottom:-16px;z-index:1;padding:10px 0;background:#0e1c2a}
+#readySummary{flex:1;font-size:14px}
+#roomPanel #ready[aria-pressed=true]{color:#8cf4ba;background:#123c38;box-shadow:inset 0 0 0 1px #8cf4ba}
+#inRoom #brief{clear:both}
+#roomPanel #hostBar{margin-top:8px}
+#session{margin-top:7px}
+#roomPanel #editTeams{margin-bottom:4px}
+#roomPanel #voiceBar{margin:6px 0}
+#roomPanel #notice:not(:empty){position:sticky;bottom:0;z-index:2;padding:8px;background:#192634}
+@media(max-width:1040px){
+ #formation{grid-template-columns:1fr}
+ #roomLooks{display:grid;grid-template-columns:1fr 1.35fr;column-gap:16px;align-items:center}
+ #quickLooks{grid-column:2;grid-row:1/4;margin:0}
+ #roomTitle,#roomSummary{max-width:none}
+ #inRoom .invite{float:none;margin:0}
+}
+@media(max-width:690px){
+ #roomLooks{display:block}
+ #quickLooks{margin:12px 0}
+ #roomPanel #readyLine{flex-wrap:wrap}
+ #readySummary{flex-basis:100%}
+ #dressing{width:92vw;margin:auto}
+ #inRoom .invite{flex-wrap:wrap}
+}
+
+@media(min-width:1041px) and (max-height:810px){
+ #roomPanel:has(#inRoom:not([hidden])){padding:12px 19px}
+ #roomPanel:has(#inRoom:not([hidden])) .roomTop{margin-bottom:0}
+ #roomPanel #roomTitle{font-size:30px}
+ #roomPanel #roomSummary{margin-bottom:6px}
+ #roomPanel #brief{display:none}
+ #formation{margin:8px 0}
+ #roomPanel #squads article{padding:9px 12px}
+ #squads .teamRow .portrait{width:31px}
+ #roomPanel #squads article .teamRow{padding:4px 0}
+ #roomPanel #squads .change{margin-top:7px;height:26px}
+ #roomPanel #voiceBar{padding:6px 10px}
+ #voiceBar b{margin-right:10px}
+ #voiceBar small{display:inline}
+ #roomPanel #readyLine{bottom:-12px;padding:6px 0}
+ #roomPanel #hostBar{margin-top:6px}
+ #roomPanel #session{margin:4px 0 0;padding:7px 12px}
+}

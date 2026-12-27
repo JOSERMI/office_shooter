@@ -4,7 +4,7 @@ export const styles=[
   ['Faena','Brigada',1,1,'#f0a454'],
   ['Táctico','Incursión',2,2,'#87a382'],
   ['Argentina','La diez',0,0,'#83d5f7'],
-  ['Belgrano','El Pirata',0,1,'#29b6df'],
+  ['Belgrano','El Pirata · Córdoba',0,1,'#29b6df'],
   ['Sin remera','Verano',1,0,'#ee9568'],
   ['El Oso','Pecho de lana',1,2,'#cb864f'],
   ['El Regente','Máscara de cobre',2,1,'#d49560'],
