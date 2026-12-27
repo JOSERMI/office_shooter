@@ -48,9 +48,10 @@ function replay(map){
 }
 
 const five=process.argv.includes('--five')
+const freeze=five&&process.argv.includes('--pause195')
 const capacity=process.argv.includes('--capacity')
 if(five&&process.argv.includes('--baseline'))throw Error('La referencia de P11 se mide en el commit de F25-P01')
-const child=fork(new URL('./bench-host.js',import.meta.url))
+const child=fork(new URL('./bench-host.js',import.meta.url),freeze?['--timeline']:[])
 const [host]=await once(child,'message')
 const measure=async action=>{
   const response=once(child,'message')
@@ -60,7 +61,7 @@ const measure=async action=>{
 const maps=[],errors=[]
 try{
   for(const count of (five?[10]:capacity?[6,8,10]:[6]))for(const map of [0,1]){
-    const clients=[],gaps=[],pings=[]
+    const clients=[],gaps=[],pings=[],recovery=[]
     let rx=0,tx=0,ticks=0,code,measuring=false
     for(let i=0;i<count;i++){
       const c=await connect(host,i===0)
@@ -68,6 +69,7 @@ try{
       code=(await c.next('seat')).code
       c.send('ready',{value:true})
       let last=0
+      c.arrivals=[]
       c.ws.on('message',d=>{
         const state=JSON.parse(d)
         if(state.type==='error')errors.push(state.message)
@@ -77,6 +79,7 @@ try{
         if(state.type!=='state')return
         const now=performance.now()
         if(last)gaps.push(now-last)
+        if(freeze)c.arrivals.push({epoch:Date.now(),at:now,tick:state.tick})
         last=now;ticks++
       })
       c.ws.on('pong',v=>pings.push(performance.now()-Number(v)))
@@ -95,6 +98,7 @@ try{
     measuring=true
     while(performance.now()-start<8000){
       seq++
+      if(freeze&&seq===180)child.send('pause195')
       const t=performance.now()
       clients.forEach((c,i)=>{
         const yaw=Math.sin((t-start)*.001+i)*.6+(i%2?2.5:0)
@@ -108,7 +112,24 @@ try{
     const s=(performance.now()-start)/1000
     loop.disable()
     const server=await measure('end')
-    maps.push({map,server,clientLoopP95MS:loop.percentile(95)/1e6,clientLoopMaxMS:loop.max/1e6,rttMS:distribution(pings),betweenMS:distribution(gaps),seconds:s,players:count,
+    if(freeze){
+      const [from,to]=server.stall
+      assert.ok(to-from>=190)
+      const resumed=server.timeline.find(sample=>sample.epoch>=to)
+      assert.ok(resumed,'Sin publicación después de la pausa')
+      delete server.timeline
+      for(const {arrivals} of clients){
+        const i=arrivals.findIndex(sample=>sample.tick===resumed.tick)
+        assert.ok(i>0&&i+4<arrivals.length)
+        assert.ok(arrivals.slice(i+1,i+5).every((s,j)=>s.tick-arrivals[i+j].tick>=2))
+        const first=arrivals[i],prev=arrivals[i-1]
+        const next=arrivals.slice(i+1,i+5).map((sample,j)=>sample.at-arrivals[i+j].at)
+        recovery.push({gapMS:first.at-prev.at,steps:first.tick-prev.tick,afterResumeMS:first.epoch-to,nextMS:next})
+      }
+      assert.equal(recovery.length,10)
+      assert.ok(recovery.every(r=>r.steps>=9&&r.nextMS.every(ms=>ms>=0)))
+    }
+    maps.push({map,server,recovery:freeze?recovery:undefined,clientLoopP95MS:loop.percentile(95)/1e6,clientLoopMaxMS:loop.max/1e6,rttMS:distribution(pings),betweenMS:distribution(gaps),seconds:s,players:count,
       snapshotsPerSecond:ticks/count/s,bytesPerSnapshot:rx/ticks,
       downstreamKBpsPlayer:rx/(count*1000)/s,upstreamKBpsPlayer:tx/(count*1000)/s,serverOutboundMbps:rx*8/1e6/s})
     owner.send('close');await owner.next('closed')
@@ -117,7 +138,7 @@ try{
   console.table(maps)
   if(five){
     const reference=[0,1].map(replay)
-    report('p13-five',{protocol:VERSION,maps,errors,reference})
+    report(freeze?'p13-recovery':'p13-five',{protocol:VERSION,maps,errors,reference})
     console.table(reference)
     const baseline=JSON.parse(readFileSync(new URL('../reports/0.12.0-p11-before.json',import.meta.url)))
     for(const result of reference){

@@ -31,8 +31,12 @@ for(const [map,size] of [[0,1],[1,2],[0,3],[1,4],[0,5],[1,5]])test('partida comp
     a.send('start')
     return a.next('room',r=>r.phase==='ready'&&r.match===(tick?2:1))
   }
+  let pulse=performance.now()
   async function advance(n,id,frames){
     for(let i=0;i<n;i++){
+      // A 4,410-step fast-forward must not enqueue 73 snapshots per seat
+      // in a single turn. Let real sockets drain at each publication.
+      if(i&&tick%60===0)await new Promise(resolve=>setImmediate(resolve))
       step(++tick,Date.now())
       if(local.phase==='match')continue
       const round=local.round
@@ -43,8 +47,19 @@ for(const [map,size] of [[0,1],[1,2],[0,3],[1,4],[0,5],[1,5]])test('partida comp
     await new Promise(resolve=>setImmediate(resolve))
   }
   async function sample(){
-    const start=tick
-    const states=clients.map(c=>c.next('state',m=>m.tick===start+60-start%60))
+    // Quiet players also send heartbeats in the browser. Preserve the
+    // production idle timeout even when a test machine is slow.
+    if(performance.now()-pulse>=1500){
+      pulse=Math.floor(performance.now())
+      await Promise.all(clients.map(c=>{
+        c.send('ping',{at:pulse})
+        return c.next('pong',m=>m.at===pulse)
+      }))
+    }
+    const start=tick,target=start+60-start%60
+    const states=clients.map(c=>c.next('state',m=>m.tick===target).catch(error=>{
+      throw new Error('Plaza '+c.seat.id+', tick '+target+', socket '+c.ws.readyState,{cause:error})
+    }))
     await advance(60-start%60)
     const results=await Promise.all(states)
     for(const [i,g] of results.entries()){

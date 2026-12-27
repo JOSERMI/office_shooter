@@ -2,7 +2,7 @@
 
 FPS táctico de oficina para partidas de 1 contra 1 hasta 5 contra 5 en Dársena y Azotea. Cada jugador necesita Chrome o Edge de escritorio con WebGL 2. Solo la PC que aloja la partida necesita Node.js 22 o posterior.
 
-[Escuchar la jugada](capturas/p10/locutor.mp3) · [Ver los controles](capturas/p11/controles.png) · [Ver el impacto](capturas/p8/impacto.jpg) · [Ver la caída](capturas/p8/caida.jpg) · [Abrir la vista previa P12](dist/Turno-Cero-LAN-preview.zip)
+[Escuchar la jugada](capturas/p10/locutor.mp3) · [Ver los controles](capturas/p11/controles.png) · [Ver el impacto](capturas/p8/impacto.jpg) · [Ver la caída](capturas/p8/caida.jpg) · [Descargar la candidata P13](dist/Turno-Cero-LAN-P13.zip)
 
 ![Tano hizo puré a Delta en Dársena](capturas/p10/baja.jpg)
 
@@ -220,9 +220,54 @@ En la raíz del repo ejecutá `npm ci` y `npm run build`. Para generar el ZIP en
 
 ## Comparar dos versiones en la oficina
 
-Abrí [Prueba-LAN.html](scripts/Prueba-LAN.html) desde la carpeta extraída en una pestaña aparte. Usá los datos reales de la referencia 0.2.0 o extraé su [ZIP](dist/Turno-Cero-LAN-0.2.0.zip) en otra carpeta y probalo antes de la candidata. Si partís de un clon, la referencia se puede compilar desde el commit `b4f3677` en una copia separada. Para probar esta compilación seleccioná **0.12.0 P12** y anotá el perfil gráfico. Con Automático registrá también los FPS objetivo. Detené cada servidor antes de iniciar el siguiente en la misma IP y puerto.
+Abrí [Prueba-LAN.html](scripts/Prueba-LAN.html) desde la carpeta extraída en una pestaña aparte. Usá los datos reales de la referencia 0.2.0 o extraé su [ZIP](dist/Turno-Cero-LAN-0.2.0.zip) en otra carpeta y probalo antes de la candidata. Si partís de un clon, la referencia se puede compilar desde el commit `b4f3677` en una copia separada. Para probar esta compilación seleccioná **0.12.0 P13** y anotá el perfil gráfico. Con Automático registrá también los FPS objetivo. Detené cada servidor antes de iniciar el siguiente en la misma IP y puerto.
 
 Registrá la experiencia de cada lado y los FPS mínimos de la notebook más lenta. Con dos o más PCs físicas, jugá como mínimo diez minutos de la candidata por mapa y anotá el ping cada 30 segundos. Si alcanza el grupo, repetí con dos salas. Usá una ficha nueva para cada configuración. El formulario calcula el percentil 95 de las lecturas manuales y las diferencias entre versiones. Descargá el JSON antes de cerrar la pestaña. La ficha no persiste ni transmite datos. Un borrador o una prueba automática no acreditan una sesión física.
+
+## P13 · Frecuencia de red y entrada 5v5
+
+La simulación sigue a 60 pasos por segundo. El servidor descuenta el tiempo de simulación al programar el próximo paso. Si el temporizador se demora y llegan comandos válidos, aprovecha esa oportunidad para atender el lote. Al recuperar varios pasos juntos manda una sola vista actualizada y vuelve a apuntar a 20 por segundo. El cliente suaviza el movimiento de los demás entre posiciones visibles recibidas con una separación de hasta 220 ms. Descarta la predicción local vencida a los 160 ms. Si se suspende el proceso anfitrión, el juego no puede transmitir mientras dure la pausa.
+
+Cada partida envía la primera vista en el primer paso completo. La sala conserva el diálogo hasta recibirla y evita un cuadro intermedio del menú desenfocado. El radar reutiliza el plano y los rótulos preparados en la sala. La posición y la visibilidad salen del estado actual.
+
+### Cómo reproducir las mediciones
+
+Después de `npm run build`, ejecutá `node test/bench.js --five` para mover y disparar con diez clientes WebSocket durante ocho segundos por mapa. El [ensayo de red](reports/0.12.0-p13-five.json) mide los intervalos que recibe cada cliente. Dársena alcanzó 19,988 estados por segundo y Azotea 19,984. La mayor separación fue de 96 y 83,3 ms, respectivamente.
+
+Con `node test/bench.js --five --pause195` se pide una [pausa de servidor de 195 ms](reports/0.12.0-p13-recovery.json) en cada mapa. El sistema reanudó la ejecución a los 207 y 198 ms. Los intervalos entre llegadas alcanzaron 202,1 y 201,7 ms. A partir de la reanudación, las diez conexiones recibieron la primera vista entre 4 y 11 ms después. Las cuatro separaciones siguientes de cada conexión quedaron por debajo de 68 ms. Se verificó que cada vista avanzara al menos dos pasos.
+
+Para medir el juego, usá `node test/join.js --check` y repetí con `--reverse` en Chrome y Edge. Elegí el navegador con `$env:BROWSER='chrome'` o `$env:BROWSER='msedge'` en PowerShell. Cada ejecución abre un navegador a 1280 × 720 en Automático a 60 FPS, nueve clientes WebSocket y el servidor en otro proceso de la misma PC. En juego se bloquea deliberadamente la interfaz durante 244 ms. Se mide ese bloqueo por separado y se incluye en la medición de red.
+
+El banco empareja los envíos y las llegadas por número de actualización. Compara intervalos entre dos estados sucesivos en cada reloj. La separación entre estados y el tiempo de ida y vuelta se informan por separado. El control de 150 ms entre estados se aplica a toda la sesión y también a la ventana con bloqueo. Los límites visuales siguen siendo 120 ms por cuadro desde el clic, 150 ms en la ventana completa de entrada y 150 ms hasta ver el HUD.
+
+Estas mediciones corresponden a la compilación previa al último ajuste para entregas en ráfaga. Resultados en ms por mapa, en el orden indicado. Todas las filas incluyen la partida de diez plazas. Los FPS son el promedio durante juego normal.
+
+| Navegador y orden | Máx. entre estados | p95 entre estados | Cuadro máx. tras clic | Clic a HUD | FPS |
+|---|---:|---:|---:|---:|---:|
+| [Chrome, Dársena → Azotea](reports/0.12.0-p13-join-chrome.json) | 99,1 / 77,8 | 61 / 61,5 | 33,2 / 25,2 | 31,1 / 20,2 | 60 / 60 |
+| [Chrome, Azotea → Dársena](reports/0.12.0-p13-join-reverse-chrome.json) | 65,9 / 84,8 | 61,4 / 60,8 | 27,5 / 23,5 | 40,3 / 28,9 | 60 / 60 |
+| [Edge, Dársena → Azotea](reports/0.12.0-p13-load-msedge.json) | **157,3** / 76,3 | 68,7 / 65,4 | 24,8 / 21,3 | 83,1 / 27,4 | 60 / 60 |
+| [Edge, repetición](reports/0.12.0-p13-join-msedge.json) | 106,7 / 141,3 | 64,1 / 63,4 | 59,4 / 21,7 | 33 / 27 | 60 / 60 |
+| [Edge, Azotea → Dársena](reports/0.12.0-p13-join-reverse-msedge.json) | 103,5 / 124,4 | 68,3 / 70 | 24,4 / 25,2 | 34 / 27,9 | 60 / 60 |
+
+**Queda un pico de red intermitente.** El intervalo de 157,3 ms de Edge excedió el límite durante la prueba de bloqueo. El mismo par de estados salió del servidor con 71,43 ms de separación. Esto ubica parte de la demora después del envío. Esta medición no identifica la causa exacta. Las demás filas pasaron los controles. En el [control adicional de Chrome en entorno aislado](reports/0.12.0-p13-isolated-chrome.json), Dársena registró 119,5 ms entre estados y un cuadro máximo de 44,9 ms tras el clic.
+
+Para diagnóstico, `node test/join.js --first --trace` captura también eventos gráficos. En Edge, el cuadro máximo tras el clic en Dársena pasó de [83,1 ms](reports/0.12.0-p13-before-trace-msedge.json) a [26,1 ms](reports/0.12.0-p13-trace-msedge.json). Con esa captura activa apareció un intervalo de **193,2 ms** entre recepciones frente a 56,33 ms entre publicaciones. Las trazas agregan carga y se registraron con la instrumentación inicial por consola. Para las filas de la tabla se almacenaron las muestras directamente en el hilo del socket y se exigió que cada intervalo tuviera el par de envíos correspondiente.
+
+### Verificación de la candidata final
+
+Si llegan varios estados casi juntos al terminar un corte, la presentación conserva el inicio de la transición y usa la vista más reciente. La [prueba de interpolación](test/interpolation.test.js) reproduce tres entregas en 2 ms después de una pausa de 195 ms. El cambio de ronda descarta ese historial.
+
+Después de este ajuste se volvió a medir Dársena como primer mapa en el entorno aislado, con la suite de pruebas en paralelo. Ambos navegadores pasaron los controles a 60 FPS de promedio durante el juego normal.
+
+| Navegador | Intervalos comparados | Entre estados, p95 / máx. | Cuadro máx. tras clic | Clic a HUD / marcador con datos |
+|---|---:|---:|---:|---:|
+| [Chrome](reports/0.12.0-p13-first-chrome.json) | 160 | 69,5 / 98 ms | 45,4 ms | 40,3 / 62,8 ms |
+| [Edge](reports/0.12.0-p13-first-msedge.json) | 164 | 68,6 / 113,6 ms | 106,2 ms | 33 / 139,2 ms |
+
+El último valor registra el primer cuadro en que el observador encuentra los datos del marcador desde el clic. Puede incluir varios cuadros. La [prueba del ZIP extraído](reports/0.12.0-p13-chrome.json) verificó práctica, controles, dos clientes LAN y reconexión.
+
+Queda pendiente medir las diez PCs y el switch de la oficina. Para esa validación usá la ficha incluida en el ZIP y registrá también el perfil gráfico y el objetivo de FPS.
 
 ## P12 · Primer ingreso y dibujo en 5v5
 

@@ -26,7 +26,7 @@ if(process.argv.includes('--timeline')){
   }
 }
 const loop=monitorEventLoopDelay({resolution:5})
-let trace,cpu,started,timer,peak
+let trace,cpu,started,timer,peak,stall
 function sample(){
   const {heapUsed,rss}=process.memoryUsage()
   peak.heap=Math.max(peak.heap,heapUsed)
@@ -35,6 +35,7 @@ function sample(){
 process.on('message',message=>{
   if(message==='begin'){
     if(process.argv.includes('--timeline')){timeline=[];seat=null}
+    stall=undefined
     trace=tracePauses()
     peak={heap:0,rss:0}
     sample()
@@ -43,16 +44,18 @@ process.on('message',message=>{
     cpu=process.cpuUsage()
     started=performance.now()
     process.send('ok')
-  }else if(message==='stall'){
+  }else if(message==='stall'||message==='pause195'){
     // Only a test process is blocked. Never add this hook to the game host.
-    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,428)
+    const from=Date.now()
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,message==='stall'?428:195)
+    stall=[from,Date.now()]
   }else if(message==='end'){
     clearInterval(timer)
     const {user,system}=process.cpuUsage(cpu)
     const ms=performance.now()-started
     sample()
     loop.disable()
-    process.send({timeline,pauses:trace(),loopP95MS:loop.percentile(95)/1e6,loopMaxMS:loop.max/1e6,userUS:user,systemUS:system,percentOneCore:(user+system)/(10*ms),peakBytes:peak})
+    process.send({timeline,stall,pauses:trace(),loopP95MS:loop.percentile(95)/1e6,loopMaxMS:loop.max/1e6,userUS:user,systemUS:system,percentOneCore:(user+system)/(10*ms),peakBytes:peak})
     timeline=seat=null
   }
 })

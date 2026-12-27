@@ -44,6 +44,10 @@ async function traceEntry(page){
   }
 }
 function observe(){
+  // Buffer timestamps in the socket's own context. A console message per
+  // packet both perturbs the trace and races the end of the server sample.
+  const group=()=>({pong:[],delivery:[],ack:[]})
+  const capture=globalThis.tcCapture={received:[],before:group(),after:group(),inject:false}
   const send=WebSocket.prototype.send
   const watched=new WeakSet()
   WebSocket.prototype.send=function(raw){
@@ -53,10 +57,11 @@ function observe(){
       const pending=new Map()
       this.addEventListener('message',e=>{
         const packet=JSON.parse(e.data),now=performance.now()
-        const log=(key,v)=>console.debug('tc-sample',key,Math.round(v*1000)/1000)
+        const log=(key,v)=>(capture.inject?capture.after:capture.before)[key].push(Math.round(v*1000)/1000)
         if(packet.type==='pong')log('pong',now-packet.at)
         if(packet.type!=='state')return
-        console.debug('tc-state',packet.tick,now,last?now-last:0)
+        capture.received.push({tick:packet.tick,at:now})
+        if(last)log('delivery',now-last)
         last=now
         if(packet.ack>ack&&pending.has(packet.ack)){
           log('ack',now-pending.get(packet.ack))
@@ -125,7 +130,7 @@ function stats(a){
   return {n:b.length,p95:+b[Math.ceil(b.length*.95)-1].toFixed(3),max:+b.at(-1).toFixed(3)}
 }
 // The office host runs in its own process. Keep Playwright and its
-// console callbacks out of both the server loop and its measurements.
+// its callbacks out of both the server loop and its measurements.
 const child=fork(new URL('./bench-host.js',import.meta.url),previous?['--previous']:['--timeline'])
 async function measure(action){
   const response=once(child,'message')
@@ -138,20 +143,12 @@ try{
   browser=await chromium.launch({channel,headless:true})
   for(let run=1;run<=rounds;run++)for(const map of (reverse?[1,0]:[0,1]).slice(0,first?1:2)){
     const p=await browser.newPage({viewport:{width:1280,height:720}})
-    const clients=[],errors=[],received=[],before={pong:[],delivery:[],ack:[]},after={pong:[],delivery:[],ack:[]}
-    let samples=before,timer
+    const clients=[],errors=[]
+    let timer
     const control=[],loop=monitorEventLoopDelay({resolution:5})
     try{
       p.setDefaultTimeout(15000)
       p.on('pageerror',e=>{errors.push(e.message);console.log('Error',e.message)})
-      p.on('console',m=>{
-        const [tag,k,v,delta]=m.text().split(' ')
-        if(tag==='tc-state'){
-          received.push({tick:+k,at:+v})
-          if(+delta)samples.delivery.push(+delta)
-        }
-        if(tag==='tc-sample')samples[k].push(+v)
-      })
       await p.addInitScript(observe)
       await p.addInitScript(instrument)
       p.on('worker',w=>w.evaluate(observe).catch(e=>errors.push(e.message)))
@@ -202,15 +199,17 @@ try{
       await p.waitForFunction(()=>document.querySelector('#timer').textContent.startsWith('1:'))
       const raster=await finish?.()
       await p.waitForTimeout(1800)
-      samples=after
+      const owner=p.workers()[0]??p
+      await owner.evaluate(()=>{globalThis.tcCapture.inject=true})
       await p.evaluate(()=>{window.inject=true})
       await p.waitForFunction(()=>sample.holds===1)
       await p.waitForTimeout(1700)
+      const {received,before,after}=await owner.evaluate(()=>globalThis.tcCapture)
       const host=await measure('end')
       loop.disable()
       const frame=await p.evaluate(()=>window.sample)
       const network=previous?undefined:timing(host.timeline,received,host.pauses)
-      const result={run,map,readyWait,raster,network,scoreMS:frame.drawn,players:10,version,channel,worker:p.workers().length,
+      const result={run,map,readyWait,raster,network,allDelivery:stats([...before.delivery,...after.delivery]),scoreMS:Math.round(frame.drawn*10)/10,players:10,version,channel,worker:p.workers().length,
         normal:stats(before.pong),blocked:stats(after.pong),control:stats(control),hostLoopMax:host.loopMaxMS,hostLoopP95:host.loopP95MS,driverLoopMax:loop.max/1e6,
         ack:stats(before.ack),ackBlocked:stats(after.ack),delivery:stats(after.delivery),
         profile:await p.inputValue('#quality'),liveFPS:+(1000*frame.live.length/frame.live.reduce((a,b)=>a+b,0)).toFixed(1),
@@ -218,7 +217,7 @@ try{
         long:frame.long,flow:await p.innerText('#flow'),pings:after.pong,errors}
       assert.deepEqual(errors,[])
       if(!previous)assert.ok(frame.drawn>=frame.firstHUD,'Falta el marcador durante la cuenta regresiva')
-      if(network)assert.ok(network.matched>=100&&network.matched>=received.length-4,'Faltan pares de envío y llegada')
+      if(network)assert.ok(network.matched>=100&&network.matched===received.length-1,'Pares de envío y llegada '+JSON.stringify(network))
       assert.ok(result.blockedFrame.max>=225&&result.ackBlocked.n>10)
       results.push(result)
       console.log(channel,version,map,'whole gap',network?.receiveMS.max,'send',network?.sendMS.max,'worker',result.worker,'ping',result.normal.max,result.blocked.max,'firstHUD',result.firstHUD,'transition',result.transitionFrame.max,'frames',result.entryFrame.max,result.liveFrame.max,result.blockedFrame.max,'ack',result.ackBlocked.max)
@@ -230,11 +229,12 @@ try{
   }
   const stage=trace?'-trace-':first?'-first-':'-join-'
   writeFileSync('reports/'+version+(previous?'-join-':'-'+tag+stage)+(previous?'dedicated-':'')+(reverse?'reverse-':'')+channel+'.json',JSON.stringify({
-    method:'Local con servidor en proceso independiente. Un navegador y nueve clientes WS activos. Entrada y juego normales, luego una pausa de 244 ms en la interfaz tras el siguiente pulso. Separaciones entre estados de toda la sesión por tick y delivery durante la prueba de bloqueo. RTT en origen del socket, control WS en Node, edad del ACK desde envío y separación de cuadros en ms.',results
+    method:'Local con servidor en proceso independiente. Un navegador y nueve clientes WS activos. Entrada y juego normales, luego una pausa de 244 ms en la interfaz tras el siguiente pulso. Separaciones entre estados de toda la sesión por tick y allDelivery incluye todos los intervalos recibidos. delivery abarca la prueba de bloqueo. scoreMS mide el primer cuadro con marcador poblado desde el clic. RTT en origen del socket, control WS en Node, edad del ACK desde envío y separación de cuadros en ms.',results
   },null,2)+'\n')
   if(!previous&&process.argv.includes('--check'))for(const r of results){
     assert.ok(r.worker&&r.blocked.max<100&&r.normal.max<100&&r.delivery.max<150,JSON.stringify(r))
     if(!process.argv.includes('--baseline')){
+      assert.ok(r.allDelivery.max<150,'Separación entre estados en la sesión completa '+JSON.stringify(r.allDelivery))
       assert.ok(r.firstHUD<150&&r.transitionFrame.max<120&&r.entryFrame.max<150,
         'Demora al empezar la partida '+JSON.stringify([r.firstHUD,r.transitionFrame,r.entryFrame]))
     }
