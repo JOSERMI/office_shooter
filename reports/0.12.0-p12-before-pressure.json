@@ -1,0 +1,113 @@
+{
+  "version": "0.12.0",
+  "node": "v24.12.0",
+  "test": "p12-before-pressure",
+  "bytes": 14736,
+  "gzip": 4996,
+  "scope": "Local. Medir RTT y GPU reales en las PCs de la oficina.",
+  "views": [
+    {
+      "id": 0,
+      "stats": {
+        "rig": "glb",
+        "adaptive": true,
+        "scale": 0.875,
+        "near": 7,
+        "shadowHz": 10,
+        "target": 60,
+        "goal": 60,
+        "renderWidth": 1120,
+        "renderHeight": 630,
+        "skinned": 6,
+        "heap": 56644621,
+        "renderer": "WebKit WebGL",
+        "drawCalls": 153,
+        "triangles": 341888,
+        "textures": 72,
+        "geometries": 90,
+        "profile": "automatico"
+      },
+      "fps": 59.996,
+      "gapsMS": {
+        "n": 180,
+        "p50": 16.6,
+        "p95": 17.1,
+        "p99": 18,
+        "max": 18.3
+      },
+      "submitMS": {
+        "n": 180,
+        "p50": 3.6,
+        "p95": 4.9,
+        "p99": 6.2,
+        "max": 6.4
+      },
+      "calls": {
+        "n": 180,
+        "p50": 108,
+        "p95": 153,
+        "p99": 153,
+        "max": 153
+      },
+      "triangles": {
+        "n": 180,
+        "p50": 191616,
+        "p95": 341888,
+        "p99": 341888,
+        "max": 341888
+      }
+    },
+    {
+      "id": 1,
+      "stats": {
+        "rig": "glb",
+        "adaptive": true,
+        "scale": 0.875,
+        "near": 7,
+        "shadowHz": 10,
+        "target": 60,
+        "goal": 60,
+        "renderWidth": 1120,
+        "renderHeight": 630,
+        "skinned": 6,
+        "heap": 47368972,
+        "renderer": "WebKit WebGL",
+        "drawCalls": 104,
+        "triangles": 185506,
+        "textures": 81,
+        "geometries": 107,
+        "profile": "automatico"
+      },
+      "fps": 59.996,
+      "gapsMS": {
+        "n": 180,
+        "p50": 16.7,
+        "p95": 17.6,
+        "p99": 18.2,
+        "max": 18.2
+      },
+      "submitMS": {
+        "n": 180,
+        "p50": 3.3,
+        "p95": 4.9,
+        "p99": 6.5,
+        "max": 6.9
+      },
+      "calls": {
+        "n": 180,
+        "p50": 103,
+        "p95": 148,
+        "p99": 149,
+        "max": 149
+      },
+      "triangles": {
+        "n": 180,
+        "p50": 185474,
+        "p95": 334554,
+        "p99": 334586,
+        "max": 334586
+      }
+    }
+  ],
+  "method": "Chrome local 1280 × 720, Automático a escala fija de 87,5 %, nueve operadores, 30 cuadros de preparación y 180 medidos. Presentación real y simulación fija a 60 pasos/s, sin red."
+}

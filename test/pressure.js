@@ -39,7 +39,10 @@ assert.ok(queue.ageMS.p99<=17&&queue.ageMS.max<=84)
 console.log(queue)
 if(process.argv.includes('--input'))process.exit()
 assert.equal(JSON.parse(readFileSync('package.json')).version,'0.12.0')
-assert.equal(process.argv[2],'p10')
+const p12=process.argv[2]==='p12'
+if(!p12)assert.equal(process.argv[2],'p10')
+const profile=p12?'automatico':'equilibrado'
+const label=process.argv.includes('--baseline')?'p12-before':'p12'
 assert.ok(tail(ages).p95<34)
 const host=web().listen(0,'127.0.0.1')
 await once(host,'listening')
@@ -48,9 +51,14 @@ const browser=await chromium.launch({channel:'chrome',headless:true})
 const src=(await build({stdin:{contents:`
   import {renderer} from './src/render.js'
   import {Game} from './src/sim.js'
-  const v=renderer(document.querySelector('canvas'),'equilibrado')
+  const v=renderer(document.querySelector('canvas'),'${profile}')
   window.run=async id=>{
     await v.ready
+    if('${profile}'==='automatico'){
+      await v.preload(id)
+      // Same camera, pixel count and detail in each run, regardless of host speed.
+      v.adapt(true,60)
+    }
     const g=new Game(id,711,false,false,5),p=g.players[0]
     p.z=id?14:17
     for(const [i,q] of g.players.slice(1).entries()){
@@ -58,14 +66,17 @@ const src=(await build({stdin:{contents:`
         seen:true,yaw:Math.PI,style:i%3,weapon:i%5,moving:true})
     }
     const gaps=[],draw=[],calls=[],tri=[]
+    const scale=v.budget().scale
     let prev,preview
     for(let i=0;i<210;i++){
-      const now=await new Promise(requestAnimationFrame)
+      await new Promise(requestAnimationFrame)
+      const now=performance.now()
       g.time=i/60
       const t=performance.now()
       v.frame(id,g,0,Math.sin(i*.047)*.27,0,false,1/60,74)
       if(i>=30){
         draw.push(performance.now()-t);gaps.push(now-prev)
+        if(v.budget().scale!==scale)throw Error('Escala variable en el banco de carga')
         const s=v.stats();calls.push(s.drawCalls);tri.push(s.triangles)
       }
       prev=now
@@ -76,7 +87,7 @@ const src=(await build({stdin:{contents:`
   }
 `,resolveDir:process.cwd()},bundle:true,write:false})).outputFiles[0].text
 const views=[],errors=[]
-const dir='capturas/'+process.argv[2]
+const dir=p12?'.tmp/'+label:'capturas/'+process.argv[2]
 const baseline=JSON.parse(readFileSync("reports/0.5.0-pressure.json"))
 mkdirSync(dir,{recursive:true})
 try{
@@ -95,7 +106,11 @@ try{
     writeFileSync(dir+'/grupo-'+id+'.webp',Buffer.from(preview.split(',')[1],'base64'))
   }
   assert.deepEqual(errors,[])
-  for(const v of views)assert.ok(v.calls.p95<baseline.views[v.id].calls.p95)
-  report('pressure',{queue,views,method:'10 colas, pausas de 6 pasos cada 120. Chrome local, 720p Equilibrado, 9 operadores, 30 cuadros de preparación y 180 de muestra sin red.'})
+  if(p12){
+    report(label+'-pressure',{views,method:'Chrome local 1280 × 720, Automático a escala fija de 87,5 %, nueve operadores, 30 cuadros de preparación y 180 medidos. Presentación real y simulación fija a 60 pasos/s, sin red.'})
+  }else{
+    for(const v of views)assert.ok(v.calls.p95<baseline.views[v.id].calls.p95)
+    report('pressure',{queue,views,method:'10 colas, pausas de 6 pasos cada 120. Chrome local, 720p Equilibrado, 9 operadores, 30 cuadros de preparación y 180 de muestra sin red.'})
+  }
   console.log(views)
 }finally{await browser.close();host.close()}

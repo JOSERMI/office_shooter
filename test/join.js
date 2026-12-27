@@ -16,7 +16,32 @@ const version=JSON.parse(readFileSync(folder+'package.json')).version
 const channel=process.env.BROWSER||'chrome'
 const rounds=Number(process.env.TRIALS||1)
 const reverse=process.argv.includes('--reverse')
+const trace=process.argv.includes('--trace')
+const first=process.argv.includes('--first')
+const tag=process.argv.includes('--baseline')?'p12-before':'p12'
 const results=[]
+// Local analysis only. Start after preparing the lobby so traces exclude
+// navigation, the host link and setup. Keep raw browser events out of reports.
+async function traceEntry(page){
+  const session=await page.context().newCDPSession(page)
+  const events=[]
+  session.on('Tracing.dataCollected',({value})=>events.push(...value))
+  await session.send('Tracing.start',{categories:'devtools.timeline,blink,cc,gpu,viz,toplevel,renderer.scheduler,blink.user_timing,disabled-by-default-gpu.service,disabled-by-default-devtools.timeline'})
+  return async()=>{
+    const complete=once(session,'Tracing.tracingComplete')
+    await session.send('Tracing.end')
+    await complete
+    const threads=new Map(events.filter(e=>e.name==='thread_name').map(e=>[e.tid,e.args.name]))
+    const start=events.find(e=>e.name==='tc.start').ts
+    const rows=events.filter(e=>e.ts>=start&&((e.dur>2000&&e.ph==='X')||e.name.startsWith('tc.')))
+      .map(e=>[Math.round((e.ts-start)/100)/10,Math.round((e.dur||0)/100)/10,threads.get(e.tid),e.name])
+    writeFileSync('.tmp/entry-'+channel+'.json',JSON.stringify(rows))
+    await session.detach()
+    return rows.filter(([,duration,thread,name])=>thread==='CrGpuMain'&&duration>=15&&
+      name==='RasterDecoderImpl::DoEndRasterCHROMIUM::Flush')
+      .map(([atMS,durationMS])=>({atMS,durationMS}))
+  }
+}
 function observe(){
   const send=WebSocket.prototype.send
   const watched=new WeakSet()
@@ -57,9 +82,10 @@ function instrument(){
     const now=performance.now()
     if(window.mark){
       const live=document.querySelector('#timer').textContent.startsWith('1:')
+      if(last&&now-last>50&&!sample.holds)performance.mark('tc.gap.'+Math.round(now-last))
       if(last)sample[sample.holds?'stall':live?'live':'entry'].push(now-last)
-      last=now
     }
+    last=now
     requestAnimationFrame(frame)
   }
   requestAnimationFrame(frame)
@@ -89,7 +115,7 @@ let browser
 try{
   const [{base,origin,server}]=await once(child,'message')
   browser=await chromium.launch({channel,headless:true})
-  for(let run=1;run<=rounds;run++)for(const map of reverse?[1,0]:[0,1]){
+  for(let run=1;run<=rounds;run++)for(const map of (reverse?[1,0]:[0,1]).slice(0,first?1:2)){
     const p=await browser.newPage({viewport:{width:1280,height:720}})
     const clients=[],errors=[],before={pong:[],delivery:[],ack:[]},after={pong:[],delivery:[],ack:[]}
     let samples=before,timer
@@ -143,11 +169,13 @@ try{
       },17)
       await measure('begin')
       loop.enable()
-      await p.evaluate(()=>{window.mark=true})
+      const finish=trace?await traceEntry(p):null
+      await p.evaluate(()=>{performance.mark('tc.start');window.mark=true})
       await p.click('#startMatch')
       await p.waitForSelector('#hud')
       if(await p.isVisible('#resume'))await p.click('#resume')
       await p.waitForFunction(()=>document.querySelector('#timer').textContent.startsWith('1:'))
+      const raster=await finish?.()
       await p.waitForTimeout(1800)
       samples=after
       await p.evaluate(()=>{window.inject=true})
@@ -156,7 +184,7 @@ try{
       const host=await measure('end')
       loop.disable()
       const frame=await p.evaluate(()=>window.sample)
-      const result={run,map,readyWait,players:10,version,channel,worker:p.workers().length,
+      const result={run,map,readyWait,raster,players:10,version,channel,worker:p.workers().length,
         normal:stats(before.pong),blocked:stats(after.pong),control:stats(control),hostLoopMax:host.loopMaxMS,hostLoopP95:host.loopP95MS,driverLoopMax:loop.max/1e6,
         ack:stats(before.ack),ackBlocked:stats(after.ack),delivery:stats(after.delivery),
         profile:await p.inputValue('#quality'),liveFPS:+(1000*frame.live.length/frame.live.reduce((a,b)=>a+b,0)).toFixed(1),
@@ -172,7 +200,8 @@ try{
       await p.close()
     }
   }
-  writeFileSync('reports/'+version+(previous?'-join-':'-p11-join-')+(previous?'dedicated-':'')+(reverse?'reverse-':'')+channel+'.json',JSON.stringify({
+  const stage=trace?'-trace-':first?'-first-':'-join-'
+  writeFileSync('reports/'+version+(previous?'-join-':'-'+tag+stage)+(previous?'dedicated-':'')+(reverse?'reverse-':'')+channel+'.json',JSON.stringify({
     method:'Local con servidor en proceso independiente. Un navegador y nueve clientes WS activos. Entrada y juego normales, luego una pausa de 244 ms en la interfaz tras el siguiente pulso. RTT en origen del socket, control WS en Node, edad del ACK desde envío y separación de cuadros en ms.',results
   },null,2)+'\n')
   if(!previous&&process.argv.includes('--check'))for(const r of results){
