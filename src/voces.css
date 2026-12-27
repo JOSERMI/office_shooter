@@ -147,8 +147,24 @@ kbd{padding:1px 5px;border-radius:4px;border:1px solid #374555;font-size:11px}
 #demos svg{width:14px;height:14px}
 #demos button[aria-pressed=true]{color:var(--sun);border-color:#766331;background:#302c20}
 @media(max-width:380px){#demos{gap:4px}#demos button{font-size:12px;gap:2px}#demos svg{width:10px}}
-#historyLabel{display:flex;align-items:center;gap:8px;font-size:13px}
-#history{margin:0;height:32px;width:auto;font-size:13px;padding:0 6px}
+#historyLabel{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted);margin-bottom:14px}
+#history{margin:0;height:36px;min-width:0;flex:1;font-size:13px;padding:0 8px;color:white}
+#takeSettings{margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--line);display:grid;
+  grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:11px 16px;font-size:13px}
+#takeSettings dt{color:var(--muted);font-size:12px}
+#takeSettings dd{margin:4px 0 0;overflow-wrap:anywhere;line-height:1.4;font-weight:600}
+#takeSettings #takeNote{font-weight:400;white-space:pre-wrap}
+#takeNoteRow{grid-column:1/-1}
+#takeDetails summary{font-size:12px}
+#takeDescription{margin-top:7px;font-size:13px}
+.takeActions{margin-top:12px;flex-wrap:wrap}
+#reuseSettings{font-size:13px;padding:0 12px;height:32px}
+@media(max-width:1000px){
+  #takeSettings{grid-template-columns:1fr 1fr}
+  #takeSettings div:first-child{grid-column:1/-1}
+  #historyLabel{display:block}
+  #history{margin-top:6px}
+}
 .formats{display:flex;gap:16px;margin-left:auto}
 .formats a{font-weight:650;font-size:13px;text-decoration:none;padding:4px 0}
 .formats a:hover{text-decoration:underline}

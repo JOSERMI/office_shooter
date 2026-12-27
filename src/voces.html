@@ -53,6 +53,7 @@
         </div>
         <div id="progress" role="status" aria-live="polite"></div>
         <div class="take">
+          <label id="historyLabel" hidden>Historial<select id="history"></select></label>
           <div class="row"><h3 id="takeTitle">Comparar locutores</h3><span id="tag">Audio de IA</span></div>
           <div id="demos" role="group" aria-label="Escuchar y elegir locutor argentino">
             <button data-cast="original" aria-pressed="true"><svg><use href="#playIcon"/></svg>Original</button>
@@ -61,9 +62,19 @@
           </div>
           <p id="takeText">¡Rogelio hizo puré a Fentanilo! ¡Doble baja!</p>
           <audio id="takeAudio" controls preload="metadata" aria-label="Escuchar la toma" src="../assets/audio/locutor/demo.mp3"></audio>
-          <div class="row">
-            <label id="historyLabel" hidden>Toma <select id="history"></select></label>
-            <div class="formats"><a id="wav" hidden download="Turno-Cero.wav">WAV ↓</a><a id="mp3" download="Turno-Cero.mp3">MP3 ↓</a></div>
+          <dl id="takeSettings" aria-label="Ajustes de la grabación">
+            <div><dt>Voz</dt><dd id="takeVoice"></dd></div>
+            <div><dt>Interpretación</dt><dd id="takeStyle"></dd></div>
+            <div><dt>Duración</dt><dd id="takeDuration"></dd></div>
+            <div id="takeNoteRow"><dt>Dirección de voz</dt><dd id="takeNote"></dd></div>
+          </dl>
+          <details class="voiceDetails" id="takeDetails" hidden>
+            <summary>Descripción de la voz grabada <svg><use href="#arrow"/></svg></summary>
+            <p id="takeDescription"></p>
+          </details>
+          <div class="row takeActions">
+            <button id="reuseSettings" type="button" hidden>Usar ajustes</button>
+            <div class="formats"><a id="settingsFile" hidden>Ajustes ↓</a><a id="wav" hidden download="Turno-Cero.wav">WAV ↓</a><a id="mp3" download="Turno-Cero.mp3">MP3 ↓</a></div>
           </div>
         </div>
       </div>

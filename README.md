@@ -33,7 +33,8 @@ En **Comparar locutores**, pulsá [Original](assets/audio/locutor/demo.mp3), [Se
 
 1. Elegí una voz en tu biblioteca. Escribí la frase con los nombres completos. Elegí la interpretación y la duración estimada o manual, de 2 a 60 segundos. Podés agregar indicaciones de actuación.
 2. Pulsá **Generar locución** y dejá la página abierta. Sound recibe el texto y las indicaciones, y puede consumir cuota. Cada toma se genera completa con la misma voz.
-3. Escuchá las tomas y descargá el WAV o el MP3 si tenés FFmpeg en el PATH. El historial de la pestaña se pierde al recargar. Los archivos quedan en `.tmp/sound-studio/` en esta PC. Guardá los que quieras conservar. El juego mantiene su banco de audios.
+3. En **Historial**, cada toma muestra la voz y la interpretación elegidas. Al seleccionarla podés leer el guion, la descripción de la voz, la dirección y los segundos solicitados, con su modo automático o manual. **Usar ajustes** copia esa configuración al editor y conserva tu guion actual. En modo automático se vuelve a estimar su duración.
+4. La pestaña conserva las tomas al recargar si el navegador permite el almacenamiento de sesión. Cerrarla descarta el historial. Descargá **Ajustes** para guardar el guion y los parámetros en JSON junto al WAV o al MP3. El MP3 requiere FFmpeg. Los enlaces de audio duran hasta reiniciar el servicio. Los archivos de audio quedan en `.tmp/sound-studio/` en esta PC. El juego mantiene su banco de audios.
 
 **Crear voz** permite describir una voz ficticia y escribir un guion de muestra. Al marcar la autorización y pulsar **Crear y guardar**, Sound guarda una voz nueva en tu biblioteca privada. Esta página no permite borrarla.
 

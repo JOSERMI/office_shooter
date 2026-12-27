@@ -41,10 +41,97 @@
     $('progress').textContent=message
     $('progress').classList.toggle('alert',error)
   }
+  // Read the controls once, at submission. Reviewing a recording must
+  // never borrow the settings of a newer take or overwrite a draft.
+  function captureSettings(input){
+    return {
+      voice:input.voice,label:$('casting').selectedOptions[0].textContent,
+      description:$('description').textContent,style:input.style,
+      interpretation:$('style').selectedOptions[0].textContent,
+      seconds:input.seconds,automatic:$('autoTime').checked,note:input.note
+    }
+  }
+  function showSettings(index){
+    const {text,settings}=takes[index]
+    const demo=chosen||'original'
+    const s=settings||{label:labels[demo],seconds:4.8,
+      interpretation:demo==='seco'?'Táctica':'Relato deportivo'}
+    const durationMode=s.automatic?'Automática':'Manual'
+    $('takeVoice').textContent=s.label
+    $('takeStyle').textContent=s.interpretation
+    $('takeDuration').textContent=s.seconds.toFixed(1).replace('.',',')+' s'+(settings?' · '+durationMode:'')
+    $('takeNoteRow').hidden=!settings
+    $('takeNote').textContent=s.note||'Sin indicaciones adicionales'
+    $('takeDetails').open=false
+    $('takeDetails').hidden=!s.description
+    $('takeDescription').textContent=s.description||''
+    $('reuseSettings').hidden=!settings
+    const file=$('settingsFile')
+    file.hidden=!settings
+    file.removeAttribute('href')
+    if(settings){
+      const data={toma:index,guion:text,voz:s.label,descripcion:s.description,
+        interpretacion:s.interpretation,segundos:s.seconds,duracion:durationMode,direccion:s.note}
+      file.download='Turno-Cero-toma-'+index+'.json'
+      file.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(data,null,2))
+    }
+  }
+  function addTake(take){
+    const index=takes.push(take)-1
+    const {label,interpretation}=take.settings
+    const title='Toma '+index+' · '+label.replace(/ · Turno Cero$/,'')+' · '+interpretation
+    $('history').append(new Option(title,index))
+    $('historyLabel').hidden=false
+    return index
+  }
+  const historyKey='turno-cero.voces.tomas.v1'
+  function saveHistory(){
+    if(!allowed||takes.length===1)return
+    try{
+      sessionStorage.setItem(historyKey,JSON.stringify({entries:takes.slice(1),index:$('history').value}))
+    }catch{
+      status('La pestaña no pudo guardar el historial. Descargá el audio y sus ajustes antes de recargar.',true)
+    }
+  }
+  function restoreHistory(){
+    if(!allowed)return
+    try{
+      const saved=JSON.parse(sessionStorage.getItem(historyKey))
+      if(!Array.isArray(saved?.entries))return
+      for(const take of saved.entries){
+        const {settings:s,urls}=take
+        if(!s||!Number.isFinite(s.seconds)||typeof s.label!=='string'||!urls?.wav)continue
+        if(!['wav','mp3'].every(ext=>!urls[ext]||new RegExp('^/sound/take/[a-zA-Z0-9_-]+[.]'+ext+'$').test(urls[ext])))continue
+        addTake(take)
+      }
+      const index=Number(saved.index)
+      if(index>0&&takes[index])selectTake(index)
+    }catch{} // Session storage may be disabled for this origin.
+  }
+  $('reuseSettings').onclick=()=>{
+    const s=takes[Number($('history').value)]?.settings
+    if(!s||busy||!online)return
+    const matches=available.filter(v=>v.description===s.description)
+    const voice=available.find(v=>v.key===s.voice)||(matches.length===1?matches[0]:null)
+    if(!voice){
+      status('La voz de esta toma ya no se puede identificar en tu biblioteca. Conservamos tus ajustes actuales.',true)
+      return
+    }
+    $('casting').value=voice.key
+    $('style').value=s.style
+    $('autoTime').checked=s.automatic
+    $('duration').value=s.seconds
+    $('note').value=s.note
+    showDescription()
+    estimate()
+    status('Ajustes cargados. Se conservó el guion que estás editando.')
+  }
   function selectTake(index){
     const {text,urls}=takes[index]
     $('takeTitle').textContent=index?'Toma '+index:'Comparar locutores'
     $('takeText').textContent=text
+    $('demos').hidden=index!==0
+    showSettings(index)
     audio.pause()
     audio.src=urls.wav||urls.mp3
     for(const ext of ['wav','mp3']){
@@ -59,13 +146,23 @@
   }
   $('history').append(new Option('Muestra',0))
   $('mp3').href=takes[0].urls.mp3
-  $('history').onchange=()=>selectTake(Number($('history').value))
+  showSettings(0)
+  restoreHistory()
+  $('history').onchange=()=>{
+    selectTake(Number($('history').value))
+    if(!busy)status()
+    saveHistory()
+  }
+  audio.addEventListener('error',()=>{
+    if($('history').value!=='0')status('El audio ya no está disponible en este servidor. Podés consultar y descargar sus ajustes.',true)
+  })
   function controls(){
     const disabled=busy||!online
     $('soundOptions').disabled=disabled||!available.length
     $('generate').disabled=disabled||!available.length||!$('text').value.trim()
     $('generate').setAttribute('aria-busy',String(busy))
     $('newVoice').disabled=disabled
+    $('reuseSettings').disabled=disabled
     for(const b of demos)b.disabled=busy&&online
     $('syncLibrary').disabled=busy||!allowed
     $('saveVoice').disabled=$('dismiss').disabled=busy
@@ -126,16 +223,16 @@
       status('Hay demasiadas palabras para esa duración. Aumentá los segundos o acortá la frase.',true)
       return
     }
+    const settings=captureSettings(input)
     audio.pause()
     busy=true;controls()
     status('Generando en Sound… Dejá la página abierta hasta que termine.')
     try{
       const data=await request('render',input)
-      const index=takes.push({text:input.text,urls:data.urls})-1
-      $('history').append(new Option('Toma '+index,index))
-      $('historyLabel').hidden=false
+      const index=addTake({text:input.text,urls:data.urls,settings})
       selectTake(index)
       status('Toma lista para escuchar. '+(data.warning||''))
+      saveHistory()
     }catch(e){status(e.message,true)}
     finally{busy=false;controls()}
   }
