@@ -415,7 +415,7 @@ function animate(now) {
   const chat=lan&&connection.speaking()
   soundscape.music(playing?state.phase:active?'pause':'menu',chat)
   if(!playing||document.hidden){
-    scene.idle(frameTime)
+    scene.idle(frameTime,prefs.motion/100)
     if(!soundscape.previewing&&(caller.pending||soundscape.speaking))clearCalls()
     if(!playing)return
   }

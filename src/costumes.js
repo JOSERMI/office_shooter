@@ -1,7 +1,7 @@
 import {sculptedHead} from './heads.js'
 import {armor,tailored} from './tailor.js'
 import * as T from 'three'
-import {bake,bar,box,contour,cyl,group} from './shapes.js'
+import {bake,bar,box,contour,cyl} from './shapes.js'
 
 // Meshes use the bind coordinates of Guardia. Forward is -Z. Share a
 // single baked head and jacket between both levels of detail per team.
@@ -64,16 +64,19 @@ function jacket(id,team){
     }
   }
   if([7,10,13].includes(id)){
-    const cape=group(g,0,.105,.135)
-    contour(cape,id===13?fleece[0]:id===10?red:0x11513d,[[-.87,.33,.063,.175],[-.73,.314,.056,.16],[-.39,.287,.045,.107],[-.14,.28,.06,.056],[.054,.18,.06,-.013]],18)
-    for(let i=-2;i<=2;i++)bar(cape,id===13?fleece[2]:id===10?0x841625:0x0d382a,[i*.059,.001,.064],[i*.115,-.851,.222],.025)
     if(id===13){
       for(let j=0;j<5;j++)wool(g,.067-j*.086,.193,.144,0,15,.078)
       wool(g,.12,.233,.134,-.018,16,.094)
-      for(let j=-4;j<=4;j++)oval(cape,fleece[(j+4)%3],j*.072,-.84,.184,.066,.074,.057,true)
       for(const s of [-1,1])bar(g,black,[s*.153,.153,-.194],[s*.122,-.296,-.211],.045)
     }
-    if(id===10)bar(g,red,[-.178,.146,-.119],[.164,-.335,-.164],.12,.116)
+    if(id===10){
+      bar(g,red,[-.178,.146,-.119],[.164,-.335,-.164],.12,.116)
+      // Fold the fabric over the top seam where it meets the shoulder.
+      for(let i=0;i<3;i++){
+        const trim=oval(g,i===1?0x81222a:red,0,.124-i*.022,.108,.237,.045,.068)
+        trim.userData.fabric=true
+      }
+    }
     if(id===7)armor(g)
   }
   if(id===8){
@@ -91,7 +94,8 @@ function jacket(id,team){
   // Team insignia and belt stay legible even for outfits without a vest.
   cyl(g,black,0,-.344,.024,.214,.074,18).scale.z*=.82
   for(const side of [-1,1]){
-    const z=side*(id===9?(side>0?.148:.114):side===1&&[7,10,13].includes(id)?.35:id===13?.239:.208)
+    if(side>0&&[7,10,13].includes(id))continue
+    const z=side*(id===9?(side>0?.148:.114):id===13?.239:.208)
     box(g,a,0,-.281,z,.118,.046,.014,false)
     if(team)box(g,black,0,-.281,z+side*.011,.027,.027,.012).rotation.z=.785
     else for(const s of [-1,1])box(g,black,s*.013,-.281,z+side*.011,.014,.045,.012).rotation.z=s*.62

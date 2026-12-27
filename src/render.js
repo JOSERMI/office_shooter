@@ -1,3 +1,4 @@
+import {hangCape} from './cape.js'
 import {faceAtlas} from './face-atlas.js'
 import {actorMarks} from './actor-marks.js'
 import {quality,profiles,density} from './graphics.js'
@@ -97,7 +98,8 @@ export function renderer(canvas,profile='equilibrado') {
   const camera=new T.PerspectiveCamera(66,1,.04,230)
   const front=new T.PerspectiveCamera(42,1,.02,10)
   const title=overlay()
-  let hero=operator(0)
+  let hero=operator(0),fabric,fan=false,previewTime=0,previewStep=0
+  const gust={yaw:0,vx:0,vz:0}
   title.add(hero)
   const view=overlay()
   let lightMap=-1
@@ -121,9 +123,9 @@ export function renderer(canvas,profile='equilibrado') {
   const actors=[]
   const baked=new Set()
   let elapsed=0,previousMap=-1
-  function draw(map,top) {
+  function draw(map,top,still=false) {
     const hz=resolution.hz??config.hz
-    if(!baked.has(map)||(high&&(!playing||previousMap!==map||elapsed>=1/hz))){
+    if(!baked.has(map)||(!still&&high&&(!playing||previousMap!==map||elapsed>=1/hz))){
       gl.shadowMap.needsUpdate=true
       baked.add(map)
       previousMap=map
@@ -154,6 +156,7 @@ export function renderer(canvas,profile='equilibrado') {
     camera.updateProjectionMatrix()
     const fitting=menuSkin?.[4]!==undefined
     if(fitting&&menuSkin[5])hero.position.set(front.aspect*.217,-1.516,-1.21)
+    else if(fitting&&fabric&&menuSkin[4]!==0)hero.position.set(front.aspect*.506,-1.125,-2.72)
     else hero.position.set(front.aspect*(fitting?.409:.49),fitting?-1.19:-1.43,-2.15)
     hero.rotation.y=fitting?Math.PI-.51+menuSkin[4]*Math.PI/2:1
     draw(id,thumb?null:title)
@@ -165,7 +168,23 @@ export function renderer(canvas,profile='equilibrado') {
     resolution=automatic?new AutoResolution(target,refresh):new Resolution()
     if(old!==resolution.scale)resize()
   }
-  function idle(dt){
+  function idle(dt,motion=1){
+    if(!playing&&!document.hidden&&fabric&&menuSkin?.[4]!==undefined&&(fan||motion>0)){
+      previewStep+=dt
+      if(previewStep>=1/30){
+        previewTime+=previewStep
+        gust.vx=fan?Math.sin(previewTime*3)*3.3:0
+        gust.vz=fan?-3.8-1.3*Math.cos(previewTime*4):0
+        gust.yaw=-hero.rotation.y
+        // Drive in body coordinates even when the model faces the camera.
+        const lateral=gust.vx,speed=-gust.vz
+        gust.vx=lateral*Math.cos(gust.yaw)+speed*Math.sin(gust.yaw)
+        gust.vz=lateral*Math.sin(gust.yaw)-speed*Math.cos(gust.yaw)
+        fabric.advance(gust,previewStep,false,fan?1:motion)
+        previewStep=0
+        draw(activeMenu,title,true)
+      }
+    }
     if(!automatic)return
     resolution.resetWindow()
     refresh.sample(document.hidden?0:dt)
@@ -351,6 +370,7 @@ export function renderer(canvas,profile='equilibrado') {
     })
     for(const q of state.players) {
       if(actors[q.id]?.team!==q.team){
+        actors[q.id]?.fabric?.dispose()
         actors[q.id]?.actor.removeFromParent()
         actors[q.id]=bot(q.team)
       }
@@ -369,17 +389,19 @@ export function renderer(canvas,profile='equilibrado') {
           data.actor.removeFromParent()
           data.actor=data[key]
           data.actor.add(data.fire)
+          data.fabric=hangCape(data.fabric,data.actor,q.id)
         }
       }
       const {actor,fire}=data
       if(actor.parent!==scenes[map]) scenes[map].add(actor)
       const slot=actors[q.id]
-      if(slot.round!==state.round){slot.round=state.round;slot.last=null;actor.motion=null}
+      if(slot.round!==state.round){slot.round=state.round;slot.last=null;actor.motion=null;slot.fabric?.reset()}
       const dead=q.alive===false||q.hp===0
       if(dead&&slot.last&&q.id!==who){
         const last=slot.last
         actor.position.set(last.x,base(last),last.z)
         actor.visible=actor.advance?actor.advance(last,dt,false,true):pose(actor,last,dt,false,true)
+        if(actor.visible)slot.fabric?.advance(last,dt,true,motion)
         fire.visible=data.ally=false
         continue
       }
@@ -399,6 +421,7 @@ export function renderer(canvas,profile='equilibrado') {
       const using=state.beacon?.user===q.id
       if(actor.advance)actor.advance(q,dt,using,false)
       else pose(actor,q,dt,using,false)
+      slot.fabric?.advance(q,dt,false,motion)
       data.ally=q.team===p.team
       fire.visible=!!motion&&q.flash>.05
       if(fire.visible)actor.muzzle(fire.position)
@@ -444,8 +467,9 @@ export function renderer(canvas,profile='equilibrado') {
       const head=hero.bones?.head??hero.getObjectByName('Head')
       head.rotation.x=-.109
     }
+    fabric=hangCape(fabric,hero,0)
     title.add(hero);panorama(map)
   }
   const stats=()=>({rig:status.rigState,adaptive,...budget(),skinned:actors.filter(a=>a.actor.visible&&a.actor.advance).length,heap:performance.memory?.usedJSHeapSize??null,renderer:gl.getContext().getParameter(gl.getContext().RENDERER),drawCalls:gl.info.render.calls,triangles:gl.info.render.triangles,textures:gl.info.memory.textures,geometries:gl.info.memory.geometries,profile})
-  return {stats,adapt,idle,budget,ready,warm,prepare,preview,preload,panorama,resize,frame}
+  return {wind:value=>{fan=value},stats,adapt,idle,budget,ready,warm,prepare,preview,preload,panorama,resize,frame}
 }

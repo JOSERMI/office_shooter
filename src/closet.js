@@ -1,4 +1,5 @@
 import {styles,outfit,sameLook} from './skin.js'
+import {wearsCape} from './cape.js'
 import {arms} from './arsenal.js'
 
 const $=id=>document.getElementById(id)
@@ -54,6 +55,8 @@ export function closet(scene,getMap,getLook,save){
   function preview(){
     const kit=read(),entry=styles[kit.style],arm=arms[$('exampleWeapon').selectedIndex]
     select(kit)
+    $('fanModel').hidden=!wearsCape(kit.style)
+    if(!wearsCape(kit.style))fan(false)
     $('skinTitle').textContent=entry.name
     $('skinSub').textContent=entry.subtitle
     $('outfitFace').replaceChildren(portrait(kit.style))
@@ -72,13 +75,23 @@ export function closet(scene,getMap,getLook,save){
     preview()
   }
   function open(kit,team,apply){
-    rotation=0;confirm=apply;zoom(false)
+    rotation=0;confirm=apply;zoom(false);fan(false)
     $('previewTeam').selectedIndex=team;$('exampleWeapon').selectedIndex=2
     $('saveStyle').textContent=apply?'Usar en esta sala':'Guardar vestuario'
     $('previewHint').textContent=apply?'Solo para esta sala. Tu vestuario guardado se conserva.':'La facción y el arma son solo para la vista previa.'
     dialog.showModal();dialog.scrollTop=0;set(kit)
   }
   $('closet').onclick=()=>open(getLook(),0)
+  function fan(value){
+    $('fanModel').setAttribute('aria-pressed',String(value))
+    $('fanModel').textContent=value?'Parar viento':'Probar capa'
+    scene.wind(value)
+  }
+  $('fanModel').onclick=()=>{
+    const enabled=$('fanModel').getAttribute('aria-pressed')!=='true'
+    if(enabled){rotation=2;zoom(false);preview()}
+    fan(enabled)
+  }
   function zoom(value){
     closeUp=value
     $('zoomModel').textContent=value?'Alejar':'Acercar'
@@ -90,7 +103,7 @@ export function closet(scene,getMap,getLook,save){
   $('saveStyle').onclick=()=>{(confirm??save)(read());dialog.close()}
   dialog.onchange=preview
   dialog.onclose=()=>{
-    confirm=null
+    confirm=null;fan(false)
     if($('hud').hidden)scene.preview(getMap(),0,getLook())
   }
   return open
