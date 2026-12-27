@@ -1,6 +1,6 @@
 import {SRGBColorSpace,TextureLoader} from 'three'
 
-// The portrait grid is also a UV atlas. One decoded texture per page,
+// Independent from the illustrated UI icons. One decoded UV atlas per page,
 // shared by every team, actor and LOD, including the dressing room.
 export let atlasReady
 let pending

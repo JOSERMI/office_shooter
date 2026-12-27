@@ -324,8 +324,9 @@ body.falling :is(#scope,#cross,#hit,#vitals,#tips,#radar,#status,#flow,#mission)
 #commentary:not(:empty):before{content:'LOCUTOR';color:var(--sun);font-size:.66em;letter-spacing:.1em;vertical-align:middle;margin-right:.9em}
 @media(max-width:540px){#booth span{display:none}#booth select{font-size:13px;padding:7px}#testCaller{font-size:12px;padding:0 10px}}
 
-/* The same 4 × 4 sheet supplies the personal kit, the roster and all choices. */
-.portrait{display:block;flex:none;aspect-ratio:1;background:#0a1420 url(retratos-p15.webp) no-repeat;background-size:400% 400%;border-radius:4px}
+/* Original illustrated icons for all slots except the new Doom portrait. */
+.portrait{display:block;flex:none;aspect-ratio:1;background:#0a1420 url(retratos-p14.webp) no-repeat;background-size:400% 400%;border-radius:4px}
+.portrait.doom{background-image:url(retratos-p15.webp)}
 .closetTop,.selectedLook,#quickActions{display:flex;align-items:center;gap:12px}
 .closetTop{justify-content:space-between}
 .closetTop small,.selectedLook small,#readySummary{color:#a7bccb;font:13px Barlow;letter-spacing:.04em}

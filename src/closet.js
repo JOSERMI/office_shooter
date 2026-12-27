@@ -6,6 +6,7 @@ const $=id=>document.getElementById(id)
 export function portrait(index){
   const icon=document.createElement('i')
   icon.className='portrait'
+  if(index===7)icon.classList.add('doom')
   icon.style.backgroundPosition=(index%4)*100/3+'% '+Math.floor(index/4)*100/3+'%'
   icon.setAttribute('aria-hidden','true')
   return icon

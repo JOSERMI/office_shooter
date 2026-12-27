@@ -34,10 +34,12 @@ const game=await bundle('client','juego',{plugins:[{
     }))
   }
 }]})
+const icons=asset('iconos','webp',readFileSync('assets/retratos-p14.webp'))
 const faces=readFileSync('assets/retratos-p15.webp')
 const portraits=asset('retratos','webp',faces)
 const localFaces=asset('rostros','js','window.TurnoFaces="data:image/webp;base64,'+faces.toString('base64')+'"')
 const style=(await transform(read('src/style.css'),{loader:'css',minify:true})).code
+  .replaceAll('retratos-p14.webp',icons)
   .replaceAll('retratos-p15.webp',portraits)
   .replace(/url\((\w+\.woff2)\)/g,(_,name)=>
     'url(data:font/woff2;base64,'+readFileSync('assets/'+name).toString('base64')+')')
@@ -73,6 +75,6 @@ const lab=read('src/voces.html')
   .replace('</body>',()=>'<!-- Barlow · '+read('assets/OFL.txt')+' -->\n</body>')
 pages.push('Voces.html')
 writeFileSync('dist/Voces.html',lab)
-const manifest={pages,shared:[motor,game,css,portraits],audio,notices,rigs,offline,localFaces,worker}
+const manifest={pages,shared:[motor,game,css,portraits,icons],audio,notices,rigs,offline,localFaces,worker}
 writeFileSync('dist/manifest.json',JSON.stringify(manifest,null,2)+'\n')
 for(const file of Object.values(manifest).flat())console.log(file,readFileSync('dist/'+file).length,'bytes')
