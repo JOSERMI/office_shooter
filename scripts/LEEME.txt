@@ -1,4 +1,4 @@
-TURNO CERO    /    CANDIDATA 0.12.0 P11
+TURNO CERO    /    CANDIDATA 0.12.0 P12
 
 PRÁCTICA SIN RED
 Abrí dist/Turno-Cero.html en Chrome o Edge de escritorio con WebGL 2.
@@ -76,6 +76,8 @@ Elegí de 1v1 a 5v5. El valor inicial es 3v3. Para diez personas elegí 5v5
 al crear la sala. Se puede completar con bots. Si los equipos están llenos,
 el anfitrión puede intercambiar puestos antes de iniciar. Revisen el equipo
 y la voz tras cambiar de lado. Todos deben usar la misma versión del servidor.
+En P12 la sala prepara el render y comprueba la fluidez antes de habilitar
+Estoy listo. Al actualizar el servidor, recargá la página en cada PC.
 En el HUD, kB/s mide la bajada del juego sin voz. El p95 mide el tiempo de
 ida y vuelta en ms. El símbolo Δ indica la variación entre estados.
 
@@ -156,7 +158,7 @@ El panel muestra la bajada, el ping p95 y la variación entre estados.
 
 PRUEBA DE OFICINA
 Abrí Prueba-LAN.html en una pestaña aparte para comparar la referencia
-0.2.0 con 0.12.0 P11. Anotá el perfil y los FPS objetivo si usás Automático.
+0.2.0 con 0.12.0 P12. Anotá el perfil y los FPS objetivo si usás Automático.
 Conservá cada versión en su propia carpeta.
 Con el mismo grupo medí ambos lados de cada mapa. Anotá el ping cada
 30 segundos y los FPS de la notebook más lenta. En la candidata jugá

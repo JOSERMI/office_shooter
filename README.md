@@ -2,7 +2,7 @@
 
 FPS táctico de oficina para partidas de 1 contra 1 hasta 5 contra 5 en Dársena y Azotea. Cada jugador necesita Chrome o Edge de escritorio con WebGL 2. Solo la PC que aloja la partida necesita Node.js 22 o posterior.
 
-[Escuchar la jugada](capturas/p10/locutor.mp3) · [Ver los controles](capturas/p11/controles.png) · [Ver el impacto](capturas/p8/impacto.jpg) · [Ver la caída](capturas/p8/caida.jpg) · [Abrir la vista previa P11](dist/Turno-Cero-LAN-preview.zip)
+[Escuchar la jugada](capturas/p10/locutor.mp3) · [Ver los controles](capturas/p11/controles.png) · [Ver el impacto](capturas/p8/impacto.jpg) · [Ver la caída](capturas/p8/caida.jpg) · [Abrir la vista previa P12](dist/Turno-Cero-LAN-preview.zip)
 
 ![Tano hizo puré a Delta en Dársena](capturas/p10/baja.jpg)
 
@@ -79,7 +79,7 @@ En la [galería de tiro](capturas/galeria.jpg) elegí dos armas y alterná las s
 
 ## Armar una partida en la oficina
 
-Para jugar con **P11** usá el servidor del ZIP de prueba y recargá todas las pestañas desde ese mismo servidor. El protocolo `rows3` cambia las órdenes y el formato de los estados. Una pestaña de la 0.12.0 anterior va a pedir que actualices la página.
+Para jugar con **P12** usá el servidor del ZIP de prueba y recargá todas las pestañas desde ese mismo servidor. El protocolo `rows3` cambia las órdenes y el formato de los estados. Una pestaña de la 0.12.0 anterior va a pedir que actualices la página.
 
 1. Extraé el [ZIP del anfitrión](dist/Turno-Cero-LAN-0.12.0.zip) completo en una PC con Node.js. El ZIP incluye la dependencia del servidor. Los invitados solo necesitan su navegador.
 2. Ejecutá `Iniciar-LAN.cmd` y verificá la dirección de red que imprime. Si hay varias redes, copiá `host.example.json` a `host.json` y guardá la IPv4 de la oficina en `BIND`. El lanzador lee ese archivo y verifica los hashes al iniciar. También podés ejecutar `node diagnose.js --check` en la carpeta extraída.
@@ -220,9 +220,45 @@ En la raíz del repo ejecutá `npm ci` y `npm run build`. Para generar el ZIP en
 
 ## Comparar dos versiones en la oficina
 
-Abrí [Prueba-LAN.html](scripts/Prueba-LAN.html) desde la carpeta extraída en una pestaña aparte. Usá los datos reales de la referencia 0.2.0 o extraé su [ZIP](dist/Turno-Cero-LAN-0.2.0.zip) en otra carpeta y probalo antes de la candidata. Si partís de un clon, la referencia se puede compilar desde el commit `b4f3677` en una copia separada. Para probar esta compilación seleccioná **0.12.0 P11** y anotá el perfil gráfico. Con Automático registrá también los FPS objetivo. Detené cada servidor antes de iniciar el siguiente en la misma IP y puerto.
+Abrí [Prueba-LAN.html](scripts/Prueba-LAN.html) desde la carpeta extraída en una pestaña aparte. Usá los datos reales de la referencia 0.2.0 o extraé su [ZIP](dist/Turno-Cero-LAN-0.2.0.zip) en otra carpeta y probalo antes de la candidata. Si partís de un clon, la referencia se puede compilar desde el commit `b4f3677` en una copia separada. Para probar esta compilación seleccioná **0.12.0 P12** y anotá el perfil gráfico. Con Automático registrá también los FPS objetivo. Detené cada servidor antes de iniciar el siguiente en la misma IP y puerto.
 
 Registrá la experiencia de cada lado y los FPS mínimos de la notebook más lenta. Con dos o más PCs físicas, jugá como mínimo diez minutos de la candidata por mapa y anotá el ping cada 30 segundos. Si alcanza el grupo, repetí con dos salas. Usá una ficha nueva para cada configuración. El formulario calcula el percentil 95 de las lecturas manuales y las diferencias entre versiones. Descargá el JSON antes de cerrar la pestaña. La ficha no persiste ni transmite datos. Un borrador o una prueba automática no acreditan una sesión física.
+
+## P12 · Primer ingreso y dibujo en 5v5
+
+Para armar el paquete de prueba ejecutá `npm run build` y `./scripts/pack.ps1 -Preview`. Abrí el enlace del servidor actualizado y recargá cada navegador. El formato de red sigue siendo `rows3`. El [ensayo del ZIP extraído](reports/0.12.0-p12-chrome.json) incluye práctica, disparo, recarga y reconexión. Las capturas de [Dársena](capturas/p12/juego-darsena.jpg) y [Azotea](capturas/p12/juego-azotea.jpg) muestran la nueva mira y el radar.
+
+En P11 el mayor salto de la cuenta regresiva llegó a 300,6 ms. Las [trazas previas](reports/0.12.0-p12-before-trace-chrome.json) mostraron que el navegador se detenía al dibujar el radar y los efectos de la interfaz 2D. El radar de 300 × 300 ahora solicita un lienzo por CPU. La mira tiene un contorno sólido y los textos usan fondos contrastados. La sala espera hasta tres cuadros fluidos después de restaurar el menú, con un límite adicional de 350 ms dentro del plazo de preparación existente.
+
+### Cómo medir la entrada
+
+Ejecutá `node test/join.js --check` y luego `node test/join.js --check --reverse`. Para Edge usá `$env:BROWSER='msedge'` en PowerShell. Cada corrida abre un navegador nuevo con un cliente WebGL a 1280 × 720 en Automático a 60 FPS y nueve jugadores WebSocket locales. La primera arena cambia con el orden. El intervalo completo incluye la espera del botón de inicio. La transición mide desde el clic hasta terminar la cuenta regresiva. La pausa inducida de 244 ms ocurre después, en una ventana separada.
+
+Máximos en ms en las cuatro corridas que pasaron los controles. «Entrada» abarca todos los cuadros de la ventana de observación. «Tras el clic» descuenta la espera anterior a la orden de inicio. Cada par sigue el orden de los mapas.
+
+| Navegador y orden | Entrada | Tras el clic | Clic hasta HUD |
+|---|---:|---:|---:|
+| [Chrome, Dársena → Azotea](reports/0.12.0-p12-join-chrome.json) | 56,5 / 24,7 | 41,3 / 24,7 | 52,6 / 23,1 |
+| [Edge, Dársena → Azotea](reports/0.12.0-p12-join-msedge.json) | 79,3 / 20,6 | 79,3 / 20,6 | 58,1 / 46,7 |
+| [Chrome, Azotea → Dársena](reports/0.12.0-p12-join-reverse-chrome.json) | 43,4 / 100,4 | 43,4 / 100,4 | 38,5 / 22,1 |
+| [Edge, Azotea → Dársena](reports/0.12.0-p12-join-reverse-msedge.json) | 104,4 / 21,1 | 104,4 / 21,1 | 31,5 / 24,6 |
+
+**Variabilidad observada.** Las dos primeras filas corresponden a pruebas locales fuera del entorno aislado. El orden inverso pasó dentro de ese entorno. Al probar Dársena primero dentro del entorno aislado se superaron algunos umbrales. En [Chrome](reports/0.12.0-p12-load-chrome.json) y [su repetición](reports/0.12.0-p12-repeat-chrome.json) hubo separaciones entre estados de 161,9 y 195,5 ms, por encima de 150 ms. En la segunda corrida el bucle del servidor llegó a 243 ms. En [Edge](reports/0.12.0-p12-load-msedge.json) y [su repetición](reports/0.12.0-p12-repeat-msedge.json) se observaron cuadros de 137 y 130,4 ms tras el clic, por encima de 120 ms. Las diferencias de carga impiden atribuir toda la variación a una sola causa. El [control aislado de entrada](reports/0.12.0-p12-first-chrome.json) y las cuatro corridas de la tabla mantuvieron los mismos umbrales.
+
+Para inspeccionar la rasterización usá `node test/join.js --first --trace` en Chrome. La [traza de P12](reports/0.12.0-p12-trace-chrome.json) contiene las esperas del proceso gráfico de al menos 15 ms. Los datos detallados del diagnóstico quedan en `.tmp`. La instrumentación agrega trabajo, por eso las mediciones comparativas se hacen con la traza apagada.
+
+### Costo de los personajes
+
+[Antes](reports/0.12.0-p12-before-pressure.json) y [después](reports/0.12.0-p12-pressure.json) se dibujaron nueve operadores frente a la cámara, seis con esqueleto detallado. `node test/pressure.js p12` mide 180 cuadros después de 30 de preparación por mapa con la misma escala del 87,5 %. La resolución 3D es de 1120 × 630. El tiempo de envío mide cuánto tarda la CPU en preparar y enviar el cuadro al motor gráfico.
+
+| Medida | Dársena, antes → P12 | Azotea, antes → P12 |
+|---|---:|---:|
+| Llamadas de dibujo p95 | 153 → 142 | 148 → 137 |
+| Mediana del envío, ms | 3,6 → 3,2 | 3,3 → 2,8 |
+| Envío p95, ms | 4,9 → 5,4 | 4,9 → 4,2 |
+| FPS medios | 60 → 60 | 60 → 60 |
+
+Las sombras de contacto y los indicadores de equipo se dibujan en dos grupos. Las mallas de cada operador reutilizan las matrices de su propio esqueleto. Los mecanismos de las armas en reposo dejan de recalcular su pose. La cantidad de triángulos p95 se mantuvo. La medición muestra menos llamadas y un costo típico menor, con variación en los tiempos extremos. Falta medir las PCs y la red físicas de la oficina.
 
 ## P11 en 5v5
 
@@ -240,7 +276,7 @@ Después de medir el tráfico se ejecuta una prueba reproducible. Repite los mis
 
 La entrada 5v5 se probó en [Chrome](reports/0.12.0-p11-join-chrome.json) y [Edge](reports/0.12.0-p11-join-msedge.json) con un navegador a 1280 × 720, Automático a 60 FPS y otros nueve clientes WebSocket locales. En los tramos cortos de juego normal se midieron entre 59,7 y 60 FPS. Al pausar deliberadamente la interfaz 244 ms se observó el salto visual y el hilo de red siguió respondiendo. En ese tramo el RTT máximo fue 0,8 ms en Chrome y 3,5 ms en Edge.
 
-La sala prepara modelos y sombras antes del inicio. **Queda un tirón visual en el primer ingreso** durante la cuenta regresiva. Invertimos el orden con `node test/join.js --check --reverse` en [Chrome](reports/0.12.0-p11-join-reverse-chrome.json) y [Edge](reports/0.12.0-p11-join-reverse-msedge.json). En ambos casos el tirón se trasladó al primer escenario. La tabla muestra la separación máxima entre cuadros al entrar.
+La sala prepara modelos y sombras antes del inicio. En P11 **se observó un tirón visual en el primer ingreso** durante la cuenta regresiva. Invertimos el orden con `node test/join.js --check --reverse` en [Chrome](reports/0.12.0-p11-join-reverse-chrome.json) y [Edge](reports/0.12.0-p11-join-reverse-msedge.json). En ambos casos el tirón se trasladó al primer escenario. La tabla muestra la separación máxima entre cuadros al entrar.
 
 | Orden de prueba | Primer mapa en Chrome / Edge | Segundo mapa en Chrome / Edge |
 |---|---:|---:|

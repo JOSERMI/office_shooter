@@ -1,0 +1,176 @@
+{
+  "method": "Local con servidor en proceso independiente. Un navegador y nueve clientes WS activos. Entrada y juego normales, luego una pausa de 244 ms en la interfaz tras el siguiente pulso. RTT en origen del socket, control WS en Node, edad del ACK desde envío y separación de cuadros en ms.",
+  "results": [
+    {
+      "run": 1,
+      "map": 0,
+      "readyWait": 2214.2263999999996,
+      "players": 10,
+      "version": "0.12.0",
+      "channel": "chrome",
+      "worker": 1,
+      "normal": {
+        "n": 5,
+        "p95": 62.1,
+        "max": 62.1
+      },
+      "blocked": {
+        "n": 2,
+        "p95": 0.8,
+        "max": 0.8
+      },
+      "control": {
+        "n": 52,
+        "p95": 53.161,
+        "max": 111.463
+      },
+      "hostLoopMax": 143.261695,
+      "hostLoopP95": 42.237951,
+      "driverLoopMax": 60.620799,
+      "ack": {
+        "n": 33,
+        "p95": 30.7,
+        "max": 60.7
+      },
+      "ackBlocked": {
+        "n": 39,
+        "p95": 45.3,
+        "max": 47.2
+      },
+      "delivery": {
+        "n": 43,
+        "p95": 60.6,
+        "max": 71
+      },
+      "profile": "automatico",
+      "liveFPS": 60,
+      "firstHUD": 52.6,
+      "transitionFrame": {
+        "n": 185,
+        "p95": 17.4,
+        "max": 41.3
+      },
+      "entryFrame": {
+        "n": 188,
+        "p95": 17.9,
+        "max": 56.5
+      },
+      "liveFrame": {
+        "n": 121,
+        "p95": 17.5,
+        "max": 18.1
+      },
+      "blockedFrame": {
+        "n": 105,
+        "p95": 17.1,
+        "max": 250.2
+      },
+      "long": [
+        [
+          56,
+          0,
+          []
+        ],
+        [
+          246,
+          196,
+          [
+            [
+              "",
+              244
+            ]
+          ]
+        ]
+      ],
+      "flow": "10.0 kB/s ↓ · p95 62 ms · Δ 4 ms · UI 6 ms",
+      "pings": [
+        0.6,
+        0.8
+      ],
+      "errors": []
+    },
+    {
+      "run": 1,
+      "map": 1,
+      "readyWait": 1061.0326999999997,
+      "players": 10,
+      "version": "0.12.0",
+      "channel": "chrome",
+      "worker": 1,
+      "normal": {
+        "n": 4,
+        "p95": 37.1,
+        "max": 37.1
+      },
+      "blocked": {
+        "n": 2,
+        "p95": 1.6,
+        "max": 1.6
+      },
+      "control": {
+        "n": 59,
+        "p95": 31.974,
+        "max": 38.428
+      },
+      "hostLoopMax": 68.288511,
+      "hostLoopP95": 28.753919,
+      "driverLoopMax": 21.594111,
+      "ack": {
+        "n": 36,
+        "p95": 25.5,
+        "max": 25.6
+      },
+      "ackBlocked": {
+        "n": 55,
+        "p95": 25.8,
+        "max": 56.3
+      },
+      "delivery": {
+        "n": 58,
+        "p95": 57.4,
+        "max": 74.7
+      },
+      "profile": "automatico",
+      "liveFPS": 60,
+      "firstHUD": 23.1,
+      "transitionFrame": {
+        "n": 184,
+        "p95": 17.3,
+        "max": 24.7
+      },
+      "entryFrame": {
+        "n": 187,
+        "p95": 17.3,
+        "max": 24.7
+      },
+      "liveFrame": {
+        "n": 166,
+        "p95": 17,
+        "max": 18.3
+      },
+      "blockedFrame": {
+        "n": 104,
+        "p95": 17.5,
+        "max": 249.7
+      },
+      "long": [
+        [
+          247,
+          196,
+          [
+            [
+              "",
+              244
+            ]
+          ]
+        ]
+      ],
+      "flow": "9.5 kB/s ↓ · p95 37 ms · Δ 3 ms · UI 39 ms",
+      "pings": [
+        0.6,
+        1.6
+      ],
+      "errors": []
+    }
+  ]
+}
