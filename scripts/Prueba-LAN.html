@@ -44,7 +44,7 @@ button:hover{background:#ffce7f}
 <li>Si hay equipos suficientes, repetí con dos salas simultáneas. Marcá solo lo que efectivamente probaron. Guardá una ficha por grupo. El archivo refleja observaciones del grupo y requiere revisión.</li>
 </ol></details>
 <form>
-<label>Versión de la candidata<select id="candidate"><option>0.12.0</option><option>0.11.0</option><option>0.10.0</option><option>0.9.0</option><option>0.8.0</option><option>0.7.0</option><option>0.6.0</option><option>0.5.0</option><option>0.4.0</option><option>0.3.0</option></select></label>
+<label>Versión de la candidata<select id="candidate"><option>0.12.0 P11</option><option>0.12.0</option><option>0.11.0</option><option>0.10.0</option><option>0.9.0</option><option>0.8.0</option><option>0.7.0</option><option>0.6.0</option><option>0.5.0</option><option>0.4.0</option><option>0.3.0</option></select></label>
 <div id="cards"></div>
 <aside id="status" role="status"></aside>
 <output id="deltas"></output>
@@ -73,27 +73,40 @@ for(const map of maps)for(const version of ['0.2.0',candidateVersion.value]){
  node.dataset.map=map
  const widgets=fields.map(([key,title,options,max])=>max?
  '<label>'+title+'<input type="number" required name="'+key+'" min="'+options+'" max="'+max+'"></label>':select(key,title,options))
- if(candidate)widgets.push(select('profile','Perfil gráfico',['Integrado','Equilibrado','Alto']),select('mode','Modo',['Eliminación','Baliza','Ambos']))
+ if(candidate)widgets.push(select('profile','Perfil gráfico',['Integrado','Equilibrado','Alto','Ultra','Automático']),
+   select('fpsTarget','FPS objetivo',[30,60,90,120,144]),select('mode','Modo',['Eliminación','Baliza','Ambos']))
  node.innerHTML='<small>'+version+' · '+(candidate?'CANDIDATA':'REFERENCIA')+'</small><h2>'+map+'</h2><div class="grid">'+widgets.join('')+'</div>'+
  '<div class="filters">'+flag('igpu','Notebook con gráfica integrada')+flag('es','Teclado español')+flag('bots','Con bots')+(candidate?flag('voice','Con voz de equipo'):'')+'</div>'+
  '<label class="wide">Ping en ms, separado por espacios o comas<textarea name="ms" rows="2" maxlength="6000"></textarea></label><output></output>'
  cards.append(node)
 }
 function limits(section){
- const max=['0.5.0','0.6.0','0.7.0','0.8.0','0.9.0','0.10.0','0.11.0','0.12.0'].includes(section.dataset.version)?10:6
+ const max=['0.5.0','0.6.0','0.7.0','0.8.0','0.9.0','0.10.0','0.11.0','0.12.0','0.12.0 P11'].includes(section.dataset.version)?10:6
  section.querySelector('[name=pcs]').max=max
  const slots=section.querySelector('[name=slots]')
  for(const option of slots.options)option.disabled=option.index>max/2
  if(slots.selectedIndex>max/2)slots.value=''
+ const profile=section.querySelector('[name=profile]')
+ if(profile){
+   const auto=profile.querySelector('option:last-child')
+   auto.disabled=section.dataset.version!=='0.12.0 P11'
+   if(auto.disabled&&auto.selected)profile.value=''
+ }
 }
 for(const card of cards.children)limits(card)
 function readCard(section){
  const {map,version}=section.dataset
  const data={map,version,voice:false},issues=[]
+ const target=section.querySelector('[name=fpsTarget]')
+ if(target){
+   target.disabled=section.querySelector('[name=profile]').value!=='Automático'
+   target.parentElement.hidden=target.disabled
+ }
  for(const element of section.querySelectorAll('input,select')){
+   if(element.disabled)continue
    const {name,type,value}=element
    if(type==='checkbox'){data[name]=element.checked;continue}
-   data[name]=!value||!element.validity.valid?null:type==='number'?Number(value):value
+   data[name]=!value||!element.validity.valid?null:(type==='number'||name==='fpsTarget')?Number(value):value
    if(data[name]===null)issues.push(name)
  }
  const raw=section.querySelector('textarea').value.trim()

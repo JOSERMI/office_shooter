@@ -206,7 +206,7 @@ export function renderer(canvas,profile='equilibrado') {
   }
   // Build the GPU programs and upload real buffers during lobby preparation.
   // Use the actual scene lights and the default framebuffer (same color space).
-  // Draw only a tiny scissor, and remove the temporary examples immediately.
+  // Keep rehearsal poses off screen and restore the menu before presenting.
   const prepared=new Map()
   function prepare(id,skin){
     if(!prepared.has(id))prepared.set(id,prime(id,skin))
@@ -265,7 +265,19 @@ export function renderer(canvas,profile='equilibrado') {
     try{
       gl.setScissor(0,0,2,2)
       gl.setScissorTest(true)
+      // The menu already baked the empty map. Warm the shadow pass with
+      // both skinned and lightweight actors before the first live update.
+      if(high)gl.shadowMap.needsUpdate=true
       frame(id,rehearsal,0,0,0,false,0)
+      if(high){
+        // Run the actual spawn with the regular, unscissored shadow pass.
+        // Restore the menu in the same animation frame.
+        gl.setScissorTest(false)
+        gl.shadowMap.needsUpdate=true
+        const spawn=new Game(id,711,false,false,5)
+        Object.assign(spawn.players[0],skin)
+        frame(id,spawn,0,spawn.players[0].yaw,0,false,0)
+      }
     }finally{
       gl.setScissorTest(false)
       playing=false
@@ -275,8 +287,18 @@ export function renderer(canvas,profile='equilibrado') {
       }
       fx.reset()
     }
-    await next()
     if(!playing&&activeMenu!=null)panorama(activeMenu)
+    await next()
+    // Give the GPU a bounded head start without holding up the UI thread.
+    if(high&&!playing){
+      const ctx=gl.getContext(),fence=ctx.fenceSync(ctx.SYNC_GPU_COMMANDS_COMPLETE,0)
+      if(!fence)return
+      try{
+        ctx.flush()
+        const limit=performance.now()+700
+        while(!playing&&performance.now()<limit&&ctx.clientWaitSync(fence,0,0)===ctx.TIMEOUT_EXPIRED)await next()
+      }finally{ctx.deleteSync(fence)}
+    }
   }
   function frame(map,state,who,yaw,pitch,aim,dt,fov=74,motion=1,fall=null,frameTime=dt) {
     playing=true

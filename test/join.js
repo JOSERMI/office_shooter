@@ -7,7 +7,7 @@ import {fork} from 'node:child_process'
 import {monitorEventLoopDelay} from 'node:perf_hooks'
 import assert from 'node:assert/strict'
 import {connect} from './peers.js'
-import {encode} from '../src/protocol.js'
+import {encode,inputPacket} from '../src/protocol.js'
 
 const previous=process.argv.includes('--previous')
 const folder=previous?'.tmp/p10-reference/':''
@@ -15,6 +15,7 @@ const {HELLO}=await import(previous?'../.tmp/p10-reference/src/protocol.js':'../
 const version=JSON.parse(readFileSync(folder+'package.json')).version
 const channel=process.env.BROWSER||'chrome'
 const rounds=Number(process.env.TRIALS||1)
+const reverse=process.argv.includes('--reverse')
 const results=[]
 function observe(){
   const send=WebSocket.prototype.send
@@ -88,7 +89,7 @@ let browser
 try{
   const [{base,origin,server}]=await once(child,'message')
   browser=await chromium.launch({channel,headless:true})
-  for(let run=1;run<=rounds;run++)for(const map of [0,1]){
+  for(let run=1;run<=rounds;run++)for(const map of reverse?[1,0]:[0,1]){
     const p=await browser.newPage({viewport:{width:1280,height:720}})
     const clients=[],errors=[],before={pong:[],delivery:[],ack:[]},after={pong:[],delivery:[],ack:[]}
     let samples=before,timer
@@ -135,7 +136,9 @@ try{
         if(n%6===0)other.ping(String(performance.now()))
         for(const [i,c] of clients.entries())if(c.state?.phase==='live'){
           const g=c.state
-          c.send('input',{match:g.match,round:g.round,tick:g.step,frames:[encode(n,{yaw:Math.sin(i+n/50),pitch:0,r:n%60<30?1:-1})]})
+          const body={match:g.match,round:g.round,tick:g.step,frames:[encode(n,{yaw:Math.sin(i+n/50),pitch:0,r:n%60<30?1:-1})]}
+          if(previous)c.send('input',body)
+          else c.ws.send(JSON.stringify(inputPacket(body)))
         }
       },17)
       await measure('begin')
@@ -156,6 +159,7 @@ try{
       const result={run,map,readyWait,players:10,version,channel,worker:p.workers().length,
         normal:stats(before.pong),blocked:stats(after.pong),control:stats(control),hostLoopMax:host.loopMaxMS,hostLoopP95:host.loopP95MS,driverLoopMax:loop.max/1e6,
         ack:stats(before.ack),ackBlocked:stats(after.ack),delivery:stats(after.delivery),
+        profile:await p.inputValue('#quality'),liveFPS:+(1000*frame.live.length/frame.live.reduce((a,b)=>a+b,0)).toFixed(1),
         entryFrame:stats(frame.entry),liveFrame:stats(frame.live),blockedFrame:stats(frame.stall),
         long:frame.long,flow:await p.innerText('#flow'),pings:after.pong,errors}
       assert.deepEqual(errors,[])
@@ -168,7 +172,7 @@ try{
       await p.close()
     }
   }
-  writeFileSync('reports/'+version+'-join-'+(previous?'dedicated-':'')+channel+'.json',JSON.stringify({
+  writeFileSync('reports/'+version+(previous?'-join-':'-p11-join-')+(previous?'dedicated-':'')+(reverse?'reverse-':'')+channel+'.json',JSON.stringify({
     method:'Local con servidor en proceso independiente. Un navegador y nueve clientes WS activos. Entrada y juego normales, luego una pausa de 244 ms en la interfaz tras el siguiente pulso. RTT en origen del socket, control WS en Node, edad del ACK desde envío y separación de cuadros en ms.',results
   },null,2)+'\n')
   if(!previous&&process.argv.includes('--check'))for(const r of results){

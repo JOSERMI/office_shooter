@@ -1,0 +1,169 @@
+{
+  "method": "Local con servidor en proceso independiente. Un navegador y nueve clientes WS activos. Entrada y juego normales, luego una pausa de 244 ms en la interfaz tras el siguiente pulso. RTT en origen del socket, control WS en Node, edad del ACK desde envío y separación de cuadros en ms.",
+  "results": [
+    {
+      "run": 1,
+      "map": 0,
+      "readyWait": 2863.1762,
+      "players": 10,
+      "version": "0.12.0",
+      "channel": "msedge",
+      "worker": 1,
+      "normal": {
+        "n": 5,
+        "p95": 4,
+        "max": 4
+      },
+      "blocked": {
+        "n": 2,
+        "p95": 1.1,
+        "max": 1.1
+      },
+      "control": {
+        "n": 56,
+        "p95": 13.902,
+        "max": 43.568
+      },
+      "hostLoopMax": 55.672831,
+      "hostLoopP95": 20.234239,
+      "driverLoopMax": 36.601855,
+      "ack": {
+        "n": 36,
+        "p95": 19.5,
+        "max": 20.2
+      },
+      "ackBlocked": {
+        "n": 48,
+        "p95": 20.1,
+        "max": 58.4
+      },
+      "delivery": {
+        "n": 52,
+        "p95": 58.6,
+        "max": 60.8
+      },
+      "profile": "automatico",
+      "liveFPS": 60,
+      "entryFrame": {
+        "n": 166,
+        "p95": 17.7,
+        "max": 297.6
+      },
+      "liveFrame": {
+        "n": 147,
+        "p95": 16.8,
+        "max": 18
+      },
+      "blockedFrame": {
+        "n": 105,
+        "p95": 17.1,
+        "max": 255.9
+      },
+      "long": [
+        [
+          93,
+          0,
+          []
+        ],
+        [
+          297,
+          0,
+          []
+        ],
+        [
+          256,
+          196,
+          [
+            [
+              "",
+              244
+            ]
+          ]
+        ]
+      ],
+      "flow": "9.7 kB/s ↓ · p95 3 ms · Δ 4 ms · UI 8 ms",
+      "pings": [
+        1.1,
+        0.8
+      ],
+      "errors": []
+    },
+    {
+      "run": 1,
+      "map": 1,
+      "readyWait": 1351.620500000001,
+      "players": 10,
+      "version": "0.12.0",
+      "channel": "msedge",
+      "worker": 1,
+      "normal": {
+        "n": 4,
+        "p95": 4.9,
+        "max": 4.9
+      },
+      "blocked": {
+        "n": 2,
+        "p95": 3.5,
+        "max": 3.5
+      },
+      "control": {
+        "n": 57,
+        "p95": 7.91,
+        "max": 10.345
+      },
+      "hostLoopMax": 46.465023,
+      "hostLoopP95": 20.267007,
+      "driverLoopMax": 23.396351,
+      "ack": {
+        "n": 36,
+        "p95": 18.7,
+        "max": 22.3
+      },
+      "ackBlocked": {
+        "n": 48,
+        "p95": 29.1,
+        "max": 35
+      },
+      "delivery": {
+        "n": 52,
+        "p95": 58.5,
+        "max": 62.8
+      },
+      "profile": "automatico",
+      "liveFPS": 60,
+      "entryFrame": {
+        "n": 183,
+        "p95": 17.1,
+        "max": 24.2
+      },
+      "liveFrame": {
+        "n": 146,
+        "p95": 16.9,
+        "max": 18.2
+      },
+      "blockedFrame": {
+        "n": 105,
+        "p95": 17.2,
+        "max": 257.8
+      },
+      "long": [
+        [
+          259,
+          197,
+          [
+            [
+              "",
+              244
+            ]
+          ]
+        ]
+      ],
+      "flow": "9.5 kB/s ↓ · p95 5 ms · Δ 5 ms · UI 4 ms",
+      "pings": [
+        3.5,
+        1.5
+      ],
+      "errors": []
+    }
+  ]
+}

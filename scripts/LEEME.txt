@@ -1,4 +1,4 @@
-TURNO CERO    /    CANDIDATA 0.12.0
+TURNO CERO    /    CANDIDATA 0.12.0 P11
 
 PRÁCTICA SIN RED
 Abrí dist/Turno-Cero.html en Chrome o Edge de escritorio con WebGL 2.
@@ -80,15 +80,23 @@ En el HUD, kB/s mide la bajada del juego sin voz. El p95 mide el tiempo de
 ida y vuelta en ms. El símbolo Δ indica la variación entre estados.
 
 GRÁFICOS
-En Controles, elegí el perfil y volvé a abrir la página para aplicarlo.
-Integrado usa modelos ligeros hasta 540p. Equilibrado, el valor inicial,
-muestra operadores GLB cercanos y sombras fijas hasta 900p. Alto llega a
-1080p y Ultra a 1440p, ambos con sombras móviles. Si faltan modelos, el
-juego recurre a los ligeros. No borres los archivos GLB ni offline de dist.
-Usá la misma versión 0.12.0 en todos los equipos.
+En Controles > Gráficos, elegí el perfil y usá Recargar y aplicar desde el
+menú. Se conserva el perfil manual si ya lo habías elegido. Al estrenar el
+juego, Automático apunta a 60 FPS. Elegí 30, 60, 90, 120 o 144 FPS. Podés
+cambiar el objetivo desde la pausa y seguir jugando en la misma sala.
+El HUD muestra los FPS medidos y AUTO junto al objetivo elegido. Controles
+indica la resolución interna y su escala. Automático estima el refresco
+en el menú y ajusta el detalle de los personajes, las sombras y la escala
+entre 50 y 100 %. El resultado depende de la PC y de la pantalla.
+
+Integrado usa modelos ligeros hasta 540p. Equilibrado muestra operadores
+GLB cercanos y sombras fijas hasta 900p. Alto y Automático llegan a 1080p,
+Ultra a 1440p. Si faltan modelos, el juego recurre a los ligeros.
+Usá el servidor de este ZIP y recargá cada navegador. El protocolo rows3
+es incompatible con las pestañas de la edición 0.12.0 anterior.
 
 RENDIMIENTO
-Podés desactivar el ajuste automático de resolución en Controles.
+En los perfiles manuales podés desactivar el ajuste de resolución.
 La resolución 3D baja gradualmente hasta el 75 % de cada dimensión si la
 carga sostenida deja menos de 45 FPS. Se recupera tras varios segundos
 por encima de 57 FPS. Los textos conservan su tamaño. En Integrado se
@@ -148,7 +156,8 @@ El panel muestra la bajada, el ping p95 y la variación entre estados.
 
 PRUEBA DE OFICINA
 Abrí Prueba-LAN.html en una pestaña aparte para comparar la referencia
-0.2.0 con la versión medida. Conservá cada versión en su propia carpeta.
+0.2.0 con 0.12.0 P11. Anotá el perfil y los FPS objetivo si usás Automático.
+Conservá cada versión en su propia carpeta.
 Con el mismo grupo medí ambos lados de cada mapa. Anotá el ping cada
 30 segundos y los FPS de la notebook más lenta. En la candidata jugá
 al menos 10 minutos por mapa. Si hay suficientes PCs repetí con otra

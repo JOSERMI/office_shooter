@@ -2,7 +2,7 @@
 
 FPS táctico de oficina para partidas de 1 contra 1 hasta 5 contra 5 en Dársena y Azotea. Cada jugador necesita Chrome o Edge de escritorio con WebGL 2. Solo la PC que aloja la partida necesita Node.js 22 o posterior.
 
-[Escuchar la jugada](capturas/p10/locutor.mp3) · [Ver los controles](capturas/p10/controles.jpg) · [Ver el impacto](capturas/p8/impacto.jpg) · [Ver la caída](capturas/p8/caida.jpg) · [Abrir el paquete de oficina](dist/Turno-Cero-LAN-0.12.0.zip)
+[Escuchar la jugada](capturas/p10/locutor.mp3) · [Ver los controles](capturas/p11/controles.png) · [Ver el impacto](capturas/p8/impacto.jpg) · [Ver la caída](capturas/p8/caida.jpg) · [Abrir la vista previa P11](dist/Turno-Cero-LAN-preview.zip)
 
 ![Tano hizo puré a Delta en Dársena](capturas/p10/baja.jpg)
 
@@ -79,7 +79,7 @@ En la [galería de tiro](capturas/galeria.jpg) elegí dos armas y alterná las s
 
 ## Armar una partida en la oficina
 
-Usá la versión **0.12.0** en el servidor y en todos los navegadores. Cerrá las pestañas anteriores y abrí el enlace del nuevo servidor. Esta versión mantiene el protocolo de apuntado de la 0.8.0.
+Para jugar con **P11** usá el servidor del ZIP de prueba y recargá todas las pestañas desde ese mismo servidor. El protocolo `rows3` cambia las órdenes y el formato de los estados. Una pestaña de la 0.12.0 anterior va a pedir que actualices la página.
 
 1. Extraé el [ZIP del anfitrión](dist/Turno-Cero-LAN-0.12.0.zip) completo en una PC con Node.js. El ZIP incluye la dependencia del servidor. Los invitados solo necesitan su navegador.
 2. Ejecutá `Iniciar-LAN.cmd` y verificá la dirección de red que imprime. Si hay varias redes, copiá `host.example.json` a `host.json` y guardá la IPv4 de la oficina en `BIND`. El lanzador lee ese archivo y verifica los hashes al iniciar. También podés ejecutar `node diagnose.js --check` en la carpeta extraída.
@@ -162,7 +162,7 @@ En Dársena se ven las grúas del puerto, contenedores apilados y luminarias. En
 | M | Activar o silenciar música y efectos, inicialmente apagados |
 | Esc | Abrir menú. La práctica se pausa y la LAN sigue |
 
-En **Controles** podés elegir perfil diestro o zurdo, reasignar acciones, invertir el eje vertical y calibrar sensibilidad, apuntado, mira y campo visual. Hay ajustes de movimiento, contraste, destello oscuro, subtítulos y volumen por canal. El navegador guarda preferencias si permite almacenamiento local. Cambiá la calidad antes de entrar a la sala y volvé a abrir el juego para aplicarla.
+En **Controles** podés elegir perfil diestro o zurdo, reasignar acciones, invertir el eje vertical y calibrar sensibilidad, apuntado, mira y campo visual. Hay ajustes de movimiento, contraste, destello oscuro, subtítulos y volumen por canal. El navegador guarda preferencias si permite almacenamiento local. Para cambiar de perfil gráfico usá **Recargar y aplicar** antes de entrar a la sala.
 
 La radio usa mensajes breves y efectos sin capturar el micrófono. El perfil Oficina viene por defecto. En LAN, el perfil Táctico para adultos requiere habilitación del anfitrión y del jugador. Cada persona decide si activa sangre breve, respiración y lenguaje fuerte en pantalla.
 
@@ -178,16 +178,19 @@ Las [cinco armas](assets/rig) tienen tres clips cada una para equipar, accionar 
 
 Los [generadores](scripts/rig) producen geometría y animaciones originales. Los GLB llevan materiales base. El cliente crea [mapas PBR](src/outfitting.js) de color, normales, oclusión, rugosidad y metalizado, más un entorno de reflejos. Un visor externo de GLB muestra los materiales base. Para ver el acabado final y las variantes de uniforme, usá el vestuario del juego.
 
-Elegí **Controles → Calidad gráfica** antes de entrar y volvé a abrir la página. La calidad se guarda en ese navegador.
+Elegí **Controles → Gráficos → Automático** y usá **Recargar y aplicar** si venís de otro perfil. Se conservan las preferencias manuales. En un navegador nuevo el objetivo inicial es **60 FPS**. También podés elegir 30, 90, 120 o 144. Cambiá el objetivo desde la pausa sin salir de la sala. En el HUD, **AUTO 60** indica el objetivo elegido junto a los FPS medidos. El panel muestra el tamaño real del render y el porcentaje de escala aplicado al presupuesto de píxeles.
+
+Automático estima el refresco en el menú y adapta su objetivo cuando detecta que la pantalla funciona a menos Hz de los solicitados. Cada ventana de 1,5 s descarta el cuadro más lento. Por debajo del 90 % del objetivo efectivo, el juego reduce resolución y detalle. Para recuperar un nivel pide cuatro ventanas estables y espera otras dos tras una caída. Puede usar modelos ligeros para todos los personajes a distancia y una escala mínima del 50 % por dimensión. La pantalla, la CPU y la GPU condicionan los FPS alcanzables. El juego mantiene su simulación a 60 pasos/s.
 
 | Perfil | Tope 16∶9 | Operadores en detalle | Sombras |
 |---|---:|---|---|
 | Integrado | 540p | Modelos ligeros sin descargar el catálogo GLB | Contacto |
-| Equilibrado, inicial | 900p | Hasta unos 5 m | Fijas de 1024 px |
+| **Automático, inicial** | 1080p | Desde modelos ligeros hasta unos 11 m | Móviles de 1024 px a 5–15 Hz |
+| Equilibrado | 900p | Hasta unos 5 m | Fijas de 1024 px |
 | Alto | 1080p | Hasta unos 11 m | Móviles de 2048 px a 15 Hz |
 | Ultra | 1440p | Hasta unos 20 m | Móviles de 2048 px a 30 Hz |
 
-Al apuntar con aumento se amplía la distancia de detalle. Ultra intenta supermuestreo de 1,25× con un límite de píxeles. La resolución efectiva depende de la ventana, la pantalla y la carga. **Ajustar resolución según los FPS** se puede cambiar durante la partida. Si la tasa sostenida cae por debajo de 45 FPS, reduce gradualmente ambas dimensiones hasta un mínimo del 75 %. Con margen sostenido por encima de 57 FPS recupera resolución. El texto conserva el tamaño.
+Al apuntar con aumento se amplía la distancia de detalle. Ultra intenta supermuestreo de 1,25× con un límite de píxeles. La resolución efectiva depende de la ventana, la pantalla y la carga. En los perfiles manuales podés cambiar **Ajustar resolución según los FPS** durante la partida. Si la tasa sostenida cae por debajo de 45 FPS, reduce gradualmente ambas dimensiones hasta un mínimo del 75 %. Con margen sostenido por encima de 57 FPS recupera resolución. El texto conserva el tamaño.
 
 ## Compilar y verificar
 
@@ -205,6 +208,8 @@ En la raíz del repo ejecutá `npm ci` y `npm run build`. Para generar el ZIP en
 | `node test/names-browser.js` | Probar un alias libre con la voz instalada, si está disponible, y el deletreo sin conexión |
 | `node test/announcer-browser.js` | Verificar escucha desde disco, ajustes, rachas, atenuación de la música y fin de partida 5v5 |
 | `npm run smoke` | Probar práctica, invitación y reconexión en Chrome instalado. CHROME_PATH admite otra ruta y CAPTURES elige el destino de capturas |
+| `node test/bench.js --five` | Medir diez clientes y repetir 3200 vistas de los dos mapas frente a la referencia de P11 |
+| `node test/auto-render.js` | Verificar en WebGL los cambios de escala, sombras y modelos con tiempos de cuadro inyectados |
 | `npm run join` | Medir la entrada 5v5 en ambos mapas e inyectar una pausa de 244 ms en la página |
 | `npm run capacity` | Comparar 6, 8 y 10 jugadores por mapa y simular 72 rondas de bots |
 | `npm run capacity:render` | Probar marcador y radar de las seis configuraciones a 720p |
@@ -215,9 +220,36 @@ En la raíz del repo ejecutá `npm ci` y `npm run build`. Para generar el ZIP en
 
 ## Comparar dos versiones en la oficina
 
-Abrí [Prueba-LAN.html](scripts/Prueba-LAN.html) desde la carpeta extraída en una pestaña aparte. Usá los datos reales de la referencia 0.2.0 o extraé su [ZIP](dist/Turno-Cero-LAN-0.2.0.zip) en otra carpeta y probalo antes de la candidata. Si partís de un clon, la referencia se puede compilar desde el commit `b4f3677` en una copia separada. Seleccioná en la ficha la candidata probada, 0.3.0, 0.4.0, 0.5.0, 0.6.0, 0.7.0, 0.8.0, 0.9.0, 0.10.0, 0.11.0 o 0.12.0. Detené cada servidor antes de iniciar el siguiente en la misma IP y puerto.
+Abrí [Prueba-LAN.html](scripts/Prueba-LAN.html) desde la carpeta extraída en una pestaña aparte. Usá los datos reales de la referencia 0.2.0 o extraé su [ZIP](dist/Turno-Cero-LAN-0.2.0.zip) en otra carpeta y probalo antes de la candidata. Si partís de un clon, la referencia se puede compilar desde el commit `b4f3677` en una copia separada. Para probar esta compilación seleccioná **0.12.0 P11** y anotá el perfil gráfico. Con Automático registrá también los FPS objetivo. Detené cada servidor antes de iniciar el siguiente en la misma IP y puerto.
 
 Registrá la experiencia de cada lado y los FPS mínimos de la notebook más lenta. Con dos o más PCs físicas, jugá como mínimo diez minutos de la candidata por mapa y anotá el ping cada 30 segundos. Si alcanza el grupo, repetí con dos salas. Usá una ficha nueva para cada configuración. El formulario calcula el percentil 95 de las lecturas manuales y las diferencias entre versiones. Descargá el JSON antes de cerrar la pestaña. La ficha no persiste ni transmite datos. Un borrador o una prueba automática no acreditan una sesión física.
+
+## P11 en 5v5
+
+El [ensayo de referencia](reports/0.12.0-p11-before.json) y el [de P11](reports/0.12.0-p11-after.json) usan diez WebSockets locales y el servidor en un proceso aparte. Durante ocho segundos por mapa, los diez clientes avanzan y disparan. Cada cifra de tráfico corresponde al contenido de los mensajes, sin cabeceras de red ni voz.
+
+| Medida | Dársena, antes → P11 | Azotea, antes → P11 |
+|---|---:|---:|
+| Bajada por jugador, kB/s | 15,84 → 11,72 | 14,88 → 11,92 |
+| Subida por jugador, kB/s | 4,72 → 2,14 | 4,72 → 2,14 |
+| Estados por segundo | 19,87 → 19,85 | 19,74 → 19,87 |
+| RTT p95 de la corrida, ms | 11,57 → 6,54 | 12,84 → 5,06 |
+| CPU del servidor, % de un núcleo | 12,1 → 13,1 | 10,4 → 12,1 |
+
+Después de medir el tráfico se ejecuta una prueba reproducible. Repite los mismos movimientos con semilla 771, compara 3200 vistas completas contra las autorizadas por el servidor y suma los bytes que se envían juntos a los diez jugadores. En Dársena bajan **28,8 %** los bytes totales y en Azotea **29,1 %**. El p95 por tanda pasa de 21 933 a 6501 bytes y de 21 799 a 6259 bytes. La primera vista sigue siendo completa. Los siguientes refrescos se reparten entre los jugadores. Para reproducir la referencia usá `node test/bench.js --five --baseline` en el commit `1d6b1d9`. En P11 ejecutá `node test/bench.js --five`.
+
+La entrada 5v5 se probó en [Chrome](reports/0.12.0-p11-join-chrome.json) y [Edge](reports/0.12.0-p11-join-msedge.json) con un navegador a 1280 × 720, Automático a 60 FPS y otros nueve clientes WebSocket locales. En los tramos cortos de juego normal se midieron entre 59,7 y 60 FPS. Al pausar deliberadamente la interfaz 244 ms se observó el salto visual y el hilo de red siguió respondiendo. En ese tramo el RTT máximo fue 0,8 ms en Chrome y 3,5 ms en Edge.
+
+La sala prepara modelos y sombras antes del inicio. **Queda un tirón visual en el primer ingreso** durante la cuenta regresiva. Invertimos el orden con `node test/join.js --check --reverse` en [Chrome](reports/0.12.0-p11-join-reverse-chrome.json) y [Edge](reports/0.12.0-p11-join-reverse-msedge.json). En ambos casos el tirón se trasladó al primer escenario. La tabla muestra la separación máxima entre cuadros al entrar.
+
+| Orden de prueba | Primer mapa en Chrome / Edge | Segundo mapa en Chrome / Edge |
+|---|---:|---:|
+| Dársena → Azotea | 183,5 / 297,6 ms | 23,6 / 24,2 ms |
+| Azotea → Dársena | 291,3 / 300,6 ms | 23,0 / 23,4 ms |
+
+La [prueba del ZIP extraído](reports/0.12.0-p11-chrome.json) cubre práctica, reconexión y marcador. Al abrir dos clientes gráficos simultáneos en esta misma PC, sus indicadores iniciales mostraron 43 y 44 FPS. Para medir por separado cada PC de la oficina conviene usar una sola pestaña activa por jugador.
+
+La CPU y los tiempos de ida y vuelta variaron entre ejecuciones. El ahorro reproducible es el de tráfico. Para medir la latencia con las PCs, el switch y el Wi-Fi de la oficina usá la ficha incluida en el ZIP.
 
 ## Verificación de 0.12.0
 

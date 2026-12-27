@@ -1,6 +1,7 @@
 import {connect} from './peers.js'
 import {monitorEventLoopDelay} from 'node:perf_hooks'
 import {fork} from 'node:child_process'
+import {readFileSync} from 'node:fs'
 import {once} from 'node:events'
 import {encode,inputPacket,VERSION} from '../src/protocol.js'
 import {distribution,report} from './report.js'
@@ -118,6 +119,13 @@ try{
     const reference=[0,1].map(replay)
     report('p11-after',{protocol:VERSION,maps,errors,reference})
     console.table(reference)
+    const baseline=JSON.parse(readFileSync(new URL('../reports/0.12.0-p11-before.json',import.meta.url)))
+    for(const result of reference){
+      const before=baseline.reference[result.map]
+      assert.equal(result.packetBytes.samples,before.packetBytes.samples)
+      assert.ok(result.totalBytes<before.totalBytes*.8,'La repetición debe ahorrar al menos 20 % de bytes')
+      assert.ok(result.burstBytes.p95<before.burstBytes.p95*.5,'Revisar la distribución de refrescos')
+    }
   }else report(capacity?'capacity':'sockets',{maps,errors})
   assert.deepEqual(errors,[])
   if(five||capacity){
