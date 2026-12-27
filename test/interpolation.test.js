@@ -35,6 +35,23 @@ test('195 ms entre estados suavizan solo posiciones remotas visibles y vigentes'
   assert.equal(f.sample(830,0).players[1].x,5)
 })
 
+test('una ráfaga tras 195 ms conserva la transición al estado más reciente',()=>{
+  const f=new RemoteFrames()
+  const push=(tick,x,now,round=1)=>f.push({tick,match:1,phase:'live',round,
+    players:[{x,z:0,hp:100,yaw:0}]},now)
+  push(3,1,50)
+  push(12,2,245)
+  push(15,2.2,246)
+  push(18,2.4,247)
+  assert.equal(f.frames.length,2)
+  assert.ok(f.sample(247,1).players[0].x<1.1)
+  assert.equal(f.sample(247,0).players[0].x,2.4)
+  assert.equal(f.sample(330,1).players[0].x,2.4)
+  push(27,3,442)
+  push(30,4,443,2)
+  assert.equal(f.sample(443,1).players[0].x,4)
+})
+
 import {Predictor,frameSeconds} from '../src/prediction.js'
 import {maps} from '../src/maps.js'
 test('428 ms sin cuadros descartan posiciones viejas y limitan la deuda de entrada LAN',()=>{

@@ -10,6 +10,7 @@ export class RemoteFrames {
     const gap=last?now-last.now:Infinity
     const reset=gap>220||last.state.match!==state.match||last.state.round!==state.round||
       last.state.phase!==state.phase||last.state.observer!==state.observer
+    let blendFrom
     if(reset){
       this.frames=[]
       this.jitter=0
@@ -17,14 +18,15 @@ export class RemoteFrames {
     }else if(gap<10){
       // A burst of buffered snapshots has already been decoded in order.
       // Replace its last presentation sample instead of replaying the backlog.
+      blendFrom=last.blendFrom
       this.frames.pop()
     }else{
       this.jitter=.9*this.jitter+.1*Math.abs(gap-50)
       this.delay=clamp(50+this.jitter*1.6,50,145)
+      if(gap>100)blendFrom=now-this.delay
     }
     // Keep the real arrival time, but ease a short outage from the last
     // visible position over one buffer. Never extrapolate a hidden player.
-    const blendFrom=!reset&&gap>100?now-this.delay:undefined
     this.frames.push({state,now,blendFrom})
     if(this.frames.length>7)this.frames.shift()
     // A long gap must still invalidate stale local input predictions.
