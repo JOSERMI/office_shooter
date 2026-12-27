@@ -160,7 +160,9 @@ $('testAudio').onclick=async()=>{
 const colors=['#65e3ff','#ff7859']
 import {notices} from './notices.js'
 const showNotices=notices($('feed'),$('medal'),colors)
-const ctx=$('radar').getContext('2d')
+// The 300 px radar is redrawn at a low cadence. Prefer a CPU canvas so its
+// first fill and labels don't queue GPU raster pipelines in front of WebGL.
+const ctx=$('radar').getContext('2d',{willReadFrequently:true})
 function select(i) {
   map=i
   cards.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))

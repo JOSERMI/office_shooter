@@ -299,6 +299,15 @@ export function renderer(canvas,profile='equilibrado') {
         while(!playing&&performance.now()<limit&&ctx.clientWaitSync(fence,0,0)===ctx.TIMEOUT_EXPIRED)await next()
       }finally{ctx.deleteSync(fence)}
     }
+    // A GPU fence covers WebGL, not compositing the restored lobby. Avoid
+    // enabling Ready during a slow presentation. The lobby timer still wins.
+    const until=performance.now()+350
+    let prior=performance.now(),smooth=0
+    while(!playing&&!document.hidden&&prior<until&&smooth<3){
+      const now=await next()
+      smooth=now>prior&&now-prior<34?smooth+1:0
+      prior=now
+    }
   }
   function frame(map,state,who,yaw,pitch,aim,dt,fov=74,motion=1,fall=null,frameTime=dt) {
     playing=true

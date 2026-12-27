@@ -74,6 +74,15 @@ function instrument(){
   const schedule=window.setInterval
   window.sample={entry:[],live:[],stall:[],holds:0}
   sample.long=[]
+  // Preserve the whole observation window. Measure the transition beginning
+  // at the actual input separately from the time spent waiting in the lobby.
+  sample.transition=[]
+  document.addEventListener('click',e=>{
+    if(e.target.closest('#startMatch')){
+      sample.clicked=performance.now()
+      performance.mark('tc.click')
+    }
+  },true)
   new PerformanceObserver(list=>{
     if(window.mark)for(const f of list.getEntries())sample.long.push([Math.round(f.duration),Math.round(f.blockingDuration),f.scripts.map(s=>[s.sourceFunctionName,Math.round(s.duration)])])
   }).observe({type:'long-animation-frame'})
@@ -82,6 +91,13 @@ function instrument(){
     const now=performance.now()
     if(window.mark){
       const live=document.querySelector('#timer').textContent.startsWith('1:')
+      if(sample.clicked&&!live&&!sample.holds){
+        if(!sample.firstHUD&&!document.querySelector('#hud').hidden){
+          sample.firstHUD=now-sample.clicked
+          performance.mark('tc.hud')
+        }
+        sample.transition.push(now-Math.max(last??0,sample.clicked))
+      }
       if(last&&now-last>50&&!sample.holds)performance.mark('tc.gap.'+Math.round(now-last))
       if(last)sample[sample.holds?'stall':live?'live':'entry'].push(now-last)
     }
@@ -188,12 +204,12 @@ try{
         normal:stats(before.pong),blocked:stats(after.pong),control:stats(control),hostLoopMax:host.loopMaxMS,hostLoopP95:host.loopP95MS,driverLoopMax:loop.max/1e6,
         ack:stats(before.ack),ackBlocked:stats(after.ack),delivery:stats(after.delivery),
         profile:await p.inputValue('#quality'),liveFPS:+(1000*frame.live.length/frame.live.reduce((a,b)=>a+b,0)).toFixed(1),
-        entryFrame:stats(frame.entry),liveFrame:stats(frame.live),blockedFrame:stats(frame.stall),
+        firstHUD:+frame.firstHUD.toFixed(1),transitionFrame:stats(frame.transition),entryFrame:stats(frame.entry),liveFrame:stats(frame.live),blockedFrame:stats(frame.stall),
         long:frame.long,flow:await p.innerText('#flow'),pings:after.pong,errors}
       assert.deepEqual(errors,[])
       assert.ok(result.blockedFrame.max>=225&&result.ackBlocked.n>10)
       results.push(result)
-      console.log(channel,version,map,'worker',result.worker,'ping',result.normal.max,result.blocked.max,'frames',result.entryFrame.max,result.liveFrame.max,result.blockedFrame.max,'ack',result.ackBlocked.max)
+      console.log(channel,version,map,'worker',result.worker,'ping',result.normal.max,result.blocked.max,'firstHUD',result.firstHUD,'transition',result.transitionFrame.max,'frames',result.entryFrame.max,result.liveFrame.max,result.blockedFrame.max,'ack',result.ackBlocked.max)
     }finally{
       clearInterval(timer);loop.disable()
       for(const c of clients)c.ws.terminate()
@@ -206,6 +222,10 @@ try{
   },null,2)+'\n')
   if(!previous&&process.argv.includes('--check'))for(const r of results){
     assert.ok(r.worker&&r.blocked.max<100&&r.normal.max<100&&r.delivery.max<150,JSON.stringify(r))
+    if(!process.argv.includes('--baseline')){
+      assert.ok(r.firstHUD<150&&r.transitionFrame.max<120&&r.entryFrame.max<150,
+        'Demora al empezar la partida '+JSON.stringify([r.firstHUD,r.transitionFrame,r.entryFrame]))
+    }
   }
 }finally{
   child.disconnect()
