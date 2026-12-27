@@ -1,6 +1,9 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {once} from 'node:events'
+import {mkdtemp} from 'node:fs/promises'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
 import {studio} from '../scripts/voice-studio.js'
 import {render,direction} from '../scripts/sound-clips.js'
 
@@ -41,7 +44,9 @@ test('el estudio solo acepta su propio origen y nunca publica datos privados de 
     assert.equal(args.voice_id,'private')
     return files
   }}
-  const server=studio(async()=>handle,async()=>({key:'demo',audio:{wav:'offline.wav',mp3:'offline.mp3'}}))
+  const dir=await mkdtemp(join(tmpdir(),'tc-studio-'))
+  const key='12345678-abcd-4abc-9123-0123456789ab'
+  const server=studio(async()=>handle,async()=>({key,audio:{wav:'capturas/voces/relato.wav',mp3:'assets/audio/locutor/demo.mp3'}}),{dir,legacy:null})
   server.listen(0,'127.0.0.1')
   await once(server,'listening')
   t.after(()=>server.close())
@@ -58,8 +63,8 @@ test('el estudio solo acepta su propio origen y nunca publica datos privados de 
   assert.equal((await post('render',{...input,voice:'private'})).status,400)
   assert.equal((await post('render',{...input,voice,consent:''})).status,400)
   const take=await (await post('render',{...input,voice})).json()
-  assert.deepEqual(take.urls,{wav:'/sound/take/demo.wav',mp3:'/sound/take/demo.mp3'})
-  assert.equal((await fetch(url+'/sound/take/demo.dat')).status,404)
+  assert.deepEqual(take.urls,{wav:'/sound/take/'+key+'.wav',mp3:'/sound/take/'+key+'.mp3'})
+  assert.equal((await fetch(url+'/sound/take/'+key+'.dat')).status,404)
   assert.equal((await post('create',{description:'test'})).status,400)
   assert.deepEqual(events,['list_voices','extend_audio'])
   const created=await (await post('create',{consent:'save-one-private-voice',description:'Relator de prueba',sample:'La tarde está tranquila y el partido recién comienza, pero en cualquier momento puede llegar la jugada que cambie la historia.'})).json()

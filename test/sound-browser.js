@@ -1,7 +1,10 @@
 // Browser integration against a private loopback server. No Sound usage or voice creation.
 import assert from 'node:assert/strict'
 import {once} from 'node:events'
-import {readFile} from 'node:fs/promises'
+import {readFile,mkdtemp} from 'node:fs/promises'
+import {randomUUID} from 'node:crypto'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
 import {chromium} from 'playwright-core'
 import {studio} from '../scripts/voice-studio.js'
 
@@ -18,7 +21,8 @@ const client={close(){},async call(method,args){
   throw Error(method)
 }}
 const browser=await chromium.launch({channel})
-const server=studio(async()=>client,async()=>({key:'demo',audio,warning:''})).listen(0,'127.0.0.1')
+const dir=await mkdtemp(join(tmpdir(),'tc-sound-browser-'))
+const server=studio(async()=>client,async()=>({key:randomUUID(),audio,warning:''}),{dir,legacy:null}).listen(0,'127.0.0.1')
 await once(server,'listening')
 const root='http://127.0.0.1:'+server.address().port
 try{

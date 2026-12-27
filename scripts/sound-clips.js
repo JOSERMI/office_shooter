@@ -91,10 +91,10 @@ async function download(link,path){
   }finally{await file.close()}
 }
 
-export async function saveTake(files,edit){
+export async function saveTake(files,edit,root=join('.tmp','sound-studio')){
   const key=randomUUID()
-  const dir=join('.tmp','sound-studio',key)
-  await mkdir(dir,{recursive:true})
+  const dir=join(root,key)
+  await mkdir(dir,{recursive:true,mode:0o700})
   const base=join(dir,'original')
   const warnings=[]
   try{

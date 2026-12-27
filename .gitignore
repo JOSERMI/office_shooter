@@ -7,3 +7,4 @@ host.json
 *.key
 *.pem
 .locutor/
+.voces/

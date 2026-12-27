@@ -1,18 +1,19 @@
 import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
 import {pathToFileURL} from 'node:url'
-import {randomUUID} from 'node:crypto'
+import {createHash} from 'node:crypto'
+import {voiceHistory,snapshot} from './voice-history.js'
 import {connectSound,StudioError} from './sound-client.js'
 import {clean,direction,render,saveTake} from './sound-clips.js'
 
-export function studio(connect=connectSound,save=saveTake){
+export function studio(connect=connectSound,save=saveTake,options={}){
   let client,busy=false,sessionTimer
-  const voices=new Map(),takes=new Map()
+  const voices=new Map(),history=voiceHistory(options)
   const shutdown=()=>{clearTimeout(sessionTimer);client?.close();client=null}
   function register(v){
     if(!v.voice_id||!v.description)return
-    const existing=[...voices].find(([,x])=>x.voice_id===v.voice_id)
-    const key=existing?.[0]||randomUUID()
+    // A stable opaque reference also disambiguates voices with identical descriptions.
+    const key=createHash('sha256').update('turno-cero/voz/'+v.voice_id).digest('hex')
     voices.set(key,v)
     return key
   }
@@ -46,14 +47,16 @@ export function studio(connect=connectSound,save=saveTake){
     }
     const voice=voices.get(body.voice)
     if(!voice||body.consent!=='generate')throw new StudioError('Elegí una voz y confirmá la generación.')
-    const take=await render(client,direction(body,voice.voice_id),save)
-    const urls={}
-    for(const [ext,file] of Object.entries(take.audio)){
-      const url='/sound/take/'+take.key+'.'+ext
-      takes.set(url,{file,type:ext==='wav'?'audio/wav':'audio/mpeg'})
-      urls[ext]=url
+    await history.ready()
+    const args=direction(body,voice.voice_id)
+    const data=snapshot(body,voice)
+    const take=await render(client,args,files=>save(files,undefined,history.dir))
+    try{
+      const entry=await history.add(take,data)
+      return {entry,urls:entry.urls,warning:take.warning}
+    }catch{
+      throw new StudioError('La toma se generó pero no se pudo guardar su ficha. Revisá .voces antes de volver a generar.')
     }
-    return {urls,warning:take.warning}
   }
 
   // This listener is separate from the game. A page served to LAN players
@@ -75,9 +78,12 @@ export function studio(connect=connectSound,save=saveTake){
       if(req.method==='GET'&&['/','/Voces.html'].includes(req.url)){
         return send(200,await readFile(new URL('../dist/Voces.html',import.meta.url)),'text/html; charset=utf-8')
       }
-      if(req.method==='GET'&&takes.has(req.url)){
+      if(req.method==='GET'&&req.url.startsWith('/sound/take/')){
+        await history.ready()
+        const clip=history.files.get(req.url)
+        if(!clip)return send(404,{})
         if(req.headers['sec-fetch-site']!=='same-origin')return send(403,{})
-        const {file,type}=takes.get(req.url)
+        const {file,type}=clip
         // Players request byte ranges to determine duration and seek in a take.
         const data=await readFile(file),size=data.length
         res.setHeader('Accept-Ranges','bytes')
@@ -96,7 +102,7 @@ export function studio(connect=connectSound,save=saveTake){
         res.setHeader('Content-Length',size)
         return send(200,data,type)
       }
-      if(req.method!=='POST'||!['/sound/voices','/sound/create','/sound/render'].includes(req.url))return send(404,{})
+      if(req.method!=='POST'||!['/sound/voices','/sound/create','/sound/render','/sound/history','/sound/recover'].includes(req.url))return send(404,{})
       if(req.headers.origin!==origin||req.headers['content-type']!=='application/json'||req.headers['x-turno-cero']!=='sound'){
         return send(403,{})
       }
@@ -108,6 +114,13 @@ export function studio(connect=connectSound,save=saveTake){
         chunks.push(chunk)
       }
       const body=JSON.parse(Buffer.concat(chunks).toString())
+      // Browsing saved takes needs neither a Sound login nor the generation lock.
+      if(req.url==='/sound/history'||req.url==='/sound/recover'){
+        await history.ready()
+        if(req.url==='/sound/history')return send(200,history.list())
+        await history.recover(body)
+        return send(200,{ok:true})
+      }
       if(busy)return send(409,{error:'Ya hay una operación de Sound en curso en esta PC.'})
       busy=true;clearTimeout(sessionTimer)
       try{send(200,await action(req.url.slice(7),body))}
