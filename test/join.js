@@ -6,6 +6,7 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import {fork} from 'node:child_process'
 import {monitorEventLoopDelay} from 'node:perf_hooks'
 import assert from 'node:assert/strict'
+import {timing} from './timing.js'
 import {connect} from './peers.js'
 import {encode,inputPacket} from '../src/protocol.js'
 
@@ -18,7 +19,7 @@ const rounds=Number(process.env.TRIALS||1)
 const reverse=process.argv.includes('--reverse')
 const trace=process.argv.includes('--trace')
 const first=process.argv.includes('--first')
-const tag=process.argv.includes('--baseline')?'p12-before':'p12'
+const tag=process.argv.includes('--baseline')?'p13-before':'p13'
 const results=[]
 // Local analysis only. Start after preparing the lobby so traces exclude
 // navigation, the host link and setup. Keep raw browser events out of reports.
@@ -55,7 +56,7 @@ function observe(){
         const log=(key,v)=>console.debug('tc-sample',key,Math.round(v*1000)/1000)
         if(packet.type==='pong')log('pong',now-packet.at)
         if(packet.type!=='state')return
-        if(last)log('delivery',now-last)
+        console.debug('tc-state',packet.tick,now,last?now-last:0)
         last=now
         if(packet.ack>ack&&pending.has(packet.ack)){
           log('ack',now-pending.get(packet.ack))
@@ -121,7 +122,7 @@ function stats(a){
 }
 // The office host runs in its own process. Keep Playwright and its
 // console callbacks out of both the server loop and its measurements.
-const child=fork(new URL('./bench-host.js',import.meta.url),previous?['--previous']:[])
+const child=fork(new URL('./bench-host.js',import.meta.url),previous?['--previous']:['--timeline'])
 async function measure(action){
   const response=once(child,'message')
   child.send(action)
@@ -133,14 +134,18 @@ try{
   browser=await chromium.launch({channel,headless:true})
   for(let run=1;run<=rounds;run++)for(const map of (reverse?[1,0]:[0,1]).slice(0,first?1:2)){
     const p=await browser.newPage({viewport:{width:1280,height:720}})
-    const clients=[],errors=[],before={pong:[],delivery:[],ack:[]},after={pong:[],delivery:[],ack:[]}
+    const clients=[],errors=[],received=[],before={pong:[],delivery:[],ack:[]},after={pong:[],delivery:[],ack:[]}
     let samples=before,timer
     const control=[],loop=monitorEventLoopDelay({resolution:5})
     try{
       p.setDefaultTimeout(15000)
       p.on('pageerror',e=>{errors.push(e.message);console.log('Error',e.message)})
       p.on('console',m=>{
-        const [tag,k,v]=m.text().split(' ')
+        const [tag,k,v,delta]=m.text().split(' ')
+        if(tag==='tc-state'){
+          received.push({tick:+k,at:+v})
+          if(+delta)samples.delivery.push(+delta)
+        }
         if(tag==='tc-sample')samples[k].push(+v)
       })
       await p.addInitScript(observe)
@@ -200,16 +205,18 @@ try{
       const host=await measure('end')
       loop.disable()
       const frame=await p.evaluate(()=>window.sample)
-      const result={run,map,readyWait,raster,players:10,version,channel,worker:p.workers().length,
+      const network=previous?undefined:timing(host.timeline,received,host.pauses)
+      const result={run,map,readyWait,raster,network,players:10,version,channel,worker:p.workers().length,
         normal:stats(before.pong),blocked:stats(after.pong),control:stats(control),hostLoopMax:host.loopMaxMS,hostLoopP95:host.loopP95MS,driverLoopMax:loop.max/1e6,
         ack:stats(before.ack),ackBlocked:stats(after.ack),delivery:stats(after.delivery),
         profile:await p.inputValue('#quality'),liveFPS:+(1000*frame.live.length/frame.live.reduce((a,b)=>a+b,0)).toFixed(1),
         firstHUD:+frame.firstHUD.toFixed(1),transitionFrame:stats(frame.transition),entryFrame:stats(frame.entry),liveFrame:stats(frame.live),blockedFrame:stats(frame.stall),
         long:frame.long,flow:await p.innerText('#flow'),pings:after.pong,errors}
       assert.deepEqual(errors,[])
+      if(network)assert.ok(network.matched>=100&&network.matched>=received.length-4,'Faltan pares de envío y llegada')
       assert.ok(result.blockedFrame.max>=225&&result.ackBlocked.n>10)
       results.push(result)
-      console.log(channel,version,map,'worker',result.worker,'ping',result.normal.max,result.blocked.max,'firstHUD',result.firstHUD,'transition',result.transitionFrame.max,'frames',result.entryFrame.max,result.liveFrame.max,result.blockedFrame.max,'ack',result.ackBlocked.max)
+      console.log(channel,version,map,'whole gap',network?.receiveMS.max,'send',network?.sendMS.max,'worker',result.worker,'ping',result.normal.max,result.blocked.max,'firstHUD',result.firstHUD,'transition',result.transitionFrame.max,'frames',result.entryFrame.max,result.liveFrame.max,result.blockedFrame.max,'ack',result.ackBlocked.max)
     }finally{
       clearInterval(timer);loop.disable()
       for(const c of clients)c.ws.terminate()
@@ -218,7 +225,7 @@ try{
   }
   const stage=trace?'-trace-':first?'-first-':'-join-'
   writeFileSync('reports/'+version+(previous?'-join-':'-'+tag+stage)+(previous?'dedicated-':'')+(reverse?'reverse-':'')+channel+'.json',JSON.stringify({
-    method:'Local con servidor en proceso independiente. Un navegador y nueve clientes WS activos. Entrada y juego normales, luego una pausa de 244 ms en la interfaz tras el siguiente pulso. RTT en origen del socket, control WS en Node, edad del ACK desde envío y separación de cuadros en ms.',results
+    method:'Local con servidor en proceso independiente. Un navegador y nueve clientes WS activos. Entrada y juego normales, luego una pausa de 244 ms en la interfaz tras el siguiente pulso. Separaciones entre estados de toda la sesión por tick y delivery durante la prueba de bloqueo. RTT en origen del socket, control WS en Node, edad del ACK desde envío y separación de cuadros en ms.',results
   },null,2)+'\n')
   if(!previous&&process.argv.includes('--check'))for(const r of results){
     assert.ok(r.worker&&r.blocked.max<100&&r.normal.max<100&&r.delivery.max<150,JSON.stringify(r))

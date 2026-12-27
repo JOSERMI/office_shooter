@@ -1,6 +1,7 @@
 // Keep client serialization and timers out of the host CPU and memory sample.
 import {monitorEventLoopDelay} from 'node:perf_hooks'
 import {tracePauses} from './pauses.js'
+import {WebSocket} from 'ws'
 import {startHost} from './peers.js'
 
 async function reference(){
@@ -11,6 +12,19 @@ async function reference(){
   return {server,base,origin:'http://'+base}
 }
 const {server,base,origin}=await (process.argv.includes('--previous')?reference():startHost())
+// Only in the separate test process. Observe the first seat at ws.send,
+// before any buffering or scheduling on the receiving computer.
+let timeline,seat
+if(process.argv.includes('--timeline')){
+  const send=WebSocket.prototype.send
+  WebSocket.prototype.send=function(data,...args){
+    if(timeline&&(!seat||seat===this)&&typeof data==='string'&&data.startsWith('{"type":"state","tick":')){
+      seat=this
+      timeline.push({tick:parseInt(data.slice('{"type":"state","tick":'.length),10),at:performance.now(),epoch:Date.now()})
+    }
+    return send.call(this,data,...args)
+  }
+}
 const loop=monitorEventLoopDelay({resolution:5})
 let trace,cpu,started,timer,peak
 function sample(){
@@ -20,6 +34,7 @@ function sample(){
 }
 process.on('message',message=>{
   if(message==='begin'){
+    if(process.argv.includes('--timeline')){timeline=[];seat=null}
     trace=tracePauses()
     peak={heap:0,rss:0}
     sample()
@@ -37,7 +52,8 @@ process.on('message',message=>{
     const ms=performance.now()-started
     sample()
     loop.disable()
-    process.send({pauses:trace(),loopP95MS:loop.percentile(95)/1e6,loopMaxMS:loop.max/1e6,userUS:user,systemUS:system,percentOneCore:(user+system)/(10*ms),peakBytes:peak})
+    process.send({timeline,pauses:trace(),loopP95MS:loop.percentile(95)/1e6,loopMaxMS:loop.max/1e6,userUS:user,systemUS:system,percentOneCore:(user+system)/(10*ms),peakBytes:peak})
+    timeline=seat=null
   }
 })
 process.on('disconnect',()=>{clearInterval(timer);server.close()})
