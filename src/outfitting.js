@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {sleeves} from './costumes.js'
 import {grain} from './swatch.js'
 import {gloves,finishes} from './models.js'
 
@@ -98,10 +99,10 @@ function dyed(geo,team,style,glove,paint){
   const zone=geo.attributes._zone
   if(!zone)return geo
   if(!cache.has(geo))cache.set(geo,new Map())
-  const key=team*27+style*9+glove*3+paint
+  const key=(style*2+team)*9+glove*3+paint
   const variants=cache.get(geo)
   if(!variants.has(key)){
-    const palette=[null,colors[team][style],team?0xff4825:0x3bf5ff,gloves[glove],finishes[paint]]
+    const palette=[null,sleeves[style]??colors[team][style],team?0xff4825:0x3bf5ff,gloves[glove],finishes[paint]]
     const c=geo.attributes.color.clone(),ink=new T.Color()
     for(let i=0;i<c.count;i++){
       const id=zone.getX(i)
@@ -122,7 +123,7 @@ export function dress(root,{team=0,style=0,glove=0,paint=0}={}){
   root.traverse(m=>{
     if(!m.isMesh)return
     m.geometry=dyed(m.geometry,team,style,glove,paint)
-    m.material=surface(m.material,style)
+    m.material=surface(m.material,style<3?style:0)
     m.castShadow=m.receiveShadow=true
   })
   return root

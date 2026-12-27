@@ -1,3 +1,4 @@
+import {costume,sleeves} from './costumes.js'
 import {surface} from './swatch.js'
 import {reloadTime} from './arsenal.js'
 import * as T from 'three'
@@ -410,6 +411,14 @@ export const garments=['Chaqueta','Faena','Táctico']
 export const gloves=[0x141920,0x85643f,0x536456]
 const fabrics=[[0x315776,0x3c7781,0x263a53],[0x993624,0xb65d30,0x6c2827]]
 function body(team,style,glove) {
+  if(style>=3){
+    const [body,head]=costume(team,style)
+    // Position both parts in bind space below the lightweight upper pivot.
+    const vest=new T.Group()
+    body.position.set(0,1.32,-.04);head.position.set(0,1.623,-.122)
+    vest.add(body,head)
+    return [vest,armPose(team,style,glove,false)]
+  }
   const g=new T.Group(),a=accent[team],coat=fabrics[team][style]
   const torso=group(g,0,.94,0)
   torso.rotation.x=-.14
@@ -526,7 +535,7 @@ function body(team,style,glove) {
   return [torsoMesh,armPose(team,style,glove,false)]
 }
 function armPose(team,style,glove,short){
-  const a=accent[team],coat=fabrics[team][style],arms=new T.Group()
+  const a=accent[team],coat=sleeves[style]??fabrics[team][style],arms=new T.Group()
   const support=new T.Group(),pivot=[-.284,1.086,-.447]
   // Weapon pivots are shared by all five models.
   for(const s of [-1,1]) {
@@ -548,7 +557,7 @@ function armPose(team,style,glove,short){
     for(let j=0;j<3;j++) box(patch,sand,s*.15,-.02,-.026+j*.036,.013,.067,.024).rotation.x=-.28
     const fore=s<0?support:arms
     const joint=t=>elbow.map((x,k)=>x*(1-t)+t*hand[k])
-    sleeve(fore,style===1?coat:dark,elbow,joint(.84),style===0?.106:.095,.76)
+    sleeve(fore,style===1||style>=3?coat:dark,elbow,joint(.84),style===0?.106:.095,.76)
     sleeve(fore,0x41433d,joint(.69),joint(.78),.089,.94)
     sleeve(fore,gloves[glove],joint(.76),hand,.082,.87)
     if(style===1)cyl(patch,0xffe2a3,0,-.108,0,.143,.023,10,1,false)
@@ -606,7 +615,8 @@ function leg(team,s) {
 }
 const templates=new Map()
 export function operator(team,style=0,glove=0) {
-  const key=team*9+style*3+glove
+  const templateKey=(style*2+team)*3+glove
+  const key=templateKey
   if(!templates.has(key))templates.set(key,[...body(team,style,glove),leg(team,-1),leg(team,1)])
   const actor=new T.Group()
   const [vest,arms,left,right]=templates.get(key).slice(0,4).map(mesh=>mesh.clone())
@@ -628,7 +638,7 @@ export function operator(team,style=0,glove=0) {
     if(current===key)return
     if(mesh)shoulders.remove(mesh)
     if(id===0&&!closeGrip){
-      const parts=templates.get(team*9+style*3+glove)
+      const parts=templates.get(templateKey)
       closeGrip=(parts[4]??=armPose(team,style,glove,true)).clone()
       closeGrip.position.y=-1.4
     }

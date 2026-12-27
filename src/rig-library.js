@@ -2,6 +2,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {arms} from './arsenal.js'
 import {animateGuard} from './guard.js'
 import {animatedArm} from './weapon-rig.js'
+import {fitCostume} from './costumes.js'
 import {dress} from './outfitting.js'
 
 async function offline(){
@@ -50,6 +51,7 @@ async function load(){
   }
   function soldier(team,style=0,glove=0){
     const actor=dress(animateGuard(guard),{team,style,glove})
+    if(style>=3)fitCostume(actor,team,style)
     const move=actor.advance
     let arm,key=-1
     actor.userData={team,style,glove}

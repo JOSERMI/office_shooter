@@ -2,6 +2,11 @@
   "destino": "assets",
   "creditos": true,
   "catalogo": {
+    "retratos-p14": {
+      "manual": true,
+      "destino": "retratos-p14.webp",
+      "licencia": "Arte original de Turno Cero generado con ImageGen. Retratos de juego P14."
+    },
     "pulso": {
       "manual": true,
       "destino": "pulso.mp3",

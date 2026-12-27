@@ -855,6 +855,14 @@
       "bytes": 3179,
       "manual": true
     },
+    "retratos-p14": {
+      "archivo": "assets/retratos-p14.webp",
+      "licencia": "Arte original de Turno Cero generado con ImageGen. Retratos de juego P14.",
+      "sha256": "860f5fe21d36f9b0411e4e925b8d3dc82e86d44e6c70dd6feb7fc390ab2b0a47",
+      "bytes": 340896,
+      "tipo": "webp",
+      "manual": true
+    },
     "rusty_metal_06-diffuse": {
       "archivo": "assets/original/rusty_metal_06_diff_1k.jpg",
       "candidato": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_06/rusty_metal_06_diff_1k.jpg",
