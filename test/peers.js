@@ -29,7 +29,7 @@ export async function connect(host,admin=false,hello=HELLO) {
       pending.push({check,ok:m=>{clearTimeout(timeout);resolve(m)}})
     })
   }
-  const send=(type,args={})=>ws.send(JSON.stringify({...args,type}))
+  const send=(type,args={})=>ws.send(JSON.stringify({...(type==='create'?{teams:['Marea','Forja']}:{}),...args,type}))
   await once(ws,'open')
   send('hello',{...hello,host:admin?host.server.admin:undefined})
   const welcome=await next('welcome')

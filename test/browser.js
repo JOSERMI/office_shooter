@@ -115,7 +115,7 @@ try {
   await a.check('#beacon')
   await a.selectOption('#size','1')
   await a.uncheck('#fill')
-  await a.click('#createGame')
+  await a.fill('#teamA','Marea');await a.fill('#teamB','Forja');await a.click('#createGame')
   await a.waitForSelector('#roomCode')
   assert.match(await a.innerText('#roomSummary'),/1 vs 1.*Sin bots/)
   const code=await a.innerText('#roomCode')

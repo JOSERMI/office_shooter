@@ -9,6 +9,12 @@ export function normalizeName(raw, fallback, unavailable=[]) {
     if(!used.has(name.toLocaleLowerCase('es')))return name
   }
 }
+export function validTeams(names){
+  if(!Array.isArray(names)||names.length!==2)return false
+  const clean=names.map(n=>normalizeName(n,''))
+  return clean.every((n,i)=>n&&n===names[i].normalize('NFC').trim().replace(/ +/g,' '))&&
+    clean[0].toLocaleLowerCase('es')!==clean[1].toLocaleLowerCase('es')
+}
 export function teamNames(raw=[]) {
   const a=normalizeName(raw?.[0],'Marea')
   return [a,normalizeName(raw?.[1],'Forja',[a])]

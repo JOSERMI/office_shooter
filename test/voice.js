@@ -80,7 +80,7 @@ let a,b
 try{
   a=await page(true)
   await a.check('#allowVoice')
-  await a.click('#createGame')
+  await a.fill('#teamA','Marea');await a.fill('#teamB','Forja');await a.click('#createGame')
   await a.waitForSelector('#roomCode')
   const code=await a.innerText('#roomCode')
   b=await page(false)

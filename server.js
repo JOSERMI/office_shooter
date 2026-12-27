@@ -7,6 +7,7 @@ import {perspectives} from './src/view.js'
 import {pathToFileURL} from 'node:url'
 import {web,clock,start} from './src/host.js'
 import {transport} from './src/transport.js'
+import {validTeams} from './src/names.js'
 import {Room,RuleError,token,roomCode} from './src/room.js'
 import {serialize} from './src/sim.js'
 
@@ -77,6 +78,8 @@ export function lobby(options={}) {
       }
       if(m.type==='list')return send(ws,{type:'list',rooms:list()})
       if(m.type==='leave'){leave();return send(ws,{type:'left'})}
+      if((m.type==='create'||m.type==='rename')&&peer.admin)
+        check(validTeams(m.teams),'Elegí dos nombres distintos de 2 a 16 caracteres. Usá letras, números, espacios o guiones.')
       if(!r){
         if(m.type==='create'){
           check(peer.admin,'Solo el anfitrión crea salas')
@@ -122,6 +125,8 @@ export function lobby(options={}) {
       if(m.type==='ready'){
         check(r.waiting,'Partida en curso')
         s.ready=m.value===true
+      } else if(m.type==='skin'){
+        if(!r.changeSkin(s,m.skin))return
       } else if(m.type==='team')r.change(s,m.team)
       else {
         check(peer.admin,'Solo el anfitrión administra la sala')

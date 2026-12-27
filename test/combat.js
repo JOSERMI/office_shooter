@@ -45,7 +45,7 @@ try{
   await page.fill('#playerName','Tano')
   await page.selectOption('#size','5')
   await page.check('#fill')
-  await page.click('#createGame')
+  await page.fill('#teamA','Marea');await page.fill('#teamB','Forja');await page.click('#createGame')
   await page.click('#ready')
   await page.click('#startMatch')
   await page.waitForFunction(()=>document.querySelector('#timer').textContent==='1:08')

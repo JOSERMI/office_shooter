@@ -17,7 +17,7 @@ try{
     await a.selectOption('#size',String(size))
     await a.selectOption('#arena',{index:map})
     await a.uncheck('#fill')
-    await a.click('#createGame')
+    await a.fill('#teamA','Marea');await a.fill('#teamB','Forja');await a.click('#createGame')
     await a.waitForSelector('#roomCode')
     const code=await a.innerText('#roomCode'),peers=[]
     const names=['Vega','Cobre','Alba','Eco','Norte','Prisma','Río','Faro','Sur']

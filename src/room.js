@@ -1,5 +1,5 @@
 import {Results} from './results.js'
-import {outfit} from './skin.js'
+import {outfit,sameLook} from './skin.js'
 import {Events} from './interpolation.js'
 import {randomBytes} from 'node:crypto'
 import {Game} from './sim.js'
@@ -56,6 +56,15 @@ export class Room {
     this.lastActive=Date.now()
     return m
   }
+  changeSkin(m,raw){
+    requireRule(this.waiting,'Esperá al final de la partida')
+    requireRule(!this.standard,'La sala usa uniformes estándar')
+    const skin=outfit(raw)
+    requireRule(raw&&sameLook(raw,skin),'Vestuario inválido')
+    if(sameLook(m.skin,skin))return false
+    m.skin=skin;m.ready=false
+    return true
+  }
   change(m,team){
     requireRule(this.waiting,'Esperá al final de la partida')
     requireRule(team===0||team===1,'Equipo inválido')
@@ -85,9 +94,9 @@ export class Room {
   }
   info(){
     return {type:'room',voice:!!this.voice,code:this.code,title:this.title,size:this.size,beacon:this.beacon,market:this.market,map:this.map,fill:this.fill,
-      tactical:this.tactical,locked:this.locked,teams:this.teams,paused:this.paused,phase:this.game?.phase||'lobby',match:this.match,
-      members:[...this.members.values()].map(({id,name,uid,ready,late,until,nameAudio})=>
-        ({id,name,uid,ready,late,away:!!until,...(nameAudio?{nameAudio}:{})}))}
+      standard:this.standard,tactical:this.tactical,locked:this.locked,teams:this.teams,paused:this.paused,phase:this.game?.phase||'lobby',match:this.match,
+      members:[...this.members.values()].map(({id,name,uid,skin,ready,late,until,nameAudio})=>
+        ({id,name,uid,skin:{...skin},ready,late,away:!!until,...(nameAudio?{nameAudio}:{})}))}
   }
   start(){
     requireRule(this.waiting,'Ya hay una partida en curso')

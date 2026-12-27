@@ -37,7 +37,7 @@ try{
     await p.click('#play')
     await p.fill('#playerName',admin?'Rogelio':'Fentanilo')
     assert.ok(await p.isChecked('#recordName'))
-    if(admin)await p.click('#createGame')
+    if(admin){await p.fill('#teamA','Marea');await p.fill('#teamB','Forja');await p.click('#createGame')}
     else{
       await p.uncheck('#recordName')
       await p.fill('#code',await players[0].innerText('#roomCode'))

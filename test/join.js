@@ -161,7 +161,7 @@ try{
       await p.selectOption('#size','5')
       await p.selectOption('#arena',{index:map})
       await p.uncheck('#fill')
-      await p.click('#createGame')
+      await p.fill('#teamA','Marea');await p.fill('#teamB','Forja');await p.click('#createGame')
       await p.waitForSelector('#roomCode')
       const code=await p.innerText('#roomCode')
       for(let i=1;i<10;i++){
