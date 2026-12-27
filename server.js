@@ -108,8 +108,10 @@ export function lobby(options={}) {
         return
       }
       if(m.type==='input'){
-        if(!s.late&&r.game?.phase==='live'&&m.match===r.match&&m.round===r.game.round&&!r.paused)
+        if(!s.late&&r.game?.phase==='live'&&m.match===r.match&&m.round===r.game.round&&!r.paused){
           check((m.tick===undefined||(Number.isSafeInteger(m.tick)&&m.tick>=s.since&&m.tick<=r.game.step))&&s.queue.push(m.frames,m.tick),'Entradas no válidas')
+          stop.wake?.()
+        }
         return
       }
       if(m.type==='stop'){
@@ -169,7 +171,9 @@ export function lobby(options={}) {
   const stop=(options.schedule??clock)((tick,now,remaining=0)=>{
     // Send only the final authoritative state of a catch-up run.
     const publish=!remaining&&tick>=nextState
-    if(publish)nextState=tick+interval
+    // Resume the original cadence after a late batch. Leave at least
+    // two steps between default snapshots to avoid a one-tick burst.
+    if(publish)nextState=tick+Math.max(Math.min(2,interval),interval-tick%interval)
     for(const peer of peers)if(now-peer.last>(options.idleMs??20000))peer.ws.terminate()
     for(const r of rooms.values()){
       if(!r.members.size&&now-r.lastActive>(options.emptyMs??60000)){dispose(r);continue}

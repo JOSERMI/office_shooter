@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {advanceClock} from '../src/host.js'
+import {advanceClock,clock} from '../src/host.js'
 import {InputQueue,encode} from '../src/protocol.js'
 import {stateWriter,stateReader,statePrefix,encodeRows} from '../src/wire.js'
 import {Game,serialize} from '../src/sim.js'
@@ -36,6 +36,42 @@ test('el reloj recupera cada paso y señala cuánto falta antes de publicar',()=
   assert.deepEqual(steps,[5,4,3,2,1,0])
   assert.ok(rest>=7.99&&rest<=8.01)
 })
+test('el reloj descuenta trabajo, agrupa diez entradas y cancela una recuperación',()=>{
+  let time=0,timeout,immediate,wait
+  const steps=[]
+  const runtime={
+    performance:{now:()=>time},
+    setTimeout(fn,ms){wait=ms;return timeout=fn},
+    clearTimeout(){timeout=undefined},
+    setImmediate(fn){assert.equal(immediate,undefined);return immediate=fn},
+    clearImmediate(){immediate=undefined}
+  }
+  const stop=clock((tick,now,left)=>{steps.push([tick,left]);time+=2},runtime)
+  assert.equal(wait,17)
+  time=17;timeout()
+  assert.equal(wait,15)
+  time=32;stop.wake()
+  assert.ok(!immediate)
+  time=52
+  for(let i=0;i<10;i++)stop.wake()
+  assert.ok(!timeout)
+  const resume=immediate
+  immediate=undefined
+  resume()
+  assert.deepEqual(steps,[[1,0],[2,1],[3,0]])
+  assert.equal(wait,11)
+  time=247;timeout()
+  assert.equal(steps.length,3)
+  immediate()
+  assert.equal(steps.length,12)
+  assert.deepEqual(steps.at(-1),[12,0])
+  immediate=undefined
+  time=420;timeout()
+  assert.ok(immediate)
+  stop();stop.wake()
+  assert.ok(!immediate&&!timeout)
+})
+
 test('cabecera común y datos privados equivalen a las diez vistas',()=>{
   const g=new Game(1,17,true,true,5)
   g.drops=[{x:0,z:12,id:4},{x:0,z:-12,id:2}]
@@ -76,6 +112,10 @@ test('seis pasos juntos publican una sola vista actual y conservan el siguiente 
   for(let i=10;i<=17;i++)step(i,Date.now(),17-i)
   assert.equal((await current).players.length,10)
   assert.deepEqual(seen,[6,9,17])
+  const resumed=a.next('state',m=>m.tick===24)
+  for(let i=18;i<=24;i++)step(i,Date.now())
+  await resumed
+  assert.deepEqual(seen,[6,9,17,19,21,24])
 })
 
 test('tras seis pasos vacíos solo se consume movimiento vigente y disparos originales',()=>{

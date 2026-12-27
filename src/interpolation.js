@@ -8,7 +8,7 @@ export class RemoteFrames {
     const last=this.frames.at(-1)
     if(last&&state.tick<=last.state.tick)return
     const gap=last?now-last.now:Infinity
-    const reset=gap>160||last.state.match!==state.match||last.state.round!==state.round||
+    const reset=gap>220||last.state.match!==state.match||last.state.round!==state.round||
       last.state.phase!==state.phase||last.state.observer!==state.observer
     if(reset){
       this.frames=[]
@@ -22,9 +22,13 @@ export class RemoteFrames {
       this.jitter=.9*this.jitter+.1*Math.abs(gap-50)
       this.delay=clamp(50+this.jitter*1.6,50,145)
     }
-    this.frames.push({state,now})
+    // Keep the real arrival time, but ease a short outage from the last
+    // visible position over one buffer. Never extrapolate a hidden player.
+    const blendFrom=!reset&&gap>100?now-this.delay:undefined
+    this.frames.push({state,now,blendFrom})
     if(this.frames.length>7)this.frames.shift()
-    return reset
+    // A long gap must still invalidate stale local input predictions.
+    return reset||gap>160
   }
   sample(now,local){
     const last=this.frames.at(-1)
@@ -36,7 +40,8 @@ export class RemoteFrames {
       if(f.now<=t)a=f
       else {b=f;break}
     }
-    const k=clamp((t-a.now)/Math.max(1,b.now-a.now),0,1)
+    const start=Math.max(a.now,b.blendFrom??a.now)
+    const k=clamp((t-start)/Math.max(1,b.now-start),0,1)
     const players=g.players.map((p,i)=>{
       const u=a.state.players[i],v=b.state.players[i]
       if(i===local||!(p.hp||p.seen)||!(u.hp||u.seen)||!(v.hp||v.seen)||Math.hypot(u.x-v.x,u.z-v.z)>3)return p

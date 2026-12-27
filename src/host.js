@@ -80,26 +80,46 @@ export function web(options={}) {
 }
 export function advanceClock(acc,step){
   const interval=1000/60
-  const count=Math.floor(acc/interval)
+  const count=Math.floor((acc+1e-9)/interval)
   for(let i=0;i<count;i++)step(count-i-1)
-  return acc-count*interval
+  return Math.max(0,acc-count*interval)
 }
-export function clock(step) {
-  let t=performance.now(),acc=0,n=0
-  let poll
+// Schedule the next fixed step against the monotonic clock. Include the
+// cost of running the previous step rather than paying for it every tick.
+export function clock(step,runtime=globalThis) {
+  const now=()=>runtime.performance.now(),interval=1000/60
+  let t=now(),acc=0,n=0,timer,poll,closed=false
+  const due=()=>interval-acc-(now()-t)
+  function arm(){
+    if(!closed)timer=runtime.setTimeout(onTimer,Math.max(1,Math.ceil(due())))
+  }
   function advance(){
     poll=undefined
-    const now=performance.now()
-    acc+=Math.min(150,now-t); t=now
+    if(closed)return
+    const time=now()
+    acc+=Math.min(150,time-t);t=time
     acc=advanceClock(acc,remaining=>step(++n,Date.now(),remaining))
+    arm()
   }
-  const timer=setInterval(()=>{
-    if(poll)return
-    // On resume allow a socket poll before consuming the overdue steps.
-    if(performance.now()-t>50)poll=setImmediate(advance)
+  function onTimer(){
+    // Allow queued input through before recovering a stalled server.
+    if(now()-t>50)poll=runtime.setImmediate(advance)
     else advance()
-  },8)
-  return ()=>{clearInterval(timer);clearImmediate(poll)}
+  }
+  function stop(){
+    closed=true
+    runtime.clearTimeout(timer)
+    runtime.clearImmediate(poll)
+  }
+  // A socket can become readable before an overdue timer is dispatched.
+  // Batch the entire poll, never run the simulation per packet.
+  stop.wake=()=>{
+    if(closed||poll!==undefined||due()>0)return
+    runtime.clearTimeout(timer)
+    poll=runtime.setImmediate(advance)
+  }
+  arm()
+  return stop
 }
 export function start(factory) {
   const options=config()

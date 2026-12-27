@@ -16,6 +16,25 @@ test('interpolación acotada ante retrasos, eventos sin duplicados',()=>{
   assert.equal(e.log.length,24)
 })
 
+test('195 ms entre estados suavizan solo posiciones remotas visibles y vigentes',()=>{
+  const f=new RemoteFrames()
+  const push=(tick,x,now,round=1,seen=true)=>f.push({tick,match:2,phase:'live',round,
+    players:[{x,hp:100,z:0,yaw:0},seen?{x,z:0,seen,yaw:0}:{alive:true}]},now)
+  push(3,1,50)
+  assert.equal(push(12,2,245),true)
+  assert.equal(f.sample(245,0).players[0].x,2)
+  assert.equal(f.sample(245,0).players[1].x,1)
+  const mid=f.sample(280,0).players[1].x
+  assert.ok(mid>1&&mid<2)
+  assert.equal(f.sample(330,0).players[1].x,2)
+  push(21,3,440,2)
+  assert.equal(f.sample(440,0).players[1].x,3)
+  push(30,4,635,2,false)
+  assert.equal(f.sample(635,0).players[1].x,undefined)
+  push(39,5,830,2)
+  assert.equal(f.sample(830,0).players[1].x,5)
+})
+
 import {Predictor,frameSeconds} from '../src/prediction.js'
 import {maps} from '../src/maps.js'
 test('428 ms sin cuadros descartan posiciones viejas y limitan la deuda de entrada LAN',()=>{
