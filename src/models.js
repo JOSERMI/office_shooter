@@ -1,3 +1,5 @@
+import {lowerArm,pelvis} from './figure.js'
+import {attachShape} from './shapes.js'
 import {costume,sleeves} from './costumes.js'
 import {surface} from './swatch.js'
 import {reloadTime} from './arsenal.js'
@@ -416,10 +418,15 @@ function body(team,style,glove) {
     // Position both parts in bind space below the lightweight upper pivot.
     const vest=new T.Group()
     body.position.set(0,1.32,-.04);head.position.set(0,1.623,-.122)
+    const seat=new T.Group()
+    seat.position.set(0,-1.32,.04)
+    pelvis(seat,style===9?0x251b26:team?0x53373a:0x263949)
+    attachShape(body.children[0],bake(seat,false,true).children[0])
     vest.add(body,head)
     return [vest,armPose(team,style,glove,false)]
   }
   const g=new T.Group(),a=accent[team],coat=fabrics[team][style]
+  pelvis(g,team?0x53373a:0x263949)
   const torso=group(g,0,.94,0)
   torso.rotation.x=-.14
   contour(torso,coat,[[-.06,.214,.14],[.05,.24,.163],[.12,.213,.146],[.32,.251,.184],[.443,.279,.17],[.506,.274,.156],[.553,.17,.149]])
@@ -496,31 +503,26 @@ function armPose(team,style,glove,short){
   for(const s of [-1,1]) {
     const elbow=s<0?pivot:[.32,1.091,-.244]
     const hand=s<0?(short?[.057,1.264,-.51]:[.093,1.278,-.894]):[.146,1.278,-.497]
-    const shoulder=[s*.251,1.4,-.066]
+    const shoulder=[s*.224,1.389,-.072]
     const sport=style===3||style===4
     const lower=sport?(style===3?0xc0815e:0xb97854):coat
-    sleeve(arms,lower,shoulder,elbow,.112,.77)
-    if(!sport&&style!==5&&style!==6)for(let i=1;i<5;i++){
-      const f=.4+i*.107
-      const joint=t=>shoulder.map((x,k)=>x*(1-t)+t*elbow[k])
-      sleeve(arms,i%2?coat:style===2?0x37383b:coat,joint(f),joint(f+.057),.126-.004*i,.91)
-    }
+    sleeve(arms,lower,shoulder,elbow,.091,.76)
     const patch=group(arms,...shoulder)
     patch.rotation.x=s<0?.78:.48
-    contour(patch,coat,[[-.189,.111,.118],[-.118,.142,.139],[-.045,.135,.141],[.037,.119,.13],[.094,.085,.086],[.105,.054,.06]])
-    cyl(patch,a,0,-.145,0,.141,.044,12,.96,false)
-    cyl(patch,dark,0,-.193,0,.118,.031,12,1.055)
-    if(sport)cyl(patch,0xfaf9f3,0,-.192,0,.125,.01,12)
-    box(patch,black,s*.135,-.023,.012,.024,.121,.157)
-    for(let j=0;j<3;j++) box(patch,sand,s*.15,-.02,-.026+j*.036,.013,.067,.024).rotation.x=-.28
+    contour(patch,coat,[[-.189,.088,.093],[-.118,.104,.108],[-.045,.112,.111],[.037,.103,.094],[.075,.071,.068],[.093,.032,.042]])
+    cyl(patch,a,0,-.145,0,.103,.044,12,.96,false)
+    cyl(patch,dark,0,-.193,0,.096,.031,12,1.055)
+    if(sport)cyl(patch,0xfaf9f3,0,-.192,0,.1,.01,12)
+    box(patch,black,s*.105,-.023,.012,.019,.096,.11)
+    for(let j=0;j<3;j++) box(patch,sand,s*.116,-.02,-.026+j*.036,.013,.067,.024).rotation.x=-.28
     const fore=s<0?support:arms
     const joint=t=>elbow.map((x,k)=>x*(1-t)+t*hand[k])
-    sleeve(fore,style===1||style>=3?lower:dark,elbow,joint(.84),style===0?.106:.095,.76)
-    sleeve(fore,0x41433d,joint(.69),joint(.78),.089,.94)
-    sleeve(fore,gloves[glove],joint(.76),hand,.082,.87)
-    if(style===1)cyl(patch,0xffe2a3,0,-.108,0,.143,.023,10,1,false)
-    if(style===2)box(patch,a,s*.139,.048,0,.026,.061,.117,false)
-    cushion(arms,steel,...elbow,.193,.166,.171)
+    lowerArm(fore,style===1||style>=3?lower:dark,elbow,hand)
+    sleeve(fore,0x41433d,joint(.69),joint(.78),.064,.94)
+    sleeve(fore,gloves[glove],joint(.76),hand,.06,.78)
+    if(style===1)cyl(patch,0xffe2a3,0,-.108,0,.109,.023,10,1,false)
+    if(style===2)box(patch,a,s*.09,.048,0,.026,.061,.117,false)
+    cushion(arms,steel,...elbow,.127,.117,.124)
     cushion(fore,gloves[glove],...hand,.134,.097,.139)
     if(s<0){
       for(let i=0;i<4;i++){

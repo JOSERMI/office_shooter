@@ -121,6 +121,12 @@ gear.onBeforeCompile=shader=>{
 }
 // These meshes share their bind coordinates. At range the reload reads
 // from the shoulders, so render a single combined low-detail arm pair.
+// Attach a rigid piece to a cloned wearable without adding a draw call.
+// The template and its reduced geometry can still be shared by other actors.
+export function attachShape(mesh,piece){
+  const a=mesh.geometry,b=piece.geometry
+  mesh.geometry=levels(mergeGeometries([a,b]),mergeGeometries([simplified.get(a),simplified.get(b)]))
+}
 export function joinFar(base,limb){
   const geom=base.children[0].geometry
   const reduced=mergeGeometries([simplified.get(geom),simplified.get(limb.children[0].geometry)])

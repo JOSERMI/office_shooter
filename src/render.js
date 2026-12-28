@@ -156,10 +156,10 @@ export function renderer(canvas,profile='equilibrado') {
     }
     camera.updateProjectionMatrix()
     const fitting=menuSkin?.[4]!==undefined
-    if(fitting&&menuSkin[6])hero.position.set(front.aspect*.61,-1.01,-3.06)
+    if(fitting&&menuSkin[6])hero.position.set(front.aspect*.63,-.956,-3.25)
     else if(fitting&&menuSkin[5])hero.position.set(front.aspect*.217,-1.516,-1.21)
-    else if(fitting&&fabric&&menuSkin[4]!==0)hero.position.set(front.aspect*.506,-1.125,-2.72)
-    else hero.position.set(front.aspect*(fitting?.409:.49),fitting?-1.19:-1.43,-2.15)
+    else if(fitting)hero.position.set(front.aspect*.573,-.944,-2.99)
+    else hero.position.set(front.aspect*.49,-1.43,-2.15)
     hero.rotation.y=fitting?Math.PI-.51+menuSkin[4]*Math.PI/2:1
     draw(id,thumb?null:title)
   }

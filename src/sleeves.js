@@ -18,7 +18,7 @@ function sleeve(bones,right,bare,lower=false){
     const t=i/12
     rings.push([.19+(length-.17)*t,.104-.018*t+.006*Math.sin(t*Math.PI*2)])
   }
-  const n=18,geo=new T.CylinderGeometry(1,1,1,n,rings.length-1,true)
+  const n=14,geo=new T.CylinderGeometry(1,1,1,n,rings.length-1,true)
   const pos=geo.attributes.position,uv=geo.attributes.uv
   const ids=[],weights=[],dye=[],zone=[]
   for(let i=0;i<pos.count;i++){
@@ -26,10 +26,14 @@ function sleeve(bones,right,bare,lower=false){
     const x=pos.getX(i),z=pos.getZ(i),a=2*Math.PI*(i%(n+1))/n
     const folds=bare?0:.0035*Math.sin(86*along+3*Math.cos(a*2))+.002*Math.cos(7*a+along*6)
     const muscle=bare&&!lower&&along>.078?.112-.026*(along-.078)/(length-.078)+.009*Math.sin((along-.078)/(length-.078)*Math.PI):radius
-    const r=muscle+folds*Math.min(1,j/4)
+    const t=T.MathUtils.clamp(along/length,0,1)
+    const flex=Math.sin(t*Math.PI)
+    const profile=lower?.81+.085*flex:.82+.08*flex-.084*Math.max(0,2*t-1)
+    const r=profile*muscle+folds*Math.min(1,j/4)
+      +(!lower&&bare?.009*flex*Math.cos(a*2-.5):0)
     pos.setXYZ(i,r*x,-along,r*z*(bare?.98:1.026))
     // The final rows bend into the forearm, avoiding a hard elbow seam.
-    const blend=lower?0:T.MathUtils.smoothstep(along,length-.074,length+.071)
+    const blend=lower?0:T.MathUtils.smoothstep(along,length-.052,length+.094)
     ids.push(upper,fore,0,0);weights.push(1-blend,blend,0,0)
     zone.push(lower?5:j===10||j===12?6:j===11?7:j>=14?5:1)
     const light=(.91+folds*23-.19*Math.max(0,-x*(right?1:-1))+.06*Math.sin(3*a))*(j===13&&!bare?.73:1)

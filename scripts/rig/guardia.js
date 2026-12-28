@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {cushion,bar,box,cyl,sleeve,contour,group,pi} from '../../src/shapes.js'
+import {lowerArm,pelvis} from '../../src/figure.js'
 import {material,save,tint} from './export.js'
 
 // Bind coordinates in metres. Forward is -Z. The pivot for the firearm
@@ -34,10 +35,12 @@ function part(name,mat='fabric',blend){
 }
 const blend=(a,b,axis,start,end)=>[a,b,axis,start,end]
 const torso=part('Chest','fabric',blend('Spine','Chest','y',1.09,1.29))
-contour(torso,coat,[[.896,.183,.115],[.975,.205,.143],[1.044,.187,.13],[1.23,.239,.156,-.026],
+contour(torso,coat,[[.896,.183,.115],[.975,.205,.143],[1.044,.187,.13],
+  [1.112,.188,.133,-.003],[1.147,.198,.14,-.006],[1.181,.214,.147,-.012],
+  [1.207,.225,.151,-.019],[1.23,.239,.156,-.026],[1.27,.245,.163,-.031],
   [1.35,.244,.176,-.039],[1.42,.259,.142,-.051],[1.466,.204,.11,-.06],[1.496,.096,.094,-.07]],24)
 const belt=part('Hips','rubber')
-contour(belt,cloth,[[.798,.159,.108],[.866,.209,.145],[.95,.204,.132],[1.014,.194,.136]],20)
+pelvis(part('Hips','rubber',blend('Hips','Spine','y',.901,1.1)),cloth)
 contour(belt,onyx,[[.951,.216,.146],[.98,.218,.152],[1.02,.211,.145]],24)
 cushion(belt,trim,0,.985,-.155,.093,.052,.022)
 box(belt,kit,0,.985,-.169,.058,.028,.008)
@@ -168,8 +171,8 @@ for(const s of [-1,1]){
     bar(boot,trim,[-.05,.112+j*.017,-.123+j*.012],[.049,.12+j*.017,-.113+j*.012],.008)
     box(boot,0x38372f,0,.014,-.183+j*.063,.17,.025,.034)
   }
-  const shoulder=[s*.232,1.392,-.081]
-  const elbow=right?[.298,1.106,-.248]:[-.236,1.134,-.442]
+  const shoulder=[s*.219,1.392,-.081]
+  const elbow=right?[.281,1.106,-.248]:[-.236,1.134,-.442]
   const hand=right?[.143,1.26,-.497]:[.081,1.286,-.875]
   joint('Upper'+k,'Carry',...shoulder)
   joint('Fore'+k,'Upper'+k,...elbow)
@@ -180,34 +183,31 @@ for(const s of [-1,1]){
   shoulderPad.rotation.x=right?.48:.78
   contour(shoulderPad,coat,[[-.198,.081,.088],[-.158,.102,.112],[-.1,.112,.125],[-.039,.117,.12],
     [.038,.103,.101],[.078,.074,.082],[.091,.04,.047]],20)
-  cyl(shoulderPad,onyx,0,-.141,0,.114,.027,18)
+  cyl(shoulderPad,onyx,0,-.141,0,.099,.027,18)
   cushion(shoulderPad,onyx,s*.106,-.041,.004,.021,.102,.112)
-  for(let i=0;i<3;i++)box(shoulderPad,trim,s*.118,-.041,-.027+.031*i,.01,.054,.018).rotation.x=-.38
+  for(let i=0;i<3;i++)box(shoulderPad,trim,s*.117,-.041,-.027+.031*i,.01,.054,.018).rotation.x=-.38
   // A separated armband avoids coplanar shimmer on the sleeve.
-  box(shoulderPad,patch,s*.106,-.118,.009,.018,.018,.096)
-  for(let n=0;n<7;n++)box(shoulderPad,0x867f69,s*.118,-.001,-.046+n*.015,.008,.004,.008)
+  box(shoulderPad,patch,s*.093,-.118,.009,.018,.018,.096)
+  for(let n=0;n<7;n++)box(shoulderPad,0x867f69,s*.114,-.001,-.046+n*.015,.008,.004,.008)
   const arm=part('Upper'+k,'fabric',blend('Upper'+k,'Fore'+k,'z',elbow[2]+.075,elbow[2]-.066))
   const at=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t)
   sleeve(arm,coat,shoulder,elbow,.106,.85)
-  for(let i=0;i<4;i++){
-    const t=.43+.121*i
-    sleeve(arm,coat,at(shoulder,elbow,t),at(shoulder,elbow,t+.09),.106-i*.003,.93)
-  }
-  sleeve(arm,coat,elbow,at(elbow,hand,.83),.093,.72)
+  lowerArm(arm,coat,elbow,hand)
   const fore=part('Fore'+k,'rubber')
-  cushion(fore,kit,...elbow,.165,.15,.155)
-  sleeve(fore,web,at(elbow,hand,.22),at(elbow,hand,.68),.097,.81)
-  for(const t of [.29,.5,.73])sleeve(fore,onyx,at(elbow,hand,t),at(elbow,hand,t+.061),.095-t*.022,.96)
+  const pad=cushion(fore,kit,elbow[0]+s*.056,elbow[1]-.019,elbow[2]+.03,.058,.102,.111)
+  pad.rotation.set(.49,-s*.46,0)
+  sleeve(fore,web,at(elbow,hand,.22),at(elbow,hand,.68),.079,.77)
+  for(const t of [.29,.5,.73])sleeve(fore,onyx,at(elbow,hand,t),at(elbow,hand,t+.061),.089-t*.033,.96)
   if(!right){
     const watch=group(fore,...at(elbow,hand,.7))
     watch.rotation.y=-.57
-    cushion(watch,onyx,-.079,.016,0,.047,.082,.078)
-    cyl(watch,trim,-.099,.016,0,.037,.012,22).rotation.z=pi/2
-    cyl(watch,0x152224,-.107,.016,0,.032,.008,22).rotation.z=pi/2
-    box(watch,patch,-.112,.016,.011,.003,.004,.027)
+    cushion(watch,onyx,-.064,.016,0,.047,.082,.078)
+    cyl(watch,trim,-.085,.016,0,.037,.012,22).rotation.z=pi/2
+    cyl(watch,0x152224,-.093,.016,0,.032,.008,22).rotation.z=pi/2
+    box(watch,patch,-.1,.016,.011,.003,.004,.027)
   }
   const palm=part('Hand'+k,'rubber'),digits=part('Fingers'+k,'rubber')
-  sleeve(palm,gloves,at(elbow,hand,.74),hand,.075,.79)
+  sleeve(palm,gloves,at(elbow,hand,.74),hand,.058,.81)
   cushion(palm,gloves,...hand,.121,.088,.116)
   for(let j=0;j<4;j++){
     const y=right?1.289-j*.024:1.308,z=right?-.546:hand[2]-.047+j*.03

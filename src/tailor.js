@@ -15,7 +15,7 @@ export function tailored(g,id,tone){
     [-.166,.15,.117,.004],[-.082,.176,.134,-.003],[.025,.213,.146,-.005],
     [.089,.223,.125,-.014],[.128,.199,.099,-.018],[.169,.063,.063,-.037]
   ]:[
-    [-.42,.192,.134,.032],[-.28,.191,.126,.018],[-.157,.201,.136,.012],
+    [-.355,.187,.124,.032],[-.28,.191,.126,.018],[-.157,.201,.136,.012],
     [-.079,.222,.144,.001],[.01,.253,.157,-.011],[.074,.259,.138,-.01],
     [.12,.221,.119,-.024],[.165,.079,.078,-.031]
   ]
@@ -30,7 +30,9 @@ export function tailored(g,id,tone){
     if(!bare)return .006*Math.cos(70*x+3*Math.sin(y*11))
     let v=.034*bell((x-.108)/.087)*bell((y-.012)/.062)
     for(let i=0;i<3;i++)v+=.014*bell((x-.056)/.048)*bell((y+.103+i*.062)/.034)
-    return v+.008*bell((y-.107+x*.19)/.016)
+    const clavicle=.009*bell((y-.108+x*.16)/.012)*bell((x-.09)/.12)
+    const oblique=.012*bell((x-.144+.19*(y+.19))/.036)*bell((y+.164)/.12)
+    return v+clavicle+oblique-.005*bell(x/.018)*bell((y-.015)/.11)
   }
   const at=(x,y,pad=.004)=>{
     const [,w,d,z]=interpolate(y)
@@ -45,6 +47,11 @@ export function tailored(g,id,tone){
     const [,w,d,mid]=interpolate(y)
     const depth=(mid-z)/d
     if(depth>0)p.setZ(i,z-relief(x,y)*depth)
+    else if(bare){
+      const blade=.014*bell((ax-.118)/.067)*bell((y-.006)/.084)
+      const spine=.009*bell(ax/.023)
+      p.setZ(i,z-depth*(blade-spine))
+    }
     let ink=tone
     if(dress){
       const neckline=.05-.104*bell(x/.042)
