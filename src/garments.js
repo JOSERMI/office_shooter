@@ -7,7 +7,7 @@ const tiles={3:0,4:1,8:2,10:3,11:4,12:5,13:6,7:7}
 const materials=new Map()
 function fabric(id,color){
   if(!materials.has(id)){
-    const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:id===12?.54:.91,color})
+    const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:id===9?.43:id===12?.54:.91,color})
     function dress(map){
       mat.map=map;mat.color.setHex(0xffffff)
       mat.needsUpdate=true
@@ -62,4 +62,33 @@ export function shirt(id,base){
     tailored.set(id,mesh)
   }
   return tailored.get(id).clone()
+}
+
+// Use the last tile of the shared wardrobe atlas for the satin panel.
+// The laces and eyelets follow its deformation up to the fitted neckline.
+export function satin(at){
+  const n=30,rows=24,p=[],uv=[],colors=[],idx=[]
+  for(let j=0;j<=rows;j++)for(let i=0;i<=n;i++){
+    const u=i/n*2-1,v=j/rows,x=u*(.129-.02*Math.sin(v*Math.PI))
+    const top=.049-.102*bell(x/.044)
+    const y=top-(top+.337)*v
+    const dart=.003*Math.cos(u*14)+.003*Math.sin(y*52+u*2)
+    p.push(...at(x,y,.008+dart))
+    uv.push((2.5-.469*u)/3,1-(2.035+.92*v)/3)
+    const val=1.06-.43*u*u+dart*21
+    colors.push(val,val,val)
+    if(i&&j){
+      const d=p.length/3-1,a=d-n-2
+      idx.push(a,a+1,d,a,d,d-1)
+    }
+  }
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(p,3))
+  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  geo.setIndex(idx);geo.computeVertexNormals()
+  levels(geo,reduceGrid(geo,n,rows,3,true))
+  const panel=new T.Mesh(geo,fabric(9,0x781733))
+  panel.name='Satin'
+  return panel
 }

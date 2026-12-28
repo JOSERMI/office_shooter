@@ -497,8 +497,10 @@ function armPose(team,style,glove,short){
     const elbow=s<0?pivot:[.32,1.091,-.244]
     const hand=s<0?(short?[.057,1.264,-.51]:[.093,1.278,-.894]):[.146,1.278,-.497]
     const shoulder=[s*.251,1.4,-.066]
-    sleeve(arms,coat,shoulder,elbow,.123,.8)
-    for(let i=1;i<5;i++){
+    const sport=style===3||style===4
+    const lower=sport?(style===3?0xc0815e:0xb97854):coat
+    sleeve(arms,lower,shoulder,elbow,.112,.77)
+    if(!sport&&style!==5&&style!==6)for(let i=1;i<5;i++){
       const f=.4+i*.107
       const joint=t=>shoulder.map((x,k)=>x*(1-t)+t*elbow[k])
       sleeve(arms,i%2?coat:style===2?0x37383b:coat,joint(f),joint(f+.057),.126-.004*i,.91)
@@ -507,12 +509,13 @@ function armPose(team,style,glove,short){
     patch.rotation.x=s<0?.78:.48
     contour(patch,coat,[[-.189,.111,.118],[-.118,.142,.139],[-.045,.135,.141],[.037,.119,.13],[.094,.085,.086],[.105,.054,.06]])
     cyl(patch,a,0,-.145,0,.141,.044,12,.96,false)
-    cyl(patch,dark,0,-.202,0,.121,.05,12,1.085)
+    cyl(patch,dark,0,-.193,0,.118,.031,12,1.055)
+    if(sport)cyl(patch,0xfaf9f3,0,-.192,0,.125,.01,12)
     box(patch,black,s*.135,-.023,.012,.024,.121,.157)
     for(let j=0;j<3;j++) box(patch,sand,s*.15,-.02,-.026+j*.036,.013,.067,.024).rotation.x=-.28
     const fore=s<0?support:arms
     const joint=t=>elbow.map((x,k)=>x*(1-t)+t*hand[k])
-    sleeve(fore,style===1||style>=3?coat:dark,elbow,joint(.84),style===0?.106:.095,.76)
+    sleeve(fore,style===1||style>=3?lower:dark,elbow,joint(.84),style===0?.106:.095,.76)
     sleeve(fore,0x41433d,joint(.69),joint(.78),.089,.94)
     sleeve(fore,gloves[glove],joint(.76),hand,.082,.87)
     if(style===1)cyl(patch,0xffe2a3,0,-.108,0,.143,.023,10,1,false)

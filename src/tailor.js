@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {satin} from './garments.js'
 import {reduceGrid,bar,box,cushion,cyl,contour} from './shapes.js'
 
 const bell=x=>Math.exp(-x*x)
@@ -66,32 +67,33 @@ export function tailored(g,id,tone){
   mesh.userData.fabric=false
   mesh.userData.dye=shade
   if(dress){
-    // Satin lapels, plunge edging, boning, eyelets and a ruby choker.
+    // Continuous folded lapels. A raised centre ridge catches the light
+    // and both edges follow the shoulder instead of crossing the skin.
     for(const s of [-1,1]){
-      for(let j=0;j<12;j++){
-        const edge=k=>{
-          const x=k*.011
-          return at(s*x,.05-.104*bell(x/.042),.007)
+      const n=6,rows=16,p=[],idx=[],uv=[]
+      for(let j=0;j<=rows;j++)for(let i=0;i<=n;i++){
+        const u=i/n*2-1,t=j/rows
+        const y=.145-.258*t+.009*u*s
+        const x=s*(.079+.078*t)+u*(.011+.013*Math.sin(Math.PI*t))
+        p.push(...at(x,y,.008+.009*(1-u*u)))
+        uv.push(i/n,t)
+        if(i&&j){
+          const d=p.length/3-1,a=d-n-2
+          idx.push(a,a+1,d,a,d,d-1)
         }
-        bar(g,0x271121,edge(j),edge(j+1),.01)
       }
-      for(const base of [.03,.098,.135])for(let j=0;j<10;j++){
-        const seam=k=>at(s*base*(1-.19*Math.sin(k*.31)),-.006-k*.031,.008)
-        bar(g,0x261224,seam(j),seam(j+1),.009)
-      }
-      for(let j=0;j<10;j++){
-        const lapel=k=>at(s*(.089+.008*k),.144-.025*k,.011)
-        bar(g,0x3c2839,lapel(j),lapel(j+1),.036,.015)
-      }
-      for(let j=0;j<5;j++){
-        const y=-.097-.032*j
-        metal(cyl(g,brass,...at(s*.019,y,.011),.005,.006,10)).rotation.x=Math.PI/2
-        bar(g,0xa54254,at(s*.019,y,.012),at(-s*.019,y-.032,.012),.004)
-      }
+      const part=box(g,0x332233,0,0,0,1,1,1)
+      const lapel=part.geometry=new T.BufferGeometry()
+      lapel.setAttribute('position',new T.Float32BufferAttribute(p,3))
+      lapel.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+      lapel.setIndex(idx);lapel.computeVertexNormals()
+      part.userData.fabric=true
+      part.userData.coarse=reduceGrid(lapel,n,rows,3,true)
     }
     cyl(g,leather,0,.185,-.049,.066,.026,26)
     metal(box(g,brass,0,.167,-.118,.031,.031,.011)).rotation.z=.785
     box(g,0xb80f35,0,.167,-.126,.022,.022,.011).rotation.z=.785
+    return satin(at)
   }else if(id===6){
     for(let i=0;i<490;i++){
       const x=Math.sin(i*2.4)*(.177-.002*(i%53)),y=.096-(i%53)*.005+Math.abs(x)*.47

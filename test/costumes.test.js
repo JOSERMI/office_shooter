@@ -111,3 +111,23 @@ test('párpados independientes, sin deformar anteojos, pelo ni capuchas',()=>{
   assert.equal(eye.morphTargetInfluences[0],0)
   assert.ok(!operator(0,7).getObjectByName('Face').morphTargetInfluences)
 })
+
+test('mangas ajustadas al brazo comparten índices, preservan pesos y el panel usa su propia celda',async()=>{
+  const file=await new GLTFLoader().parseAsync(Uint8Array.from(readFileSync('assets/rig/guardia.glb')).buffer,'')
+  const uniform=style=>dress(animateGuard(file),{team:0,style,glove:0}).getObjectByName('Guard_fabric').geometry
+  const jersey=uniform(3),jacket=uniform(9)
+  assert.equal(jersey.index,jacket.index)
+  const {skinWeight:w,_zone:zone,position:p}=jersey.attributes
+  let seam=0
+  for(let i=0;i<p.count;i++)if(zone.getX(i)>=5){
+    assert.ok(Math.abs(w.getX(i)+w.getY(i)-1)<1e-6)
+    if(zone.getX(i)===7){
+      assert.ok(p.getY(i)>1.1&&p.getY(i)<1.5)
+      seam++
+    }
+  }
+  assert.ok(seam>24)
+  const panel=operator(1,9).getObjectByName('Satin')
+  const uv=panel.geometry.attributes.uv
+  for(let i=0;i<uv.count;i++)assert.ok(uv.getX(i)>2/3&&uv.getY(i)<1/3)
+})

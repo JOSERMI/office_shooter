@@ -27,7 +27,7 @@ function wool(g,y,rx,rz,z,n,size){
 function jacket(id,team){
   const g=new T.Group(),base=sleeves[id],tone=skin[id],a=team?0xff5432:0x39dcff
   const bare=id===5||id===6
-  if(bare||id===9)tailored(g,id,tone)
+  const panel=bare||id===9?tailored(g,id,tone):null
   const neck=id===9?.061:.073
   const neckline=contour(g,tone,[[.094,neck*1.45,.099,-.032],[.146,neck*1.18,.078,-.038],[.181,neck,neck,-.049],[.216,neck,.066,-.062],[.25,neck*1.13,.071,-.079]],22)
   neckline.userData.fabric=false
@@ -81,18 +81,19 @@ function jacket(id,team){
     if(team)box(g,black,0,-.281,z+side*.011,.027,.027,.012).rotation.z=.785
     else for(const s of [-1,1])box(g,black,s*.013,-.281,z+side*.011,.014,.045,.012).rotation.z=s*.62
   }
-  return g
+  return [g,panel]
 }
 
 const wardrobe=new Map()
 export function costume(team,style){
   const key=style*2+team
   if(!wardrobe.has(key)){
-    const body=style<3?null:bake(jacket(style,team),false,true)
+    const [base,panel]=style<3?[]:jacket(style,team)
+    const body=base?bake(base,false,true):null
     const head=sculptedHead(team,style,skin[style])
     if(body){
       body.name='Outfit'
-      const garment=shirt(style,sleeves[style])
+      const garment=panel??shirt(style,sleeves[style])
       if(garment)body.add(garment)
     }
     wardrobe.set(key,[body,head])

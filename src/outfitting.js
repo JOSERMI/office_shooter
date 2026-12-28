@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {fitSleeves} from './sleeves.js'
 import {sleeves} from './costumes.js'
 import {grain} from './swatch.js'
 import {gloves,finishes} from './models.js'
@@ -103,6 +104,9 @@ function dyed(geo,team,style,glove,paint,bones){
   const variants=cache.get(geo)
   if(!variants.has(key)){
     const palette=[null,sleeves[style]??colors[team][style],team?0xff4825:0x3bf5ff,gloves[glove],finishes[paint]]
+    const sport=style===3||style===4
+    palette.push(sport?(style===3?0xc0815e:0xb97854):palette[1],
+      sport?0x0e2034:palette[1],sport?0xf7f6f1:palette[1])
     const c=geo.attributes.color.clone(),ink=new T.Color()
     for(let i=0;i<c.count;i++){
       const id=zone.getX(i)
@@ -113,7 +117,7 @@ function dyed(geo,team,style,glove,paint,bones){
         }
         continue
       }
-      const shade=id===1?Math.max(.5,Math.min(1.1,c.getZ(i)/.242)):1
+      const shade=id===1||id>=5?Math.max(.5,Math.min(1.1,c.getZ(i)/.242)):1
       ink.setHex(palette[id]).multiplyScalar(id===2?1.6:shade)
       c.setXYZ(i,ink.r,ink.g,ink.b)
     }
@@ -140,8 +144,10 @@ function dyed(geo,team,style,glove,paint,bones){
   return variants.get(key)
 }
 export function dress(root,{team=0,style=0,glove=0,paint=0}={}){
+  root.updateMatrixWorld(true)
   root.traverse(m=>{
     if(!m.isMesh)return
+    if(m.name==='Guard_fabric'&&m.isSkinnedMesh)m.geometry=fitSleeves(m,style)
     m.geometry=dyed(m.geometry,team,style,glove,paint,m.skeleton?.bones)
     m.material=surface(m.material,style<3?style:1)
     m.castShadow=m.receiveShadow=true
