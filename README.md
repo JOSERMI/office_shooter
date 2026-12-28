@@ -2,7 +2,7 @@
 
 FPS táctico de oficina para partidas de 1 contra 1 hasta 5 contra 5 en Dársena y Azotea. Cada jugador necesita Chrome o Edge de escritorio con WebGL 2. Solo la PC que aloja la partida necesita Node.js 22 o posterior.
 
-[Escuchar la jugada](capturas/p10/locutor.mp3) · [Ver los controles](capturas/p11/controles.png) · [Ver el impacto](capturas/p8/impacto.jpg) · [Ver la caída](capturas/p8/caida.jpg) · [Descargar la candidata P16](dist/Turno-Cero-LAN-P16.zip)
+[Escuchar la jugada](capturas/p10/locutor.mp3) · [Ver los controles](capturas/p11/controles.png) · [Ver el impacto](capturas/p8/impacto.jpg) · [Ver la caída](capturas/p8/caida.jpg) · [Descargar la candidata P17](dist/Turno-Cero-LAN-P17.zip)
 
 ![Tano hizo puré a Delta en Dársena](capturas/p10/baja.jpg)
 
@@ -75,29 +75,57 @@ La prueba `node test/combat.js` reproduce esos eventos en una sala local 5v5 con
 
 Abrí [Turno-Cero.html](dist/Turno-Cero.html), elegí **Práctica**, mapa y **Jugar ahora**. En **Controles** podés ajustar la dificultad de los cinco bots y activar la baliza. **Mantené juntos los archivos de la carpeta `dist`** para que funcione sin conexión. Si copiás únicamente el HTML, faltarán el motor, los estilos y el juego. En modo local, el archivo offline de la misma carpeta contiene los modelos comprimidos del operador y las armas. Las texturas detalladas de los mapas y el modelo de baliza se cargan desde el servidor cuando jugás por HTTP o HTTPS. La práctica usa geometría y materiales locales de reemplazo si faltan esos recursos.
 
-En la [galería de tiro](capturas/galeria.jpg) elegí dos armas y alterná las series con las dos teclas físicas a la derecha de P. Enter repite la serie. El [vestuario](capturas/p16/topo.jpg) permite ver cada facción, elegir uniforme, guantes y acabado. El equipo puede imponer una apariencia estándar. Ninguna variante cambia la zona de impacto.
+En la [galería de tiro](capturas/galeria.jpg) elegí dos armas y alterná las series con las dos teclas físicas a la derecha de P. Enter repite la serie. El [vestuario](capturas/p17/topo.jpg) permite ver cada facción, elegir uniforme, guantes y acabado. El equipo puede imponer una apariencia estándar. Ninguna variante cambia la zona de impacto.
 
-## Vestuario y sala · P16
+## Vestuario y sala · P17
 
-En **Vestuario** elegí un retrato, ajustá el uniforme, los guantes y el acabado y pulsá **Guardar vestuario**. La selección se guarda en este navegador para la próxima partida. Usá **Girar** para ver la espalda y **Acercar** para inspeccionar la cara. Podés comparar las cinco armas por daño base, alcance y capacidad del cargador. La facción y el arma de muestra solo afectan la vista previa.
+En **Vestuario** elegí un retrato, ajustá el uniforme, los guantes y el acabado y pulsá **Guardar vestuario**. La selección se guarda en este navegador para la próxima partida. Usá **Girar** para ver la espalda y **Acercar** para inspeccionar la cara. Podés comparar las cinco armas por daño base, alcance y capacidad del cargador. La facción, el arma de muestra y la animación solo afectan la vista previa.
+
+En **Animación**, probá **Caminar**, **Correr**, **Paso lateral**, **Agacharse** y **Recargar**. Con **Girar** podés seguir el agarre y el movimiento de la capa desde otro ángulo. **Posar**, **Acercar** y **Probar capa** terminan la demostración. [Ver las cinco animaciones](capturas/p17/animaciones.mp4).
+
+En partida, el torso acompaña los giros y las frenadas. El modelo con esqueleto combina el paso frontal y lateral en diagonal y suaviza la transición de caminata a carrera. A corta distancia se ven los [rasgos de la cara](capturas/p17/rostro.jpg), el parpadeo en los ojos descubiertos, los mechones de pelo y las mangas que se doblan con el codo. A distancia se simplifican las mallas de la cabeza y la ropa.
 
 En la sala entrás con tu conjunto guardado. Un clic en un retrato aplica una combinación completa para esa sala. **Personalizar** abre los mismos ajustes y **Mi conjunto** recupera lo que guardaste. Cambiar de equipo o de vestuario requiere volver a pulsar **Estoy listo**. Con **Uniformes estándar obligatorios**, el anfitrión fija la apariencia para todos. Los cambios de ropa son cosméticos.
 
-Los 14 retratos incluyen Chaqueta, Faena, Táctico, Argentina, Belgrano, Sin remera, El Oso, Doctor Doom, Sistemas, Gerencia, Jesús, Zombi, Fentanilo y El Topo. Las camisetas toman los colores de [Argentina](https://www.adidas.com.ar/camiseta-titular-seleccion-argentina-26-messi/KA8118.html) y [Belgrano de Córdoba](https://belgrano.com.ar/2025/08/20/umbrocab2025/) y prescinden de escudos y patrocinadores. [Doctor Doom](capturas/p16/doom.jpg) lleva una máscara de metal, capucha verde y broches con cadena según la imagen aportada. [Gerencia](capturas/p16/gerencia.jpg) usa corsé bordó y gargantilla. [El Topo](capturas/p16/topo.jpg) es un lobo disfrazado de cordero.
+Los 14 retratos incluyen Chaqueta, Faena, Táctico, Argentina, Belgrano, Sin remera, El Oso, Doctor Doom, Sistemas, Gerencia, Jesús, Zombi, Fentanilo y El Topo. Las camisetas toman los colores de [Argentina](https://www.adidas.com.ar/camiseta-titular-seleccion-argentina-26-messi/KA8118.html) y [Belgrano de Córdoba](https://belgrano.com.ar/2025/08/20/umbrocab2025/) y prescinden de escudos y patrocinadores. [Doctor Doom](capturas/p17/doom.jpg) lleva una máscara de metal, capucha verde y broches con cadena según la imagen aportada. [Gerencia](capturas/p17/gerencia.jpg) usa corsé bordó y gargantilla. [El Topo](capturas/p17/topo.jpg) es un lobo disfrazado de cordero.
 
-El vestuario y la sala mantienen los trece íconos ilustrados de P14. El ícono de Doctor Doom usa el PNG aportado, encuadrado en el selector. Las caras de los catorce modelos tienen mallas y texturas propias tanto en el perfil ligero como en el modelo animado. El pelo, las capuchas y los cuellos tienen volumen. Las prendas de [Argentina](capturas/p16/argentina.jpg), Belgrano, Sistemas, Jesús, Doctor Doom, El Topo, Zombi y Fentanilo usan un atlas de tejidos que se carga por separado de las caras y los íconos. Mantené los archivos de `dist` juntos para jugar desde disco.
+El vestuario y la sala conservan los 14 íconos de P16. Trece salen de la ilustración de P14. El ícono de Doctor Doom usa el PNG aportado, encuadrado en el selector. Las caras de los catorce modelos tienen mallas y texturas propias tanto en el perfil ligero como en el modelo animado. El pelo, las capuchas y los cuellos tienen volumen. Las prendas de [Argentina](capturas/p17/argentina.jpg), Belgrano, Sistemas, Jesús, Doctor Doom, El Topo, Zombi y Fentanilo usan un atlas de tejidos que se carga por separado de las caras y los íconos. Mantené los archivos de `dist` juntos para jugar desde disco.
 
 Elegí Doctor Doom, Jesús o El Topo y pulsá **Probar capa** para ver la prenda de espalda con viento. **Parar viento** vuelve al movimiento en reposo. Durante la partida la tela reacciona al movimiento y a los giros. Cada navegador calcula los pliegues y conserva el emblema del equipo sobre la tela. Al acercarte a una pared, una esquina o el límite del mapa, la tela se pliega y se vuelve a extender cuando te alejás. La parte de la capa que queda por encima de una caja baja puede pasar sobre ella. Se usan los sólidos de Dársena y Azotea con margen para las terminaciones. Los adornos sueltos del mapa no tienen colisión individual.
 
-![La misma pose de Doctor Doom en espacio abierto y junto al contenedor en Dársena](capturas/p16/capas.jpg)
+![La misma pose de Doctor Doom en espacio abierto y junto al contenedor en Dársena](capturas/p17/capas.jpg)
 
 Después de compilar, ejecutá `node test/cape-browser.js` para reproducir esta comparación en Chrome. El ensayo mantiene la misma pose y el mismo viento en ambas posiciones. La prueba geométrica de `npm test` verifica las tres capas con los dos modelos y ambos mapas.
 
-La prueba en [Chrome](reports/0.12.0-p16-sala-chrome.json) y [Edge](reports/0.12.0-p16-sala-msedge.json) usa dos jugadores de navegador y ocho conexiones WebSocket simuladas para intercambiar puestos e iniciar una partida 5v5. El [ensayo del ZIP en Chrome](reports/0.12.0-p16-chrome.json) cubre práctica, marcador y reconexión. Todos los ensayos corrieron en una sola PC.
+La prueba en [Chrome](reports/0.12.0-p17-sala-chrome.json) y [Edge](reports/0.12.0-p17-sala-msedge.json) usa dos jugadores de navegador y ocho conexiones WebSocket simuladas para intercambiar puestos e iniciar una partida 5v5. El [ensayo del ZIP en Chrome](reports/0.12.0-p17-chrome.json) cubre práctica, marcador y reconexión. Todos los ensayos corrieron en una sola PC.
+
+### Rendimiento de los personajes en P17
+
+En la [comparación con P16](reports/0.12.0-p17-comparacion.json) alternamos las versiones en Chrome con una RTX 3060 Laptop a 1280 × 720, perfil Equilibrado fijo. En cada mapa se ven [nueve jugadores animados](capturas/p17/5v5.jpg), tres de cerca y seis con menos geometría. Tres llevan capa. Se midieron dos tandas de 150 cuadros por versión y mapa tras 48 cuadros de calentamiento. Esta prueba aísla el dibujo de la escena del tráfico de red.
+
+| Mapa | FPS P16 → P17 | Tiempo por cuadro p95 de P17 | Triángulos P16 → P17 | Llamadas de dibujo P16 → P17 |
+| --- | ---: | ---: | ---: | ---: |
+| Dársena | 60 → 60 | 16,8 ms | 226.780 → 180.082 | 120 → 121 |
+| Azotea | 60 → 60 | 16,8 ms | 220.670 → 173.972 | 116 → 117 |
+
+El cuadro más largo de P17 en esta escena tardó 17,1 ms. El refresco observado fue de 60 Hz. Para evaluar objetivos mayores o equipos con gráficos integrados hay que medirlos en sus propias pantallas.
+
+También probamos una partida 5v5 con un navegador y nueve clientes WebSocket en movimiento en la misma PC. Cada uno usó un conjunto distinto. [Antes de preparar los atuendos en la sala](reports/0.12.0-p17-join-antes.json), el cuadro más largo al ingresar tardaba 130 ms en Dársena y 149,7 ms en Azotea. Ahora la sala prepara una variante por cuadro y cancela las que ya no hacen falta.
+
+| Prueba en Automático a 60 FPS | Peor cuadro al entrar | Peor cuadro de juego | FPS en juego |
+| --- | ---: | ---: | ---: |
+| [Chrome](reports/0.12.0-p17-join-chrome.json) · Dársena | 33,8 ms | 18,3 ms | 60 |
+| Chrome · Azotea | 25,7 ms | 18,2 ms | 60 |
+| [Edge](reports/0.12.0-p17-join-reverse-msedge.json) · Azotea | 34,5 ms | 18,6 ms | 60 |
+| Edge · Dársena | 26,4 ms | 18 ms | 60 |
+
+Se midieron 3.030 cuadros de juego normal entre las cuatro muestras. La prueba de red agrega después una pausa artificial de 244 ms y la registra aparte en `blockedFrame`. El ensayo local no mide el rendimiento de diez PC de la oficina.
+
+Para repetir las mediciones, compilá con `npm run build` y ejecutá `node test/character-bench.js --pair` con el historial de Git de P16 disponible. Para medir la partida ejecutá `node test/join.js --p17 --check` y después, en PowerShell, `$env:BROWSER='msedge'` y `node test/join.js --p17 --check --reverse`. Usá `node test/motion-browser.js` para verificar los movimientos de Vestuario.
 
 ## Armar una partida en la oficina
 
-Para jugar con **P16** usá el servidor del ZIP de prueba y recargá todas las pestañas desde ese mismo servidor. La versión mantiene el protocolo `looks1` de P14. Recargar permite ver los nuevos modelos en todos los equipos.
+Para jugar con **P17** usá el servidor del ZIP de prueba y recargá todas las pestañas desde ese mismo servidor. La versión mantiene el protocolo `looks1` de P14. Recargar permite ver los nuevos modelos en todos los equipos.
 
 1. Extraé el [ZIP del anfitrión](dist/Turno-Cero-LAN-0.12.0.zip) completo en una PC con Node.js. El ZIP incluye la dependencia del servidor. Los invitados solo necesitan su navegador.
 2. Ejecutá `Iniciar-LAN.cmd` y verificá la dirección de red que imprime. Si hay varias redes, copiá `host.example.json` a `host.json` y guardá la IPv4 de la oficina en `BIND`. El lanzador lee ese archivo y verifica los hashes al iniciar. También podés ejecutar `node diagnose.js --check` en la carpeta extraída.
@@ -107,7 +135,7 @@ Para jugar con **P16** usá el servidor del ZIP de prueba y recargá todas las p
 6. Hacé clic en el juego para capturar el mouse. Con **Esc → Ver sala** se puede volver a la invitación. El anfitrión puede bloquear ingresos, liberar plazas y pausar durante la preparación o entre rondas. Al final vuelvan a marcar **Estoy listo** para la **Revancha**. Cambiar el mapa pide volver a confirmar.
 7. Usá **Cerrar sala** y después Ctrl+C en la consola del servidor para terminar.
 
-![La sala con los dos equipos y los retratos para cambiarse](capturas/p16/sala.jpg)
+![La sala con los dos equipos y los retratos para cambiarse](capturas/p17/sala.jpg)
 
 Si se corta la conexión, mantené esa pestaña abierta. El cliente reintenta y el servidor reserva la plaza por 30 segundos desde la detección del corte. El ticket queda en memoria y se renueva en cada regreso. Recargar la página pierde el ticket. Salir voluntariamente libera la plaza. Quien entra como jugador nuevo con una ronda en marcha observa hasta la próxima. El servidor descarta las salas vacías tras un minuto de inactividad.
 
@@ -238,7 +266,7 @@ En la raíz del repo ejecutá `npm ci` y `npm run build`. Para generar el ZIP en
 
 ## Comparar dos versiones en la oficina
 
-Abrí [Prueba-LAN.html](scripts/Prueba-LAN.html) desde la carpeta extraída en una pestaña aparte. Usá los datos reales de la referencia 0.2.0 o extraé su [ZIP](dist/Turno-Cero-LAN-0.2.0.zip) en otra carpeta y probalo antes de la candidata. Si partís de un clon, la referencia se puede compilar desde el commit `b4f3677` en una copia separada. Para probar esta compilación seleccioná **0.12.0 P16** y anotá el perfil gráfico. Con Automático registrá también los FPS objetivo. Detené cada servidor antes de iniciar el siguiente en la misma IP y puerto.
+Abrí [Prueba-LAN.html](scripts/Prueba-LAN.html) desde la carpeta extraída en una pestaña aparte. Usá los datos reales de la referencia 0.2.0 o extraé su [ZIP](dist/Turno-Cero-LAN-0.2.0.zip) en otra carpeta y probalo antes de la candidata. Si partís de un clon, la referencia se puede compilar desde el commit `b4f3677` en una copia separada. Para probar esta compilación seleccioná **0.12.0 P17** y anotá el perfil gráfico. Con Automático registrá también los FPS objetivo. Detené cada servidor antes de iniciar el siguiente en la misma IP y puerto.
 
 Registrá la experiencia de cada lado y los FPS mínimos de la notebook más lenta. Con dos o más PCs físicas, jugá como mínimo diez minutos de la candidata por mapa y anotá el ping cada 30 segundos. Si alcanza el grupo, repetí con dos salas. Usá una ficha nueva para cada configuración. El formulario calcula el percentil 95 de las lecturas manuales y las diferencias entre versiones. Descargá el JSON antes de cerrar la pestaña. La ficha no persiste ni transmite datos. Un borrador o una prueba automática no acreditan una sesión física.
 

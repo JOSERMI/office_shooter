@@ -1,4 +1,4 @@
-TURNO CERO    /    CANDIDATA 0.12.0 P16
+TURNO CERO    /    CANDIDATA 0.12.0 P17
 
 PRÁCTICA SIN RED
 Abrí dist/Turno-Cero.html en Chrome o Edge de escritorio con WebGL 2.
@@ -76,7 +76,7 @@ Elegí de 1v1 a 5v5. El valor inicial es 3v3. Para diez personas elegí 5v5
 al crear la sala. Se puede completar con bots. Si los equipos están llenos,
 el anfitrión puede intercambiar puestos antes de iniciar. Revisen el equipo
 y la voz tras cambiar de lado. Todos deben usar la misma versión del servidor.
-En P16 el anfitrión escribe dos nombres distintos antes de crear la sala.
+En P17 el anfitrión escribe dos nombres distintos antes de crear la sala.
 Elegí un retrato o usá Personalizar. Mi conjunto recupera tu vestuario
 guardado. Los cambios de la sala duran esa partida y su revancha.
 En salas con uniforme estándar se usa el mismo conjunto para todos.
@@ -91,7 +91,10 @@ siguen al jugador durante la partida sin cambiar el daño ni los impactos.
 En Dársena y Azotea se pliegan contra las paredes, el perímetro y los
 obstáculos. Para verlo, pedile a un compañero que se arrime de espaldas
 a un contenedor, gire junto a una esquina y después salga corriendo.
-Se mantienen los íconos clásicos y solo cambia el retrato de Doctor Doom.
+Los catorce íconos se conservan tal como estaban en la versión anterior.
+En Vestuario, la lista Animación permite ver cómo camina, corre, se mueve
+de costado, se agacha o recarga cada personaje. La animación es de prueba
+y no se guarda con el uniforme. Acercar muestra el detalle de la cara.
 Mantené juntos los archivos de dist, incluidos los retratos y las texturas.
 La sala prepara el render y el radar antes de habilitar Estoy listo.
 El servidor envía la primera vista en el primer paso de la partida y luego
@@ -178,7 +181,7 @@ El panel muestra la bajada, el ping p95 y la variación entre estados.
 
 PRUEBA DE OFICINA
 Abrí Prueba-LAN.html en una pestaña aparte para comparar la referencia
-0.2.0 con 0.12.0 P16. Anotá el perfil y los FPS objetivo si usás Automático.
+0.2.0 con 0.12.0 P17. Anotá el perfil y los FPS objetivo si usás Automático.
 Conservá cada versión en su propia carpeta.
 Con el mismo grupo medí ambos lados de cada mapa. Anotá el ping cada
 30 segundos y los FPS de la notebook más lenta. En la candidata jugá

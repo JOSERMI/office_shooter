@@ -1,3 +1,4 @@
+import {lineup} from './lineup.js'
 import {radarArt} from './radar.js'
 import {arms} from './arsenal.js'
 import {scoreboard} from './board.js'
@@ -261,11 +262,13 @@ function receive(g,id,arena,ping){
   state=g
 }
 function resume(){pause.close();buttons.reset();lock()}
+const stageLooks=lineup(scene.ready,scene.warmLook,()=>active)
 const connection=network({
   keys:()=>prefs.keys,
   editLook,
   prepare:(id,skin)=>scene.prepare(id,skin??look),
-  briefing(id,members){
+  briefing(id,members,stride,local){
+    stageLooks(members,stride,local)
     if(members)art.prepare(maps[id],members)
     $('brief').querySelector('img').src=thumbnails[id]
     $('brief').querySelector('b').textContent=sectors[id].join('   /   ')
@@ -273,7 +276,7 @@ const connection=network({
   aliases:members=>soundscape.roster(members),
   radio:announce,ceiling(value){allowed=value===true},reset:resetNetwork,lobby:lobbyScreen,resume,active:()=>active,state:receive,
   pendingCall:()=>!!(caller.pending||soundscape.speaking),
-  home(message){lobbyScreen(map);mode(true);$('error').textContent=message},
+  home(message){stageLooks(null);lobbyScreen(map);mode(true);$('error').textContent=message},
   event(e){if(e.type==='result')buttons.reset()}
 })
 function stop(){

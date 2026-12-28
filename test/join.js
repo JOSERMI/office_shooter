@@ -7,6 +7,7 @@ import {fork} from 'node:child_process'
 import {monitorEventLoopDelay} from 'node:perf_hooks'
 import assert from 'node:assert/strict'
 import {timing} from './timing.js'
+import {styles} from '../src/skin.js'
 import {connect} from './peers.js'
 import {encode,inputPacket} from '../src/protocol.js'
 
@@ -19,7 +20,8 @@ const rounds=Number(process.env.TRIALS||1)
 const reverse=process.argv.includes('--reverse')
 const trace=process.argv.includes('--trace')
 const first=process.argv.includes('--first')
-const tag=process.argv.includes('--baseline')?'p13-before':'p13'
+const outfits=process.argv.includes('--p17')?[7,9,3,8,6,10,13,4,11]:null
+const tag=outfits?'p17':process.argv.includes('--baseline')?'p13-before':'p13'
 const results=[]
 // Local analysis only. Start after preparing the lobby so traces exclude
 // navigation, the host link and setup. Keep raw browser events out of reports.
@@ -167,7 +169,7 @@ try{
       for(let i=1;i<10;i++){
         const c=await connect({base,origin},false,HELLO)
         clients.push(c)
-        c.send('join',{code,name:'P'+i})
+        c.send('join',{code,name:'P'+i,skin:outfits?styles[outfits[i-1]].kit:undefined})
         await c.next('seat')
         c.send('ready',{value:true})
         c.ws.on('packet',m=>{if(m.type==='state')c.state=m})
@@ -198,7 +200,7 @@ try{
       if(await p.isVisible('#resume'))await p.click('#resume')
       await p.waitForFunction(()=>document.querySelector('#timer').textContent.startsWith('1:'))
       const raster=await finish?.()
-      await p.waitForTimeout(1800)
+      await p.waitForTimeout(outfits?12000:1800)
       const owner=p.workers()[0]??p
       await owner.evaluate(()=>{globalThis.tcCapture.inject=true})
       await p.evaluate(()=>{window.inject=true})
@@ -209,7 +211,7 @@ try{
       loop.disable()
       const frame=await p.evaluate(()=>window.sample)
       const network=previous?undefined:timing(host.timeline,received,host.pauses)
-      const result={run,map,readyWait,raster,network,allDelivery:stats([...before.delivery,...after.delivery]),scoreMS:Math.round(frame.drawn*10)/10,players:10,version,channel,worker:p.workers().length,
+      const result={run,map,...(outfits?{outfits,over33:frame.live.filter(t=>t>33.5).length}:{}),readyWait,raster,network,allDelivery:stats([...before.delivery,...after.delivery]),scoreMS:Math.round(frame.drawn*10)/10,players:10,version,channel,worker:p.workers().length,
         normal:stats(before.pong),blocked:stats(after.pong),control:stats(control),hostLoopMax:host.loopMaxMS,hostLoopP95:host.loopP95MS,driverLoopMax:loop.max/1e6,
         ack:stats(before.ack),ackBlocked:stats(after.ack),delivery:stats(after.delivery),
         profile:await p.inputValue('#quality'),liveFPS:+(1000*frame.live.length/frame.live.reduce((a,b)=>a+b,0)).toFixed(1),

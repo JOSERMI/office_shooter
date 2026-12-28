@@ -236,6 +236,12 @@ export function renderer(canvas,profile='equilibrado') {
     return {root,placeholder}
   })
   let previous=-1,sight=0
+  function warmLook(team,{style,glove,paint},near){
+    if(near&&!library)return
+    const model=(near?library.soldier:operator)(team,style,glove)
+    model.equip(2,paint)
+    if(!near)model.detail(true)
+  }
   function warm(id,skin){
     if(library){
       // The lobby already renders a skinned soldier. Prepare the separate
@@ -493,5 +499,5 @@ export function renderer(canvas,profile='equilibrado') {
     title.add(hero);panorama(map)
   }
   const stats=()=>({rig:status.rigState,adaptive,...budget(),skinned:actors.filter(a=>a.actor.visible&&a.actor.advance).length,heap:performance.memory?.usedJSHeapSize??null,renderer:gl.getContext().getParameter(gl.getContext().RENDERER),drawCalls:gl.info.render.calls,triangles:gl.info.render.triangles,textures:gl.info.memory.textures,geometries:gl.info.memory.geometries,profile})
-  return {wind:value=>{fan=value},stats,adapt,idle,budget,ready,warm,prepare,preview,preload,panorama,resize,frame}
+  return {wind:value=>{fan=value},stats,adapt,idle,budget,ready,warm,warmLook,prepare,preview,preload,panorama,resize,frame}
 }

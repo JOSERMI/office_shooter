@@ -6,7 +6,7 @@ import {mkdirSync} from 'node:fs'
 import {report} from './report.js'
 const h=await startHost(),channel=process.env.BROWSER||'chrome'
 const browser=await chromium.launch({channel,headless:true})
-const guests=[],errors=[],dir='.tmp/p16-'+channel
+const guests=[],errors=[],dir='.tmp/p17-'+channel
 mkdirSync(dir,{recursive:true})
 async function player(admin){
   const page=await browser.newPage({viewport:{width:1280,height:720}})
@@ -138,7 +138,7 @@ try{
   await a.keyboard.up('ArrowRight')
   await snap(a,'flanco')
   assert.deepEqual(errors,[])
-  report('p16-sala-'+channel,{styles:styles.length,capes:3,classicIcons:13,doomIcon:true,zoom:true,players:2,format:'5v5',socketPlayers:8,bots:0,teams:true,tenSeatSwap:true,persistence:true,hostStart:true,errors})
+  report('p17-sala-'+channel,{styles:styles.length,capes:3,classicIcons:13,doomIcon:true,zoom:true,players:2,format:'5v5',socketPlayers:8,bots:0,teams:true,tenSeatSwap:true,persistence:true,hostStart:true,errors})
   console.log(channel,'OK · sala, dos jugadores, 5v5 con ocho pares WebSocket, capas, atuendos, persistencia y arranque manual')
 }catch(e){
   for(const [i,p] of browser.contexts().flatMap(c=>c.pages()).entries())await snap(p,'error'+i).catch(()=>{})
