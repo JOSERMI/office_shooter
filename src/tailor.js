@@ -103,6 +103,7 @@ export function tailored(g,id,tone){
 }
 export function armor(g){
   const green=0x10533c,rim=0x72917a,steel=0xb6c1c1
+  const claspZ=-.241
   for(let i=0;i<4;i++){
     const r=.252-.021*i,h=.075+i*.03
     const collar=contour(g,i%2?0x0d4332:green,[
@@ -126,11 +127,11 @@ export function armor(g){
       [0x233338,[[-.03,.144,.155],[-.017,.145,.155],[-.011,.143,.154]]],
       [0xa9b6b7,[[-.011,.143,.154],[.019,.135,.147],[.054,.112,.127],[.079,.079,.094],[.097,.023,.028]]]
     ])metal(contour(pad,ink,rows,24))
-    const x=s*.18
-    for(const [r,z,c] of [[.058,-.184,0x2b3432],[.052,-.194,steel],[.042,-.202,0x778886],[.036,-.207,steel]]){
-      metal(cyl(g,c,x,.092,z,r,.011,22)).rotation.x=Math.PI/2
+    const x=s*.174
+    for(const [r,z,c] of [[.058,.013,0x2b3432],[.052,.006,steel],[.042,0,0x778886],[.036,-.006,steel]]){
+      metal(cyl(g,c,x,.092,claspZ+z,r,.011,28)).rotation.x=Math.PI/2
     }
-    for(let j=-1;j<=1;j++)box(g,0x394640,x+j*.013,.092,-.215,.005,.031,.005).rotation.z=-.34
+    for(let j=-1;j<=1;j++)box(g,0x394640,x+j*.013,.092,claspZ-.014,.005,.031,.005).rotation.z=-.34
     for(let i=0;i<5;i++){
       const edge=k=>[s*(.168-k*.007),.05-k*.068,-.156+.004*k*k]
       bar(g,green,edge(i),edge(i+1),.067,.046).userData.fabric=true
@@ -138,7 +139,7 @@ export function armor(g){
   }
   for(let i=-10;i<=10;i++){
     const x=.016*i,y=-.008+.084*(i/10)**2
-    const link=metal(box(g,0xa69d82,x,y,-.219,1,1,1))
+    const link=metal(box(g,0xa69d82,x,y,claspZ-.018+.035*(1-(i/10)**2),1,1,1))
     link.geometry=new T.TorusGeometry(.011,.0035,5,10)
     link.rotation.x=i%2?.97:.12
   }
