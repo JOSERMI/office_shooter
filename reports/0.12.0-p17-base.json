@@ -1,0 +1,86 @@
+{
+  "version": "0.12.0",
+  "node": "v24.12.0",
+  "test": "p17-base",
+  "bytes": 16414,
+  "gzip": 5498,
+  "scope": "Local. Medir RTT y GPU reales en las PCs de la oficina.",
+  "reference": "b0cca25",
+  "engine": "159.0.8154.113",
+  "scene": "5v5 local, nueve actores animados, tres capas, tres GLB cercanos, seis ligeros. Equilibrado fijo a 1280 × 720, sin tráfico de partida.",
+  "views": [
+    {
+      "label": "p16",
+      "map": 0,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "width": 1280,
+      "height": 720,
+      "skinned": 3,
+      "fps": 59.597,
+      "frameMS": {
+        "samples": 150,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 17,
+        "max": 33.3
+      },
+      "submitMS": {
+        "samples": 150,
+        "p50": 4.6,
+        "p95": 7.5,
+        "p99": 9.3,
+        "max": 36.9
+      },
+      "over33": 0,
+      "triangles": 226780,
+      "calls": 120
+    },
+    {
+      "label": "p16",
+      "map": 1,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "width": 1280,
+      "height": 720,
+      "skinned": 3,
+      "fps": 59.995,
+      "frameMS": {
+        "samples": 150,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.9,
+        "max": 16.9
+      },
+      "submitMS": {
+        "samples": 150,
+        "p50": 4.8,
+        "p95": 6.9,
+        "p99": 8,
+        "max": 8
+      },
+      "over33": 0,
+      "triangles": 220670,
+      "calls": 116
+    }
+  ],
+  "summary": [
+    {
+      "label": "p16",
+      "map": 0,
+      "fps": 59.597,
+      "p95": 16.8,
+      "cpu95": 7.5,
+      "triangles": 226780,
+      "calls": 120
+    },
+    {
+      "label": "p16",
+      "map": 1,
+      "fps": 59.995,
+      "p95": 16.8,
+      "cpu95": 6.9,
+      "triangles": 220670,
+      "calls": 116
+    }
+  ],
+  "errors": []
+}
