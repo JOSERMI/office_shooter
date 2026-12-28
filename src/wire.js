@@ -12,18 +12,22 @@ export function statePrefix(state,tick,match){
 }
 // Compare serialized values, since the simulation mutates arrays in place.
 // Cache only what was actually sent on this connection, after filtering.
-export function encodeRows({head,shared},{observer,drops},{base,players},ack,cache={}){
+export function encodeRows({head,shared},{observer,drops,pickups},{base,players},ack,cache={}){
   const visible=drops.length?serialize(drops):'[]'
   const meta=base!==null&&shared===cache.shared?'null':shared
   const items=base!==null&&visible===cache.visible?'':',"drops":'+visible
+  // Each kind has a single spawn per side. Coordinates never change in a round.
+  const mask=pickups?.reduce((bits,q)=>bits|(q.kind==='pill'?4:q.kind==='cola'?2:1),0)
+  const supplies=mask===undefined||base!==null&&mask===cache.mask?'':',"pickups":'+serialize(pickups)
+  cache.mask=mask
   cache.shared=shared
   cache.visible=visible
-  return head+',"meta":'+meta+items+','+serialize({ack,observer,base,players}).slice(1)
+  return head+',"meta":'+meta+items+supplies+','+serialize({ack,observer,base,players}).slice(1)
 }
 
 // Only fields already authorized by perspective(). Each seat has its own
 // baseline. Negative indices remove fields, including hidden enemy poses.
-const fields=('id team name bot kills deaths points assists damage goals botKills x z yaw used blind weapon vest heat swap serial hp y vy vx vz crouch jumpHeld groundDelay ammo reserve reload pitch flash hit hurt moving balance spent receipt style glove paint uid off ping alive seen impact aim').split(' ')
+const fields=('id team name bot kills deaths points assists damage goals botKills x z yaw used blind weapon vest heat swap serial hp y vy vx vz crouch jumpHeld groundDelay ammo reserve reload pitch flash hit hurt moving balance spent receipt style glove paint uid off ping alive seen impact aim boostUntil pickup').split(' ')
 
 export function stateWriter(seat=0){
   let previous,nextFull
@@ -64,6 +68,7 @@ export function stateReader(){
       shared=meta??shared
       Object.assign(state,shared)
       state.drops??=previous.drops
+      if(base!==null&&previous.pickups)state.pickups??=previous.pickups
     }
     state.players=players.map((row,i)=>{
       const player=base===null?{}:{...previous.players[i]}
