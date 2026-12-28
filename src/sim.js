@@ -1,9 +1,10 @@
+import {durations,safeSpawn,respawnSeconds} from './deathmatch.js'
 import {distribute,collect,SPEED,DAMAGE} from './pickups.js'
 import {think} from './bots.js'
 import {station,resolve} from './beacon.js'
 import {utility,clear} from './utility.js'
 import {allow} from './shop.js'
-import {arms,armor,handlingFor,supply,damage as power,cycle,spreadFor} from './arsenal.js'
+import {arms,armor,handlingFor,supply,damage as power,equip,cycle,spreadFor} from './arsenal.js'
 import {teamNames} from './names.js'
 import {maps, blocked, contact, eye, base, ray, visible, wallDistance, navigation} from './maps.js'
 
@@ -55,7 +56,9 @@ export function hitTest(m,players,p,yaw,pitch,onMiss) {
 }
 
 export class Game {
-  constructor(mapId=0,seed=771,market=false,beacon=false,stride=3) {
+  constructor(mapId=0,seed=771,market=false,beacon=false,stride=3,minutes=0) {
+    this.minutes=durations.includes(minutes)?minutes:0
+    if(this.minutes)beacon=false
     this.stride=stride
     this.mode=beacon;this.skill=1
     this.seed=seed;this.market=market
@@ -78,7 +81,7 @@ export class Game {
     this.step=0;this.drops=[];this.clouds=[];this.decoys=[]
     this.round++
     this.beacon=this.mode?station(this.map,this.round):null
-    this.sides=this.score[0]+this.score[1]>=3?[1,0]:[0,1]
+    this.sides=!this.minutes&&this.score[0]+this.score[1]>=3?[1,0]:[0,1]
     this.pickups=distribute(this.map,this.seed,this.round,this.sides)
     this.reason=''
     this.zone=[0,0]
@@ -90,12 +93,30 @@ export class Game {
     this.feed=[];this.eliminations=0;this.chains=new Map()
     this.awarded=new Set()
     this.damageLog=this.players.map(()=>new Map())
-    for(const p of this.players) Object.assign(p,this.spawnPoint(p),{
+    for(const p of this.players){
+      this.resetPlayer(p,this.spawnPoint(p))
+      allow(this,p)
+    }
+  }
+  resetPlayer(p,position){
+    Object.assign(p,position,{
+      deathAt:undefined,
       boostUntil:undefined,pickup:undefined,used:0,blind:0,weapon:2,spare:supply(0),vest:0,heat:0,swap:0,burst:0,held:false,serial:0,impact:null,
       hp:100,y:0,vy:0,vx:0,vz:0,crouch:false,jumpHeld:false,groundDelay:0, ammo:MAG, reserve:MAG*3, reload:0, cd:0, pitch:0, u:{}, target:-1,
       ai:null,thinkAt:0,flash:0,hit:0, hurt:0, moving:false
     })
-    for(const p of this.players)allow(this,p)
+    this.damageLog[p.id].clear()
+  }
+  respawn(p){
+    this.resetPlayer(p,safeSpawn(this,p))
+    const kit=this.kits[p.id]
+    equip(p,kit.weapon,kit.vest)
+  }
+  finish(){
+    this.phase=this.minutes||Math.max(...this.score)>=GOAL?'match':'end'
+    this.left=this.phase==='match'?6:3.5
+    this.emit?.('result',{winner:this.winner,round:this.round,score:[...this.score]})
+    for(const q of this.players){q.flash=q.hurt=q.hit=0;q.moving=false;q.boostUntil=q.pickup=undefined}
   }
   join(name) {
     // Balance seats, replacing a bot without spawning a new life in an active round.
@@ -153,6 +174,12 @@ export class Game {
     v.hurt=.28
     p.hit=.18
     if(!v.hp) {
+      v.deathAt=this.step
+      if(this.minutes){
+        this.score[p.team]++
+        this.chains.delete(v.uid||v.id)
+        if(this.drops.length>=16)this.drops.shift()
+      }
       this.drops.push({id:v.weapon,ammo:v.ammo,reserve:v.reserve,x:v.x,z:v.z})
       p.kills++;p.points+=100;v.deaths++
       if(v.bot)p.botKills++
@@ -183,12 +210,21 @@ export class Game {
       return
     }
     if(this.phase==='ready') {
-      if(this.left<=0) { this.phase='live'; this.left=this.sudden?25:75 }
+      if(this.left<=0){
+        this.phase='live'
+        this.left=this.minutes?this.minutes*60:this.sudden?25:75
+        this.kits=this.players.map(({weapon,vest})=>({weapon,vest}))
+      }
       return
     }
     this.clouds=this.clouds.filter(c=>c.end>this.time)
     this.decoys=this.decoys.filter(c=>c.end>this.time)
-    this.step++;this.record()
+    this.step++
+    if(this.minutes){
+      this.left=Math.max(0,this.minutes*60-this.step*DT)
+      for(const p of this.players)if(!p.off&&!p.hp&&this.step-p.deathAt>=HZ*respawnSeconds)this.respawn(p)
+    }
+    this.record()
     const firing=[]
     for(const p of this.players) {
       p.flash=Math.max(0,p.flash-DT); p.hit=Math.max(0,p.hit-DT); p.hurt=Math.max(0,p.hurt-DT)
@@ -207,6 +243,15 @@ export class Game {
     const shots=firing.map(p=>[p,Array.from({length:arms[p.weapon].pellets},(_,j)=>this.trace(p,j))])
     for(const [p,hit] of shots)this.shoot(p,hit)
     collect(this,HZ)
+    if(this.minutes){
+      if(this.left===0){
+        const [a,b]=this.score
+        this.winner=a===b?-1:a>b?0:1
+        this.reason='Bajas por equipo'
+        this.finish()
+      }
+      return
+    }
     const alive=[0,1].map(t=>this.players.filter(q=>q.team===t&&q.hp).length)
     if(this.sudden){
       const inside=[0,1].map(t=>this.players.some(p=>p.hp&&p.team===t&&Math.hypot(p.x,p.z)<=4.5))
@@ -231,14 +276,11 @@ export class Game {
       if(outcome)Object.assign(this,outcome)
       if(this.winner<0){this.draws++;this.reason='Empate · se repite'}
       else {this.draws=0;this.score[this.winner]++}
-      this.phase=Math.max(...this.score)>=GOAL?'match':'end'
-      this.left=this.phase==='match'?6:3.5
-      this.emit?.('result',{winner:this.winner,round:this.round,score:[...this.score]})
-      for(const q of this.players) {q.flash=q.hurt=q.hit=0; q.moving=false;q.boostUntil=q.pickup=undefined}
+      this.finish()
     }
   }
   snapshot() {
-    return {beacon:this.beacon,clouds:this.clouds,decoys:this.decoys,market:this.market,drops:this.drops,pickups:this.pickups.slice(),step:this.step,sudden:this.sudden,zone:this.zone,reason:this.reason,teams:this.teams,sides:this.sides,time:this.time,round:this.round,left:this.left,phase:this.phase,
+    return {minutes:this.minutes,beacon:this.beacon,clouds:this.clouds,decoys:this.decoys,market:this.market,drops:this.drops,pickups:this.pickups.slice(),step:this.step,sudden:this.sudden,zone:this.zone,reason:this.reason,teams:this.teams,sides:this.sides,time:this.time,round:this.round,left:this.left,phase:this.phase,
       score:this.score,winner:this.winner,feed:this.feed.filter(row=>this.time-row[3]<5),
       players:this.players.map(({u,ai,cd,thinkAt,target,ready,held,burst,spare,...p})=>({...p,aim:!!u?.aim}))}
   }
