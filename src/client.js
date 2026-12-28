@@ -311,7 +311,7 @@ document.onpointerlockchange=()=>{
 play.onclick=()=>{
   if(lan){connection.open(map,normalizeName(prefs.nickname,''),look);return}
   resetNetwork()
-  local=new Game(map,771,false,$('practiceBeacon').checked)
+  local=new Game(map,Math.floor(Math.random()*2**32),false,$('practiceBeacon').checked)
   local.skill=$('practiceSkill').selectedIndex
   const id=local.join(normalizeName(prefs.nickname,'Tano'))
   Object.assign(local.players[id],look)
