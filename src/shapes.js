@@ -12,7 +12,7 @@ const material=new T.MeshLambertMaterial({vertexColors:true,flatShading:true})
 const basic=new T.MeshBasicMaterial({vertexColors:true})
 const cube=new T.BoxGeometry()
 const cylinders=new Map()
-function piece(parent,geom,color,x,y,z,w,h,d,lit=true) {
+export function piece(parent,geom,color,x,y,z,w,h,d,lit=true) {
   const mesh=new T.Mesh(geom,lit?material:basic)
   mesh.position.set(x,y,z); mesh.scale.set(w,h,d)
   mesh.userData.tint=color
@@ -203,7 +203,7 @@ export function bake(group,shadows=true,wearable=false) {
       }
       const item=painted(obj.geometry)
       list.push(item)
-      if(wearable&&(patch||Math.max(...obj.scale.toArray())>=.119)){
+      if(wearable&&!obj.userData.nearOnly&&(patch||Math.max(...obj.scale.toArray())>=.119)){
         coarse.push(obj.userData.coarse?painted(obj.userData.coarse):obj.geometry===pad?painted(cube):item)
       }
     })

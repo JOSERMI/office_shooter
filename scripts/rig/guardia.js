@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {cushion,bar,box,cyl,sleeve,contour,group,pi} from '../../src/shapes.js'
+import {grip} from '../../src/grip.js'
 import {lowerArm,pelvis} from '../../src/figure.js'
 import {material,save,tint} from './export.js'
 
@@ -208,14 +209,7 @@ for(const s of [-1,1]){
   }
   const palm=part('Hand'+k,'rubber'),digits=part('Fingers'+k,'rubber')
   sleeve(palm,gloves,at(elbow,hand,.74),hand,.058,.81)
-  cushion(palm,gloves,...hand,.121,.088,.116)
-  for(let j=0;j<4;j++){
-    const y=right?1.289-j*.024:1.308,z=right?-.546:hand[2]-.047+j*.03
-    cushion(digits,gloves,.139,y,z,right?.102:.07,right?.024:.046,right?.041:.028)
-    cushion(digits,gloves,.165,right?y:y+.033,z,.03,right?.021:.055,.028)
-    box(digits,onyx,.18,right?y:y+.027,z,.009,.017,.022)
-  }
-  sleeve(palm,gloves,[hand[0]-.03,hand[1],hand[2]+.035],[hand[0]-.045,hand[1]+.085,hand[2]-.046],.023,.84)
+  grip(palm,digits,gloves,right,.101,hand[1],hand[2])
 }
 bar(metal,onyx,[.156,1.63,-.083],[.142,1.558,-.23],.011)
 bar(metal,onyx,[.142,1.558,-.23],[.055,1.571,-.27],.011)

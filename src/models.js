@@ -1,3 +1,4 @@
+import {grip as gloveGrip} from './grip.js'
 import {lowerArm,pelvis} from './figure.js'
 import {attachShape} from './shapes.js'
 import {costume,sleeves} from './costumes.js'
@@ -317,19 +318,10 @@ function makeHands(id,glove,finish) {
   }
   sleeve(support,gloves[glove],[-.212,-.24,-.29],[-.093,-.102,-.45],.087,.81)
   sleeve(support,dark,[-.182,-.207,-.322],[-.145,-.17,-.369],.091,.92)
-  for(let i=0;i<4;i++){
-    const z=-.507+i*.035
-    cushion(support,0x363834,-.097,-.032,z,.019,.049,.029).rotation.z=-.35
-    box(support,0x756751,-.108,-.023,z,.004,.005,.021)
-  }
+  gloveGrip(support,support,gloves[glove],false,0,-.067,-.46)
   for(let j=0;j<3;j++){
     const t=j*.016
     sleeve(support,0x293035,[-.16+t,-.185+t,-.341-t],[-.154+t,-.179+t,-.347-t],.088-t*.25,.98)
-  }
-  cushion(support,gloves[glove],-.048,-.068,-.46,.158,.119,.156)
-  for(let i=0;i<4;i++){
-    cushion(support,gloves[glove],-.078,-.034,-.516+i*.036,.053,.108,.033).rotation.z=-.32
-    cushion(support,dark,-.101,-.042,-.516+i*.036,.017,.045,.028)
   }
   for(let i=0;i<5;i++){
     const y=-.127+i*.016
@@ -338,15 +330,7 @@ function makeHands(id,glove,finish) {
   const trigger=new T.Group()
   sleeve(trigger,0x385574,[.32,-.36,.28],[.05,-.135,0],.098,.82)
   sleeve(trigger,gloves[glove],[.145,-.213,.106],[.052,-.129,-.015],.088,.86)
-  for(let i=0;i<3;i++)cushion(trigger,gloves[glove],.052,-.126-i*.027,-.085,.056,.025,.095)
-  sleeve(trigger,gloves[glove],[.069,-.12,-.049],[.041,-.086,-.118],.021,.9)
-  cushion(trigger,gloves[glove],.018,-.105,-.052,.136,.15,.132)
-  sleeve(support,gloves[glove],[-.095,-.076,-.399],[-.075,.038,-.49],.032,.78)
-  for(let i=0;i<4;i++){
-    const z=-.517+i*.036
-    cushion(support,gloves[glove],-.067,.019,z,.041,.042,.031).rotation.z=-.69
-    box(support,0x70695a,-.108,-.043,z,.008,.009,.024)
-  }
+  gloveGrip(trigger,trigger,gloves[glove],true,0,-.112,-.048)
   const root=machined(g),hand=bake(support,false,true)
   const grip=bake(trigger,false,true);grip.name='TriggerHand';root.add(grip)
   if(id===3){
@@ -523,24 +507,7 @@ function armPose(team,style,glove,short){
     if(style===1)cyl(patch,0xffe2a3,0,-.108,0,.109,.023,10,1,false)
     if(style===2)box(patch,a,s*.09,.048,0,.026,.061,.117,false)
     cushion(arms,steel,...elbow,.127,.117,.124)
-    cushion(fore,gloves[glove],...hand,.134,.097,.139)
-    if(s<0){
-      for(let i=0;i<4;i++){
-        const z=hand[2]-.048+i*.032
-        const x=short?.083:.168
-        cushion(fore,gloves[glove],x-.017,hand[1]-.008,z,.062,.05,.029).rotation.z=.38
-        cushion(fore,gloves[glove],x,hand[1]+.035,z,.034,.075,.029).rotation.z=-.16
-        box(fore,0x4d5352,x+.017,hand[1]+.038,z,.009,.028,.02)
-      }
-      sleeve(fore,gloves[glove],[.046,hand[1],hand[2]+.055],[.024,hand[1]+.118,hand[2]+.034],.026,.8)
-    }else{
-      for(let i=0;i<3;i++){
-        const y=1.278-i*.025
-        cushion(fore,gloves[glove],.118,y,-.554,.113,.023,.041).rotation.y=-.25
-        cushion(fore,dark,.196,y,-.515,.022,.019,.051)
-      }
-      sleeve(fore,gloves[glove],[.18,1.3,-.509],[.131,1.286,-.597],.016,.87)
-    }
+    gloveGrip(fore,fore,gloves[glove],s>0,s<0&&short?.063:.101,hand[1],hand[2])
   }
   const fixed=bake(arms,false,true),forearm=bake(support,false,true)
   const hinge=group(fixed,...pivot)

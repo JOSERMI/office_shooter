@@ -40,3 +40,31 @@ test('la cintura del modelo ligero cubre el comienzo de ambas piernas en los dos
     }
   }
 })
+
+import * as T from 'three'
+import {grip} from '../src/grip.js'
+import {bake,distanceDetail} from '../src/shapes.js'
+
+test('pulgar y cuatro dedos envuelven el arma y se simplifican a distancia',()=>{
+  for(const right of [false,true]){
+    const hand=new T.Group(),digits=new T.Group()
+    hand.add(digits)
+    grip(hand,digits,0x414347,right,0,0,0)
+    let fingers=0,thumbs=0
+    hand.traverse(part=>{
+      if(!part.userData.nearOnly)return
+      if(part.parent.parent===digits)fingers++
+      else thumbs++
+      const {position,normal}=part.geometry.attributes
+      assert.ok(position.array.every(Number.isFinite))
+      for(let i=0;i<normal.count;i++)assert.ok(Math.abs(new T.Vector3().fromBufferAttribute(normal,i).length()-1)<.001)
+    })
+    assert.equal(fingers,4)
+    assert.equal(thumbs,1)
+    const mesh=bake(hand,false,true).children[0],near=mesh.geometry
+    distanceDetail(mesh,true)
+    assert.ok(mesh.geometry.index.count<near.index.count/3)
+    distanceDetail(mesh,false)
+    assert.equal(mesh.geometry,near)
+  }
+})
