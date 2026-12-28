@@ -68,7 +68,7 @@ export function network(handlers){
     ready.disabled=true
     ready.textContent='Preparando mapa…'
     let limit
-    Promise.race([handlers.prepare(id,initial),new Promise(resolve=>{limit=setTimeout(resolve,4500)})])
+    Promise.race([handlers.prepare(id,initial,()=>room?.map===id&&seat?{members:room.members,size:room.size,local:seat.id}:null),new Promise(resolve=>{limit=setTimeout(resolve,4500)})])
       .catch(err=>console.warn('Preparación de mapa',err))
       .finally(()=>{
         clearTimeout(limit)

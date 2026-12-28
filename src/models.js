@@ -2,7 +2,7 @@ import {boot} from './boots.js'
 import {trousers,cargo,kneePad,pantColor} from './trousers.js'
 import {grip as gloveGrip} from './grip.js'
 import {lowerArm,pelvis} from './figure.js'
-import {attachShape} from './shapes.js'
+import {attachShape,legBatch} from './shapes.js'
 import {costume,sleeves} from './costumes.js'
 import {surface} from './swatch.js'
 import {reloadTime} from './arsenal.js'
@@ -519,33 +519,44 @@ function armPose(team,style,glove,short){
   joinFar(fixed,forearm)
   return fixed
 }
-function leg(team,s,style) {
-  const g=new T.Group(),color=pantColor(team,style)
-  g.position.y=-.9
-  trousers(g,color,s,'thigh')
-  cargo(g,s)
-  const thigh=bake(g,false,true),lower=new T.Group()
-  const shinParts=group(lower,0,-.9,0)
-  trousers(shinParts,color,s,'shin')
-  kneePad(shinParts,s)
-  const shoe=new T.Group()
+function legParts(s,color) {
+  const thigh=new T.Group(),shin=new T.Group(),shoe=new T.Group()
+  thigh.position.y=-.9
+  shin.position.set(0,-.48,.046)
   shoe.position.y=-.106
+  trousers(thigh,color,s,'thigh')
+  cargo(thigh,s)
+  trousers(shin,color,s,'shin')
+  kneePad(shin,s)
   boot(shoe,s)
-  const leg=new T.Group(),knee=group(leg,0,-.42,-.046),shin=bake(lower,false,true)
-  shin.position.set(0,.42,.046);knee.add(shin);leg.add(thigh)
-  const foot=group(knee,s*.016,-.374,.046)
-  foot.name='ankle'
-  foot.add(bake(shoe,false,true))
-  leg.rotation.order='YZX'
-  return leg
+  return [thigh,shin,shoe].map(g=>bake(g,false,true).children[0])
+}
+const legTemplates=new Map()
+function lowerBody(actor,team,style){
+  const color=pantColor(team,style)
+  if(!legTemplates.has(color))legTemplates.set(color,
+    legBatch([...legParts(-1,color),...legParts(1,color)]))
+  const joints=Array.from({length:6},()=>new T.Bone())
+  for(const i of [0,3]){
+    const thigh=joints[i],knee=joints[i+1],foot=joints[i+2]
+    thigh.rotation.order='YZX'
+    knee.position.set(0,-.42,-.046)
+    foot.position.set(i?.016:-.016,-.374,.046)
+    actor.add(thigh);thigh.add(knee);knee.add(foot)
+  }
+  const legs=legTemplates.get(color)(joints)
+  legs.name='Legs'
+  actor.add(legs)
+  return joints
 }
 const templates=new Map()
 export function operator(team,style=0,glove=0) {
   const templateKey=(style*2+team)*3+glove
   const key=templateKey
-  if(!templates.has(key))templates.set(key,[...body(team,style,glove),leg(team,-1,style),leg(team,1,style)])
+  if(!templates.has(key))templates.set(key,body(team,style,glove))
   const actor=new T.Group()
-  const [vest,arms,left,right]=templates.get(key).slice(0,4).map(mesh=>mesh.clone())
+  const [vest,arms]=templates.get(key).slice(0,2).map(mesh=>mesh.clone())
+  const [left,kneeL,ankleL,right,kneeR,ankleR]=lowerBody(actor,team,style)
   const upper=group(actor,0,.92,0)
   vest.position.y=-.92;upper.add(vest)
   const shoulders=group(upper,0,.48,0)
@@ -553,10 +564,8 @@ export function operator(team,style=0,glove=0) {
   left.position.set(-.108,.9,-.049)
   right.position.set(.108,.9,.046)
   left.rotation.y=.134;right.rotation.y=-.25
-  actor.add(left,right)
   if(style===9){shoulders.scale.x=.86;left.scale.x=right.scale.x=.92}
-  actor.userData={team,style,glove};actor.bones={upper,head:vest.getObjectByName('helmet'),shoulders,left,right,kneeL:left.children[0],kneeR:right.children[0],
-    ankleL:left.getObjectByName('ankle'),ankleR:right.getObjectByName('ankle')}
+  actor.userData={team,style,glove};actor.bones={upper,head:vest.getObjectByName('helmet'),shoulders,left,right,kneeL,kneeR,ankleL,ankleR}
   let current,mesh,far=false,closeGrip
   actor.detail=value=>{
     if(far!==value){far=value;distanceDetail(actor,far);actor.bones.support.visible=!far}
@@ -567,7 +576,7 @@ export function operator(team,style=0,glove=0) {
     if(mesh)shoulders.remove(mesh)
     if(id===0&&!closeGrip){
       const parts=templates.get(templateKey)
-      closeGrip=(parts[4]??=armPose(team,style,glove,true)).clone()
+      closeGrip=(parts[2]??=armPose(team,style,glove,true)).clone()
       closeGrip.position.y=-1.4
     }
     if(id===0){

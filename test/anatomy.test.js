@@ -143,3 +143,30 @@ test('al dar un paso o agacharse el modelo ligero mantiene una suela nivelada',(
     assert.ok(Math.abs(y)<.0001,'error de apoyo '+y)
   }
 })
+
+test('las piernas ligeras comparten una malla, con seis articulaciones propias por jugador',()=>{
+  const a=operator(0,3),b=operator(0,3)
+  a.equip(2);b.equip(2)
+  const legs=a.getObjectByName('Legs'),other=b.getObjectByName('Legs')
+  assert.equal(legs.skeleton.bones.length,6)
+  assert.equal(legs.geometry,other.geometry)
+  assert.notEqual(legs.skeleton,other.skeleton)
+  for(const far of [true,false]){
+    a.detail(far)
+    a.position.set(9,0,4)
+    a.rotation.y=.8
+    pose(a,{vx:2,vz:1,moving:true},.05,false,false)
+    a.updateMatrixWorld(true)
+    const {skinIndex:j,position:p}=legs.geometry.attributes
+    const used=new Set()
+    let low=1
+    for(let i=0;i<p.count;i++){
+      const v=legs.getVertexPosition(i,new T.Vector3())
+      used.add(j.getX(i))
+      low=Math.min(low,v.y)
+      assert.ok(v.length()<1.2)
+    }
+    assert.equal(used.size,6)
+    assert.ok(Math.abs(low)<.018)
+  }
+})

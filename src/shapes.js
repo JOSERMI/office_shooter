@@ -121,6 +121,30 @@ gear.onBeforeCompile=shader=>{
 }
 // These meshes share their bind coordinates. At range the reload reads
 // from the shoulders, so render a single combined low-detail arm pair.
+// Store each leg piece in its joint's own space, with a single weight.
+// All six share one draw. Geometry is reused, joint matrices are per player.
+export function legBatch(parts){
+  function combine(far){
+    return mergeGeometries(parts.map((part,id)=>{
+      const g=(far?simplified.get(part.geometry):part.geometry).clone()
+      const count=g.attributes.position.count
+      const keys=new Uint16Array(count*4),weights=new Uint8Array(count*4)
+      for(let i=0;i<count;i++){keys[i*4]=id;weights[i*4]=1}
+      g.setAttribute('skinIndex',new T.BufferAttribute(keys,4))
+      g.setAttribute('skinWeight',new T.BufferAttribute(weights,4))
+      return g
+    }))
+  }
+  const geometry=levels(combine(false),combine(true))
+  return joints=>{
+    const legs=new T.SkinnedMesh(geometry,gear)
+    const identity=new T.Matrix4()
+    legs.bind(new T.Skeleton(joints,joints.map(()=>new T.Matrix4())),identity)
+    legs.boundingSphere=new T.Sphere(new T.Vector3(0,.43,0),1.31)
+    return legs
+  }
+}
+
 // Attach a rigid piece to a cloned wearable without adding a draw call.
 // The template and its reduced geometry can still be shared by other actors.
 export function attachShape(mesh,piece){

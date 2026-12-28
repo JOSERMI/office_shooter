@@ -31,7 +31,7 @@ const rings=[
 ]
 export function trousers(parent,tint,side,section='whole'){
   const rows=section==='thigh'?rings.slice(11):section==='shin'?rings.slice(0,15):rings
-  const n=section==='whole'?16:12
+  const n=section==='whole'?14:10
   const obj=contour(parent,tint,rows,n),geo=obj.geometry
   const p=geo.attributes.position
   const dye=new T.BufferAttribute(new Float32Array(p.count*3),3)
@@ -51,7 +51,7 @@ export function trousers(parent,tint,side,section='whole'){
   }
   geo.computeVertexNormals()
   obj.userData.dye=dye
-  obj.userData.coarse=reduceGrid(geo,n,rows.length-1,2,false,dye)
+  obj.userData.coarse=reduceGrid(geo,n,rows.length-1,section==='whole'?2:3,false,dye)
 }
 
 // Pockets move with the thigh, the shield with the shin. Thin seams and
@@ -84,6 +84,7 @@ export function kneePad(parent,side){
     [.007,.064,.027],[.045,.055,.024],[.069,.034,.012]],12)
   shell.position.z=-.028
   shell.userData.fabric=false
+  shell.userData.nearOnly=true
   for(const dir of [-1,1]){
     for(let j=0;j<3;j++){
       const y=.023-j*.018

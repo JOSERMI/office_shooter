@@ -266,7 +266,7 @@ const stageLooks=lineup(scene.ready,scene.warmLook,()=>active)
 const connection=network({
   keys:()=>prefs.keys,
   editLook,
-  prepare:(id,skin)=>scene.prepare(id,skin??look),
+  prepare:(id,skin,roster)=>scene.prepare(id,skin??look,roster),
   briefing(id,members,stride,local){
     stageLooks(members,stride,local)
     if(members)art.prepare(maps[id],members)

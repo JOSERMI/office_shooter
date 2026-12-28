@@ -11,7 +11,7 @@ import {startHost} from './peers.js'
 
 const pair=process.argv.includes('--pair'),initial=process.argv.includes('--baseline')
 const next=process.argv.includes('--p18')
-const ref=next?'ab8180b':'b0cca25',labelOld=next?'p17':'p16',labelNew=next?'p18':'p17'
+const ref=next?'4212d1c':'fb813b3',labelOld=next?'p17':'p16',labelNew=next?'p18':'p17'
 let previous
 if(next){
   for(const file of ['assets/retratos-p14.webp','assets/doom-p16.png']){

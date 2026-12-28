@@ -1,3 +1,19 @@
+import {outfit} from './skin.js'
+import {Game} from './sim.js'
+
+// Sample the latest lobby selection after map textures have loaded. Copy
+// cosmetic fields only into a disposable game, never into live state.
+export function spawnPreview(map,initial,roster){
+  const game=new Game(map,711,false,false,Math.max(3,roster?.size??5))
+  const local=roster?.local??0
+  Object.assign(game.players[local],outfit(initial))
+  for(const member of roster?.members??[]){
+    const p=game.players[member.id]
+    if(p&&p.team===game.players[local].team)Object.assign(p,outfit(member.skin))
+  }
+  return {game,local}
+}
+
 // Only warm shared templates. Keep live actors, visibility and animation
 // state private to the match. A new roster replaces any outstanding work.
 export function lineup(ready,build,active,schedule=requestAnimationFrame){

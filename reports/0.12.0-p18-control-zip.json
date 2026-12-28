@@ -1,0 +1,331 @@
+{
+  "method": "Local con servidor en proceso independiente. Un navegador y nueve clientes WS activos. Entrada y juego normales, luego una pausa de 244 ms en la interfaz tras el siguiente pulso. Separaciones entre estados de toda la sesión por tick y allDelivery incluye todos los intervalos recibidos. delivery abarca la prueba de bloqueo. scoreMS mide el primer cuadro con marcador poblado desde el clic. RTT en origen del socket, control WS en Node, edad del ACK desde envío y separación de cuadros en ms.",
+  "results": [
+    {
+      "run": 1,
+      "map": 1,
+      "outfits": [
+        7,
+        9,
+        3,
+        8,
+        6,
+        10,
+        13,
+        4,
+        11
+      ],
+      "over33": 0,
+      "readyWait": 2571.2207,
+      "network": {
+        "published": 367,
+        "received": 366,
+        "matched": 365,
+        "sendMS": {
+          "samples": 365,
+          "p50": 49.58,
+          "p95": 64.6,
+          "p99": 65.32,
+          "max": 65.83
+        },
+        "receiveMS": {
+          "samples": 365,
+          "p50": 49.6,
+          "p95": 64.7,
+          "p99": 65.3,
+          "max": 65.5
+        },
+        "over100": 0,
+        "top": [
+          {
+            "tick": 1416,
+            "steps": 3,
+            "sendMS": 65.52,
+            "receiveMS": 65.5,
+            "differenceMS": -0.02,
+            "hostPauseOverlapMS": 0
+          },
+          {
+            "tick": 720,
+            "steps": 3,
+            "sendMS": 65.83,
+            "receiveMS": 65.4,
+            "differenceMS": -0.43,
+            "hostPauseOverlapMS": 0
+          },
+          {
+            "tick": 1116,
+            "steps": 3,
+            "sendMS": 65.41,
+            "receiveMS": 65.4,
+            "differenceMS": -0.01,
+            "hostPauseOverlapMS": 0
+          },
+          {
+            "tick": 780,
+            "steps": 3,
+            "sendMS": 65.32,
+            "receiveMS": 65.3,
+            "differenceMS": -0.02,
+            "hostPauseOverlapMS": 0
+          },
+          {
+            "tick": 828,
+            "steps": 3,
+            "sendMS": 65.07,
+            "receiveMS": 65.2,
+            "differenceMS": 0.13,
+            "hostPauseOverlapMS": 0
+          }
+        ]
+      },
+      "allDelivery": {
+        "n": 365,
+        "p95": 64.7,
+        "max": 65.5
+      },
+      "scoreMS": 45.1,
+      "players": 10,
+      "version": "0.12.0",
+      "channel": "msedge",
+      "worker": 1,
+      "normal": {
+        "n": 12,
+        "p95": 2.9,
+        "max": 2.9
+      },
+      "blocked": {
+        "n": 2,
+        "p95": 1.2,
+        "max": 1.2
+      },
+      "control": {
+        "n": 145,
+        "p95": 2.111,
+        "max": 3.829
+      },
+      "hostLoopMax": 22.953983,
+      "hostLoopP95": 18.087935,
+      "driverLoopMax": 22.888447,
+      "ack": {
+        "n": 241,
+        "p95": 17.7,
+        "max": 18.3
+      },
+      "ackBlocked": {
+        "n": 59,
+        "p95": 33.2,
+        "max": 34.1
+      },
+      "delivery": {
+        "n": 63,
+        "p95": 64.2,
+        "max": 65.5
+      },
+      "profile": "automatico",
+      "liveFPS": 60,
+      "firstHUD": 28.8,
+      "transitionFrame": {
+        "n": 183,
+        "p95": 16.8,
+        "max": 17.6
+      },
+      "entryFrame": {
+        "n": 185,
+        "p95": 16.8,
+        "max": 17.6
+      },
+      "liveFrame": {
+        "n": 795,
+        "p95": 16.8,
+        "max": 17.9
+      },
+      "blockedFrame": {
+        "n": 106,
+        "p95": 16.9,
+        "max": 258.6
+      },
+      "long": [
+        [
+          259,
+          196,
+          [
+            [
+              "",
+              244
+            ]
+          ]
+        ]
+      ],
+      "flow": "9.5 kB/s ↓ · p95 3 ms · Δ 6 ms · UI 245 ms",
+      "pings": [
+        1.2,
+        0.6
+      ],
+      "errors": []
+    },
+    {
+      "run": 1,
+      "map": 0,
+      "outfits": [
+        7,
+        9,
+        3,
+        8,
+        6,
+        10,
+        13,
+        4,
+        11
+      ],
+      "over33": 0,
+      "readyWait": 1627.3037000000004,
+      "network": {
+        "published": 360,
+        "received": 360,
+        "matched": 359,
+        "sendMS": {
+          "samples": 359,
+          "p50": 49.94,
+          "p95": 64.85,
+          "p99": 65.67,
+          "max": 65.9
+        },
+        "receiveMS": {
+          "samples": 359,
+          "p50": 50,
+          "p95": 65,
+          "p99": 65.8,
+          "max": 66.7
+        },
+        "over100": 0,
+        "top": [
+          {
+            "tick": 2622,
+            "steps": 3,
+            "sendMS": 65.55,
+            "receiveMS": 66.7,
+            "differenceMS": 1.15,
+            "hostPauseOverlapMS": 0
+          },
+          {
+            "tick": 2316,
+            "steps": 3,
+            "sendMS": 65.85,
+            "receiveMS": 66,
+            "differenceMS": 0.15,
+            "hostPauseOverlapMS": 0
+          },
+          {
+            "tick": 2808,
+            "steps": 3,
+            "sendMS": 65.49,
+            "receiveMS": 65.9,
+            "differenceMS": 0.41,
+            "hostPauseOverlapMS": 0
+          },
+          {
+            "tick": 2334,
+            "steps": 3,
+            "sendMS": 65.9,
+            "receiveMS": 65.8,
+            "differenceMS": -0.1,
+            "hostPauseOverlapMS": 0
+          },
+          {
+            "tick": 2799,
+            "steps": 3,
+            "sendMS": 65.78,
+            "receiveMS": 65.8,
+            "differenceMS": 0.02,
+            "hostPauseOverlapMS": 0
+          }
+        ]
+      },
+      "allDelivery": {
+        "n": 359,
+        "p95": 65,
+        "max": 66.7
+      },
+      "scoreMS": 61.3,
+      "players": 10,
+      "version": "0.12.0",
+      "channel": "msedge",
+      "worker": 1,
+      "normal": {
+        "n": 11,
+        "p95": 1.1,
+        "max": 1.1
+      },
+      "blocked": {
+        "n": 2,
+        "p95": 0.8,
+        "max": 0.8
+      },
+      "control": {
+        "n": 147,
+        "p95": 2.21,
+        "max": 3.471
+      },
+      "hostLoopMax": 22.085631,
+      "hostLoopP95": 18.497535,
+      "driverLoopMax": 19.824639,
+      "ack": {
+        "n": 240,
+        "p95": 33.4,
+        "max": 34.7
+      },
+      "ackBlocked": {
+        "n": 54,
+        "p95": 33.9,
+        "max": 47.4
+      },
+      "delivery": {
+        "n": 58,
+        "p95": 65.7,
+        "max": 65.9
+      },
+      "profile": "automatico",
+      "liveFPS": 60,
+      "firstHUD": 48.1,
+      "transitionFrame": {
+        "n": 184,
+        "p95": 17,
+        "max": 18.7
+      },
+      "entryFrame": {
+        "n": 186,
+        "p95": 17,
+        "max": 18.7
+      },
+      "liveFrame": {
+        "n": 776,
+        "p95": 16.9,
+        "max": 18.2
+      },
+      "blockedFrame": {
+        "n": 105,
+        "p95": 16.8,
+        "max": 259
+      },
+      "long": [
+        [
+          260,
+          197,
+          [
+            [
+              "",
+              244
+            ]
+          ]
+        ]
+      ],
+      "flow": "11.2 kB/s ↓ · p95 1 ms · Δ 6 ms · UI 247 ms",
+      "pings": [
+        0.6,
+        0.8
+      ],
+      "errors": []
+    }
+  ]
+}

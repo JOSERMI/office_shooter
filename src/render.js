@@ -1,3 +1,4 @@
+import {spawnPreview} from './lineup.js'
 import {expression} from './heads.js'
 import {hangCape} from './cape.js'
 import {faceAtlas,clothAtlas} from './face-atlas.js'
@@ -257,11 +258,11 @@ export function renderer(canvas,profile='equilibrado') {
   // Use the actual scene lights and the default framebuffer (same color space).
   // Keep rehearsal poses off screen and restore the menu before presenting.
   const prepared=new Map()
-  function prepare(id,skin){
-    if(!prepared.has(id))prepared.set(id,prime(id,skin))
+  function prepare(id,skin,roster){
+    if(!prepared.has(id))prepared.set(id,prime(id,skin,roster))
     return prepared.get(id)
   }
-  async function prime(id,skin){
+  async function prime(id,skin,roster){
     await preload(id)
     if(playing)return
     const stage=scenes[id]
@@ -324,9 +325,8 @@ export function renderer(canvas,profile='equilibrado') {
         // Restore the menu in the same animation frame.
         gl.setScissorTest(false)
         gl.shadowMap.needsUpdate=true
-        const spawn=new Game(id,711,false,false,5)
-        Object.assign(spawn.players[0],skin)
-        frame(id,spawn,0,spawn.players[0].yaw,0,false,0)
+        const {game,local}=spawnPreview(id,skin,roster?.())
+        frame(id,game,local,game.players[local].yaw,0,false,0)
       }
     }finally{
       gl.setScissorTest(false)

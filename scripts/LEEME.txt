@@ -1,4 +1,4 @@
-TURNO CERO    /    CANDIDATA 0.12.0 P17
+TURNO CERO    /    CANDIDATA 0.12.0 P18
 
 PRÁCTICA SIN RED
 Abrí dist/Turno-Cero.html en Chrome o Edge de escritorio con WebGL 2.
@@ -76,7 +76,7 @@ Elegí de 1v1 a 5v5. El valor inicial es 3v3. Para diez personas elegí 5v5
 al crear la sala. Se puede completar con bots. Si los equipos están llenos,
 el anfitrión puede intercambiar puestos antes de iniciar. Revisen el equipo
 y la voz tras cambiar de lado. Todos deben usar la misma versión del servidor.
-En P17 el anfitrión escribe dos nombres distintos antes de crear la sala.
+En P18 el anfitrión escribe dos nombres distintos antes de crear la sala.
 Elegí un retrato o usá Personalizar. Mi conjunto recupera tu vestuario
 guardado. Los cambios de la sala duran esa partida y su revancha.
 En salas con uniforme estándar se usa el mismo conjunto para todos.
@@ -92,6 +92,8 @@ En Dársena y Azotea se pliegan contra las paredes, el perímetro y los
 obstáculos. Para verlo, pedile a un compañero que se arrime de espaldas
 a un contenedor, gire junto a una esquina y después salga corriendo.
 Los catorce íconos se conservan tal como estaban en la versión anterior.
+La vista de cuerpo entero muestra la postura, los guantes, los pantalones
+y las botas. Probá Girar con la caminata para ver el apoyo de perfil.
 En Vestuario, la lista Animación permite ver cómo camina, corre, se mueve
 de costado, se agacha o recarga cada personaje. La animación es de prueba
 y no se guarda con el uniforme. Acercar muestra el detalle de la cara.
@@ -181,7 +183,7 @@ El panel muestra la bajada, el ping p95 y la variación entre estados.
 
 PRUEBA DE OFICINA
 Abrí Prueba-LAN.html en una pestaña aparte para comparar la referencia
-0.2.0 con 0.12.0 P17. Anotá el perfil y los FPS objetivo si usás Automático.
+0.2.0 con 0.12.0 P18. Anotá el perfil y los FPS objetivo si usás Automático.
 Conservá cada versión en su propia carpeta.
 Con el mismo grupo medí ambos lados de cada mapa. Anotá el ping cada
 30 segundos y los FPS de la notebook más lenta. En la candidata jugá
