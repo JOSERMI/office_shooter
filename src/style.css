@@ -456,3 +456,13 @@ body:has(#dressing[open]) #roomPanel::backdrop{background:none}
  #roomPanel #hostBar{margin-top:6px}
  #roomPanel #session{margin:4px 0 0;padding:7px 12px}
 }
+
+.ruleSelect{display:flex;align-items:center;gap:14px;margin-top:1.6vh}
+.ruleSelect label{display:flex;align-items:center;gap:8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#cadae7}
+.ruleSelect select{font:600 15px Barlow,Arial,sans-serif;letter-spacing:0;color:white;background:#102232;border:1px solid #7992a5;border-radius:4px;padding:6px 10px}
+.ruleSelect select:focus-visible{outline:2px solid var(--sun)}
+main .ruleSelect label:first-child{flex:1}
+main .ruleSelect select{flex:1}
+main .ruleSelect+.row{margin-top:1.8vh}
+main .subtitle{margin-bottom:1.6vh}
+@media(max-height:670px){main .subtitle{margin:1vh 0}.ruleSelect{margin-top:1vh}.ruleSelect select{padding:4px 6px}}

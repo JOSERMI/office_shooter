@@ -3,11 +3,11 @@ import {serialize} from './sim.js'
 // Serialize only room-wide data once. Never include drops, personal
 // data or transforms from the unfiltered snapshot in the shared part.
 export function statePrefix(state,tick,match){
-  const {beacon,clouds,decoys,market,step,sudden,zone,reason,teams,sides,time,
+  const {minutes,beacon,clouds,decoys,market,step,sudden,zone,reason,teams,sides,time,
     round,left,phase,score,winner,feed}=state
   return {
     head:serialize({type:'state',tick,match,step,time,round,left,phase}).slice(0,-1),
-    shared:serialize({beacon,clouds,decoys,market,sudden,zone,reason,teams,sides,score,winner,feed})
+    shared:serialize({minutes,beacon,clouds,decoys,market,sudden,zone,reason,teams,sides,score,winner,feed})
   }
 }
 // Compare serialized values, since the simulation mutates arrays in place.
@@ -27,7 +27,7 @@ export function encodeRows({head,shared},{observer,drops,pickups},{base,players}
 
 // Only fields already authorized by perspective(). Each seat has its own
 // baseline. Negative indices remove fields, including hidden enemy poses.
-const fields=('id team name bot kills deaths points assists damage goals botKills x z yaw used blind weapon vest heat swap serial hp y vy vx vz crouch jumpHeld groundDelay ammo reserve reload pitch flash hit hurt moving balance spent receipt style glove paint uid off ping alive seen impact aim boostUntil pickup').split(' ')
+const fields=('id team name bot kills deaths points assists damage goals botKills x z yaw used blind weapon vest heat swap serial hp y vy vx vz crouch jumpHeld groundDelay ammo reserve reload pitch flash hit hurt moving balance spent receipt style glove paint uid off ping alive seen impact aim boostUntil pickup deathAt').split(' ')
 
 export function stateWriter(seat=0){
   let previous,nextFull

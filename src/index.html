@@ -32,6 +32,10 @@
     <div class="subtitle">Eliminación y baliza <span>/</span> Gana quien llegue a 4</div>
     <div class="modes"><button id="practice" aria-pressed="true"><svg><use href="#target"/></svg>Práctica</button>
     <button id="network" aria-pressed="false"><svg><use href="#net"/></svg>Red LAN</button></div>
+    <div class="ruleSelect" id="practiceRules">
+          <label>Modo <select id="practiceMode"><option value="rounds">Rondas</option><option value="dm">Deathmatch</option></select></label>
+          <label hidden>Tiempo <select id="practiceMinutes"></select></label>
+        </div>
     <div class="row"><span>Seleccioná el mapa</span><span id="modeInfo">1 jugador + 5 bots</span></div>
     <div class="maps">
       <button aria-pressed="true"><img alt=""><strong>Dársena</strong></button>
@@ -164,6 +168,10 @@
           <label>Formato<select id="size"><option value="1">1 vs 1</option><option value="2">2 vs 2</option><option value="3" selected>3 vs 3</option><option value="4">4 vs 4</option><option value="5">5 vs 5</option></select></label>
         </div>
         <div class="line"><label>▲ Equipo azul · obligatorio<input id="teamA" required placeholder="Ej. Marea" maxlength="16"></label><label>◆ Equipo coral · obligatorio<input id="teamB" required placeholder="Ej. Forja" maxlength="16"></label></div>
+        <div class="ruleSelect" id="roomRules">
+          <label>Modo <select id="roomMode"><option value="rounds">Rondas</option><option value="dm">Deathmatch</option></select></label>
+          <label hidden>Tiempo <select id="roomMinutes"></select></label>
+        </div>
         <label class="check"><input type="checkbox" id="fill" checked> Completar plazas con bots</label>
         <label class="check"><input type="checkbox" id="market"> Compra con créditos · 12 s de preparación</label>
         <label class="check"><input type="checkbox" id="beacon"> Baliza · ataque y defensa</label>

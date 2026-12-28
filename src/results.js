@@ -19,8 +19,8 @@ export class Results {
     }else for(const k of fields)group[k]+=p[k]
   }
   finish(g,match){
-    this.matches.unshift({match,map:g.map.name,mode:g.beacon?'Baliza':'Eliminación',
-      teams:[...g.teams],score:[...g.score],seconds:Math.round(g.time),
+    this.matches.unshift({match,map:g.map.name,mode:g.minutes?'Deathmatch · '+g.minutes+' min':g.beacon?'Baliza':'Eliminación',
+      teams:[...g.teams],score:[...g.score],seconds:g.minutes?g.minutes*60:Math.round(g.time),
       players:[...g.players.filter(p=>!p.off).map(row),...this.departures]})
     this.matches.splice(10)
     this.departures=[]
