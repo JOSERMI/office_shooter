@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {faceAtlas,atlasReady} from './face-atlas.js'
-import {bar,bake,box,contour,cushion,cyl,group} from './shapes.js'
+import {levels,reduceGrid,bar,bake,box,contour,cushion,cyl,group} from './shapes.js'
 
 // Atlas landmarks in a 314-unit tile. Measure the eye, nose, mouth and
 // jaw independently. Hair, headgear and the wool hood have different crops.
@@ -38,7 +38,7 @@ function material(id){
   return materials.get(type)
 }
 const bell=x=>Math.exp(-x*x)
-function sculpt(id){
+function sculpt(id,far=false){
   const [cx,eye,nose,lip,chin,width,,bx,by]=landmarks[id]
   const steel=id===7,beast=id===13,soldier=id<3,beard=[4,6,10].includes(id)
   const w=id===9?.096:beast?.127:steel?.117:soldier?.144:.108
@@ -46,7 +46,7 @@ function sculpt(id){
   const crown=soldier?.216:id===7?.166:id===5?.188:.201
   // Cross sections through the skull, brow, orbit, malar, jaw and chin.
   // Width, depth and longitudinal offset are independent at each level.
-  const rings=[
+  let rings=[
     [crown,.025,.004,.024,5,.08],
     [crown-.016,id===5?.561:.58,.083,.021,9,.58],
     [.147,.89,.113,.013,Math.max(9,eye-94),id===5?.66:.91],
@@ -67,8 +67,9 @@ function sculpt(id){
     [bottom+.006,.44,.051,-.048,chin-7,.47],
     [bottom,.14,.029,-.06,chin,.19]
   ]
+  if(far)rings=rings.filter((_,i)=>[0,2,4,6,9,12,15,17,18].includes(i))
   const pos=[],uv=[],idx=[],colors=[]
-  const steps=steel?28:36
+  const steps=far?12:steel?28:36
   // Two surfaces meet at the temples. Only the front carries facial
   // features. The nape samples hair, skin or shell without a second face.
   for(const back of [false,true]){
@@ -184,6 +185,7 @@ function mantle(g,id,hue){
   geom.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
   geom.setIndex(idx);geom.computeVertexNormals()
   mesh.userData.dye=new T.Float32BufferAttribute(dye,3)
+  mesh.userData.coarse=reduceGrid(geom,cols,pos.length/3/(cols+1)-1,3,true,mesh.userData.dye)
   mesh.userData.fabric=hood||wool
   if(up){
     const bun=box(g,hue,0,.125,.128,.083,.074,.072)
@@ -191,7 +193,7 @@ function mantle(g,id,hue){
   }
 }
 
-const cache=new Map()
+const cache=new Map(),faces=new Map()
 export function sculptedHead(team,id,tone){
   const key=id*2+team
   if(cache.has(key))return cache.get(key).clone()
@@ -272,7 +274,12 @@ export function sculptedHead(team,id,tone){
   }
   const result=bake(g,false,true)
   result.name='helmet'
-  result.add(sculpt(id))
+  if(!faces.has(id)){
+    const face=sculpt(id)
+    levels(face.geometry,sculpt(id,true).geometry)
+    faces.set(id,face)
+  }
+  result.add(faces.get(id).clone())
   cache.set(key,result)
   return result.clone()
 }

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {contour} from './shapes.js'
+import {contour,levels,reduceGrid} from './shapes.js'
 import {clothAtlas,clothReady} from './face-atlas.js'
 
 // Crop inside each tile to keep bleeding out of the mip levels used in play.
@@ -56,6 +56,7 @@ export function shirt(id,base){
     }
     geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
     geo.computeVertexNormals()
+    levels(geo,reduceGrid(geo,48,profile.length-1,3))
     const mesh=new T.Mesh(geo,fabric(id,id===7?0x104c38:base))
     mesh.name='Cloth'
     tailored.set(id,mesh)

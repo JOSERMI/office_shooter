@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {bar,box,cushion,cyl,contour} from './shapes.js'
+import {reduceGrid,bar,box,cushion,cyl,contour} from './shapes.js'
 
 const bell=x=>Math.exp(-x*x)
 const metal=part=>{part.userData.metal=true;return part}
@@ -62,7 +62,7 @@ export function tailored(g,id,tone){
     shade.setXYZ(i,dye.r,dye.g,dye.b)
   }
   geo.computeVertexNormals()
-  mesh.userData.coarse=geo
+  mesh.userData.coarse=reduceGrid(geo,n,profile.length-1,3,false,shade)
   mesh.userData.fabric=false
   mesh.userData.dye=shade
   if(dress){

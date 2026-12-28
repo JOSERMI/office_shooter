@@ -127,6 +127,47 @@ export function joinFar(base,limb){
   simplified.set(geom,reduced)
   full.set(reduced,geom)
 }
+// Sample the same bind-space grid including its UV borders. Keep only the
+// chosen vertices in the distant buffer. Cylinders have a different winding
+// than the hair grid and need a fan on the collar and on the hem.
+export function reduceGrid(source,cols,rows,stride,open=false,dye=null){
+  const samples=[],idx=[],out=new T.BufferGeometry()
+  const nx=Math.ceil(cols/stride),ny=Math.ceil(rows/stride)
+  for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){
+    const x=Math.round(i*cols/nx),y=Math.round(j*rows/ny)
+    samples.push(y*(cols+1)+x)
+    if(i&&j){
+      const d=samples.length-1,a=d-nx-2
+      if(open)idx.push(a,a+1,d,a,d,d-1)
+      else idx.push(a,d-1,a+1,d-1,d,a+1)
+    }
+  }
+  if(!open){
+    const first=(rows+1)*(cols+1)
+    for(const bottom of [0,1]){
+      const center=samples.length,offset=bottom*ny*(nx+1)
+      samples.push(first+bottom*(cols*2+1))
+      for(let i=offset;i<offset+nx;i++){
+        if(bottom)idx.push(center,i+1,i)
+        else idx.push(center,i,i+1)
+      }
+    }
+  }
+  function pick(attr){
+    const n=attr.itemSize,values=new attr.array.constructor(samples.length*n)
+    for(let i=0;i<samples.length;i++)for(let k=0;k<n;k++)values[i*n+k]=attr.array[samples[i]*n+k]
+    return new T.BufferAttribute(values,n,attr.normalized)
+  }
+  for(const key in source.attributes)out.setAttribute(key,pick(source.attributes[key]))
+  if(dye)coarseDyes.set(out,pick(dye))
+  return out.setIndex(idx)
+}
+const coarseDyes=new WeakMap()
+export function levels(near,far){
+  simplified.set(near,far)
+  full.set(far,near)
+  return near
+}
 export function distanceDetail(actor,far){
   actor.traverse(o=>{
     const geometry=(far?simplified:full).get(o.geometry)
@@ -144,10 +185,10 @@ export function bake(group,shadows=true,wearable=false) {
       function painted(shape){
         const geo=shape.clone().applyMatrix4(obj.matrixWorld)
         const attr=new T.BufferAttribute(new Float32Array(geo.attributes.position.count*3),3)
-        const c=new T.Color(obj.userData.tint)
+        const c=new T.Color(obj.userData.tint),dye=coarseDyes.get(shape)??obj.userData.dye
         for(let i=0;i<attr.count;i++){
           const shade=patch?1:.82+.18*Math.min(1,Math.max(0,shape.attributes.position.getY(i)+.5))
-          if(obj.userData.dye)c.fromBufferAttribute(obj.userData.dye,i)
+          if(dye)c.fromBufferAttribute(dye,i)
           attr.setXYZ(i,c.r*shade,c.g*shade,c.b*shade)
         }
         geo.setAttribute('color',attr)
@@ -165,7 +206,7 @@ export function bake(group,shadows=true,wearable=false) {
     const mesh=new T.Mesh(geometry,mat)
     if(coarse.length){
       const reduced=mergeGeometries(coarse)
-      simplified.set(geometry,reduced);full.set(reduced,geometry)
+      levels(geometry,reduced)
     }
     mesh.castShadow=mesh.receiveShadow=shadows&&mat===material
     mesh.matrixAutoUpdate=!shadows

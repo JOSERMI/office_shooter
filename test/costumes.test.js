@@ -65,3 +65,32 @@ test('materiales y costuras de P15 mantienen las posiciones originales',()=>{
   assert.equal(styles[7].name,'Doctor Doom')
   assert.equal(styles[9].name,'Gerencia')
 })
+
+test('el detalle lejano conserva las prendas con un presupuesto menor y recupera la malla cercana',()=>{
+  let full=0,far=0
+  for(const {kit:{style}} of styles){
+    const actor=operator(0,style)
+    actor.equip(2)
+    const face=actor.getObjectByName('Face')
+    const original=face.geometry
+    const parts=[]
+    for(const name of ['Outfit','helmet'])actor.getObjectByName(name)?.traverse(o=>{if(o.isMesh)parts.push(o)})
+    const total=()=>parts.reduce((sum,m)=>sum+m.geometry.index.count/3,0)
+    const near=total()
+    full+=near
+    actor.detail(true)
+    assert.notEqual(face.geometry,original)
+    assert.ok(total()<near*.62,style+' no ahorra geometría')
+    far+=total()
+    for(const mesh of parts){
+      const geo=mesh.geometry
+      for(const a of Object.values(geo.attributes))assert.ok(a.array.every(Number.isFinite))
+      assert.ok(geo.index.array.every(i=>i<geo.attributes.position.count))
+    }
+    actor.detail(false)
+    assert.equal(face.geometry,original)
+    assert.equal(total(),near)
+  }
+  assert.ok(far<full*.35)
+  console.log('14 atuendos, cabeza y torso en triángulos',full,'cerca,',far,'lejos')
+})
