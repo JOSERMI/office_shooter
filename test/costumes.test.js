@@ -94,3 +94,20 @@ test('el detalle lejano conserva las prendas con un presupuesto menor y recupera
   assert.ok(far<full*.35)
   console.log('14 atuendos, cabeza y torso en triángulos',full,'cerca,',far,'lejos')
 })
+
+import {expression} from '../src/heads.js'
+test('párpados independientes, sin deformar anteojos, pelo ni capuchas',()=>{
+  const a=operator(0,9),b=operator(0,9)
+  const eye=a.getObjectByName('Face'),other=b.getObjectByName('Face')
+  assert.equal(eye.geometry,other.geometry)
+  expression(a,2.28,0)
+  assert.equal(eye.morphTargetInfluences[0],1)
+  assert.equal(other.morphTargetInfluences[0],0)
+  const {position}=eye.geometry.attributes,delta=eye.geometry.morphAttributes.position[0]
+  assert.ok(delta.array.some(n=>n!==0))
+  for(let i=0;i<position.count;i++)if(position.getY(i)>.11||position.getZ(i)>0)assert.equal(delta.getY(i),0)
+  a.detail(true);expression(a,3,0);a.detail(false)
+  expression(a,3,0)
+  assert.equal(eye.morphTargetInfluences[0],0)
+  assert.ok(!operator(0,7).getObjectByName('Face').morphTargetInfluences)
+})

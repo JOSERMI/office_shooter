@@ -1,3 +1,4 @@
+import {expression} from './heads.js'
 import {hangCape} from './cape.js'
 import {faceAtlas,clothAtlas} from './face-atlas.js'
 import {actorMarks} from './actor-marks.js'
@@ -169,7 +170,7 @@ export function renderer(canvas,profile='equilibrado') {
     if(old!==resolution.scale)resize()
   }
   function idle(dt,motion=1){
-    if(!playing&&!document.hidden&&fabric&&menuSkin?.[4]!==undefined&&(fan||motion>0)){
+    if(!playing&&!document.hidden&&menuSkin?.[4]!==undefined&&(fan||motion>0)){
       previewStep+=dt
       if(previewStep>=1/30){
         previewTime+=previewStep
@@ -180,9 +181,10 @@ export function renderer(canvas,profile='equilibrado') {
         const lateral=gust.vx,speed=-gust.vz
         gust.vx=lateral*Math.cos(gust.yaw)+speed*Math.sin(gust.yaw)
         gust.vz=lateral*Math.sin(gust.yaw)-speed*Math.cos(gust.yaw)
-        fabric.advance(gust,previewStep,false,fan?1:motion)
+        fabric?.advance(gust,previewStep,false,fan?1:motion)
+        const changed=expression(hero,previewTime,0)
         previewStep=0
-        draw(activeMenu,title,true)
+        if(changed||fabric)draw(activeMenu,title,true)
       }
     }
     if(!automatic)return
@@ -250,6 +252,7 @@ export function renderer(canvas,profile='equilibrado') {
       const basic=operator(team)
       basic.equip(2);basic.detail(true)
       samples.add(basic)
+      if(!team)samples.add(operator(team,3)) // Precompile eyelid deformation before spawning.
       if(library){
         const rig=library.soldier(team,skin.style,skin.glove)
         rig.equip(2,skin.paint)
@@ -402,6 +405,7 @@ export function renderer(canvas,profile='equilibrado') {
         actor.position.set(last.x,base(last),last.z)
         actor.visible=actor.advance?actor.advance(last,dt,false,true):pose(actor,last,dt,false,true)
         if(actor.visible)slot.fabric?.advance(last,dt,true,motion,maps[map])
+        if(actor.visible)expression(actor,state.time,q.id,true)
         fire.visible=data.ally=false
         continue
       }
@@ -421,6 +425,7 @@ export function renderer(canvas,profile='equilibrado') {
       const using=state.beacon?.user===q.id
       if(actor.advance)actor.advance(q,dt,using,false)
       else pose(actor,q,dt,using,false)
+      if(!slot.far)expression(actor,state.time,q.id)
       slot.fabric?.advance(q,dt,false,motion,maps[map])
       data.ally=q.team===p.team
       fire.visible=!!motion&&q.flash>.05

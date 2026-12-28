@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {faceAtlas,atlasReady} from './face-atlas.js'
 import {levels,reduceGrid,bar,bake,box,contour,cushion,cyl,group} from './shapes.js'
 
@@ -38,10 +39,102 @@ function material(id){
   return materials.get(type)
 }
 const bell=x=>Math.exp(-x*x)
-function sculpt(id,far=false){
+// Sample a patch of real strands from each character's own UV tile.
+// The mirrored repeats meet at the crown instead of the face's UV seam.
+const locks={
+  3:[110,14,84,33],4:[75,9,53,21],6:[43,67,40,118],
+  8:[78,23,71,51],9:[45,42,55,70],10:[49,76,25,115],
+  11:[101,13,44,21],12:[109,12,80,35]
+}
+// Narrow curved locks follow the scalp, cross the hairline and taper
+// into wisps. Keep them in the same face draw and drop them at distance.
+function fringe(geo,id,cols,rows){
+  const {position:p}=geo.attributes
+  const pos=[],uv=[],indices=[],colors=[]
+  const [x,y,w,h]=locks[id],up=id===9,long=id===6||id===10
+  const point=new T.Vector3(),temp=new T.Vector3()
+  for(let j=-19;j<=19;j++){
+    const phase=j*2.37+id,center=j*.103
+    for(let k=0;k<=10;k++){
+      const t=k/10,arc=Math.sin(t*Math.PI)
+      const twist=up?.6:long?.22*Math.sign(j):.21*Math.cos(phase)
+      const a=center+twist*(1-t)+.062*Math.sin(phase+t*8)
+      const r=cols*(.5+a/(2*Math.PI)),c=Math.floor(r)
+      const ring=rows-10+k
+      const index=ring*(cols+1)+c
+      point.fromBufferAttribute(p,index).lerp(temp.fromBufferAttribute(p,index+1),r-c)
+      const length=id===4?.006:(.019+.016*Math.sin(phase*3))*(long?.66:1)
+      const depth=.002+arc*(.005+.003*Math.cos(phase))-.013*t**4*Math.min(1,Math.abs(center))
+      for(let i=-1;i<=1;i++){
+        const offset=i*(.008+.006*arc)*(1-t*t)
+        const lift=depth+(i===0?.004*arc:0)
+        pos.push(point.x+offset*Math.cos(a)+lift*Math.sin(a),
+          point.y+.004*arc-length*t**5,point.z+offset*Math.sin(a)-lift*Math.cos(a))
+        uv.push((id%4+(x+w*(.49+.21*i+.22*Math.sin(phase)))/314)/4,
+          1-(Math.floor(id/4)+(y+h*(.08+.84*t))/314)/4)
+        const light=(1+.32*Math.sin(phase))*(i===0?1.2:.73)
+        colors.push(light,light,light)
+        if(k&&i>-1){
+          const n=pos.length/3-1
+          indices.push(n-4,n-3,n,n-4,n,n-1)
+        }
+      }
+    }
+  }
+  const locksGeo=new T.BufferGeometry()
+  locksGeo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+  locksGeo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  locksGeo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  locksGeo.setIndex(indices);locksGeo.computeVertexNormals()
+  return mergeGeometries([geo,locksGeo])
+}
+function comb(geo,id,cols,rows){
+  const [x,y,w,h]=locks[id],{uv}=geo.attributes,shades=[]
+  for(let i=0;i<uv.count;i++){
+    const a=(uv.getX(i)-.5)*Math.PI*2,t=uv.getY(i)
+    const phase=a*4+t*1.24+Math.sin(a*3+t*4)*.33
+    const u=.5+.485*Math.sin(phase)
+    const v=.05+.88*t+.044*Math.cos(phase*3)
+    uv.setXY(i,(id%4+(x+u*w)/314)/4,1-(Math.floor(id/4)+(y+v*h)/314)/4)
+    const edge=i>=(rows+1)*(cols+1)
+    const k=Math.max(.07,(edge?.27:1.08)+.16*Math.cos(phase*5)+.13*Math.sin(32*a+5*t))
+    shades.push(k,k,k)
+  }
+  geo.setAttribute('color',new T.Float32BufferAttribute(shades,3))
+  return geo
+}
+
+// Shape keys move the lash line down and the lower lid up over the eye.
+// Eyewear, ears and hair remain fixed. Geometry is shared, weights are not.
+function eyelids(geo,id,count){
+  const p=geo.attributes.position,delta=new Float32Array(p.count*3)
+  for(let i=0;i<count;i++){
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
+    if(z>-.064||Math.abs(y-.035)>.021||id===4&&x>0)continue
+    const r=Math.abs(x)-(id===9?.043:.048)
+    const weight=bell((r/.025)**2)*bell(((y-.035)/.013)**2)
+    delta[i*3+1]=(.032-y)*weight
+    delta[i*3+2]=-.002*weight
+  }
+  geo.morphTargetsRelative=true
+  geo.morphAttributes.position=[new T.Float32BufferAttribute(delta,3)]
+}
+
+export function expression(actor,time,seed,dead=false){
+  const face=actor.faceMesh??=actor.getObjectByName('Face')
+  if(!face?.morphTargetInfluences||!face.geometry.morphAttributes.position)return
+  const phase=(time+seed*1.73)%(3.65+.21*(seed%5))
+  const blink=Math.max(0,Math.min(1,(phase-2.2)*15,(2.4-phase)*9))
+  const next=dead?1:blink*blink*(3-2*blink)
+  if(face.morphTargetInfluences[0]===next)return false
+  face.morphTargetInfluences[0]=next
+  return true
+}
+
+function sculpt(id,far=false,hair=null){
   const [cx,eye,nose,lip,chin,width,,bx,by]=landmarks[id]
   const steel=id===7,beast=id===13,soldier=id<3,beard=[4,6,10].includes(id)
-  const w=id===9?.096:beast?.127:steel?.117:soldier?.144:.108
+  const w=id===9?.094:beast?.127:steel?.117:soldier?.144:beard?.114:id===8?.101:.108
   const bottom=beard?(id===6?-.171:-.132):soldier?-.133:-.106
   const crown=soldier?.216:id===7?.166:id===5?.188:.201
   // Cross sections through the skull, brow, orbit, malar, jaw and chin.
@@ -68,6 +161,11 @@ function sculpt(id,far=false){
     [bottom,.14,.029,-.06,chin,.19]
   ]
   if(far)rings=rings.filter((_,i)=>[0,2,4,6,9,12,15,17,18].includes(i))
+  const natural=!steel&&!beast&&!soldier
+  if(natural&&!far){
+    rings.splice(7,0,[.028,.985,.12,-.004,eye+6,.98],[.023,.986,.118,-.005,eye+12,.986])
+    rings.splice(6,0,[.047,.989,.121,-.003,eye-11,.981],[.042,.986,.12,-.003,eye-6,.979])
+  }
   const pos=[],uv=[],idx=[],colors=[]
   const steps=far?12:steel?28:36
   // Two surfaces meet at the temples. Only the front carries facial
@@ -78,7 +176,9 @@ function sculpt(id,far=false){
       for(let i=0;i<=steps;i++){
         const a=(i/steps-.5)*Math.PI,s=Math.sin(a),c=Math.cos(a)
         const breadth=s*(steel?1+.17*c*c:1)
-        const x=-breadth*w*r
+        const chin=bell((y+.084)/.053)
+        const shape=natural?(id===9?1-.154*chin:id===5?1+.098*chin:beard?1+.115*chin:1-.048*chin):1
+        const x=-breadth*w*r*shape
         let z=offset+(back?1:-1)*c*d*(soldier?1.25:1)
         let u=cx+s*width*span,t=v
         if(id===5&&y>.145){u=149+s*36;t=49-(y-.147)*385+7*c}
@@ -88,6 +188,8 @@ function sculpt(id,far=false){
           const tip=bell(x/.022)*bell((y+.004)/.015)
           const socket=bell((ax-.045)/.026)*bell((y-.034)/.014)
           const cheek=bell((ax-.063)/.035)*bell((y-.004)/.023)
+          const lids=bell((ax-.047)/.024)*(bell((y-.043)/.005)+.63*bell((y-.026)/.005))
+          const arch=bell((ax-.074)/.032)*bell((y+.016)/.034)
           const brow=bell((ax-.046)/.029)*bell((y-.055+.14*ax)/.012)
           const nostril=bell((ax-.016)/.008)*bell((y+.012)/.009)
           const lips=bell((y+.044)/.004)+1.4*bell((y+.055)/.006)
@@ -96,14 +198,16 @@ function sculpt(id,far=false){
           if(soldier)z-=c*(.031*bell((y-.038)/.035)+.022*bell((y+.06)/.05))
           else if(beast)z-=c*(.098*bell(x/.056)*bell((y+.025)/.052)+.018*cheek)
           else if(steel)z-=c*(.043*Math.max(0,1-ax/.028)*Math.max(0,1-Math.abs(y+.006)/.069)+.022*cheek+.033*jaw-.014*socket)
-          else z-=c*((id===9?.016:.022)*ridge+.018*tip+.006*nostril+.006*brow-.009*socket+.013*cheek+.013*mouth+.013*jaw+(beard?.019*bell((y+.089)/.05):0))
+          else z-=c*((id===9?.016:.022)*ridge+.018*tip+.006*nostril+.008*brow-.009*socket+.004*lids+.015*cheek-.005*arch+.013*mouth+.013*jaw+(beard?.019*bell((y+.089)/.05):0))
         }else{
           u=bx+s*17;t=by+17*Math.cos(j*.4+a)
         }
         pos.push(x,y,z)
         uv.push((id%4+Math.min(310,Math.max(4,u))/314)/4,1-(Math.floor(id/4)+t/314)/4)
         const light=back?(id===5?.97:.64):steel?.88+.3*c:.77+.33*c-.09*bell((y+.074)/.014)
-        colors.push(light,light,light)
+        const shade=natural&&!back?light*(1-.17*bell((Math.abs(x)-.051)/.032)*bell((y-.049)/.015)
+          -.12*bell((y+.019)/.008)*bell(x/.029)-.17*bell((y-bottom)/.022)):light
+        colors.push(shade,shade,shade)
         if(j&&i){
           const n=start+j*(steps+1)+i,k=n-steps-1
           if(back)idx.push(k-1,k,n,n,n-1,k-1)
@@ -124,7 +228,9 @@ function sculpt(id,far=false){
   g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
   g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
   g.setIndex(idx);g.computeVertexNormals()
-  const mesh=new T.Mesh(g,material(id))
+  const skin=hair?mergeGeometries([g,hair]):g
+  if(!far&&natural&&id!==11&&id!==12)eyelids(skin,id,pos.length/3)
+  const mesh=new T.Mesh(skin,material(id))
   mesh.name='Face'
   return mesh
 }
@@ -144,19 +250,23 @@ function mantle(g,id,hue){
     const wave=Math.sin(7*a+id+t*3)
     const strand=Math.cos(22*a+t*4+2*wave)
     const curl=Math.sin(12*a+id+t*6)
-    const hairline=up?.14+.043*s-.015*Math.cos(a*4):.142+.011*Math.sin(4*a+id)-.004*wave
+    const part=up?-.42:long?.04:id===8?-.38:.35
+    const sweep=Math.sin(4*(a-part)+2.7*t)
+    const hairline=up?.147+.033*s+.01*sweep:long?.157-.034*Math.abs(s):id===12?.165:id===4?.15:.139+.01*sweep
     const low=hood?-.168:long?-.18+.046*wave:up?.006:id===12?.061:-.035+.04*c
-    const edge=hood?-.166+.279*front+.014*Math.cos(3*a):low+(hairline-low)*front+.013*curl
-    const top=hood?.243:wool?.223:up?.221:.214
-    const y=top-(top-edge)*t*t+.006*roll
+    const edge=hood?-.166+.279*front+.014*Math.cos(3*a):low+(hairline-low)*front+(wool?.013:.003)*curl
+    const volume=.006*Math.sin(3*a+1.8*t)*Math.sin(Math.PI*t)
+    const top=hood?.243:wool?.223:(up?.216:long?.208:.222)+volume
+    const blend=hood||wool?t*t:t*t*(.42+.58*t)
+    const y=top-(top-edge)*blend+.006*roll
     const f=Math.sqrt(Math.max(0,1-((Math.max(.085,y)-.085)/(top-.085))**2))
     const skirt=Math.max(0,(.076-y)/.23)
-    const groove=hood?.007*wave+.004*curl:wool?.012*curl+.007*wave:.004*curl+.005*strand
+    const groove=hood?.007*wave+.004*curl:wool?.012*curl+.007*wave:.004*curl+.003*strand+.005*sweep
     const rx=hood?.149+.066*skirt**2:wool?.174:up?.111:.122+(long?.041:.001)*skirt
     const rz=hood?.166:wool?.181:.143+(long?.024:.001)*skirt
-    const hem=(hood?.016:.01)*roll
+    const hem=(hood?.016:.017)*roll
     const width=(rx+groove-hem)*f
-    const x=width*s+(up?.038:-.014)*f*(1-t)*Math.sin(3*t)
+    const x=width*s+(up?.057:-.014)*f*(1-t)*Math.sin(3*t)
     const z=.006-(rz+groove-hem)*c*f-(hood?.049*front*t**3:0)
     const shine=hood?.89+.14*wave:wool?1+.13*curl:1.1+.39*strand+.29*wave+.26*curl
     const k=shine*(roll===2?.25:1)*(.84+.16*f)
@@ -184,13 +294,19 @@ function mantle(g,id,hue){
   geom.setAttribute('position',new T.Float32BufferAttribute(pos,3))
   geom.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
   geom.setIndex(idx);geom.computeVertexNormals()
+  if(!hood&&!wool){
+    mesh.removeFromParent()
+    if(up){
+      const bun=box(g,0x59281e,0,.115,.133,.077,.084,.077)
+      bun.geometry=new T.SphereGeometry(1,16,12)
+    }
+    const near=comb(geom,id,cols,rows)
+    return [fringe(near,id,cols,rows),reduceGrid(near,cols,pos.length/3/(cols+1)-1,3,true)]
+  }
   mesh.userData.dye=new T.Float32BufferAttribute(dye,3)
   mesh.userData.coarse=reduceGrid(geom,cols,pos.length/3/(cols+1)-1,3,true,mesh.userData.dye)
   mesh.userData.fabric=hood||wool
-  if(up){
-    const bun=box(g,hue,0,.125,.128,.083,.074,.072)
-    bun.geometry=new T.SphereGeometry(1,20,14)
-  }
+
 }
 
 const cache=new Map(),faces=new Map()
@@ -198,6 +314,7 @@ export function sculptedHead(team,id,tone){
   const key=id*2+team
   if(cache.has(key))return cache.get(key).clone()
   const g=new T.Group(),hue=landmarks[id][6],black=0x101315
+  let hair
   if(id<3){
     contour(g,hue,[[.067,.154,.153],[.098,.16,.163],[.163,.144,.15],[.198,.109,.117],[.219,.061,.065],[.223,.009,.02]],20)
     for(const s of [-1,1]){
@@ -222,7 +339,13 @@ export function sculptedHead(team,id,tone){
       glint.userData.lens=true
     }
     cushion(g,black,0,.147,-.151,.078,.092,.043)
-    cushion(g,0x414852,0,.143,-.174,.057,.065,.011)
+    cushion(g,0x414852,0,.143,-.174,.057,.065,.011).userData.metal=true
+    for(const s of [-1,1]){
+      for(let j=0;j<3;j++){
+        const p=bar(g,0x353e43,[s*(.046+j*.023),.096,-.15+.011*j],[s*(.043+j*.021),.185-.007*j,-.112+.009*j],.008,.006)
+        p.userData.metal=true
+      }
+    }
     cushion(g,black,0,.14,-.183,.043,.048,.009)
     if(id===2)for(const x of [-.069,0,.069]){
       const p=group(g,x,.035,-.175+Math.abs(x)*.23)
@@ -262,9 +385,10 @@ export function sculptedHead(team,id,tone){
       if(id===9)cyl(ear,0xf9e3c2,s*.009,-.026,-.017,.01,.012,10).rotation.x=1.57
       if(id===8)bar(g,black,[s*.094,.04,-.058],[s*.11,.025,.032],.007)
     }
-    if(id!==5)mantle(g,id,hue)
+    if(id!==5)hair=mantle(g,id,hue)
     if(id===4){
-      for(const s of [-1,1])bar(g,0x3776af,[s*.105,.097,-.049],[s*.074,.115,.106],.046)
+      const band=contour(g,0x3776af,[[.078,.118,.123,.004],[.089,.129,.133,.008],[.117,.128,.128,.01],[.129,.119,.123,.01]],32)
+      band.rotation.z=-.096
       for(let k=0;k<2;k++)bar(g,0x397bb8,[.07,.105,.116],[.142+k*.043,-.07+k*.058,.17],.031,.013)
     }
     if(id===10){
@@ -275,8 +399,8 @@ export function sculptedHead(team,id,tone){
   const result=bake(g,false,true)
   result.name='helmet'
   if(!faces.has(id)){
-    const face=sculpt(id)
-    levels(face.geometry,sculpt(id,true).geometry)
+    const face=sculpt(id,false,hair?.[0])
+    levels(face.geometry,sculpt(id,true,hair?.[1]).geometry)
     faces.set(id,face)
   }
   result.add(faces.get(id).clone())
