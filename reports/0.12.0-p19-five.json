@@ -1,0 +1,127 @@
+{
+  "version": "0.12.0",
+  "node": "v24.12.0",
+  "test": "p19-five",
+  "bytes": 16855,
+  "gzip": 5623,
+  "scope": "Local. Medir RTT y GPU reales en las PCs de la oficina.",
+  "protocol": "tc6/maps2/arms2/rows3/looks1/pickups1",
+  "maps": [
+    {
+      "map": 0,
+      "server": {
+        "pauses": [],
+        "loopP95MS": 17.973,
+        "loopMaxMS": 27.738,
+        "userUS": 344000,
+        "systemUS": 234000,
+        "percentOneCore": 7.215,
+        "peakBytes": {
+          "heap": 14224776,
+          "rss": 95387648
+        }
+      },
+      "clientLoopP95MS": 16.589,
+      "clientLoopMaxMS": 25.838,
+      "rttMS": {
+        "samples": 400,
+        "p50": 1.501,
+        "p95": 3.075,
+        "p99": 4.048,
+        "max": 4.704
+      },
+      "betweenMS": {
+        "samples": 1590,
+        "p50": 47.58,
+        "p95": 62.846,
+        "p99": 63.698,
+        "max": 64.265
+      },
+      "seconds": 8.01,
+      "players": 10,
+      "snapshotsPerSecond": 19.976,
+      "bytesPerSnapshot": 596.173,
+      "downstreamKBpsPlayer": 11.909,
+      "upstreamKBpsPlayer": 2.136,
+      "serverOutboundMbps": 0.953
+    },
+    {
+      "map": 1,
+      "server": {
+        "timeline": null,
+        "pauses": [],
+        "loopP95MS": 17.842,
+        "loopMaxMS": 27.132,
+        "userUS": 219000,
+        "systemUS": 157000,
+        "percentOneCore": 4.692,
+        "peakBytes": {
+          "heap": 15054192,
+          "rss": 96215040
+        }
+      },
+      "clientLoopP95MS": 16.876,
+      "clientLoopMaxMS": 26.1,
+      "rttMS": {
+        "samples": 400,
+        "p50": 1.131,
+        "p95": 2.004,
+        "p99": 2.543,
+        "max": 2.589
+      },
+      "betweenMS": {
+        "samples": 1590,
+        "p50": 47.867,
+        "p95": 63.178,
+        "p99": 63.885,
+        "max": 64.282
+      },
+      "seconds": 8.013,
+      "players": 10,
+      "snapshotsPerSecond": 19.968,
+      "bytesPerSnapshot": 605.197,
+      "downstreamKBpsPlayer": 12.085,
+      "upstreamKBpsPlayer": 2.134,
+      "serverOutboundMbps": 0.967
+    }
+  ],
+  "errors": [],
+  "reference": [
+    {
+      "map": 0,
+      "totalBytes": 823249,
+      "packetBytes": {
+        "samples": 1600,
+        "p50": 401,
+        "p95": 2329,
+        "p99": 2582,
+        "max": 2934
+      },
+      "burstBytes": {
+        "samples": 160,
+        "p50": 5480,
+        "p95": 6649,
+        "p99": 7023,
+        "max": 23888
+      }
+    },
+    {
+      "map": 1,
+      "totalBytes": 806436,
+      "packetBytes": {
+        "samples": 1600,
+        "p50": 389,
+        "p95": 2306,
+        "p99": 2528,
+        "max": 2703
+      },
+      "burstBytes": {
+        "samples": 160,
+        "p50": 5337,
+        "p95": 6373,
+        "p99": 6839,
+        "max": 23909
+      }
+    }
+  ]
+}

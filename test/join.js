@@ -20,9 +20,10 @@ const rounds=Number(process.env.TRIALS||1)
 const reverse=process.argv.includes('--reverse')
 const trace=process.argv.includes('--trace')
 const first=process.argv.includes('--first')
-const anatomy=process.argv.includes('--p18')
+const supplies=process.argv.includes('--p19')
+const anatomy=supplies||process.argv.includes('--p18')
 const outfits=anatomy||process.argv.includes('--p17')?[7,9,3,8,6,10,13,4,11]:null
-const tag=anatomy?'p18':outfits?'p17':process.argv.includes('--baseline')?'p13-before':'p13'
+const tag=supplies?'p19':anatomy?'p18':outfits?'p17':process.argv.includes('--baseline')?'p13-before':'p13'
 const results=[]
 // Local analysis only. Start after preparing the lobby so traces exclude
 // navigation, the host link and setup. Keep raw browser events out of reports.

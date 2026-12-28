@@ -9,9 +9,9 @@ for(const [map,size] of [[0,1],[1,2],[0,3],[1,4],[0,5],[1,5]])test('partida comp
   // sampling less often to avoid benchmarking the local socket queues here.
   let step,tick=0
   const host=await startHost({schedule:fn=>{step=fn;return ()=>{}},sendEvery:60})
-  t.after(()=>host.server.close())
   const clients=[]
-  let code,local
+  t.after(()=>{for(const c of clients)c.ws.terminate();host.server.close()})
+  let code,local,layout
   for(let i=0;i<size*2;i++){
     const c=await connect(host,!i)
     c.send(i?'join':'create',{code,map,size,name:'Luna',fill:false})
@@ -62,12 +62,26 @@ for(const [map,size] of [[0,1],[1,2],[0,3],[1,4],[0,5],[1,5]])test('partida comp
     }))
     await advance(60-start%60)
     const results=await Promise.all(states)
+    // Each room now draws its own spawns. Feed only the initial placement
+    // to the reference simulation, never a player's state or live power.
+    const key=results[0].match+'/'+results[0].round
+    if(layout!==key){
+      assert.equal(results[0].phase,'ready')
+      local.pickups=results.slice(0,2).flatMap((view,team)=>{
+        assert.equal(view.pickups.length,3)
+        assert.ok(view.pickups.every(q=>q.team===team))
+        return view.pickups
+      })
+      layout=key
+    }
     for(const [i,g] of results.entries()){
       assert.equal(g.phase,local.phase)
       assert.equal(g.round,local.round)
       assert.deepEqual(g.score,local.score)
       assert.deepEqual(g.sides,local.sides)
       const id=clients[i].seat.id
+      assert.deepEqual(g.pickups,local.pickups.filter(q=>q.team===local.players[id].team))
+      assert.equal(g.players[id].boostUntil,local.players[id].boostUntil)
       for(const key of ['x','z','hp','points','ammo'])
         assert.ok(Math.abs(g.players[id][key]-local.players[id][key])<.001,key)
     }

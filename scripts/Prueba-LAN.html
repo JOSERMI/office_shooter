@@ -44,7 +44,7 @@ button:hover{background:#ffce7f}
 <li>Si hay equipos suficientes, repetí con dos salas simultáneas. Marcá solo lo que efectivamente probaron. Guardá una ficha por grupo. El archivo refleja observaciones del grupo y requiere revisión.</li>
 </ol></details>
 <form>
-<label>Versión de la candidata<select id="candidate"><option>0.12.0 P18</option><option>0.12.0 P17</option><option>0.12.0 P16</option><option>0.12.0 P15</option><option>0.12.0 P14</option><option>0.12.0 P13</option><option>0.12.0 P12</option><option>0.12.0 P11</option><option>0.12.0</option><option>0.11.0</option><option>0.10.0</option><option>0.9.0</option><option>0.8.0</option><option>0.7.0</option><option>0.6.0</option><option>0.5.0</option><option>0.4.0</option><option>0.3.0</option></select></label>
+<label>Versión de la candidata<select id="candidate"><option>0.12.0 P19</option><option>0.12.0 P18</option><option>0.12.0 P17</option><option>0.12.0 P16</option><option>0.12.0 P15</option><option>0.12.0 P14</option><option>0.12.0 P13</option><option>0.12.0 P12</option><option>0.12.0 P11</option><option>0.12.0</option><option>0.11.0</option><option>0.10.0</option><option>0.9.0</option><option>0.8.0</option><option>0.7.0</option><option>0.6.0</option><option>0.5.0</option><option>0.4.0</option><option>0.3.0</option></select></label>
 <div id="cards"></div>
 <aside id="status" role="status"></aside>
 <output id="deltas"></output>
@@ -81,7 +81,7 @@ for(const map of maps)for(const version of ['0.2.0',candidateVersion.value]){
  cards.append(node)
 }
 function limits(section){
- const max=['0.5.0','0.6.0','0.7.0','0.8.0','0.9.0','0.10.0','0.11.0','0.12.0','0.12.0 P11','0.12.0 P12','0.12.0 P13','0.12.0 P14','0.12.0 P15','0.12.0 P16','0.12.0 P17','0.12.0 P18'].includes(section.dataset.version)?10:6
+ const max=['0.5.0','0.6.0','0.7.0','0.8.0','0.9.0','0.10.0','0.11.0','0.12.0','0.12.0 P11','0.12.0 P12','0.12.0 P13','0.12.0 P14','0.12.0 P15','0.12.0 P16','0.12.0 P17','0.12.0 P18','0.12.0 P19'].includes(section.dataset.version)?10:6
  section.querySelector('[name=pcs]').max=max
  const slots=section.querySelector('[name=slots]')
  for(const option of slots.options)option.disabled=option.index>max/2
@@ -89,7 +89,7 @@ function limits(section){
  const profile=section.querySelector('[name=profile]')
  if(profile){
    const auto=profile.querySelector('option:last-child')
-   auto.disabled=!['0.12.0 P11','0.12.0 P12','0.12.0 P13','0.12.0 P14','0.12.0 P15','0.12.0 P16','0.12.0 P17','0.12.0 P18'].includes(section.dataset.version)
+   auto.disabled=!['0.12.0 P11','0.12.0 P12','0.12.0 P13','0.12.0 P14','0.12.0 P15','0.12.0 P16','0.12.0 P17','0.12.0 P18','0.12.0 P19'].includes(section.dataset.version)
    if(auto.disabled&&auto.selected)profile.value=''
  }
 }

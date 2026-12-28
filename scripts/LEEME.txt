@@ -1,10 +1,19 @@
-TURNO CERO    /    CANDIDATA 0.12.0 P18
+TURNO CERO    /    CANDIDATA 0.12.0 P19
 
 PRÁCTICA SIN RED
 Abrí dist/Turno-Cero.html en Chrome o Edge de escritorio con WebGL 2.
 Mantené los archivos de dist juntos al copiar. El HTML usa los estilos y
 scripts locales de esa carpeta. El sonido se carga solo cuando lo activás.
 Elegí Práctica, elegí Dársena o Azotea y tocá Jugar ahora.
+
+CONSUMIBLES POR EQUIPO
+Cada ronda trae una Coca-Cola, un sándwich y una pastilla por equipo.
+Buscá las cruces verdes y el rayo azul en el radar. Pasá por encima
+para recogerlos. La G queda para levantar armas.
+La lata y el sándwich recuperan hasta 20 de vida cada uno. Si ya tenés
+100 se quedan disponibles. La pastilla da +10 % de velocidad y +15 %
+de daño durante 20 segundos. El efecto termina al morir o cerrar la
+ronda. Cada objeto se consume una sola vez y lo puede usar un bot.
 
 ESTUDIO PRIVADO DE VOCES
 Ejecutá npm run voces en esta carpeta y abrí en la misma PC
@@ -76,7 +85,7 @@ Elegí de 1v1 a 5v5. El valor inicial es 3v3. Para diez personas elegí 5v5
 al crear la sala. Se puede completar con bots. Si los equipos están llenos,
 el anfitrión puede intercambiar puestos antes de iniciar. Revisen el equipo
 y la voz tras cambiar de lado. Todos deben usar la misma versión del servidor.
-En P18 el anfitrión escribe dos nombres distintos antes de crear la sala.
+En P19 el anfitrión escribe dos nombres distintos antes de crear la sala.
 Elegí un retrato o usá Personalizar. Mi conjunto recupera tu vestuario
 guardado. Los cambios de la sala duran esa partida y su revancha.
 En salas con uniforme estándar se usa el mismo conjunto para todos.
@@ -119,7 +128,7 @@ entre 50 y 100 %. El resultado depende de la PC y de la pantalla.
 Integrado usa modelos ligeros hasta 540p. Equilibrado muestra operadores
 GLB cercanos y sombras fijas hasta 900p. Alto y Automático llegan a 1080p,
 Ultra a 1440p. Si faltan modelos, el juego recurre a los ligeros.
-Usá el servidor de este ZIP y recargá cada navegador. El protocolo looks1
+Usá el servidor de este ZIP y recargá cada navegador. El protocolo pickups1
 es incompatible con las pestañas de la edición 0.12.0 anterior.
 
 RENDIMIENTO
@@ -183,7 +192,7 @@ El panel muestra la bajada, el ping p95 y la variación entre estados.
 
 PRUEBA DE OFICINA
 Abrí Prueba-LAN.html en una pestaña aparte para comparar la referencia
-0.2.0 con 0.12.0 P18. Anotá el perfil y los FPS objetivo si usás Automático.
+0.2.0 con 0.12.0 P19. Anotá el perfil y los FPS objetivo si usás Automático.
 Conservá cada versión en su propia carpeta.
 Con el mismo grupo medí ambos lados de cada mapa. Anotá el ping cada
 30 segundos y los FPS de la notebook más lenta. En la candidata jugá
