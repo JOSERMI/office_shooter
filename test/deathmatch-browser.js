@@ -51,6 +51,37 @@ try{
   await page.waitForFunction(()=>document.querySelector('#spectate').textContent.includes('Reaparecés'))
   await page.waitForFunction(()=>window.practice().players[0].hp===100&&!document.body.classList.contains('fallen'))
   assert.deepEqual(await page.evaluate(()=>window.practice().score),[1,1])
+  await page.evaluate(()=>{
+    const g=window.practice()
+    g.step=g.minutes*3600-2
+    const victim=g.players[3]
+    victim.hp=1;g.applyHit(g.players[0],{victim})
+  })
+  await page.waitForSelector('#verdict')
+  assert.equal(await page.textContent('#outcomeTitle'),'Victoria')
+  await page.waitForTimeout(760);await shot('victoria')
+  await page.waitForSelector('#summary')
+  const columns=await page.locator('#finalStats .labels td').allTextContents()
+  assert.deepEqual(columns,['Player','Kills','Deaths','Assists','Damage','Objectives','Points','Ping (ms)'])
+  await page.waitForTimeout(420);await shot('stats')
+  await page.click('#again')
+  assert.deepEqual(await page.evaluate(()=>window.practice().score),[0,0])
+  assert.equal(await page.evaluate(()=>window.practice().minutes),7)
+  await page.keyboard.press('Escape');await page.click('#exit')
+  await page.selectOption('#practiceMode','rounds')
+  await page.click('#play')
+  await page.evaluate(()=>{
+    const g=window.practice()
+    g.score=[2,3];g.phase='live'
+    for(const p of g.players)if(!p.team)p.hp=0
+  })
+  await page.waitForSelector('#verdict')
+  assert.equal(await page.textContent('#outcomeTitle'),'Derrota')
+  await page.waitForTimeout(750);await shot('derrota')
+  await page.click('#verdict')
+  await page.click('#again')
+  assert.equal(await page.evaluate(()=>window.practice().minutes),0)
+  assert.deepEqual(await page.evaluate(()=>window.practice().score),[0,0])
   assert.deepEqual(errors,[])
 }finally{
   await browser.close();h.server.close();h.server.closeAllConnections()

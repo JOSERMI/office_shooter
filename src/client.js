@@ -3,6 +3,7 @@ import {lineup} from './lineup.js'
 import {HEAL,SPEED,DAMAGE,DURATION} from './pickups.js'
 import {radarArt} from './radar.js'
 import {arms} from './arsenal.js'
+import {outcome} from './outcome.js'
 import {scoreboard} from './board.js'
 import {renderer} from './render.js'
 import {maps,sectors,sector} from './maps.js'
@@ -230,7 +231,7 @@ commands.forEach((txt,index)=>{
   $('wheel').append(b)
 })
 $('wheel').oncancel=()=>buttons.reset()
-function running(){return !$('wheel').open&&active&&!pause.open&&!$('roomPanel').open&&!$('help').open}
+function running(){return !$('outcome').open&&!$('wheel').open&&active&&!pause.open&&!$('roomPanel').open&&!$('help').open}
 function unlock(){
   locked=false
   if(document.pointerLockElement===canvas)document.exitPointerLock()
@@ -239,7 +240,15 @@ function lock() {
   if(!running())return
   try{canvas.requestPointerLock()?.catch(()=>{})}catch{}
 }
+const finalScreen=outcome(()=>{
+  neutral();unlock();buttons.reset()
+  for(const id of ['pause','help','wheel','roomPanel'])$(id).close()
+  hud.hidden=true
+  resetLife()
+},()=>lan?connection.rematch(true):startPractice(),
+  ()=>lan?connection.rematch(false):lobbyScreen(map))
 function resetNetwork() {
+  finalScreen.close()
   clearCalls()
   remote=new RemoteFrames();predictor=new Predictor()
   state=null;round=match=-1;alive=false
@@ -247,6 +256,7 @@ function resetNetwork() {
   resetLife();soundscape.reset()
 }
 function lobbyScreen(i){
+  finalScreen.close()
   if(!active&&i===map&&!menu.hidden)return
   $('wheel').close();$('signal').textContent=''
   resetLife()
@@ -284,6 +294,7 @@ function receive(g,id,arena,ping){
     predictor.sync(maps[map],g,id,reset)
   }
   state=g
+  if(g.phase==='match'&&!g.range)finalScreen.show(g,id,map,lan)
 }
 function resume(){pause.close();buttons.reset();lock()}
 const stageLooks=lineup(scene.ready,scene.warmLook,()=>active)
@@ -299,7 +310,6 @@ const connection=network({
   },
   aliases:members=>soundscape.roster(members),
   radio:announce,ceiling(value){allowed=value===true},reset:resetNetwork,lobby:lobbyScreen,resume,active:()=>active,state:receive,
-  pendingCall:()=>!!(caller.pending||soundscape.speaking),
   home(message){stageLooks(null);lobbyScreen(map);mode(true);$('error').textContent=message},
   event(e){if(e.type==='result')buttons.reset()}
 })
@@ -334,6 +344,10 @@ document.onpointerlockchange=()=>{
 }
 play.onclick=()=>{
   if(lan){connection.open(map,normalizeName(prefs.nickname,''),look);return}
+  startPractice()
+}
+function startPractice(){
+  active=false
   resetNetwork()
   local=new Game(map,Math.floor(Math.random()*2**32),false,$('practiceBeacon').checked,3,
     $('practiceMode').value==='dm'?Number($('practiceMinutes').value):0)
@@ -416,8 +430,8 @@ function renderHud(g,p,me,dir) {
   }
   set('status',sectors[map][sector(p.x)]+' · '+g.teams[me.team]+'  /  '+(lan?'LAN · '+rtt+' ms':'PRÁCTICA')+' · '+(fps||'–')+' FPS'+(auto?' · AUTO '+prefs.fpsTarget:''))
   $('status').style.color=colors[me.team]
-  set('banner',ready?'Equipo '+g.teams[me.team]+'  ·  '+seconds:g.phase==='live'?'':g.winner<0?'Empate':
-    (me.team===g.winner?'Ganaste':'Perdiste')+(g.phase==='match'?' la partida':' la ronda')+' · '+g.reason)
+  set('banner',g.phase==='match'?'':ready?'Equipo '+g.teams[me.team]+'  ·  '+seconds:g.phase==='live'?'':g.winner<0?'Empate':
+    (me.team===g.winner?'Ganaste':'Perdiste')+' la ronda'+' · '+g.reason)
   const wait=g.minutes&&!alive&&g.phase==='live'&&me.deathAt!=null?Math.ceil(respawnSeconds-(g.step-me.deathAt)*DT):0
   set('spectate',wait>0?'Reaparecés en '+wait+' s':!alive?(p.hp?'Observando a '+(p.bot?'BOT · ':'')+p.name:'Eliminado'):p.swap?'Equipando…':g.drops?.some(d=>Math.hypot(d.x-p.x,d.z-p.z)<1.8)?'G · Recoger arma':p.reload?(p.weapon===3?'Cargando · '+p.ammo+' / 6':'Recargando…'):!p.ammo&&!p.reserve?'Sin munición':'')
   const active=alive&&g.phase==='live',receipt=active&&me.pickup
@@ -481,6 +495,7 @@ function animate(now) {
     if(lan){
       if(alive&&state.phase==='live')batch.push(predictor.step(u))
     }else{
+      if(local.phase==='match')break
       local.players[myId].u=u;local.tick()
       receive(local,myId,map,0)
     }

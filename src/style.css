@@ -466,3 +466,44 @@ main .ruleSelect select{flex:1}
 main .ruleSelect+.row{margin-top:1.8vh}
 main .subtitle{margin-bottom:1.6vh}
 @media(max-height:670px){main .subtitle{margin:1vh 0}.ruleSelect{margin-top:1vh}.ruleSelect select{padding:4px 6px}}
+
+/* Full-screen match verdict followed by a compact, scrollable team sheet. */
+#outcome{--glow:#55dfff;--hue:25,165,233;--trim:#ffda8b;position:fixed;margin:auto;width:100%;max-width:100%;max-height:100%;padding:0;border:0;background:none;border-radius:0;overflow:visible}
+#outcome[data-result=Derrota]{--glow:#ff8565;--hue:221,48,29;--trim:#ffc49b}
+#outcome[data-result=Empate]{--glow:#ffdd83;--hue:219,159,44}
+#outcome::backdrop{background:radial-gradient(ellipse at center,#05111d9c 0,#030815bd 68%,#030713ee);backdrop-filter:blur(5px)}
+#verdict{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 46%,rgba(var(--hue),.34),transparent 62%)}
+#verdict::before{content:'';position:absolute;inset:27% 0 22%;z-index:-1;background:linear-gradient(90deg,transparent 1%,#061421e8 32% 68%,transparent 99%);mask-image:linear-gradient(transparent,#000 17% 80%,transparent)}
+.insignia{width:min(73vw,76vh);height:auto;stroke:none;display:block;filter:drop-shadow(0 0 16px rgba(var(--hue),.66));color:var(--glow);animation:raise .48s ease-out both}
+#outcomeTitle{margin:-.02em 0 .16em;font:normal min(15vw,21vh)/1 Titular,Impact,sans-serif;letter-spacing:.045em;text-indent:.045em;background:linear-gradient(#fffdf1 25%,var(--trim) 70%,#ae7636);color:var(--trim);background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 5px 0 #03101d) drop-shadow(0 1px 26px rgba(var(--hue),.68));animation:stamped .55s cubic-bezier(.21,.8,.25,1) both}
+#finalScore{width:min(94vw,860px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:clamp(15px,3vw,60px);padding:1.8vh 1vw;position:relative;background:linear-gradient(90deg,transparent,#091827d9 25% 75%,transparent)}
+#finalScore::before,#finalScore::after{content:'';position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,var(--trim),transparent)}
+#finalScore::after{inset:auto 0 0}
+#finalScore b{font:normal clamp(20px,3vw,44px)/1 Titular;text-transform:uppercase;overflow-wrap:anywhere;text-align:right;color:var(--ice)}
+#finalScore b:last-child{color:var(--heat);text-align:left}
+#finalScore strong,#resultScore{font:normal clamp(36px,6vh,70px)/1 Titular;white-space:nowrap}
+#finalMode,#resultMode{color:#ebf4fa;font-size:clamp(12px,1.1vw,18px);letter-spacing:.18em;text-transform:uppercase}
+#finalMode{margin:3vh 0 0}
+#summary{width:min(950px,95vw);margin:auto;background:#081422f7;max-height:94vh;display:flex;flex-direction:column;border:1px solid #4b667c;border-top:3px solid var(--glow);padding:clamp(14px,2.6vh,28px) clamp(15px,2vw,32px);box-shadow:0 12px 80px #0009;border-radius:6px;animation:raise .3s ease-out}
+.resultHead{display:flex;align-items:center;gap:24px;padding:0 0 1.7vh}
+#resultName{color:var(--glow);font-size:clamp(32px,6vh,58px)}
+#resultScore{font-size:clamp(28px,5vh,48px)}
+#resultMode{margin-left:auto;text-align:right;color:#bbccd9}
+#finalStats{overflow:auto;min-height:0}
+#finalStats table{font-size:clamp(13px,1.95vh,18px)}
+#finalStats td{padding:clamp(4px,.9vh,10px) 10px}
+#finalStats .labels{position:sticky;top:0;background:#081422;font-size:.92em;letter-spacing:.03em;white-space:nowrap}
+#finalStats .blueRow,#finalStats .redRow{font-weight:bold}
+#finalStats .scoreRow:nth-child(odd){background:#ffffff05}
+#finalStats .starRow{text-align:center;color:#fbca67}
+#finalStats .starRow td{padding-top:1.55vh;text-align:center}
+.finalActions{display:flex;justify-content:flex-end;gap:12px;margin-top:1.6vh}
+.finalActions button{margin:0;width:auto;padding:0 24px}
+#backAfter{background:transparent;color:#d9e5ef;border:1px solid #526576}
+#backAfter:hover{background:#233f51}
+#board{width:min(850px,94vw);max-height:86vh;overflow:auto}
+#board .labels{white-space:nowrap}
+@media(max-height:650px){#finalStats td{padding-block:4px}.finalActions button{height:37px}}
+@keyframes raise{from{opacity:0;transform:translateY(12px)}}
+@keyframes stamped{from{opacity:0;transform:scale(1.24);letter-spacing:.13em}}
+@media(prefers-reduced-motion:reduce){#verdict *,#summary{animation:none}}

@@ -1,3 +1,4 @@
+import {columns} from './board.js'
 import {exportMatches} from './results.js'
 
 const $=id=>document.getElementById(id)
@@ -49,9 +50,9 @@ export function sessionPanel(send){
         tr.className=style
         for(const value of cells)tr.insertCell().textContent=value
       }
-      add(['ALIAS','BAJ','ASI','MUE','DAÑO','OBJ','PTS'],'labels')
+      add(columns.slice(0,-1),'labels')
       for(const p of m.players)add([(p.team?'◆ ':'▲ ')+p.name+(p.bot?' · BOT':''),p.kills,
-        p.assists,p.deaths,p.damage,p.goals,p.points],p.team?'redRow':'blueRow')
+        p.deaths,p.assists,p.damage,p.goals,p.points],p.team?'redRow':'blueRow')
       details.append(summary,table)
       list.append(details)
     }

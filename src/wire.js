@@ -3,11 +3,11 @@ import {serialize} from './sim.js'
 // Serialize only room-wide data once. Never include drops, personal
 // data or transforms from the unfiltered snapshot in the shared part.
 export function statePrefix(state,tick,match){
-  const {minutes,beacon,clouds,decoys,market,step,sudden,zone,reason,teams,sides,time,
+  const {departures,minutes,beacon,clouds,decoys,market,step,sudden,zone,reason,teams,sides,time,
     round,left,phase,score,winner,feed}=state
   return {
     head:serialize({type:'state',tick,match,step,time,round,left,phase}).slice(0,-1),
-    shared:serialize({minutes,beacon,clouds,decoys,market,sudden,zone,reason,teams,sides,score,winner,feed})
+    shared:serialize({departures,minutes,beacon,clouds,decoys,market,sudden,zone,reason,teams,sides,score,winner,feed})
   }
 }
 // Compare serialized values, since the simulation mutates arrays in place.
