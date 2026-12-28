@@ -30,9 +30,13 @@ export function pose(actor,p,dt,using,dead){
    leg.rotation.x=stride*forward+bend+s.air*(.51+sign*.21)
    leg.rotation.z=side*stride
    knee.rotation.x=-bend*1.93-s.air*.8
-   // Project the two links onto the ground, then lift only the swing foot.
-   const height=(.42*Math.cos(leg.rotation.x)+.48*Math.cos(leg.rotation.x+knee.rotation.x))*Math.cos(leg.rotation.z)
-   leg.position.y=height+.12*lift+.24*s.air
+   // Keep the support sole level while the other foot swings. The knee
+   // and ankle are offset forwards/backwards by 46 mm in the bind pose.
+   const ankle=sign>0?b.ankleL:b.ankleR
+   const a=leg.rotation.x,bendAngle=a+knee.rotation.x,roll=leg.rotation.z
+   const projected=.42*Math.cos(a)-.046*Math.sin(a)+.374*Math.cos(bendAngle)+.046*Math.sin(bendAngle)
+   leg.position.y=.106+projected*Math.cos(roll)-ankle.position.x*Math.sin(roll)+.12*lift+.24*s.air
+   ankle.rotation.set(-bendAngle-.28*lift,0,-roll)
  }
  const tilt=p.pitch||0,kick=p.flash||0
  const t=typeof p.reload==='number'?p.reload/reloadTime(p.weapon??2):.5

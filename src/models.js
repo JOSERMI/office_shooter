@@ -1,3 +1,4 @@
+import {boot} from './boots.js'
 import {trousers,cargo,kneePad,pantColor} from './trousers.js'
 import {grip as gloveGrip} from './grip.js'
 import {lowerArm,pelvis} from './figure.js'
@@ -527,15 +528,15 @@ function leg(team,s,style) {
   const shinParts=group(lower,0,-.9,0)
   trousers(shinParts,color,s,'shin')
   kneePad(shinParts,s)
-  for(const side of [-1,1]){
-    bar(lower,0x685d4b,[side*.07,-.801,-.157],[-side*.067,-.758,-.121],.009)
-    box(lower,0x4c4943,side*.089,-.842,-.102,.022,.026,.159)
-  }
-  contour(lower,0x252423,[[-.888,.101,.171,-.058],[-.83,.103,.181,-.058],[-.79,.098,.159,-.043],[-.759,.09,.109],[-.674,.091,.108]])
-  cushion(lower,black,0,-.877,-.06,.204,.046,.353)
-  for(let j=0;j<4;j++)box(lower,0x62594c,0,-.718-.025*j,-.107-.015*j,.116,.008,.016)
+  const shoe=new T.Group()
+  shoe.position.y=-.106
+  boot(shoe,s)
   const leg=new T.Group(),knee=group(leg,0,-.42,-.046),shin=bake(lower,false,true)
   shin.position.set(0,.42,.046);knee.add(shin);leg.add(thigh)
+  const foot=group(knee,s*.016,-.374,.046)
+  foot.name='ankle'
+  foot.add(bake(shoe,false,true))
+  leg.rotation.order='YZX'
   return leg
 }
 const templates=new Map()
@@ -554,7 +555,8 @@ export function operator(team,style=0,glove=0) {
   left.rotation.y=.134;right.rotation.y=-.25
   actor.add(left,right)
   if(style===9){shoulders.scale.x=.86;left.scale.x=right.scale.x=.92}
-  actor.userData={team,style,glove};actor.bones={upper,head:vest.getObjectByName('helmet'),shoulders,left,right,kneeL:left.children[0],kneeR:right.children[0]}
+  actor.userData={team,style,glove};actor.bones={upper,head:vest.getObjectByName('helmet'),shoulders,left,right,kneeL:left.children[0],kneeR:right.children[0],
+    ankleL:left.getObjectByName('ankle'),ankleR:right.getObjectByName('ankle')}
   let current,mesh,far=false,closeGrip
   actor.detail=value=>{
     if(far!==value){far=value;distanceDetail(actor,far);actor.bones.support.visible=!far}

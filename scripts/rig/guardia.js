@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {cushion,bar,box,cyl,sleeve,contour,group,pi} from '../../src/shapes.js'
+import {boot as makeBoot} from '../../src/boots.js'
 import {trousers,cargo,kneePad} from '../../src/trousers.js'
 import {grip} from '../../src/grip.js'
 import {lowerArm,pelvis} from '../../src/figure.js'
@@ -151,17 +152,12 @@ for(const s of [-1,1]){
   const leg=part('Thigh'+k,'fabric',blend('Calf'+k,'Thigh'+k,'y',.399,.553))
   leg.position.set(hip[0],0,hip[2])
   trousers(leg,cloth,s)
-  const thigh=part('Thigh'+k),shin=part('Calf'+k,'rubber'),boot=part('Foot'+k,'rubber')
+  const thigh=part('Thigh'+k),shin=part('Calf'+k,'rubber'),boot=part('Foot'+k,'rubber',blend('Foot'+k,'Toe'+k,'z',ankle[2]-.1,ankle[2]-.177))
   for(const piece of [thigh,shin])piece.position.copy(leg.position)
   cargo(thigh,s)
   kneePad(shin,s)
   boot.position.set(ankle[0],0,ankle[2])
-  contour(boot,0x292a27,[[.021,.089,.152,-.049],[.068,.093,.157,-.047],[.093,.085,.144,-.032],[.115,.083,.109,-.011],[.144,.08,.09],[.201,.075,.085]],20)
-  cushion(boot,onyx,0,.034,-.057,.184,.065,.313)
-  for(let j=0;j<4;j++){
-    bar(boot,trim,[-.05,.112+j*.017,-.123+j*.012],[.049,.12+j*.017,-.113+j*.012],.008)
-    box(boot,0x38372f,0,.014,-.183+j*.063,.17,.025,.034)
-  }
+  makeBoot(boot,s)
   const shoulder=[s*.219,1.392,-.081]
   const elbow=right?[.281,1.106,-.248]:[-.236,1.134,-.442]
   const hand=right?[.143,1.26,-.497]:[.081,1.286,-.875]
@@ -223,7 +219,11 @@ for(const g of shapes.children){
     for(let i=0;i<n;i++){
       const v=new T.Vector3().fromBufferAttribute(p,i)
       const w=blend?T.MathUtils.smoothstep((v[axis]-start)/(end-start),0,1):0
-      if(name.startsWith('Thigh')&&blend&&v.y>.805){
+      if(name.startsWith('Foot')&&v.y>.115){
+        const cuff=T.MathUtils.smoothstep(v.y,.115,.19)
+        ids.setXYZW(i,ia,index('Calf'+name.at(-1)),0,0)
+        weights.setXYZW(i,1-cuff,cuff,0,0)
+      }else if(name.startsWith('Thigh')&&blend&&v.y>.805){
         const waist=T.MathUtils.smoothstep(v.y,.805,.95)
         ids.setXYZW(i,ib,index('Hips'),0,0)
         weights.setXYZW(i,1-waist,waist,0,0)

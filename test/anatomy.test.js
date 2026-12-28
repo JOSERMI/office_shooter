@@ -97,3 +97,49 @@ test('el pantalón conserva la silueta, los colores y la flexión de cadera y ro
     assert.ok(pairs.has('Thigh'+s+'-Hips'))
   }
 })
+
+import {pose} from '../src/pose.js'
+
+test('las suelas apoyan en los seis ciclos GLB y los dedos flexionan al despegar',()=>{
+  const mixer=new T.AnimationMixer(guard.scene)
+  const shoe=guard.scene.getObjectByName('Guard_rubber')
+  const {position:p,skinIndex:j,skinWeight:w}=shoe.geometry.attributes
+  const points=[]
+  let toes=0
+  for(let i=0;i<p.count;i++)if(shoe.skeleton.bones[j.getX(i)].name.startsWith('Foot')){
+    if(p.getY(i)<.008)points.push(i)
+    if(w.getY(i)>.5&&shoe.skeleton.bones[j.getY(i)].name.startsWith('Toe'))toes++
+  }
+  assert.ok(points.length>=100&&toes>=40)
+  const v=new T.Vector3()
+  for(const name of ['Idle','Walk','Run','Strafe','Crouch','Sneak']){
+    const clip=guard.animations.find(c=>c.name===name)
+    const action=mixer.clipAction(clip).play()
+    let error=0
+    for(let i=0;i<80;i++){
+      mixer.setTime(i*clip.duration/80)
+      guard.scene.updateMatrixWorld(true)
+      let min=Infinity
+      for(const index of points){
+        shoe.getVertexPosition(index,v)
+        min=Math.min(min,v.y)
+      }
+      error=Math.max(error,Math.abs(min))
+    }
+    console.log(name,'máximo de apoyo en mm',Math.round(error*1000))
+    assert.ok(error<.012,name+' '+error)
+    action.stop()
+  }
+})
+
+test('al dar un paso o agacharse el modelo ligero mantiene una suela nivelada',()=>{
+  const guy=operator(1,3)
+  guy.equip()
+  for(let i=0;i<120;i++){
+    pose(guy,{vx:i<60?3:0,vz:2,moving:true,crouch:i>60},1/60,false,false)
+    guy.updateMatrixWorld(true)
+    const height=ankle=>new T.Vector3(0,-.106,0).applyMatrix4(ankle.matrixWorld).y
+    const y=Math.min(height(guy.bones.ankleL),height(guy.bones.ankleR))
+    assert.ok(Math.abs(y)<.0001,'error de apoyo '+y)
+  }
+})

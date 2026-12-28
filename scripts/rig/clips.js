@@ -21,17 +21,28 @@ export function clip(name,duration,frames,sample){
 function gait(name,duration,stride,low=0,side=0){
   return clip(name,duration,20,t=>{
     const a=t*turn,step=sin(a)*stride
-    const p={'Hips.position':[.012+.024*step,.924-low*.396-.023*stride*cos(2*a)+.004*cos(a),.025*low],
+    const p={'Hips.position':[.012+.024*step,0,.025*low],
       'Spine.quaternion':[-.085-.11*low-.12*stride+.012*cos(a),.094*step,.033-.08*step*side]}
+    let support=0
     for(const s of [-1,1]){
       const k=s>0?'R':'L',lift=Math.max(0,cos(a)*s)*stride
       const hip=.13+.82*low+step*s*(side?0:.72)+lift*.52
       const knee=-.24-1.6*low-.96*lift
       p['Thigh'+k+'.quaternion']=[hip,-.11*s,s*(.082+side*step*.58)]
       p['Calf'+k+'.quaternion']=[knee,0,0]
-      p['Foot'+k+'.quaternion']=[-hip-knee-.31*lift,0,-s*(.082+side*step*.53)]
+      // Solve once at export time. Cancel pitch and roll at the ankle
+      // and place the weight-bearing sole on the floor in each keyframe.
+      const rotation=angles=>new T.Quaternion().setFromEuler(new T.Euler(...angles,'YXZ'))
+      const upper=rotation(p['Thigh'+k+'.quaternion'])
+      const lower=upper.clone().multiply(rotation([knee,0,0]))
+      const down=new T.Vector3(s*.011,-.408,-.046).applyQuaternion(upper)
+        .add(new T.Vector3(s*.008,-.375,.046).applyQuaternion(lower))
+      support=Math.max(support,.041+.106-down.y)
+      const foot=lower.invert().multiply(rotation([-.31*lift,-.11*s,0]))
+      p['Foot'+k+'.quaternion']=new T.Euler().setFromQuaternion(foot,'YXZ').toArray().slice(0,3)
       p['Toe'+k+'.quaternion']=[.2*lift,0,0]
     }
+    p['Hips.position'][1]=support
     return p
   })
 }
