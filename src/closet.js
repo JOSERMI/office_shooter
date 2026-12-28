@@ -48,6 +48,7 @@ export function roomLooks(send,edit){
 export function closet(scene,getMap,getLook,save){
   let confirm,rotation=0,closeUp=false
   const dialog=$('dressing')
+  const sample=$('sampleMotion')
   const fields=['style','glove','paint']
   const read=()=>Object.fromEntries(fields.map(k=>[k,$(k).selectedIndex]))
   const select=picker('allLooks',set)
@@ -69,13 +70,14 @@ export function closet(scene,getMap,getLook,save){
       row.append(label,line,n)
       return row
     }))
-    scene.preview(getMap(),$('previewTeam').selectedIndex,kit,arm.id,rotation,closeUp)
+    scene.preview(getMap(),$('previewTeam').selectedIndex,kit,arm.id,rotation,closeUp,sample.value)
   }
   function set(kit){
     for(const k of fields)$(k).selectedIndex=kit[k]
     preview()
   }
   function open(kit,team,apply){
+    sample.value=''
     rotation=0;confirm=apply;zoom(false);fan(false)
     $('previewTeam').selectedIndex=team;$('exampleWeapon').selectedIndex=2
     $('saveStyle').textContent=apply?'Usar en esta sala':'Guardar vestuario'
@@ -90,7 +92,7 @@ export function closet(scene,getMap,getLook,save){
   }
   $('fanModel').onclick=()=>{
     const enabled=$('fanModel').getAttribute('aria-pressed')!=='true'
-    if(enabled){rotation=2;zoom(false);preview()}
+    if(enabled){sample.value='';rotation=2;zoom(false);preview()}
     fan(enabled)
   }
   function zoom(value){
@@ -98,7 +100,8 @@ export function closet(scene,getMap,getLook,save){
     $('zoomModel').textContent=value?'Alejar':'Acercar'
     $('zoomModel').setAttribute('aria-pressed',String(value))
   }
-  $('zoomModel').onclick=()=>{zoom(!closeUp);preview()}
+  sample.onchange=()=>{if(sample.value){fan(false);zoom(false)}}
+  $('zoomModel').onclick=()=>{sample.value='';zoom(!closeUp);preview()}
   $('turnModel').onclick=()=>{rotation=(rotation+1)%4;preview()}
   $('cancelStyle').onclick=()=>dialog.close()
   $('saveStyle').onclick=()=>{(confirm??save)(read());dialog.close()}

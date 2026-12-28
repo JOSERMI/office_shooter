@@ -358,6 +358,7 @@ body.falling :is(#scope,#cross,#hit,#vitals,#tips,#radar,#status,#flow,#mission)
 .outfitFields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #dressing .outfitFields label,#dressing .weaponSample label{display:grid;gap:5px;grid-template-columns:100%;margin:0;min-width:0;color:#b6cad9}
 #dressing select{width:100%;min-width:0;background:#0a1724;color:white;border:1px solid #40576c;border-radius:4px;padding:7px;font:15px Barlow;height:36px}
+#dressing .movementSample{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 0;align-items:center;color:#b6cad9}
 .weaponSample{display:grid;grid-template-columns:1fr 1.4fr;align-items:center;gap:14px;margin-top:14px;padding-top:12px;border-top:1px solid #ffffff26}
 #weaponStats div{display:grid;grid-template-columns:68px 1fr 44px;align-items:center;gap:6px;color:#a9c3d3;font-size:12px;line-height:1.6}
 #weaponStats i{height:4px;background:linear-gradient(to right,var(--ice) var(--value),#34495c var(--value))}

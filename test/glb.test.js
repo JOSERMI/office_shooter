@@ -141,3 +141,17 @@ test('el visor sigue el apuntado prolongado sin acumular giro sobre los clips',a
   op.advance({pitch:-.55},1/60)
   assert.ok(head.quaternion.angleTo(q)>.5)
 })
+
+test('las diagonales se mezclan sin saltar al cruzar 45 grados y el pecho se recupera',async()=>{
+  const file=await readRig('guardia')
+  const a=animateGuard(file),b=animateGuard(file)
+  for(let i=0;i<18;i++){
+    for(const [actor,vx] of [[a,3.001],[b,2.999]])actor.advance({vx,vz:-3,moving:true},1/60)
+  }
+  const joint=(o,id)=>o.getObjectByName(id).rotation
+  assert.ok(Math.abs(joint(a,'ThighL').z-joint(b,'ThighL').z)<.004)
+  a.advance({yaw:.5},.05)
+  assert.ok(Math.abs(joint(a,'Chest').y)>.02)
+  for(let i=0;i<120;i++)a.advance({yaw:.5},1/60)
+  assert.ok(Math.abs(joint(a,'Chest').y)<.001&&Math.abs(joint(a,'Chest').x)<.015)
+})

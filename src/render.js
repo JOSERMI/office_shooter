@@ -7,7 +7,7 @@ import {collection} from './rig-library.js'
 import {reflections} from './outfitting.js'
 import {Resolution,AutoResolution,RefreshRate,distant} from './resolution.js'
 import {effects} from './effects.js'
-import {handlingFor} from './arsenal.js'
+import {handlingFor,reloadTime} from './arsenal.js'
 import {pose} from './pose.js'
 import {loadModel} from './detail.js'
 import {clear} from './utility.js'
@@ -156,7 +156,8 @@ export function renderer(canvas,profile='equilibrado') {
     }
     camera.updateProjectionMatrix()
     const fitting=menuSkin?.[4]!==undefined
-    if(fitting&&menuSkin[5])hero.position.set(front.aspect*.217,-1.516,-1.21)
+    if(fitting&&menuSkin[6])hero.position.set(front.aspect*.61,-1.01,-3.06)
+    else if(fitting&&menuSkin[5])hero.position.set(front.aspect*.217,-1.516,-1.21)
     else if(fitting&&fabric&&menuSkin[4]!==0)hero.position.set(front.aspect*.506,-1.125,-2.72)
     else hero.position.set(front.aspect*(fitting?.409:.49),fitting?-1.19:-1.43,-2.15)
     hero.rotation.y=fitting?Math.PI-.51+menuSkin[4]*Math.PI/2:1
@@ -170,21 +171,35 @@ export function renderer(canvas,profile='equilibrado') {
     if(old!==resolution.scale)resize()
   }
   function idle(dt,motion=1){
-    if(!playing&&!document.hidden&&menuSkin?.[4]!==undefined&&(fan||motion>0)){
+    if(!playing&&!document.hidden&&menuSkin?.[4]!==undefined&&(fan||motion>0||menuSkin[6])){
       previewStep+=dt
       if(previewStep>=1/30){
         previewTime+=previewStep
         gust.vx=fan?Math.sin(previewTime*3)*3.3:0
         gust.vz=fan?-3.8-1.3*Math.cos(previewTime*4):0
         gust.yaw=-hero.rotation.y
+        const sample=menuSkin[6]
+        if(sample){
+          const cycle=previewTime%3.2
+          gust.vx=sample==='lateral'?3.2*Math.cos(3.5*previewTime):0
+          gust.vz=sample==='correr'?-5.1:sample==='caminar'?-2.2:0
+          gust.crouch=sample==='agachar'&&cycle<1.6
+          gust.moving=!!(gust.vx||gust.vz)
+          gust.weapon=menuSkin[3]
+          gust.reload=sample==='recarga'?Math.max(0,reloadTime(gust.weapon)-cycle):0
+        }
         // Drive in body coordinates even when the model faces the camera.
         const lateral=gust.vx,speed=-gust.vz
         gust.vx=lateral*Math.cos(gust.yaw)+speed*Math.sin(gust.yaw)
         gust.vz=lateral*Math.sin(gust.yaw)-speed*Math.cos(gust.yaw)
-        fabric?.advance(gust,previewStep,false,fan?1:motion)
+        if(sample){
+          if(hero.advance)hero.advance(gust,previewStep)
+          else pose(hero,gust,previewStep,false,false)
+        }
+        fabric?.advance(gust,previewStep,false,fan||sample?1:motion)
         const changed=expression(hero,previewTime,0)
         previewStep=0
-        if(changed||fabric)draw(activeMenu,title,true)
+        if(changed||fabric||sample)draw(activeMenu,title,true)
       }
     }
     if(!automatic)return
@@ -398,7 +413,7 @@ export function renderer(canvas,profile='equilibrado') {
       const {actor,fire}=data
       if(actor.parent!==scenes[map]) scenes[map].add(actor)
       const slot=actors[q.id]
-      if(slot.round!==state.round){slot.round=state.round;slot.last=null;actor.motion=null;slot.fabric?.reset()}
+      if(slot.round!==state.round){slot.round=state.round;slot.last=null;actor.motion=actor.follow=null;slot.fabric?.reset()}
       const dead=q.alive===false||q.hp===0
       if(dead&&slot.last&&q.id!==who){
         const last=slot.last
@@ -459,12 +474,14 @@ export function renderer(canvas,profile='equilibrado') {
     muzzle.scale.setScalar(.17+kick*2.45)
     draw(map,p.hp&&!(aim&&id===4)?view:null)
   }
-  function preview(map,team,skin,arm=2,turn,closeUp=false){
-    menuSkin=[map,team,skin,arm,turn,closeUp]
+  function preview(map,team,skin,arm=2,turn,closeUp=false,sample=''){
+    menuSkin=[map,team,skin,arm,turn,closeUp,sample]
+    previewTime=previewStep=0
+    gust.crouch=false;gust.reload=0;gust.moving=false
     title.remove(hero)
     hero=(library?.soldier??operator)(team,skin.style,skin.glove);hero.equip(arm,skin.paint)
     hero.advance?.({weapon:arm},.1)
-    if(turn!==undefined){
+    if(turn!==undefined&&!sample){
       // Lower the entire grip including the support hand to reveal the chest.
       const grip=hero.bones?.shoulders??hero.getObjectByName('Aim')
       grip.rotation.x=-.8
