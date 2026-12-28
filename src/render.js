@@ -401,7 +401,7 @@ export function renderer(canvas,profile='equilibrado') {
         const last=slot.last
         actor.position.set(last.x,base(last),last.z)
         actor.visible=actor.advance?actor.advance(last,dt,false,true):pose(actor,last,dt,false,true)
-        if(actor.visible)slot.fabric?.advance(last,dt,true,motion)
+        if(actor.visible)slot.fabric?.advance(last,dt,true,motion,maps[map])
         fire.visible=data.ally=false
         continue
       }
@@ -421,7 +421,7 @@ export function renderer(canvas,profile='equilibrado') {
       const using=state.beacon?.user===q.id
       if(actor.advance)actor.advance(q,dt,using,false)
       else pose(actor,q,dt,using,false)
-      slot.fabric?.advance(q,dt,false,motion)
+      slot.fabric?.advance(q,dt,false,motion,maps[map])
       data.ally=q.team===p.team
       fire.visible=!!motion&&q.flash>.05
       if(fire.visible)actor.muzzle(fire.position)

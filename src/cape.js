@@ -1,3 +1,4 @@
+import {contacts} from './cape-contact.js'
 import * as T from 'three'
 
 // In bind space the shoulders are at +Y and the back is +Z. Each row is
@@ -52,12 +53,12 @@ export function cape(style,team,seed=0){
   // Angles and velocities belong to this actor, never to a cloned template.
   const lift=new Float32Array(rows+1),side=lift.slice(),dl=lift.slice(),ds=lift.slice()
   let clock=seed*.39,prevYaw,previousY,turn=0
-  const length=spec.length/rows
+  const length=spec.length/rows,resolve=contacts(mesh,rows,cols)
   function reset(){
     lift.fill(0);side.fill(0);dl.fill(0);ds.fill(0)
     prevYaw=previousY=undefined;turn=0;clock=seed*.39
   }
-  function advance(p,elapsed,dead=false,wind=1){
+  function advance(p,elapsed,dead=false,wind=1,map=null){
     const dt=clamp(elapsed,0,.08),yaw=p.yaw||0
     const vx=p.vx||0,vz=p.vz||0
     const run=clamp((vx*Math.sin(yaw)-vz*Math.cos(yaw))/5,-.2,1.25)
@@ -105,6 +106,7 @@ export function cape(style,team,seed=0){
           depth+fold-.069*u*u*(1-t)+u*side[j]*.104+(style===13?.048:0))
       }
     }
+    if(map)resolve(p,map)
     pos.needsUpdate=true
     geometry.computeVertexNormals()
   }
