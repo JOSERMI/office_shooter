@@ -114,7 +114,10 @@ export function armor(g){
   }
   for(const s of [-1,1]){
     const pad=new T.Group()
-    pad.position.set(s*.244,.07,-.025)
+    // The upper arm lifts forward during the GLB running stride.
+    // Keep the curved shell over its sleeve throughout that arc.
+    pad.position.set(s*.249,.087,-.037)
+    pad.scale.set(1.07,1.12,1.23)
     pad.rotation.z=-s*.54
     g.add(pad)
     for(const [ink,rows] of [
