@@ -80,6 +80,10 @@ dialog button{height:45px;font-size:15px}
 #timer{display:block;font-size:24px}
 #vitals{position:absolute;bottom:5vh;left:3vw;right:3vw;display:flex;justify-content:space-between}
 #vitals div{font:normal 44px Titular;background:#0a1728cf;padding:.04em .45em;border-bottom:4px solid var(--sun);border-radius:4px}
+#benefits{position:absolute;bottom:calc(100% + 8px);display:grid;justify-items:start;gap:4px;pointer-events:none}
+#benefits span:not(:empty){padding:6px 10px;border-radius:3px;background:#051527ed;font:bold clamp(12px,1.02vw,18px) Barlow,sans-serif;letter-spacing:.03em;border-left:3px solid currentColor}
+#boost{color:#80deff}
+#heal{color:#80ffab}
 #vitals small{font:19px Barlow;color:#dce6f0}
 #cross,#hit,#banner,#spectate,#board{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 #cross,#hit{width:22px;height:22px}
@@ -251,6 +255,10 @@ dialog .subtle{background:#26394b;color:white}
 #brief b,#guide{font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:#dcecf5}
 #brief small{display:block;margin-top:5px;color:#b1c3d4}
 #guide{position:absolute;top:34%;left:50%;transform:translateX(-50%);padding:10px 14px;font-size:12px;white-space:pre}
+#guide{display:grid;grid-template-columns:auto auto;justify-content:center;row-gap:8px;width:max-content}
+#guide>small{grid-column:1/-1;display:flex;justify-content:center;gap:24px;font-size:inherit;border-top:1px solid #ffffff36;padding-top:7px}
+#guide>small b:first-child{color:#80ffab}
+#guide>small b:last-child{color:#80deff}
 #guide svg{color:var(--sun)}
 #loading{position:fixed;inset:0;background:#071422;color:#ffcb25;display:grid;place-items:center;letter-spacing:.12em}
 @media(max-height:660px){#training{padding:6px 0}.tools button{height:2.35em}#guide{top:36%;font-size:10px}#brief{display:none}}

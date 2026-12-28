@@ -1,3 +1,4 @@
+import {pickupModels} from './pickup-models.js'
 import {spawnPreview} from './lineup.js'
 import {expression} from './heads.js'
 import {hangCape} from './cape.js'
@@ -116,7 +117,7 @@ export function renderer(canvas,profile='equilibrado') {
   ink.fillStyle=fade;ink.fillRect(0,0,64,64)
   const footprint=new T.PlaneGeometry(1.28,1.49)
   const shadow=new T.MeshBasicMaterial({map:new T.CanvasTexture(contact),transparent:true,depthWrite:false})
-  const marks=actorMarks(footprint,shadow)
+  const marks=actorMarks(footprint,shadow),supplies=pickupModels()
   function bot(team) {
     const actor=operator(team)
     const fire=flash(actor,.106,1.42,-1.445,.117)
@@ -143,7 +144,7 @@ export function renderer(canvas,profile='equilibrado') {
     activeMenu=id
     playing=false
     fx.reset()
-    marks.hide()
+    marks.hide();supplies.hide()
     for(const {actor} of actors)actor.visible=false
     for(const s of smoke)s.visible=false
     if(thumb) {
@@ -385,6 +386,7 @@ export function renderer(canvas,profile='equilibrado') {
     }
     if(state.beacon){scenes[map].add(markerSite);markerSite.position.set(state.beacon.x,.035,state.beacon.z)}
     const p=state.players[who]
+    supplies.update(scenes[map],state,p,motion)
     while(smoke.length<(state.clouds?.length||0))smoke.push(cloud())
     for(let i=state.players.length;i<actors.length;i++)actors[i].actor.visible=false
     smoke.forEach((s,i)=>{

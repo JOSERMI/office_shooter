@@ -1,4 +1,5 @@
 import {lineup} from './lineup.js'
+import {HEAL,SPEED,DAMAGE,DURATION} from './pickups.js'
 import {radarArt} from './radar.js'
 import {arms} from './arsenal.js'
 import {scoreboard} from './board.js'
@@ -332,6 +333,17 @@ function radar(g,p,yaw) {
   c.translate(150,150);c.scale(7.6,7.6)
   if(g.beacon){c.fillStyle='#ffcb27';c.fillRect(g.beacon.x-.65,g.beacon.z-.65,1.3,1.3)}
   if(g.sudden){c.fillStyle='#ffca2766';c.beginPath();c.arc(0,0,4.5,0,7);c.fill()}
+  for(const item of g.pickups??[]){
+    if(item.team!==p.team)continue
+    const {x,z}=item
+    c.fillStyle='#071629';c.beginPath();c.arc(x,z,1.22,0,7);c.fill()
+    if(item.kind==='pill'){
+      c.fillStyle='#56d6ff';c.beginPath();c.moveTo(x+.1,z-1.08);c.lineTo(x-.71,z+.1)
+      c.lineTo(x-.14,z+.1);c.lineTo(x-.26,z+1.08);c.lineTo(x+.76,z-.27);c.lineTo(x+.1,z-.27);c.fill()
+    }else{
+      c.fillStyle='#7eff9e';c.fillRect(x-.25,z-.87,.5,1.74);c.fillRect(x-.87,z-.25,1.74,.5)
+    }
+  }
   const labels=[]
   for(const q of g.players) if(q.hp && q.team===p.team && q!==p) {
     c.fillStyle=colors[p.team];c.beginPath();c.arc(q.x,q.z,.72,0,7);c.fill()
@@ -355,7 +367,10 @@ function renderHud(g,p,me,dir) {
   $('guide').hidden=!ready
   if(ready&&$('guide').dataset.map!==String(map)){
     $('guide').dataset.map=map
-    $('guide').lastElementChild.textContent=sectors[map].join('   /   ')+'     ·     Q Arma   H Humo   V Destello   B Señuelo   G Recoger'
+    $('guide').querySelector('span').textContent=sectors[map].join('   /   ')+'     ·     Q Arma   H Humo   V Destello   B Señuelo   G Recoger arma'
+    const [healthHint,pillHint]=$('guide').querySelectorAll('small b')
+    healthHint.textContent='Cruz verde  ·  +'+HEAL+' vida al pasar'
+    pillHint.textContent='Rayo azul  ·  +'+SPEED+'% velocidad / +'+DAMAGE+'% daño por '+DURATION+' s'
   }
   const b=g.beacon
   set('mission',b?(b.active?'BALIZA ACTIVA':'BALIZA')+' · '+((b.attack===me.team)!==b.active?'Mantené E para '+(b.active?'detener':'activar'):'Defendé la zona')+'  '+Math.floor(100*b.progress/(b.active?180:120))+'%':'')
@@ -380,6 +395,13 @@ function renderHud(g,p,me,dir) {
   set('banner',ready?'Equipo '+g.teams[me.team]+'  ·  '+seconds:g.phase==='live'?'':g.winner<0?'Empate':
     (me.team===g.winner?'Ganaste':'Perdiste')+(g.phase==='match'?' la partida':' la ronda')+' · '+g.reason)
   set('spectate',!alive?(p.hp?'Observando a '+(p.bot?'BOT · ':'')+p.name:'Eliminado'):p.swap?'Equipando…':g.drops?.some(d=>Math.hypot(d.x-p.x,d.z-p.z)<1.8)?'G · Recoger arma':p.reload?(p.weapon===3?'Cargando · '+p.ammo+' / 6':'Recargando…'):!p.ammo&&!p.reserve?'Sin munición':'')
+  const active=alive&&g.phase==='live',receipt=active&&me.pickup
+  const secondsLeft=active&&me.boostUntil?Math.ceil((me.boostUntil-g.step)*DT):0
+  const nearFood=active&&me.hp===100&&g.pickups?.some(q=>q.team===me.team&&q.kind!=='pill'&&(q.x-me.x)**2+(q.z-me.z)**2<2.25)
+  set('heal',receipt?.[2]?(receipt[1]==='cola'?'Coca-Cola':'Sándwich')+'  ·  +'+receipt[2]+' vida':
+    nearFood?'Vida al máximo':'')
+  set('boost',secondsLeft>0?
+    'Rayo azul  ·  +'+SPEED+'% velocidad  /  +'+DAMAGE+'% daño  ·  '+secondsLeft+' s':'')
   set('hp','+  '+p.hp)
   $('hp').style.borderColor=colors[p.team]
   $('hp').style.color=p.hp<35?'#ff7654':'white'
