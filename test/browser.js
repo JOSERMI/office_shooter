@@ -231,7 +231,7 @@ try {
   await a.close()
   assert.ok([...detailed].some(x=>x.endsWith('glb')))
   assert.ok([...detailed].some(x=>x.endsWith('.webp')))
-  report(process.argv.includes('--p19')?'p19-'+channel:process.argv.includes('--p18')?'p18-'+channel:process.argv.includes('--p17')?'p17-'+channel:process.argv.includes('--p16')?'p16-'+channel:process.argv.includes('--p15')?'p15-'+channel:process.argv.includes('--p14')?'p14-'+channel:process.argv.includes('--p13')?'p13-'+channel:process.argv.includes('--p12')?'p12-'+channel:process.argv.includes('--p11')?'p11-'+channel:channel,{initialStatus,assets:[...detailed],fromZip:!!root,controls:true,range:true,wardrobe:true,radio:true,microphone:'sin API de dispositivos',viewports:[1280,1920],engine:browser.version(),pagesLAN:2,reconnects:1,scoreboard:{players:6,aliasLength:16,width:1280,height:720},frames,errors})
+  report(process.argv.includes('--p20')?'p20-'+channel:process.argv.includes('--p19')?'p19-'+channel:process.argv.includes('--p18')?'p18-'+channel:process.argv.includes('--p17')?'p17-'+channel:process.argv.includes('--p16')?'p16-'+channel:process.argv.includes('--p15')?'p15-'+channel:process.argv.includes('--p14')?'p14-'+channel:process.argv.includes('--p13')?'p13-'+channel:process.argv.includes('--p12')?'p12-'+channel:process.argv.includes('--p11')?'p11-'+channel:channel,{initialStatus,assets:[...detailed],fromZip:!!root,controls:true,range:true,wardrobe:true,radio:true,microphone:'sin API de dispositivos',viewports:[1280,1920],engine:browser.version(),pagesLAN:2,reconnects:1,scoreboard:{players:6,aliasLength:16,width:1280,height:720},frames,errors})
   assert.deepEqual(errors,[])
 }finally{
   await browser.close();server.close()

@@ -1,0 +1,76 @@
+{
+  "version": "0.12.0",
+  "node": "v24.12.0",
+  "test": "p20-chrome",
+  "bytes": 18951,
+  "gzip": 6311,
+  "scope": "Local. Medir RTT y GPU reales en las PCs de la oficina.",
+  "initialStatus": [
+    "Muelle · Faro  /  LAN · 1 ms · – FPS · AUTO 60",
+    "Muelle · Cumbre  /  LAN · 2 ms · – FPS · AUTO 60"
+  ],
+  "assets": [
+    "/v3/concrete_floor_worn_02_diff_1k.webp",
+    "/v3/concrete_floor_worn_02_nor_gl_1k.webp",
+    "/v3/concrete_floor_worn_02_rough_1k.webp",
+    "/v3/worn_corrugated_iron_diff_1k.webp",
+    "/v3/worn_corrugated_iron_nor_gl_1k.webp",
+    "/v3/worn_corrugated_iron_rough_1k.webp",
+    "/v3/rusty_metal_06_diff_1k.webp",
+    "/v3/rusty_metal_06_nor_gl_1k.webp",
+    "/v3/rusty_metal_06_rough_1k.webp",
+    "/v3/baliza0.glb"
+  ],
+  "fromZip": true,
+  "controls": true,
+  "range": true,
+  "wardrobe": true,
+  "radio": true,
+  "microphone": "sin API de dispositivos",
+  "viewports": [
+    1280,
+    1920
+  ],
+  "engine": "159.0.8154.113",
+  "pagesLAN": 2,
+  "reconnects": 1,
+  "scoreboard": {
+    "players": 6,
+    "aliasLength": 16,
+    "width": 1280,
+    "height": 720
+  },
+  "frames": [
+    {
+      "map": 1,
+      "viewport": {
+        "width": 960,
+        "height": 600
+      },
+      "fps": 58.457,
+      "frameMS": {
+        "samples": 76,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 49.9,
+        "max": 49.9
+      }
+    },
+    {
+      "map": 0,
+      "viewport": {
+        "width": 960,
+        "height": 600
+      },
+      "fps": 60.003,
+      "frameMS": {
+        "samples": 79,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.8
+      }
+    }
+  ],
+  "errors": []
+}
