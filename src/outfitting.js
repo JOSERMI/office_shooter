@@ -1,3 +1,4 @@
+import {pantTint} from './trousers.js'
 import * as T from 'three'
 import {fitSleeves} from './sleeves.js'
 import {sleeves} from './costumes.js'
@@ -108,12 +109,12 @@ function dyed(geo,team,style,glove,paint,bones){
     palette.push(sport?(style===3?0xc0815e:0xb97854):palette[1],
       sport?0x0e2034:palette[1],sport?0xf7f6f1:palette[1])
     const c=geo.attributes.color.clone(),ink=new T.Color()
+    const tint=pantTint(style),legs=tint&&bones?.map(b=>/^(Thigh|Calf|Hips)/.test(b.name))
     for(let i=0;i<c.count;i++){
       const id=zone.getX(i)
       if(!id){
-        if(bones&&style===9){
-          const part=bones[geo.attributes.skinIndex.getX(i)].name
-          if(/^(Thigh|Calf|Hips)/.test(part))c.setXYZ(i,c.getX(i)*.19,c.getY(i)*.12,c.getZ(i)*.23)
+        if(legs?.[geo.attributes.skinIndex.getX(i)]){
+          c.setXYZ(i,c.getX(i)*tint[0],c.getY(i)*tint[1],c.getZ(i)*tint[2])
         }
         continue
       }

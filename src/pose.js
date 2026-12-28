@@ -31,7 +31,7 @@ export function pose(actor,p,dt,using,dead){
    leg.rotation.z=side*stride
    knee.rotation.x=-bend*1.93-s.air*.8
    // Project the two links onto the ground, then lift only the swing foot.
-   const height=(.46*Math.cos(leg.rotation.x)+.44*Math.cos(leg.rotation.x+knee.rotation.x))*Math.cos(leg.rotation.z)
+   const height=(.42*Math.cos(leg.rotation.x)+.48*Math.cos(leg.rotation.x+knee.rotation.x))*Math.cos(leg.rotation.z)
    leg.position.y=height+.12*lift+.24*s.air
  }
  const tilt=p.pitch||0,kick=p.flash||0

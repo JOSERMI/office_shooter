@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {cushion,bar,box,cyl,sleeve,contour,group,pi} from '../../src/shapes.js'
+import {trousers,cargo,kneePad} from '../../src/trousers.js'
 import {grip} from '../../src/grip.js'
 import {lowerArm,pelvis} from '../../src/figure.js'
 import {material,save,tint} from './export.js'
@@ -149,22 +150,11 @@ for(const s of [-1,1]){
   joint('Toe'+k,'Foot'+k,ankle[0],.044,ankle[2]-.124)
   const leg=part('Thigh'+k,'fabric',blend('Calf'+k,'Thigh'+k,'y',.399,.553))
   leg.position.set(hip[0],0,hip[2])
-  contour(leg,cloth,[[.125,.075,.081],[.173,.089,.096],[.218,.098,.106,-.005],[.238,.087,.092,-.003],
-   [.254,.092,.099],[.31,.092,.1,-.01],[.403,.083,.087,-.037],[.476,.087,.1,-.045],
-   [.519,.092,.104,-.046],[.548,.097,.107,-.038],[.57,.093,.099,-.035],[.64,.107,.114,-.02],
-   [.747,.116,.127,-.014],[.867,.111,.136],[.945,.082,.098]],18)
+  trousers(leg,cloth,s)
   const thigh=part('Thigh'+k),shin=part('Calf'+k,'rubber'),boot=part('Foot'+k,'rubber')
-  cushion(thigh,web,s*.2,.704,hip[2],.069,.191,.166)
-  cushion(thigh,cloth,s*.225,.751,hip[2],.044,.071,.157)
-  box(thigh,onyx,s*.251,.731,hip[2],.011,.039,.03)
-  for(const y of [.403,.55])cyl(y>.5?thigh:shin,onyx,knee[0],y,knee[2],.101,.031,16).scale.z=1.08*.101
-  cushion(shin,kit,knee[0],.473,knee[2]-.088,.159,.191,.069)
-  cushion(shin,0x475050,knee[0],.469,knee[2]-.114,.126,.116,.042)
-  for(let j=-1;j<=1;j++)box(shin,onyx,knee[0],.469+.024*j,knee[2]-.137,.084,.008,.008)
-  for(let j=0;j<3;j++){
-    box(thigh,web,s*.244,.673-j*.023,hip[2],.013,.012,.128)
-    box(thigh,onyx,s*.251,.675-j*.023,hip[2],.008,.013,.023)
-  }
+  for(const piece of [thigh,shin])piece.position.copy(leg.position)
+  cargo(thigh,s)
+  kneePad(shin,s)
   boot.position.set(ankle[0],0,ankle[2])
   contour(boot,0x292a27,[[.021,.089,.152,-.049],[.068,.093,.157,-.047],[.093,.085,.144,-.032],[.115,.083,.109,-.011],[.144,.08,.09],[.201,.075,.085]],20)
   cushion(boot,onyx,0,.034,-.057,.184,.065,.313)
@@ -233,11 +223,18 @@ for(const g of shapes.children){
     for(let i=0;i<n;i++){
       const v=new T.Vector3().fromBufferAttribute(p,i)
       const w=blend?T.MathUtils.smoothstep((v[axis]-start)/(end-start),0,1):0
-      ids.setXYZW(i,ia,ib,0,0)
-      weights.setXYZW(i,1-w,w,0,0)
+      if(name.startsWith('Thigh')&&blend&&v.y>.805){
+        const waist=T.MathUtils.smoothstep(v.y,.805,.95)
+        ids.setXYZW(i,ib,index('Hips'),0,0)
+        weights.setXYZW(i,1-waist,waist,0,0)
+      }else{
+        ids.setXYZW(i,ia,ib,0,0)
+        weights.setXYZW(i,1-w,w,0,0)
+      }
       const shade=mat==='glass'?.54+.63*T.MathUtils.smoothstep(v.y,1.655,1.684):
       mat==='fabric'?.87+.11*Math.sin(7*v.y+1.8*v.z)+.055*Math.sin(122*v.y+27*v.x):1
-    c.setXYZ(i,color.r*shade,color.g*shade,color.b*shade)
+      if(m.userData.dye)color.fromBufferAttribute(m.userData.dye,i)
+      c.setXYZ(i,color.r*shade,color.g*shade,color.b*shade)
       uv.setXY(i,(v.x+.64*v.z)*2.7,(v.y-.47*v.z)*2.7)
     }
     tint(geo,m.userData.tint===coat?1:m.userData.tint===patch?2:m.userData.tint===gloves?3:0)

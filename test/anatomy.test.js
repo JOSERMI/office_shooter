@@ -68,3 +68,32 @@ test('pulgar y cuatro dedos envuelven el arma y se simplifican a distancia',()=>
     assert.equal(mesh.geometry,near)
   }
 })
+
+import {trousers,cargo,kneePad} from '../src/trousers.js'
+
+test('el pantalón conserva la silueta, los colores y la flexión de cadera y rodilla',()=>{
+  for(const side of [-1,1]){
+    const g=new T.Group()
+    trousers(g,0x555555,side)
+    kneePad(g,side);cargo(g,side)
+    const mesh=bake(g,false,true).children[0]
+    const original=mesh.geometry
+    distanceDetail(mesh,true)
+    assert.ok(mesh.geometry.index.count<original.index.count*.45)
+    for(const geo of [original,mesh.geometry]){
+      geo.computeBoundingBox()
+      assert.ok(geo.boundingBox.max.y>.94&&geo.boundingBox.min.y<.15)
+      assert.ok(geo.attributes.color.array.every(Number.isFinite))
+    }
+  }
+  const mesh=guard.scene.getObjectByName('Guard_fabric')
+  const {skinIndex:j,skinWeight:w}=mesh.geometry.attributes
+  const pairs=new Set()
+  for(let i=0;i<j.count;i++)if(w.getX(i)*w.getY(i)>0){
+    pairs.add([j.getX(i),j.getY(i)].map(n=>mesh.skeleton.bones[n].name).join('-'))
+  }
+  for(const s of ['L','R']){
+    assert.ok(pairs.has('Calf'+s+'-Thigh'+s))
+    assert.ok(pairs.has('Thigh'+s+'-Hips'))
+  }
+})

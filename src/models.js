@@ -1,3 +1,4 @@
+import {trousers,cargo,kneePad,pantColor} from './trousers.js'
 import {grip as gloveGrip} from './grip.js'
 import {lowerArm,pelvis} from './figure.js'
 import {attachShape} from './shapes.js'
@@ -404,7 +405,7 @@ function body(team,style,glove) {
     body.position.set(0,1.32,-.04);head.position.set(0,1.623,-.122)
     const seat=new T.Group()
     seat.position.set(0,-1.32,.04)
-    pelvis(seat,style===9?0x251b26:team?0x53373a:0x263949)
+    pelvis(seat,pantColor(team,style))
     attachShape(body.children[0],bake(seat,false,true).children[0])
     vest.add(body,head)
     return [vest,armPose(team,style,glove,false)]
@@ -517,17 +518,15 @@ function armPose(team,style,glove,short){
   joinFar(fixed,forearm)
   return fixed
 }
-function leg(team,s) {
-  const g=new T.Group(),color=team?0x53373a:0x263949
-  contour(g,color,[[-.485,.082,.085,-.067],[-.406,.101,.113,-.065],[-.37,.096,.104,-.061],[-.345,.109,.112,-.055],[-.301,.103,.116,-.047],[-.195,.119,.129,-.021],[-.074,.132,.144],[0,.112,.13]])
-  cushion(g,0x313435,s*.087,-.212,-.008,.081,.203,.198)
-  cushion(g,0x50524e,s*.112,-.163,-.023,.055,.08,.173)
-  box(g,black,s*.126,-.178,-.01,.019,.056,.029)
+function leg(team,s,style) {
+  const g=new T.Group(),color=pantColor(team,style)
+  g.position.y=-.9
+  trousers(g,color,s,'thigh')
+  cargo(g,s)
   const thigh=bake(g,false,true),lower=new T.Group()
-  contour(lower,color,[[-.799,.084,.106],[-.74,.088,.106],[-.692,.107,.118],[-.66,.097,.114],[-.634,.103,.118],[-.575,.096,.103,-.025],[-.526,.099,.096,-.051],[-.437,.086,.088,-.063]])
-  cushion(lower,0x303538,0,-.465,-.151,.174,.197,.095)
-  cushion(lower,steel,0,-.468,-.188,.14,.122,.049)
-  for(const y of [-.385,-.54])cyl(lower,0x2b2a26,0,y,-.059,.107,.035,12)
+  const shinParts=group(lower,0,-.9,0)
+  trousers(shinParts,color,s,'shin')
+  kneePad(shinParts,s)
   for(const side of [-1,1]){
     bar(lower,0x685d4b,[side*.07,-.801,-.157],[-side*.067,-.758,-.121],.009)
     box(lower,0x4c4943,side*.089,-.842,-.102,.022,.026,.159)
@@ -535,24 +534,23 @@ function leg(team,s) {
   contour(lower,0x252423,[[-.888,.101,.171,-.058],[-.83,.103,.181,-.058],[-.79,.098,.159,-.043],[-.759,.09,.109],[-.674,.091,.108]])
   cushion(lower,black,0,-.877,-.06,.204,.046,.353)
   for(let j=0;j<4;j++)box(lower,0x62594c,0,-.718-.025*j,-.107-.015*j,.116,.008,.016)
-  for(let j=0;j<3;j++)box(lower,dark,0,-.435-.03*j,-.213,.084,.009,.009)
-  const leg=new T.Group(),knee=group(leg,0,-.46,-.063),shin=bake(lower,false,true)
-  shin.position.set(0,.46,.063);knee.add(shin);leg.add(thigh)
+  const leg=new T.Group(),knee=group(leg,0,-.42,-.046),shin=bake(lower,false,true)
+  shin.position.set(0,.42,.046);knee.add(shin);leg.add(thigh)
   return leg
 }
 const templates=new Map()
 export function operator(team,style=0,glove=0) {
   const templateKey=(style*2+team)*3+glove
   const key=templateKey
-  if(!templates.has(key))templates.set(key,[...body(team,style,glove),leg(team,-1),leg(team,1)])
+  if(!templates.has(key))templates.set(key,[...body(team,style,glove),leg(team,-1,style),leg(team,1,style)])
   const actor=new T.Group()
   const [vest,arms,left,right]=templates.get(key).slice(0,4).map(mesh=>mesh.clone())
   const upper=group(actor,0,.92,0)
   vest.position.y=-.92;upper.add(vest)
   const shoulders=group(upper,0,.48,0)
   arms.position.y=-1.4;shoulders.add(arms)
-  left.position.set(-.128,.9,-.097)
-  right.position.set(.128,.9,.08)
+  left.position.set(-.108,.9,-.049)
+  right.position.set(.108,.9,.046)
   left.rotation.y=.134;right.rotation.y=-.25
   actor.add(left,right)
   if(style===9){shoulders.scale.x=.86;left.scale.x=right.scale.x=.92}
