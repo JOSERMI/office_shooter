@@ -1,5 +1,5 @@
 import {hangCape} from './cape.js'
-import {faceAtlas} from './face-atlas.js'
+import {faceAtlas,clothAtlas} from './face-atlas.js'
 import {actorMarks} from './actor-marks.js'
 import {quality,profiles,density} from './graphics.js'
 import {collection} from './rig-library.js'
@@ -74,7 +74,7 @@ export function renderer(canvas,profile='equilibrado') {
   }
   let library,menuSkin,playing=false
   const status=document.documentElement.dataset
-  faceAtlas().then(async()=>{
+  Promise.all([faceAtlas(),clothAtlas()]).then(async()=>{
     await Promise.resolve()
     status.faces='ready'
     if(!playing&&menuSkin)panorama(activeMenu??menuSkin[0])

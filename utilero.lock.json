@@ -921,6 +921,14 @@
         "variante": "1k"
       }
     },
+    "tejidos-p16": {
+      "archivo": "assets/tejidos-p16.webp",
+      "licencia": "Atlas de tejidos original creado con ImageGen para Turno Cero. Uso interno.",
+      "sha256": "953191c318761e2d48340ff3ff37d6637ea8350716b2d3349ef085a8f36fa9ee",
+      "bytes": 323122,
+      "tipo": "webp",
+      "manual": true
+    },
     "worn_corrugated_iron-diffuse": {
       "archivo": "assets/original/worn_corrugated_iron_diff_1k.jpg",
       "candidato": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_corrugated_iron/worn_corrugated_iron_diff_1k.jpg",

@@ -1,3 +1,4 @@
+import {shirt} from './garments.js'
 import {sculptedHead} from './heads.js'
 import {armor,tailored} from './tailor.js'
 import * as T from 'three'
@@ -26,32 +27,17 @@ function wool(g,y,rx,rz,z,n,size){
 function jacket(id,team){
   const g=new T.Group(),base=sleeves[id],tone=skin[id],a=team?0xff5432:0x39dcff
   const bare=id===5||id===6
-  const rings=[[-.416,.193,.132,.04],[-.302,.199,.149,.032],[-.217,.202,.143,.021],
-    [-.101,.239,.16,.012],[.014,.258,.18,0],[.095,.266,.144,-.014],[.147,.18,.115,-.025],[.169,.089,.085,-.038]]
-  const core=bare||id===9?tailored(g,id,tone):contour(g,id===7?0x104c38:base,rings,40)
+  if(bare||id===9)tailored(g,id,tone)
   const neck=id===9?.061:.073
   const neckline=contour(g,tone,[[.094,neck*1.45,.099,-.032],[.146,neck*1.18,.078,-.038],[.181,neck,neck,-.049],[.216,neck,.066,-.062],[.25,neck*1.13,.071,-.079]],22)
   neckline.userData.fabric=false
-  if(id===3){
-    // The stripes wrap around the entire shirt, including the back.
-    const geo=core.geometry,idx=geo.index,p=geo.attributes.position,blue=[],pale=[]
-    for(let i=0;i<idx.count;i+=3){
-      const tri=[idx.getX(i),idx.getX(i+1),idx.getX(i+2)]
-      const x=tri.reduce((n,j)=>n+p.getX(j),0)/3
-      ;(Math.round(Math.abs(x)/.083)%2?blue:pale).push(...tri)
-    }
-    const stripe=core.clone()
-    stripe.geometry=geo.clone().setIndex(pale);stripe.userData.tint=white
-    core.geometry.setIndex(blue)
-    // The coarse mesh keeps the same vertical bands.
-    core.userData.coarse=core.geometry;stripe.userData.coarse=stripe.geometry
-    g.add(stripe)
-  }
   if(id===3||id===4){
     cyl(g,black,0,.148,-.03,.117,.034,18).scale.z*=.88
     for(const s of [-1,1])bar(g,black,[0,.081,-.166],[s*.103,.147,-.115],.022)
-    box(g,id===4?black:gold,-.125,.01,-.163,.066,.069,.019).rotation.y=.4
+    const crest=contour(g,id===4?black:gold,[[-.032,.004,.004],[-.018,.023,.005],[.005,.033,.006],[.039,.033,.006]],16)
+    crest.position.set(-.125,.01,-.168);crest.rotation.y=.4
     if(id===3){
+      for(const s of [-1,1])bar(g,0x27446b,[-.124,.008,-.177],[-.124+s*.016,.03,-.177-s*.006],.007)
       for(let j=-1;j<=1;j++)box(g,gold,-.125+.026*j,.066,-.148-.009*j,.016,.016,.012).rotation.z=.76
       box(g,black,.071,-.081,.184,.027,.158,.013)
       for(const s of [-1,1]){
@@ -60,17 +46,14 @@ function jacket(id,team){
       }
     }else{
       for(const s of [-1,1])bar(g,0x193966,[s*.219,.036,.112],[0,-.143,.185],.049)
-      box(g,white,-.127,.01,-.177,.022,.067,.009).rotation.y=.4
+      box(g,white,-.127,.017,-.177,.015,.055,.006).rotation.y=.4
     }
   }
   if([7,10,13].includes(id)){
     if(id===13){
-      for(let j=0;j<5;j++)wool(g,.067-j*.086,.193,.144,0,15,.078)
-      wool(g,.12,.233,.134,-.018,16,.094)
-      for(const s of [-1,1])bar(g,black,[s*.153,.153,-.194],[s*.122,-.296,-.211],.045)
+      wool(g,.115,.202,.129,-.018,19,.072)
     }
     if(id===10){
-      bar(g,red,[-.178,.146,-.119],[.164,-.335,-.164],.12,.116)
       // Fold the fabric over the top seam where it meets the shoulder.
       for(let i=0;i<3;i++){
         const trim=oval(g,i===1?0x81222a:red,0,.124-i*.022,.108,.237,.045,.068)
@@ -80,16 +63,14 @@ function jacket(id,team){
     if(id===7)armor(g)
   }
   if(id===8){
-    for(const s of [-1,1])bar(g,white,[0,.047,-.191],[s*.119,.153,-.115],.077)
-    box(g,red,0,.049,-.206,.05,.05,.042).rotation.z=.77
-    box(g,red,0,-.102,-.184,.054,.296,.035).rotation.x=-.15
-    box(g,0x165a91,-.119,-.048,-.16,.075,.103,.022).rotation.y=.43
+    for(const s of [-1,1]){
+      const collar=contour(g,white,[[0,.003,.004],[.036,.031,.007],[.077,.048,.009],[.119,.032,.009]],16)
+      collar.position.set(s*.055,.055,-.193)
+      collar.rotation.set(.56,-s*.24,-s*.33)
+    }
   }
   if(id===11||id===12){
-    const c=id===11?0x913c30:0xc375ee
-    for(let j=0;j<4;j++)bar(g,c,[.1,.087-j*.038,-.166],[-.053,-.026-j*.041,-.177],.014)
-    box(g,black,-.131,.001,-.165,.082,.091,.02)
-    for(const sign of [-1,1])box(g,c,-.131,.001,-.18,.018,.073,.01).rotation.z=sign*.79
+    contour(g,id===11?0x41412d:0x2c2432,[[.127,.132,.116,-.034],[.151,.118,.108,-.04],[.178,.121,.107,-.043]],24)
   }
   // Team insignia and belt stay legible even for outfits without a vest.
   cyl(g,black,0,-.344,.024,.214,.074,18).scale.z*=.82
@@ -109,7 +90,11 @@ export function costume(team,style){
   if(!wardrobe.has(key)){
     const body=style<3?null:bake(jacket(style,team),false,true)
     const head=sculptedHead(team,style,skin[style])
-    if(body)body.name='Outfit'
+    if(body){
+      body.name='Outfit'
+      const garment=shirt(style,sleeves[style])
+      if(garment)body.add(garment)
+    }
     wardrobe.set(key,[body,head])
   }
   return wardrobe.get(key).map(part=>part?.clone())

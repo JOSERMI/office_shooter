@@ -81,6 +81,7 @@ Generado por `utilero` a partir de `utilero.lock.json`: no se edita a mano. Los 
 | rusty_metal_06-diffuse | - | - | CC0-1.0 |
 | rusty_metal_06-nor_gl | - | - | CC0-1.0 |
 | rusty_metal_06-rough | - | - | CC0-1.0 |
+| tejidos-p16 | puesto a mano | - | Atlas de tejidos original creado con ImageGen para Turno Cero. Uso interno. |
 | worn_corrugated_iron-diffuse | - | - | CC0-1.0 |
 | worn_corrugated_iron-nor_gl | - | - | CC0-1.0 |
 | worn_corrugated_iron-rough | - | - | CC0-1.0 |

@@ -7,6 +7,11 @@
       "destino": "doom-p16.png",
       "licencia": "Retrato de Doctor Doom aportado por el usuario para P16. Original sin modificaciones. Uso interno. Derechos del personaje de sus titulares."
     },
+    "tejidos-p16": {
+      "manual": true,
+      "destino": "tejidos-p16.webp",
+      "licencia": "Atlas de tejidos original creado con ImageGen para Turno Cero. Uso interno."
+    },
     "retratos-p15": {
       "manual": true,
       "destino": "retratos-p15.webp",

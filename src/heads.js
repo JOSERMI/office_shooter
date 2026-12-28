@@ -43,12 +43,12 @@ function sculpt(id){
   const steel=id===7,beast=id===13,soldier=id<3,beard=[4,6,10].includes(id)
   const w=id===9?.096:beast?.127:steel?.117:soldier?.144:.108
   const bottom=beard?(id===6?-.171:-.132):soldier?-.133:-.106
-  const crown=soldier?.216:id===7?.166:.201
+  const crown=soldier?.216:id===7?.166:id===5?.188:.201
   // Cross sections through the skull, brow, orbit, malar, jaw and chin.
   // Width, depth and longitudinal offset are independent at each level.
   const rings=[
     [crown,.025,.004,.024,5,.08],
-    [crown-.016,.58,.083,.021,9,.58],
+    [crown-.016,id===5?.561:.58,.083,.021,9,.58],
     [.147,.89,.113,.013,Math.max(9,eye-94),id===5?.66:.91],
     [.114,1.01,.124,.004,eye-64,id===5?.87:1.02],
     [.073,1,.124,0,eye-32,id===5?.96:1],
@@ -59,14 +59,16 @@ function sculpt(id){
     [-.012,.97,.11,-.01,nose,.963],
     [-.023,.928,.102,-.015,nose+(lip-nose)*.26,.938],
     [-.039,.892,.096,-.02,lip-6,.914],
+    [-.044,.886,.094,-.021,lip-3,.91],
     [-.048,.875,.091,-.024,lip,.903],
+    [-.055,.862,.089,-.025,lip+5,.893],
     [-.063,.848,.085,-.027,lip+(chin-lip)*.25,.869],
     [bottom+.022,.714,.069,-.038,chin-22,.717],
     [bottom+.006,.44,.051,-.048,chin-7,.47],
     [bottom,.14,.029,-.06,chin,.19]
   ]
   const pos=[],uv=[],idx=[],colors=[]
-  const steps=steel?24:32
+  const steps=steel?28:36
   // Two surfaces meet at the temples. Only the front carries facial
   // features. The nape samples hair, skin or shell without a second face.
   for(const back of [false,true]){
@@ -78,24 +80,28 @@ function sculpt(id){
         const x=-breadth*w*r
         let z=offset+(back?1:-1)*c*d*(soldier?1.25:1)
         let u=cx+s*width*span,t=v
+        if(id===5&&y>.145){u=149+s*36;t=49-(y-.147)*385+7*c}
         if(!back){
           const ax=Math.abs(x)
           const ridge=bell(x/.017)*bell((y-.014)/.046)
           const tip=bell(x/.022)*bell((y+.004)/.015)
           const socket=bell((ax-.045)/.026)*bell((y-.034)/.014)
           const cheek=bell((ax-.063)/.035)*bell((y-.004)/.023)
-          const mouth=bell(x/.043)*bell((y+.045)/.019)
+          const brow=bell((ax-.046)/.029)*bell((y-.055+.14*ax)/.012)
+          const nostril=bell((ax-.016)/.008)*bell((y+.012)/.009)
+          const lips=bell((y+.044)/.004)+1.4*bell((y+.055)/.006)
+          const mouth=bell(x/.04)*(.76*bell((y+.045)/.019)+.31*lips)
           const jaw=bell(x/.047)*bell((y+.089)/.023)
           if(soldier)z-=c*(.031*bell((y-.038)/.035)+.022*bell((y+.06)/.05))
           else if(beast)z-=c*(.098*bell(x/.056)*bell((y+.025)/.052)+.018*cheek)
           else if(steel)z-=c*(.043*Math.max(0,1-ax/.028)*Math.max(0,1-Math.abs(y+.006)/.069)+.022*cheek+.033*jaw-.014*socket)
-          else z-=c*((id===9?.016:.022)*ridge+.018*tip-.008*socket+.012*cheek+.013*mouth+.013*jaw+(beard?.019*bell((y+.089)/.05):0))
+          else z-=c*((id===9?.016:.022)*ridge+.018*tip+.006*nostril+.006*brow-.009*socket+.013*cheek+.013*mouth+.013*jaw+(beard?.019*bell((y+.089)/.05):0))
         }else{
           u=bx+s*17;t=by+17*Math.cos(j*.4+a)
         }
         pos.push(x,y,z)
         uv.push((id%4+Math.min(310,Math.max(4,u))/314)/4,1-(Math.floor(id/4)+t/314)/4)
-        const light=back?.64:steel?.8+.26*c:.79+.34*c
+        const light=back?(id===5?.97:.64):steel?.88+.3*c:.77+.33*c-.09*bell((y+.074)/.014)
         colors.push(light,light,light)
         if(j&&i){
           const n=start+j*(steps+1)+i,k=n-steps-1
@@ -122,62 +128,67 @@ function sculpt(id){
   return mesh
 }
 
-// Contoured strands narrow at the ends. Several staggered layers break
-// up the silhouette, especially at the temples and the back of the head.
-function hair(g,id,hue){
-  const long=id===6||id===10,up=id===9
-  const n=long?25:up?21:18
-  for(let i=0;i<n;i++){
-    const a=(i/(n-1)-.5)*(long?4.26:3.72)
-    const x=(up?.088:.093)*Math.sin(a),z=.109*Math.cos(a)+.01
-    const length=(long?.313:id===12?.078:up?.136:.17)+Math.cos(i*3.7)*.024
-    const r=(long?.041:up?.023:.029)*(1+.16*Math.sin(i*7))
-    const k=group(g,x,.145,z)
-    k.rotation.y=a
-    k.rotation.z=Math.sin(i*7)*.13
-    const color=new T.Color(hue).multiplyScalar(.58+.66*(i%5)/4).getHex()
-    contour(k,color,[[-length,.003,.006,.013],[-length*.68,r*.79,r*.77,.016],[-length*.43,r,r,.003],
-      [-.02,r*.94,r,-.004],[.027,r*.67,r*.83,-.019],[.057,.01,.011,-.068]],7)
+// Rings run from the crown down to the hairline. A rolled hem folds
+// underneath the rim, so there are no gaps at the temples or under the hood.
+function mantle(g,id,hue){
+  const hood=id===7,long=id===6||id===10,up=id===9,wool=id===13
+  const cols=hood?56:72,rows=18
+  const mesh=box(g,hue,0,0,0,1,1,1)
+  const pos=[],uv=[],dye=[],idx=[],color=new T.Color(hue)
+  for(let j=0;j<=rows+2;j++)for(let i=0;i<=cols;i++){
+    const t=Math.min(j/rows,1),roll=Math.max(0,j-rows)
+    const a=(i/cols-.5)*Math.PI*2,c=Math.cos(a),s=Math.sin(a)
+    // The opening follows the brow, then turns under the jaw at each side.
+    const front=1/(1+Math.exp(-11*(c-(hood?.65:.56))))
+    const wave=Math.sin(7*a+id+t*3)
+    const strand=Math.cos(22*a+t*4+2*wave)
+    const curl=Math.sin(12*a+id+t*6)
+    const hairline=up?.14+.043*s-.015*Math.cos(a*4):.142+.011*Math.sin(4*a+id)-.004*wave
+    const low=hood?-.168:long?-.18+.046*wave:up?.006:id===12?.061:-.035+.04*c
+    const edge=hood?-.166+.279*front+.014*Math.cos(3*a):low+(hairline-low)*front+.013*curl
+    const top=hood?.243:wool?.223:up?.221:.214
+    const y=top-(top-edge)*t*t+.006*roll
+    const f=Math.sqrt(Math.max(0,1-((Math.max(.085,y)-.085)/(top-.085))**2))
+    const skirt=Math.max(0,(.076-y)/.23)
+    const groove=hood?.007*wave+.004*curl:wool?.012*curl+.007*wave:.004*curl+.005*strand
+    const rx=hood?.149+.066*skirt**2:wool?.174:up?.111:.122+(long?.041:.001)*skirt
+    const rz=hood?.166:wool?.181:.143+(long?.024:.001)*skirt
+    const hem=(hood?.016:.01)*roll
+    const width=(rx+groove-hem)*f
+    const x=width*s+(up?.038:-.014)*f*(1-t)*Math.sin(3*t)
+    const z=.006-(rz+groove-hem)*c*f-(hood?.049*front*t**3:0)
+    const shine=hood?.89+.14*wave:wool?1+.13*curl:1.1+.39*strand+.29*wave+.26*curl
+    const k=shine*(roll===2?.25:1)*(.84+.16*f)
+    dye.push(color.r*k,color.g*k,color.b*k)
+    pos.push(x,y,z);uv.push(i/cols,t)
+    if(i&&j){
+      const n=pos.length/3-1,b=n-cols-1
+      idx.push(b-1,b,n,b-1,n,n-1)
+    }
   }
-  // Swept fringe across the crown.
-  for(let i=-9;i<=9;i++){
-    const t=i/9,k=group(g,t*.089,.16-.044*t*t,-.069+.026*Math.abs(t))
-    k.rotation.z=up?-.67+.5*t:-.33+.44*Math.sin(i*.9+id)
-    k.rotation.x=.41
-    const z=up?.01:.006
-    const end=up?-.017+.03*t:.003+.026*Math.sin(i*1.8+id)
-    contour(k,i%3?hue:new T.Color(hue).multiplyScalar(1.7).getHex(),
-      [[end,.004,.006,-.034+z],[.022,.016,.016,-.023+z],[.046,.018,.019,.001],[.049,.009,.025,.041]],7)
+  // Return the last rows inwards and back up, using a dark lining.
+  if(hood||long||wool){
+    for(let j=rows-1;j>=0;j--)for(let i=0;i<=cols;i++){
+      const a=j*(cols+1)+i
+      pos.push(pos[a*3]*.89,pos[a*3+1]-.008,pos[a*3+2]*.89)
+      dye.push(color.r*.23,color.g*.23,color.b*.23)
+      uv.push(i/cols,j/rows)
+      if(i){
+        const n=pos.length/3-1,b=n-cols-1
+        idx.push(b-1,b,n,b-1,n,n-1)
+      }
+    }
   }
+  const geom=mesh.geometry=new T.BufferGeometry()
+  geom.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+  geom.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  geom.setIndex(idx);geom.computeVertexNormals()
+  mesh.userData.dye=new T.Float32BufferAttribute(dye,3)
+  mesh.userData.fabric=hood||wool
   if(up){
-    for(let j=0;j<10;j++){
-      const b=group(g,0,.115,.122)
-      b.rotation.z=j*Math.PI/5
-      contour(b,j%2?hue:0x472018,[[-.033,.042,.057,.025],[.047,.034,.052,.033],[.081,.013,.017,.011]],8)
-    }
+    const bun=box(g,hue,0,.125,.128,.083,.074,.072)
+    bun.geometry=new T.SphereGeometry(1,20,14)
   }
-}
-function hood(g){
-  // A real opening framed by a thick folded, flared cowl.
-  const green=0x12503b
-  for(let i=-13;i<=13;i++){
-    const a=i*.168,k=group(g)
-    k.rotation.y=a
-    const edge=Math.abs(i)===13,reach=Math.abs(a)/2.18
-    const c=edge?0x176145:i%3===0?0x0b3d30:green
-    const r=.14+.084*reach**5
-    contour(k,c,[[-.158,.045,.045,r+.019],[-.091,.035,.036,r-.018],[.01,.026,.026,r-.027],
-      [.099,.025,.024,r-.036],[.151,.027,.028,r-.051],[.202,.034,.035,r-.098],[.222,.028,.036,.018]],8)
-  }
-  contour(g,0x071c15,[[-.128,.121,.103,-.004],[-.028,.148,.089],[.076,.146,.092],[.173,.105,.14]],24)
-  for(const s of [-1,1]){
-    for(let i=0;i<7;i++){
-      const at=t=>[s*(.016+.112*t),.171-.122*t**1.5,-.154+.017*t]
-      const piece=bar(g,green,at(i/7),at((i+1)/7),.041,.058)
-      piece.userData.fabric=true
-    }
-  }
-  contour(g,green,[[.121,.146,.162,.001],[.169,.133,.171,-.008],[.207,.102,.14,-.01],[.224,.041,.064]],24)
 }
 
 const cache=new Map()
@@ -191,6 +202,16 @@ export function sculptedHead(team,id,tone){
       cyl(g,black,s*.139,.004,0,.079,.041,14).rotation.z=Math.PI/2
       cyl(g,0x393f45,s*.16,.004,0,.059,.018,12).rotation.z=Math.PI/2
       cushion(g,hue,s*.174,.001,0,.019,.078,.062)
+      for(let j=-2;j<=2;j++)cushion(g,black,s*.184,.011*j,0,.005,.005,.044-.004*j*j)
+      for(const sign of [-1,1]){
+        const stud=cyl(g,0x8e979b,s*.169,.044*sign,.022,.006,.008,8)
+        stud.rotation.z=Math.PI/2;stud.userData.metal=true
+      }
+      if(s<0){
+        bar(g,black,[-.159,-.032,-.022],[-.14,-.061,-.136],.008)
+        bar(g,black,[-.14,-.061,-.136],[-.081,-.069,-.168],.008)
+        cushion(g,0x30343b,-.071,-.068,-.17,.053,.023,.024)
+      }
       box(g,team?0xff5432:0x39dcff,s*.156,.116,.02,.012,.024,.079,false)
       bar(g,0x373a3f,[s*.156,.069,0],[s*.137,.176,-.019],.019)
     }
@@ -207,7 +228,7 @@ export function sculptedHead(team,id,tone){
       for(const [r,z,c] of [[.037,0,black],[.032,-.024,0x434654],[.027,-.029,black],[.019,-.033,0xd5201a],[.008,-.035,0xff6340]])
         cyl(p,c,0,0,z,r,z?.006:.049,16,1,r>.02).rotation.x=Math.PI/2
     }
-  }else if(id===7)hood(g)
+  }else if(id===7)mantle(g,id,0x11513b)
   else if(id===13){
     const ball=new T.SphereGeometry(1,14,10)
     const detail=(color,x,y,z,w,h,d)=>{
@@ -222,12 +243,7 @@ export function sculptedHead(team,id,tone){
       detail(0xffffff,s*.054,.185,-.183,.0025,.003,.001)
       bar(g,0x352421,[0,.144,-.201],[s*.015,.135,-.195],.003)
     }
-    for(let i=0;i<22;i++){
-      const a=i*Math.PI/11,k=group(g)
-      k.rotation.y=a
-      if(Math.cos(a)>-.64)contour(k,i%3?hue:0xf2e1bf,[[-.123,.04,.04,.139],[.031,.045,.053,.135],[.148,.039,.042,.104]],7)
-      contour(k,i%3?0xf0dfbe:hue,[[.112,.027,.038,.128],[.171,.043,.053,.105],[.211,.031,.057,.043]],8)
-    }
+    mantle(g,id,0xebd9b8)
     for(const s of [-1,1]){
       const ear=group(g,s*.126,.154,-.011)
       ear.rotation.z=s*1.07
@@ -238,10 +254,13 @@ export function sculptedHead(team,id,tone){
     for(const s of [-1,1]){
       const ear=group(g,s*(id===9?.095:.106),.003,-.004)
       contour(ear,tone,[[-.032,.008,.013],[-.01,.013,.024],[.027,.017,.025],[.041,.011,.017]],10)
+      const fold=group(ear,s*.011,.006,-.003)
+      fold.rotation.y=s*1.3
+      contour(fold,new T.Color(tone).multiplyScalar(.51).getHex(),[[-.018,.006,.002],[.006,.015,.006],[.026,.009,.004]],8)
       if(id===9)cyl(ear,0xf9e3c2,s*.009,-.026,-.017,.01,.012,10).rotation.x=1.57
       if(id===8)bar(g,black,[s*.094,.04,-.058],[s*.11,.025,.032],.007)
     }
-    if(id!==5)hair(g,id,hue)
+    if(id!==5)mantle(g,id,hue)
     if(id===4){
       for(const s of [-1,1])bar(g,0x3776af,[s*.105,.097,-.049],[s*.074,.115,.106],.046)
       for(let k=0;k<2;k++)bar(g,0x397bb8,[.07,.105,.116],[.142+k*.043,-.07+k*.058,.17],.031,.013)

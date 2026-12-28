@@ -33,6 +33,17 @@ test('cada conjunto sirve en ambos bandos y mantiene las poses GLB y de reserva'
     assert.equal(human.getObjectByName('helmet').parent.name,'Head')
     if(style>=3){
       assert.equal(human.getObjectByName('Outfit').parent.name,'Chest')
+      const tile=({3:0,4:1,8:2,10:3,11:4,12:5,13:6,7:7})[style]
+      const shirt=human.getObjectByName('Cloth')
+      if(tile===undefined)assert.equal(shirt,undefined)
+      else{
+        assert.equal(shirt.geometry,o.getObjectByName('Cloth').geometry)
+        const {position,uv,normal,color}=shirt.geometry.attributes
+        for(const attr of [position,uv,normal,color])assert.ok(attr.array.every(Number.isFinite))
+        for(let i=0;i<uv.count;i++){
+          assert.equal(3*Math.floor((1-uv.getY(i))*3)+Math.floor(uv.getX(i)*3),tile)
+        }
+      }
       let kept=0
       human.traverse(m=>{if(m.isSkinnedMesh)kept+=m.geometry.index.count})
       assert.ok(kept>1000)

@@ -52,6 +52,13 @@ export function tailored(g,id,tone){
       else if(y<neckline)ink=ax<.026||ax>.125?leather:wine
     }
     dye.setHex(ink).multiplyScalar(.75+.22*depth*depth+.08*Math.sin(x*41+y*11))
+    if(bare&&depth>0){
+      const pit=bell((ax-.147)/.055)*bell((y+.034)/.015)
+      const line=bell(x/.016)*bell((y+.063)/.11)
+      const fur=id===6?bell((y+.053-.5*ax)/.1)*bell(ax/.156):0
+      dye.multiplyScalar(1-.21*pit-.16*line-fur*(.34+.17*Math.sin(i*47)))
+    }
+    if(dress&&ink===wine)dye.multiplyScalar(1+.31*Math.cos(66*x+y*4)+.09*Math.sin(y*125+x*23))
     shade.setXYZ(i,dye.r,dye.g,dye.b)
   }
   geo.computeVertexNormals()
@@ -87,18 +94,21 @@ export function tailored(g,id,tone){
     box(g,0xb80f35,0,.167,-.126,.022,.022,.011).rotation.z=.785
   }else if(id===6){
     for(let i=0;i<490;i++){
-      const x=Math.sin(i*2.4)*.164,y=.07-(i%53)*.004+Math.abs(x)*.52
+      const x=Math.sin(i*2.4)*(.177-.002*(i%53)),y=.096-(i%53)*.005+Math.abs(x)*.47
       if(y>.089||Math.abs(x)>interpolate(y)[1]-.01)continue
-      const next=x+.007*Math.sin(i*.83)
-      bar(g,i%3?0x432416:0x683f2b,at(x,y,.001),at(next,y-.011,.0015),.0023,.002)
+      const next=x+.004*Math.sin(i*.83)-.032*x
+      bar(g,i%3?0x613824:0x764835,at(x,y,.001),at(next,y-.014,.0015),.0015,.001)
     }
   }
 }
 export function armor(g){
   const green=0x10533c,rim=0x72917a,steel=0xb6c1c1
   for(let i=0;i<4;i++){
-    const collar=cyl(g,i%2?0x0a382c:green,0,.076+i*.029,-.031,.253-.019*i,.071,28,.93)
-    collar.scale.z*=.85
+    const r=.252-.021*i,h=.075+i*.03
+    const collar=contour(g,i%2?0x0d4332:green,[
+      [h-.032,r*.89,.76*r,-.032],[h-.017,r,.85*r,-.031],
+      [h,r*1.02,.87*r,-.031],[h+.019,r*.98,.82*r,-.032],[h+.032,r*.88,.78*r,-.032]
+    ],32)
     collar.rotation.z=i%2?.13:-.1
     collar.userData.fabric=true
   }
