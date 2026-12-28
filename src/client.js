@@ -264,6 +264,9 @@ function receive(g,id,arena,ping){
   }
   myId=id;rtt=ping
   const p=g.players[id]
+  if(g.minutes&&!alive&&p.hp&&!g.observer&&round===g.round&&match===g.match){
+    resetLife();yaw=p.yaw;pitch=0;buttons.reset();accum=0
+  }
   if(round!==g.round||match!==g.match){
     resetLife();soundscape.reset()
     round=g.round;match=g.match;yaw=p.yaw;pitch=p.pitch

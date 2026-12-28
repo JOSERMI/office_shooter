@@ -19,6 +19,14 @@ export function actorMarks(footprint,shadow){
     for(const slot of actors){
       const {actor}=slot
       if(!actor.visible||actor.parent!==scene)continue
+      if(slot.body){
+        const {x,z}=slot.body.pose
+        root.makeRotationY(actor.rotation.y)
+        root.setPosition(x,slot.body.floor,z)
+        flat.setPosition(0,.032,actor.advance ? .32 : -.77)
+        contacts.setMatrixAt(contacts.count++,instance.multiplyMatrices(root,flat))
+        continue
+      }
       root.compose(actor.position,actor.quaternion,actor.scale)
       flat.setPosition(0,slot.groundY,0)
       contacts.setMatrixAt(contacts.count++,instance.multiplyMatrices(root,flat))
