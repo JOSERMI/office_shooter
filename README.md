@@ -2,7 +2,7 @@
 
 FPS táctico de oficina para partidas de 1 contra 1 hasta 5 contra 5 en Dársena y Azotea. Cada jugador necesita Chrome o Edge de escritorio con WebGL 2. Solo la PC que aloja la partida necesita Node.js 22 o posterior.
 
-[Escuchar la jugada](capturas/p10/locutor.mp3) · [Ver los controles](capturas/p11/controles.png) · [Ver el impacto](capturas/p8/impacto.jpg) · [Ver la caída](capturas/p8/caida.jpg) · [Descargar la candidata P15](dist/Turno-Cero-LAN-P15.zip)
+[Escuchar la jugada](capturas/p10/locutor.mp3) · [Ver los controles](capturas/p11/controles.png) · [Ver el impacto](capturas/p8/impacto.jpg) · [Ver la caída](capturas/p8/caida.jpg) · [Descargar la candidata P16](dist/Turno-Cero-LAN-P16.zip)
 
 ![Tano hizo puré a Delta en Dársena](capturas/p10/baja.jpg)
 
@@ -75,25 +75,29 @@ La prueba `node test/combat.js` reproduce esos eventos en una sala local 5v5 con
 
 Abrí [Turno-Cero.html](dist/Turno-Cero.html), elegí **Práctica**, mapa y **Jugar ahora**. En **Controles** podés ajustar la dificultad de los cinco bots y activar la baliza. **Mantené juntos los archivos de la carpeta `dist`** para que funcione sin conexión. Si copiás únicamente el HTML, faltarán el motor, los estilos y el juego. En modo local, el archivo offline de la misma carpeta contiene los modelos comprimidos del operador y las armas. Las texturas detalladas de los mapas y el modelo de baliza se cargan desde el servidor cuando jugás por HTTP o HTTPS. La práctica usa geometría y materiales locales de reemplazo si faltan esos recursos.
 
-En la [galería de tiro](capturas/galeria.jpg) elegí dos armas y alterná las series con las dos teclas físicas a la derecha de P. Enter repite la serie. El [vestuario](capturas/p15/topo.jpg) permite ver cada facción, elegir uniforme, guantes y acabado. El equipo puede imponer una apariencia estándar. Ninguna variante cambia la zona de impacto.
+En la [galería de tiro](capturas/galeria.jpg) elegí dos armas y alterná las series con las dos teclas físicas a la derecha de P. Enter repite la serie. El [vestuario](capturas/p16/topo.jpg) permite ver cada facción, elegir uniforme, guantes y acabado. El equipo puede imponer una apariencia estándar. Ninguna variante cambia la zona de impacto.
 
-## Vestuario y sala · P15
+## Vestuario y sala · P16
 
 En **Vestuario** elegí un retrato, ajustá el uniforme, los guantes y el acabado y pulsá **Guardar vestuario**. La selección se guarda en este navegador para la próxima partida. Usá **Girar** para ver la espalda y **Acercar** para inspeccionar la cara. Podés comparar las cinco armas por daño base, alcance y capacidad del cargador. La facción y el arma de muestra solo afectan la vista previa.
 
 En la sala entrás con tu conjunto guardado. Un clic en un retrato aplica una combinación completa para esa sala. **Personalizar** abre los mismos ajustes y **Mi conjunto** recupera lo que guardaste. Cambiar de equipo o de vestuario requiere volver a pulsar **Estoy listo**. Con **Uniformes estándar obligatorios**, el anfitrión fija la apariencia para todos. Los cambios de ropa son cosméticos.
 
-Los 14 retratos incluyen Chaqueta, Faena, Táctico, Argentina, Belgrano, Sin remera, El Oso, Doctor Doom, Sistemas, Gerencia, Jesús, Zombi, Fentanilo y El Topo. Las camisetas toman los colores de [Argentina](https://www.adidas.com.ar/camiseta-titular-seleccion-argentina-26-messi/KA8118.html) y [Belgrano de Córdoba](https://belgrano.com.ar/2025/08/20/umbrocab2025/) y prescinden de escudos y patrocinadores. [Doctor Doom](capturas/p15/doom.jpg) lleva una máscara de metal, capucha verde y broches con cadena según la imagen aportada. [Gerencia](capturas/p15/gerencia.jpg) usa corsé bordó y gargantilla. [El Topo](capturas/p15/topo.jpg) es un lobo disfrazado de cordero.
+Los 14 retratos incluyen Chaqueta, Faena, Táctico, Argentina, Belgrano, Sin remera, El Oso, Doctor Doom, Sistemas, Gerencia, Jesús, Zombi, Fentanilo y El Topo. Las camisetas toman los colores de [Argentina](https://www.adidas.com.ar/camiseta-titular-seleccion-argentina-26-messi/KA8118.html) y [Belgrano de Córdoba](https://belgrano.com.ar/2025/08/20/umbrocab2025/) y prescinden de escudos y patrocinadores. [Doctor Doom](capturas/p16/doom.jpg) lleva una máscara de metal, capucha verde y broches con cadena según la imagen aportada. [Gerencia](capturas/p16/gerencia.jpg) usa corsé bordó y gargantilla. [El Topo](capturas/p16/topo.jpg) es un lobo disfrazado de cordero.
 
-El vestuario y la sala mantienen los íconos ilustrados de P14 salvo el de Doctor Doom. Las caras de los catorce modelos tienen mallas y texturas propias tanto en el perfil ligero como en el modelo animado. Los retratos del menú y las texturas de las caras se cargan por separado. Mantené los archivos de `dist` juntos para jugar desde disco.
+El vestuario y la sala mantienen los trece íconos ilustrados de P14. El ícono de Doctor Doom usa el PNG aportado, encuadrado en el selector. Las caras de los catorce modelos tienen mallas y texturas propias tanto en el perfil ligero como en el modelo animado. El pelo, las capuchas y los cuellos tienen volumen. Las prendas de [Argentina](capturas/p16/argentina.jpg), Belgrano, Sistemas, Jesús, Doctor Doom, El Topo, Zombi y Fentanilo usan un atlas de tejidos que se carga por separado de las caras y los íconos. Mantené los archivos de `dist` juntos para jugar desde disco.
 
-Elegí Doctor Doom, Jesús o El Topo y pulsá **Probar capa** para ver la prenda de espalda con viento. **Parar viento** vuelve al movimiento en reposo. Durante la partida la tela reacciona al movimiento y a los giros. Cada navegador calcula los pliegues y conserva el emblema del equipo sobre la tela. La capa no tiene colisiones con el escenario y puede atravesar paredes. [Ver las tres capas en movimiento](capturas/p15/capas.mp4).
+Elegí Doctor Doom, Jesús o El Topo y pulsá **Probar capa** para ver la prenda de espalda con viento. **Parar viento** vuelve al movimiento en reposo. Durante la partida la tela reacciona al movimiento y a los giros. Cada navegador calcula los pliegues y conserva el emblema del equipo sobre la tela. Al acercarte a una pared, una esquina o el límite del mapa, la tela se pliega y se vuelve a extender cuando te alejás. La parte de la capa que queda por encima de una caja baja puede pasar sobre ella. Se usan los sólidos de Dársena y Azotea con margen para las terminaciones. Los adornos sueltos del mapa no tienen colisión individual.
 
-La prueba en [Chrome](reports/0.12.0-p15-sala-chrome.json) y [Edge](reports/0.12.0-p15-sala-msedge.json) usa dos jugadores de navegador y ocho conexiones WebSocket simuladas para intercambiar puestos e iniciar una partida 5v5. El [ensayo del ZIP en Chrome](reports/0.12.0-p15-chrome.json) cubre práctica, marcador y reconexión. Todos los ensayos corrieron en una sola PC.
+![La misma pose de Doctor Doom en espacio abierto y junto al contenedor en Dársena](capturas/p16/capas.jpg)
+
+Después de compilar, ejecutá `node test/cape-browser.js` para reproducir esta comparación en Chrome. El ensayo mantiene la misma pose y el mismo viento en ambas posiciones. La prueba geométrica de `npm test` verifica las tres capas con los dos modelos y ambos mapas.
+
+La prueba en [Chrome](reports/0.12.0-p16-sala-chrome.json) y [Edge](reports/0.12.0-p16-sala-msedge.json) usa dos jugadores de navegador y ocho conexiones WebSocket simuladas para intercambiar puestos e iniciar una partida 5v5. El [ensayo del ZIP en Chrome](reports/0.12.0-p16-chrome.json) cubre práctica, marcador y reconexión. Todos los ensayos corrieron en una sola PC.
 
 ## Armar una partida en la oficina
 
-Para jugar con **P15** usá el servidor del ZIP de prueba y recargá todas las pestañas desde ese mismo servidor. La versión mantiene el protocolo `looks1` de P14. Recargar permite ver los nuevos modelos en todos los equipos.
+Para jugar con **P16** usá el servidor del ZIP de prueba y recargá todas las pestañas desde ese mismo servidor. La versión mantiene el protocolo `looks1` de P14. Recargar permite ver los nuevos modelos en todos los equipos.
 
 1. Extraé el [ZIP del anfitrión](dist/Turno-Cero-LAN-0.12.0.zip) completo en una PC con Node.js. El ZIP incluye la dependencia del servidor. Los invitados solo necesitan su navegador.
 2. Ejecutá `Iniciar-LAN.cmd` y verificá la dirección de red que imprime. Si hay varias redes, copiá `host.example.json` a `host.json` y guardá la IPv4 de la oficina en `BIND`. El lanzador lee ese archivo y verifica los hashes al iniciar. También podés ejecutar `node diagnose.js --check` en la carpeta extraída.
@@ -103,7 +107,7 @@ Para jugar con **P15** usá el servidor del ZIP de prueba y recargá todas las p
 6. Hacé clic en el juego para capturar el mouse. Con **Esc → Ver sala** se puede volver a la invitación. El anfitrión puede bloquear ingresos, liberar plazas y pausar durante la preparación o entre rondas. Al final vuelvan a marcar **Estoy listo** para la **Revancha**. Cambiar el mapa pide volver a confirmar.
 7. Usá **Cerrar sala** y después Ctrl+C en la consola del servidor para terminar.
 
-![La sala con los dos equipos y los retratos para cambiarse](capturas/p15/sala.jpg)
+![La sala con los dos equipos y los retratos para cambiarse](capturas/p16/sala.jpg)
 
 Si se corta la conexión, mantené esa pestaña abierta. El cliente reintenta y el servidor reserva la plaza por 30 segundos desde la detección del corte. El ticket queda en memoria y se renueva en cada regreso. Recargar la página pierde el ticket. Salir voluntariamente libera la plaza. Quien entra como jugador nuevo con una ronda en marcha observa hasta la próxima. El servidor descarta las salas vacías tras un minuto de inactividad.
 
@@ -234,7 +238,7 @@ En la raíz del repo ejecutá `npm ci` y `npm run build`. Para generar el ZIP en
 
 ## Comparar dos versiones en la oficina
 
-Abrí [Prueba-LAN.html](scripts/Prueba-LAN.html) desde la carpeta extraída en una pestaña aparte. Usá los datos reales de la referencia 0.2.0 o extraé su [ZIP](dist/Turno-Cero-LAN-0.2.0.zip) en otra carpeta y probalo antes de la candidata. Si partís de un clon, la referencia se puede compilar desde el commit `b4f3677` en una copia separada. Para probar esta compilación seleccioná **0.12.0 P15** y anotá el perfil gráfico. Con Automático registrá también los FPS objetivo. Detené cada servidor antes de iniciar el siguiente en la misma IP y puerto.
+Abrí [Prueba-LAN.html](scripts/Prueba-LAN.html) desde la carpeta extraída en una pestaña aparte. Usá los datos reales de la referencia 0.2.0 o extraé su [ZIP](dist/Turno-Cero-LAN-0.2.0.zip) en otra carpeta y probalo antes de la candidata. Si partís de un clon, la referencia se puede compilar desde el commit `b4f3677` en una copia separada. Para probar esta compilación seleccioná **0.12.0 P16** y anotá el perfil gráfico. Con Automático registrá también los FPS objetivo. Detené cada servidor antes de iniciar el siguiente en la misma IP y puerto.
 
 Registrá la experiencia de cada lado y los FPS mínimos de la notebook más lenta. Con dos o más PCs físicas, jugá como mínimo diez minutos de la candidata por mapa y anotá el ping cada 30 segundos. Si alcanza el grupo, repetí con dos salas. Usá una ficha nueva para cada configuración. El formulario calcula el percentil 95 de las lecturas manuales y las diferencias entre versiones. Descargá el JSON antes de cerrar la pestaña. La ficha no persiste ni transmite datos. Un borrador o una prueba automática no acreditan una sesión física.
 
