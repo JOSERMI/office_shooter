@@ -356,6 +356,14 @@
         "variante": "1k"
       }
     },
+    "doom-p16": {
+      "archivo": "assets/doom-p16.png",
+      "licencia": "Retrato de Doctor Doom aportado por el usuario para P16. Original sin modificaciones. Uso interno. Derechos del personaje de sus titulares.",
+      "sha256": "c2e4d484624f73e048c5ffe325f073c269dc97bb7b8e358ff254d3bdd48e240a",
+      "bytes": 199885,
+      "tipo": "png",
+      "manual": true
+    },
     "industrial-sunset": {
       "archivo": "assets/original/industrial_sunset.jpg",
       "candidato": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/industrial_sunset.jpg",

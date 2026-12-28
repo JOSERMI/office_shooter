@@ -34,6 +34,7 @@ Generado por `utilero` a partir de `utilero.lock.json`: no se edita a mano. Los 
 | concrete_floor_worn_02-diffuse | - | - | CC0-1.0 |
 | concrete_floor_worn_02-nor_gl | - | - | CC0-1.0 |
 | concrete_floor_worn_02-rough | - | - | CC0-1.0 |
+| doom-p16 | puesto a mano | - | Retrato de Doctor Doom aportado por el usuario para P16. Original sin modificaciones. Uso interno. Derechos del personaje de sus titulares. |
 | industrial-sunset | - | - | CC0-1.0 |
 | locutor-barbudo | puesto a mano | - | Original · Sound |
 | locutor-calls | puesto a mano | - | Original · Sound |

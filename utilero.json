@@ -2,6 +2,11 @@
   "destino": "assets",
   "creditos": true,
   "catalogo": {
+    "doom-p16": {
+      "manual": true,
+      "destino": "doom-p16.png",
+      "licencia": "Retrato de Doctor Doom aportado por el usuario para P16. Original sin modificaciones. Uso interno. Derechos del personaje de sus titulares."
+    },
     "retratos-p15": {
       "manual": true,
       "destino": "retratos-p15.webp",

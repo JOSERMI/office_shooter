@@ -8,7 +8,7 @@ foreach ($folder in "dist","src","node_modules","assets","scripts") {
 $manifest = Get-Content -Raw -LiteralPath (Join-Path $root 'dist/manifest.json') | ConvertFrom-Json
 $files=@('manifest.json') + $manifest.pages + $manifest.shared + @($manifest.audio,$manifest.notices,$manifest.offline,$manifest.localFaces,$manifest.worker) + $manifest.rigs
 foreach ($name in $files) {
-    if ($name -notmatch '^[\w-]+\.(html|js|css|txt|json|glb|webp)$') { throw "Nombre de archivo no válido" }
+    if ($name -notmatch '^[\w-]+\.(html|js|css|txt|json|glb|webp|png)$') { throw "Nombre de archivo no válido" }
     Copy-Item -LiteralPath (Join-Path $root "dist/$name") -Destination (Join-Path $stage "dist/$name")
 }
 $runtime = @(

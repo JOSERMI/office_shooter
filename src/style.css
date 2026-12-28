@@ -326,7 +326,7 @@ body.falling :is(#scope,#cross,#hit,#vitals,#tips,#radar,#status,#flow,#mission)
 
 /* Original illustrated icons for all slots except the new Doom portrait. */
 .portrait{display:block;flex:none;aspect-ratio:1;background:#0a1420 url(retratos-p14.webp) no-repeat;background-size:400% 400%;border-radius:4px}
-.portrait.doom{background-image:url(retratos-p15.webp)}
+.portrait.doom{background-image:url(doom-p16.png);background-size:cover;background-position:50% 8%}
 .closetTop,.selectedLook,#quickActions{display:flex;align-items:center;gap:12px}
 .closetTop{justify-content:space-between}
 .closetTop small,.selectedLook small,#readySummary{color:#a7bccb;font:13px Barlow;letter-spacing:.04em}

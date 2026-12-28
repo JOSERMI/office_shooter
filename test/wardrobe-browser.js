@@ -73,7 +73,7 @@ try{
   await wait(a,'#quickName','El Topo')
   await wait(a,'#quickDesc','Cuero')
   const icons=await a.locator('#quickLooks i').evaluateAll(items=>items.map(i=>getComputedStyle(i).backgroundImage))
-  for(const [index,url] of icons.entries())assert.ok(url.includes(index===7?'/retratos-':'/iconos-'))
+  for(const [index,url] of icons.entries())assert.ok(url.includes(index===7?'/doom-':'/iconos-'))
   assert.equal(icons.length,14)
   assert.ok(await a.locator('#squads .unclaimed .portrait').evaluateAll(items=>items.length===9&&items.every(i=>getComputedStyle(i).backgroundImage.includes('/iconos-'))))
   const code=await a.innerText('#roomCode')
