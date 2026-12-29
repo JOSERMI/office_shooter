@@ -265,7 +265,10 @@ function lock() {
   if(!running())return
   try{canvas.requestPointerLock()?.catch(()=>{})}catch{}
 }
-const finalScreen=outcome(()=>{
+const finalScreen=outcome(label=>{
+  $('outcome').classList.toggle('still',prefs.motion===0)
+  if(label==='Victoria')soundscape.victory()
+  else clearCalls()
   neutral();unlock();buttons.reset()
   for(const id of ['pause','help','wheel','roomPanel'])$(id).close()
   hud.hidden=true

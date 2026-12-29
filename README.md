@@ -8,6 +8,14 @@ Dársena mide 41,6 × 46,8 m y Azotea, 44,2 × 39 m. Podés cruzar por ambos lat
 
 ![Tano hizo puré a Delta en Dársena](capturas/p10/baja.jpg)
 
+## Inicio y resultado de partida · P23
+
+Al lanzar una partida o revancha, la [presentación de los equipos](capturas/p23/equipos.jpg) dura 2,6 segundos. La barra sigue el tiempo de preparación y muestra el mapa, los alias y los retratos de ambos equipos. En [práctica](capturas/p23/practica.jpg) los bots usan conjuntos distintos. En LAN se respetan los atuendos elegidos en la sala.
+
+La [cuenta de cine](capturas/p23/cuenta.jpg) ocupa los últimos tres segundos antes del combate. Podés elegir kit con las teclas numéricas. **GO!** aparece cuando el servidor habilita el movimiento. La presentación se salta en la galería de tiro, en las rondas posteriores y al entrar con el combate en marcha.
+
+El [anuncio de victoria](assets/audio/locutor/victory.mp3) usa la voz argentina original de Sound y funciona sin conexión. Respeta el silencio y el volumen del locutor. Si se está narrando la última racha, espera a que termine. Las derrotas y los empates solo muestran el resultado visual.
+
 ## Rondas y Deathmatch por equipos · P20
 
 Elegí el modo en [Práctica](capturas/p20/modo.jpg) o al crear la sala. **Rondas** sigue siendo la opción inicial. Gana quien llegue a cuatro rondas de eliminación o baliza.
@@ -16,7 +24,7 @@ En **Deathmatch**, elegí **5, 7, 9 o 10 minutos**. El reloj de juego empieza al
 
 - Al morir, el cuerpo permanece en el suelo 3,5 segundos. En Deathmatch volvés a los cuatro segundos con vida completa y el kit inicial. Se conservan las estadísticas. El servidor sortea puntos alejados de los jugadores vivos y prioriza los que tienen cobertura.
 - La baliza se desactiva en Deathmatch. Los consumibles se reparten una sola vez. Un jugador que entra con la partida en curso puede reemplazar a un bot sin quedarse con sus puntos.
-- Al terminar aparece [Victoria](capturas/p20/victoria.jpg), [Derrota](capturas/p20/derrota.jpg) o Empate. Esperá tres segundos o hacé clic para abrir las [estadísticas de ambos equipos](capturas/p20/stats-lan.jpg). **Volver a jugar** reinicia la práctica o confirma tu plaza en la sala. El anfitrión lanza la revancha cuando todos están listos.
+- Al terminar aparece [Victoria](capturas/p23/victoria.jpg), [Derrota](capturas/p23/derrota.jpg) o Empate. Esperá tres segundos o hacé clic para abrir las [estadísticas de ambos equipos](capturas/p20/stats-lan.jpg). **Volver a jugar** reinicia la práctica o confirma tu plaza en la sala. El anfitrión lanza la revancha cuando todos están listos.
 
 ### Pruebas de P20
 

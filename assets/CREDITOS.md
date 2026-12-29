@@ -62,6 +62,7 @@ Generado por `utilero` a partir de `utilero.lock.json`: no se edita a mano. Los 
 | locutor-sweep | puesto a mano | - | Original · Sound |
 | locutor-triple | puesto a mano | - | Original · Sound |
 | locutor-triple-against | puesto a mano | - | Original · Sound |
+| locutor-victory | puesto a mano | - | Original · Sound |
 | maps-arena0-webp | puesto a mano | - | Original · Turno Cero |
 | maps-arena1-webp | puesto a mano | - | Original · Turno Cero |
 | models-baliza0-glb | puesto a mano | - | Original · Turno Cero |

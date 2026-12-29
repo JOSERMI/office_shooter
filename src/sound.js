@@ -26,8 +26,12 @@ export function mixer(prefs){
   let level=-1,duckUntil=0,nextCry=0,variant=0
   // Speech owns a single channel outside the effects pool. It never evicts
   // a footstep, and the next line starts only after the previous one ends.
-  let call,callGain,callLevel=-1
+  let call,callGain,callLevel=-1,victoryPending=false
+  function victory(){
+    victoryPending=enabled&&prefs.announcer>0&&!document.hidden
+  }
   function silenceCall(){
+    victoryPending=false
     call?.playback?.stop()
     call=null
   }
@@ -52,6 +56,11 @@ export function mixer(prefs){
     return true
   }
   function music(phase,chat=false){
+    // A long final streak owns the channel until it finishes. Never speak over it.
+    if(victoryPending&&!call&&bank.victory){
+      victoryPending=false
+      say({parts:['victory'],text:'¡Victoria!'})
+    }
     balance(chat)
     if(!bed)return
     const mix=phase==='live' ? .47 : phase==='pause' ? .33 : 1
@@ -157,7 +166,7 @@ export function mixer(prefs){
       once('fake'+q.x+q.z,Math.floor(tick/22),()=>play('gun2',pan,gain))
     }
   }
-  return {roster,hasAlias:name=>bank.aliases.has(name),frame,play,enable,music,wound,say,silenceCall,
+  return {roster,hasAlias:name=>bank.aliases.has(name),frame,play,enable,music,wound,say,silenceCall,victory,
     get speaking(){return call?.playback?.text},
     get previewing(){return !!call?.preview},
     reset(){silenceCall();last.clear();nextCry=duckUntil=0}

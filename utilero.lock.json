@@ -689,6 +689,18 @@
         "sha256": "05ccb37df0fb13121dc63047c02367b53e799bd2af3629a317f64ff07fd56987"
       }
     },
+    "locutor-victory": {
+      "archivo": "assets/audio/locutor/victory.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "2e4ed2950a8e072fd6caea8e0a66cc78a24fd07a3d95c2c061bf309d5183fa1e",
+      "bytes": 23108,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "23108",
+        "sha256": "2e4ed2950a8e072fd6caea8e0a66cc78a24fd07a3d95c2c061bf309d5183fa1e"
+      }
+    },
     "maps-arena0-webp": {
       "archivo": "assets/maps/arena0.webp",
       "licencia": "Original · Turno Cero",

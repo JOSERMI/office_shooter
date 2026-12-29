@@ -37,7 +37,7 @@ export function outcome(onOpen,replay,exit){
     // Allow the final hit and camera fall to land first. Keep the last
     // frame behind the modal, with no live input or automatic rematch.
     timer=setTimeout(()=>{
-      onOpen()
+      onOpen(label)
       $('verdict').hidden=false
       $('summary').hidden=true
       dialog.dataset.result=label
