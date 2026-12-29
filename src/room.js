@@ -1,3 +1,4 @@
+import {durations} from './deathmatch.js'
 import {Results} from './results.js'
 import {outfit,sameLook} from './skin.js'
 import {Events} from './interpolation.js'
@@ -26,7 +27,9 @@ export class Room {
     this.tactical=options.tactical===true
     this.standard=options.standard===true
     this.skill=[0,1,2].includes(options.skill)?options.skill:1
-    this.beacon=options.beacon===true
+    requireRule(options.minutes==null||options.minutes===0||durations.includes(options.minutes),'Duración inválida')
+    this.minutes=options.minutes??0
+    this.beacon=!this.minutes&&options.beacon===true
     this.market=options.market===true
     this.fill=options.fill!==false
     this.teams=teamNames(options.teams)
@@ -52,6 +55,16 @@ export class Room {
     requireRule(id!==undefined,'Sin plazas disponibles')
     const name=normalizeName(raw,'P'+(id+1),[...this.members.values()].map(s=>s.name))
     const m={id,name,skin:outfit(this.standard?null:skin),uid:token().slice(0,12),ready:false,queue:new InputQueue(),late:!this.waiting,ping:0}
+    if(this.minutes&&m.late){
+      // A single round has no later preparation window. Inherit the
+      // current life (including a pending respawn), but never bot stats.
+      const g=this.game,p=g.players[id]
+      this.results.retire(p)
+      if(p.off&&!p.hp)p.deathAt=g.step
+      Object.assign(p,m.skin,{uid:m.uid,bot:false,name:m.name,u:{},off:false,
+        kills:0,deaths:0,assists:0,points:0,goals:0,damage:0,botKills:0})
+      m.late=false;m.since=g.step
+    }
     this.members.set(id,m)
     this.lastActive=Date.now()
     return m
@@ -103,7 +116,7 @@ export class Room {
     for(const m of this.members.values())m.ready=false
   }
   info(){
-    return {type:'room',voice:!!this.voice,code:this.code,title:this.title,size:this.size,beacon:this.beacon,market:this.market,map:this.map,fill:this.fill,
+    return {type:'room',minutes:this.minutes,voice:!!this.voice,code:this.code,title:this.title,size:this.size,beacon:this.beacon,market:this.market,map:this.map,fill:this.fill,
       standard:this.standard,tactical:this.tactical,locked:this.locked,teams:this.teams,paused:this.paused,phase:this.game?.phase||'lobby',match:this.match,
       members:[...this.members.values()].map(({id,name,uid,skin,ready,late,trade,until,nameAudio})=>
         ({id,name,uid,skin:{...skin},ready,late,trade:!!trade,away:!!until,...(nameAudio?{nameAudio}:{})}))}
@@ -114,7 +127,7 @@ export class Room {
     requireRule(this.fill||this.members.size===this.size*2,'Faltan jugadores o bots')
     this.match++
     this.paused=false
-    this.game=new Game(this.map,randomBytes(4).readUInt32LE(),this.market,this.beacon,this.stride)
+    this.game=new Game(this.map,randomBytes(4).readUInt32LE(),this.market,this.beacon,this.stride,this.minutes)
     this.game.teams=this.teams
     this.game.skill=this.skill
     this.game.emit=(type,data)=>this.publish?.(this.events.add(type,{match:this.match,...data}))
@@ -147,18 +160,18 @@ export class Room {
   }
   disconnect(m){
     this.members.delete(m.id)
-    if(this.game && !m.late){
-      if(!this.waiting)this.results.retire(this.game.players[m.id])
+    if(this.game && !m.late&&!this.waiting){
+      this.results.retire(this.game.players[m.id])
       this.game.leave(m.id)
       const p=this.game.players[m.id]
       p.uid=null
-      if(!this.fill)p.hp=0
+      if(!this.fill){p.hp=0;p.off=true}
     }
   }
   tick(now){
     // An expired ticket cannot resume. Release the slot between rounds so
     // a timeout never hands a bot control of a player during a firefight.
-    for(const m of this.members.values())if(m.until&&now>=m.until&&this.game?.phase!=='live'){
+    for(const m of this.members.values())if(m.until&&now>=m.until&&(this.minutes||this.game?.phase!=='live')){
       this.disconnect(m);this.broadcast?.()
     }
     const g=this.game
@@ -167,6 +180,7 @@ export class Room {
     for(const m of this.members.values()){
       if(m.late)continue
       const p=g.players[m.id]
+      if(this.minutes&&!p.hp){m.queue.clear();m.since=g.step;p.u={};continue}
       const cmd=m.queue.take()
       // A stale input still fires, but can never extend the rewind window.
       if(cmd?.tick!==undefined&&g.step+1-cmd.tick>6)delete cmd.tick

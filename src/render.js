@@ -13,7 +13,7 @@ import {handlingFor,reloadTime} from './arsenal.js'
 import {pose} from './pose.js'
 import {loadModel} from './detail.js'
 import {clear} from './utility.js'
-import {fallingEye} from './life.js'
+import {bodyPresent,bodyTicks,fallingEye} from './life.js'
 import {eye,base} from './maps.js'
 import * as T from 'three'
 import {world} from './world.js'
@@ -334,7 +334,7 @@ export function renderer(canvas,profile='equilibrado') {
       playing=false
       previous=-1
       for(const slot of actors){
-        slot.last=null;slot.round=null;slot.far=undefined;slot.actor.visible=false
+        slot.body=null;slot.round=null;slot.far=undefined;slot.actor.visible=false
       }
       fx.reset()
     }
@@ -401,7 +401,8 @@ export function renderer(canvas,profile='equilibrado') {
         actors[q.id]=bot(q.team)
       }
       const data=actors[q.id]
-      if((q.hp||q.seen)&&q.id!==who){
+      const body=q.id!==who&&bodyPresent(q,state.step)&&q.x!=null
+      if((q.hp||q.seen||body&&!data.body)&&q.id!==who){
         const limit=(resolution.near??config.near)/(aim?handlingFor(p.weapon??2).zoom:1)
         data.far=!limit||distant(Math.hypot(q.x-p.x,q.z-p.z),data.far,limit)
         const full=library&&!data.far
@@ -421,24 +422,38 @@ export function renderer(canvas,profile='equilibrado') {
       const {actor,fire}=data
       if(actor.parent!==scenes[map]) scenes[map].add(actor)
       const slot=actors[q.id]
-      if(slot.round!==state.round){slot.round=state.round;slot.last=null;actor.motion=actor.follow=null;slot.fabric?.reset()}
-      const dead=q.alive===false||q.hp===0
-      if(dead&&slot.last&&q.id!==who){
-        const last=slot.last
-        actor.position.set(last.x,base(last),last.z)
-        actor.visible=actor.advance?actor.advance(last,dt,false,true):pose(actor,last,dt,false,true)
-        if(actor.visible)slot.fabric?.advance(last,dt,true,motion,maps[map])
-        if(actor.visible)expression(actor,state.time,q.id,true)
+      if(slot.round!==state.round||slot.match!==state.match){
+        slot.match=state.match;slot.body=null;slot.round=state.round;actor.motion=actor.follow=null;slot.fabric?.reset()}
+      if(body){
         fire.visible=data.ally=false
+        if(!slot.body||slot.body.tick!==q.deathAt){
+          actor.equip(q.weapon,q.paint)
+          actor.detail(slot.far)
+          actor.rotation.y=-q.yaw
+          slot.body={tick:q.deathAt,rest:false,age:0,
+            pose:{id:q.id,x:q.x,z:q.z,y:0,yaw:q.yaw,weapon:q.weapon}}
+          slot.body.floor=base(slot.body.pose)
+        }
+        const remains=slot.body,last=remains.pose
+        const age=Math.max(remains.age+dt,(state.step-q.deathAt)/60)
+        actor.visible=age<bodyTicks/60
+        if(actor.visible&&!remains.rest){
+          actor.position.set(last.x,base(last),last.z)
+          const elapsed=Math.min(1,age-remains.age)
+          remains.rest=!(actor.advance?actor.advance(last,elapsed,false,true):pose(actor,last,elapsed,false,true))
+          slot.fabric?.advance(last,dt,true,motion,maps[map])
+          expression(actor,state.time,q.id,true)
+        }
+        remains.age=age
         continue
       }
+      if(slot.body){
+        slot.body=null;slot.fabric?.reset()
+        actor.motion=actor.follow=null
+      }
       actor.visible=(!fall||q.team===p.team)&&!!(q.hp||q.seen) && q.id!==who&&(p.team===q.team||q.seen||clear(state,p,q))
-      if(actor.visible){
-        const last=slot.last??={}
-        last.x=q.x;last.z=q.z;last.y=q.y;last.yaw=q.yaw;last.crouch=q.crouch
-        actor.detail(slot.far)
-      }else slot.last=null
       if(!actor.visible) continue
+      actor.detail(slot.far)
       actor.equip(q.weapon,q.paint)
       if(actor.advance&&!high&&!baked.has(map))actor.traverse(o=>{o.castShadow=false})
       actor.position.set(q.x,base(q),q.z)

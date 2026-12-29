@@ -2,9 +2,25 @@
 
 FPS táctico de oficina para partidas de 1 contra 1 hasta 5 contra 5 en Dársena y Azotea. Cada jugador necesita Chrome o Edge de escritorio con WebGL 2. Solo la PC que aloja la partida necesita Node.js 22 o posterior.
 
-[Escuchar la jugada](capturas/p10/locutor.mp3) · [Ver los controles](capturas/p11/controles.png) · [Ver el impacto](capturas/p8/impacto.jpg) · [Ver la caída](capturas/p8/caida.jpg) · [Descargar la candidata P19](dist/Turno-Cero-LAN-P19.zip)
+[Escuchar la jugada](capturas/p10/locutor.mp3) · [Ver los controles](capturas/p11/controles.png) · [Ver el impacto](capturas/p8/impacto.jpg) · [Ver la caída](capturas/p8/caida.jpg) · [Descargar la candidata P20](dist/Turno-Cero-LAN-P20.zip)
 
 ![Tano hizo puré a Delta en Dársena](capturas/p10/baja.jpg)
+
+## Rondas y Deathmatch por equipos · P20
+
+Elegí el modo en [Práctica](capturas/p20/modo.jpg) o al crear la sala. **Rondas** sigue siendo la opción inicial. Gana quien llegue a cuatro rondas de eliminación o baliza.
+
+En **Deathmatch**, elegí **5, 7, 9 o 10 minutos**. El reloj de juego empieza al terminar la preparación. Hay una sola ronda y gana el equipo con más bajas. Si quedan iguales, se declara empate. Las bajas cuentan aunque el jugador deje la sala.
+
+- Al morir, el cuerpo permanece en el suelo 3,5 segundos. En Deathmatch volvés a los cuatro segundos con vida completa y el kit inicial. Se conservan las estadísticas. El servidor sortea puntos alejados de los jugadores vivos y prioriza los que tienen cobertura.
+- La baliza se desactiva en Deathmatch. Los consumibles se reparten una sola vez. Un jugador que entra con la partida en curso puede reemplazar a un bot sin quedarse con sus puntos.
+- Al terminar aparece [Victoria](capturas/p20/victoria.jpg), [Derrota](capturas/p20/derrota.jpg) o Empate. Esperá tres segundos o hacé clic para abrir las [estadísticas de ambos equipos](capturas/p20/stats-lan.jpg). **Volver a jugar** reinicia la práctica o confirma tu plaza en la sala. El anfitrión lanza la revancha cuando todos están listos.
+
+### Pruebas de P20
+
+La [medición local de Deathmatch 5v5](reports/0.12.0-p20-join-chrome.json) en Chrome usó un navegador a 1280 × 720 con perfil Automático y nueve clientes WebSocket. Ambos mapas promediaron 60 FPS durante 1.520 cuadros de juego normal. El máximo fue de 19,2 ms en Dársena y 19,6 ms en Azotea. Al entrar a Dársena hubo un cuadro de 116,1 ms. La separación máxima entre estados fue de 67,5 ms. La pausa artificial de 244 ms figura por separado. En la [prueba de práctica del ZIP](reports/0.12.0-p20-chrome.json) el cuadro más largo en Azotea fue de 49,9 ms. La LAN física requiere una prueba con equipos distintos.
+
+Tras compilar con `npm run build`, ejecutá `node test/deathmatch-browser.js` para revisar la [caída](capturas/p20/suelo.jpg) y el resultado en práctica. Usá `node test/deathmatch-room-browser.js` para acelerar una partida de cinco minutos con bots y probar la revancha en sala. Para medir el juego en tiempo real ejecutá `node test/join.js --p20 --check`.
 
 ## Consumibles por equipo · P19
 
@@ -175,9 +191,9 @@ Para repetir las mediciones, compilá con `npm run build` y ejecutá `node test/
 
 ## Armar una partida en la oficina
 
-Para jugar con **P19** usá el servidor del ZIP de prueba y recargá las pestañas desde ese mismo servidor. El protocolo `pickups1` exige que todos tengan la nueva versión para sincronizar el movimiento.
+Para jugar con **P20** usá el servidor del ZIP de prueba y recargá las pestañas desde ese mismo servidor. El protocolo `dm1` exige que todos tengan la nueva versión para sincronizar el movimiento.
 
-1. Extraé el [ZIP del anfitrión](dist/Turno-Cero-LAN-P19.zip) completo en una PC con Node.js. El ZIP incluye la dependencia del servidor. Los invitados solo necesitan su navegador.
+1. Extraé el [ZIP del anfitrión](dist/Turno-Cero-LAN-P20.zip) completo en una PC con Node.js. El ZIP incluye la dependencia del servidor. Los invitados solo necesitan su navegador.
 2. Ejecutá `Iniciar-LAN.cmd` y verificá la dirección de red que imprime. Si hay varias redes, copiá `host.example.json` a `host.json` y guardá la IPv4 de la oficina en `BIND`. El lanzador lee ese archivo y verifica los hashes al iniciar. También podés ejecutar `node diagnose.js --check` en la carpeta extraída.
 3. Abrí la URL **Solo anfitrión**. Mantenela privada porque el fragmento `#host` da acceso a la administración. En **Abrir salas LAN** completá tu alias, nombre de sala, mapa, formato y dos nombres de equipo distintos de 2 a 16 caracteres. Para diez personas elegí **5 vs 5** en lugar del valor inicial de tres por lado. Elegí si querés completar con bots y pulsá **Crear partida**.
 4. Pasá al grupo la URL de **Copiar enlace**. La invitación lleva solo el código de ocho caracteres. Si el navegador bloquea el portapapeles, pulsá Ctrl+C con la dirección seleccionada. También podés abrir `/LAN.html` en el servidor y escribir el código. La raíz `/` mantiene las invitaciones anteriores y la entrada del anfitrión.
@@ -316,7 +332,7 @@ En la raíz del repo ejecutá `npm ci` y `npm run build`. Para generar el ZIP en
 
 ## Comparar dos versiones en la oficina
 
-Abrí [Prueba-LAN.html](scripts/Prueba-LAN.html) desde la carpeta extraída en una pestaña aparte. Usá los datos reales de la referencia 0.2.0 o extraé su [ZIP](dist/Turno-Cero-LAN-0.2.0.zip) en otra carpeta y probalo antes de la candidata. Si partís de un clon, la referencia se puede compilar desde el commit `b4f3677` en una copia separada. Para probar esta compilación seleccioná **0.12.0 P19** y anotá el perfil gráfico. Con Automático registrá también los FPS objetivo. Detené cada servidor antes de iniciar el siguiente en la misma IP y puerto.
+Abrí [Prueba-LAN.html](scripts/Prueba-LAN.html) desde la carpeta extraída en una pestaña aparte. Usá los datos reales de la referencia 0.2.0 o extraé su [ZIP](dist/Turno-Cero-LAN-0.2.0.zip) en otra carpeta y probalo antes de la candidata. Si partís de un clon, la referencia se puede compilar desde el commit `b4f3677` en una copia separada. Para probar esta compilación seleccioná **0.12.0 P20** y anotá el perfil gráfico. Con Automático registrá también los FPS objetivo. Detené cada servidor antes de iniciar el siguiente en la misma IP y puerto.
 
 Registrá la experiencia de cada lado y los FPS mínimos de la notebook más lenta. Con dos o más PCs físicas, jugá como mínimo diez minutos de la candidata por mapa y anotá el ping cada 30 segundos. Si alcanza el grupo, repetí con dos salas. Usá una ficha nueva para cada configuración. El formulario calcula el percentil 95 de las lecturas manuales y las diferencias entre versiones. Descargá el JSON antes de cerrar la pestaña. La ficha no persiste ni transmite datos. Un borrador o una prueba automática no acreditan una sesión física.
 

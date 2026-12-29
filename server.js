@@ -36,7 +36,7 @@ export function lobby(options={}) {
   }
   server.admin=token()
   const list=()=>[...rooms.values()].map(r=>({
-    title:r.title,map:r.map,count:r.members.size,capacity:2*r.size,locked:r.locked
+    title:r.title,minutes:r.minutes,map:r.map,count:r.members.size,capacity:2*r.size,locked:r.locked
   }))
   function dispose(r){
     rooms.delete(r.code)
@@ -112,6 +112,7 @@ export function lobby(options={}) {
       }
       if(m.type==='input'){
         if(!s.late&&r.game?.phase==='live'&&m.match===r.match&&m.round===r.game.round&&!r.paused){
+          if(r.minutes&&(!r.game.players[s.id].hp||m.tick<s.since))return
           check((m.tick===undefined||(Number.isSafeInteger(m.tick)&&m.tick>=s.since&&m.tick<=r.game.step))&&s.queue.push(m.frames,m.tick),'Entradas no válidas')
           stop.wake?.()
         }

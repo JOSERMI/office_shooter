@@ -280,7 +280,7 @@ export class Game {
     }
   }
   snapshot() {
-    return {minutes:this.minutes,beacon:this.beacon,clouds:this.clouds,decoys:this.decoys,market:this.market,drops:this.drops,pickups:this.pickups.slice(),step:this.step,sudden:this.sudden,zone:this.zone,reason:this.reason,teams:this.teams,sides:this.sides,time:this.time,round:this.round,left:this.left,phase:this.phase,
+    return {departures:this.departures,minutes:this.minutes,beacon:this.beacon,clouds:this.clouds,decoys:this.decoys,market:this.market,drops:this.drops,pickups:this.pickups.slice(),step:this.step,sudden:this.sudden,zone:this.zone,reason:this.reason,teams:this.teams,sides:this.sides,time:this.time,round:this.round,left:this.left,phase:this.phase,
       score:this.score,winner:this.winner,feed:this.feed.filter(row=>this.time-row[3]<5),
       players:this.players.map(({u,ai,cd,thinkAt,target,ready,held,burst,spare,...p})=>({...p,aim:!!u?.aim}))}
   }

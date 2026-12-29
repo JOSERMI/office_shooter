@@ -1,0 +1,55 @@
+import {chromium} from 'playwright-core'
+import {mkdirSync} from 'node:fs'
+import assert from 'node:assert/strict'
+import {startHost} from './peers.js'
+
+let step,tick=0
+const h=await startHost({schedule:fn=>{step=fn;return ()=>{}},idleMs:90000})
+const browser=await chromium.launch({channel:process.env.BROWSER||'chrome',headless:true})
+const output=process.env.CAPTURES||'.tmp/p20'
+try{
+  const page=await browser.newPage({viewport:{width:1280,height:720}})
+  const errors=[]
+  page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+  await page.goto(h.origin+'/#host='+h.server.admin)
+  await page.click('#play')
+  await page.fill('#playerName','Tano')
+  await page.selectOption('#size','5')
+  await page.selectOption('#roomMode','dm')
+  await page.selectOption('#roomMinutes','5')
+  assert.ok(await page.isHidden('#beacon'))
+  await page.fill('#teamA','Los del fondo');await page.fill('#teamB','Los de arriba')
+  await page.click('#createGame')
+  await page.waitForSelector('#roomSummary')
+  assert.match(await page.textContent('#roomSummary'),/Deathmatch 5 min/)
+  await page.click('#ready')
+  async function start(){
+    await page.click('#startMatch')
+    await page.waitForSelector('#readyLine',{state:'hidden'})
+    step(++tick,Date.now())
+    await page.waitForSelector('#hud')
+    assert.equal(await page.textContent('#round'),'DM')
+  }
+  await start()
+  // Keep the actual server rules and all ten seats, accelerating only
+  // the test clock. Publish at the end of each 10-second interval.
+  for(let i=0;i<31;i++){
+    for(let j=599;j>=0;j--)step(++tick,Date.now(),j)
+    await new Promise(resolve=>setImmediate(resolve))
+  }
+  await page.waitForSelector('#summary')
+  assert.equal(await page.locator('#finalStats .scoreRow').count(),10)
+  assert.equal(await page.evaluate(()=>document.querySelector('#finalStats').scrollWidth<=document.querySelector('#finalStats').clientWidth),true)
+  await page.waitForTimeout(500)
+  mkdirSync(output,{recursive:true})
+  await page.screenshot({path:output+'/stats-lan.jpg',quality:94})
+  await page.click('#again')
+  await page.waitForSelector('#ready[aria-pressed="true"]')
+  await start()
+  await page.waitForFunction(()=>document.getElementById('blue').textContent.endsWith('0'))
+  assert.ok(!await page.isVisible('#outcome'))
+  assert.deepEqual(errors,[])
+  console.log('Deathmatch LAN, diez plazas, final, estadísticas y revancha OK')
+}finally{
+  await browser.close();h.server.close();h.server.closeAllConnections()
+}

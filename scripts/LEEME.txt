@@ -1,10 +1,22 @@
-TURNO CERO    /    CANDIDATA 0.12.0 P19
+TURNO CERO    /    CANDIDATA 0.12.0 P20
 
 PRÁCTICA SIN RED
 Abrí dist/Turno-Cero.html en Chrome o Edge de escritorio con WebGL 2.
 Mantené los archivos de dist juntos al copiar. El HTML usa los estilos y
 scripts locales de esa carpeta. El sonido se carga solo cuando lo activás.
 Elegí Práctica, elegí Dársena o Azotea y tocá Jugar ahora.
+
+MODOS DE JUEGO
+Elegí el modo en Práctica o al crear una sala LAN.
+Rondas mantiene eliminación y baliza. Gana el primer equipo que llega a 4.
+Deathmatch dura 5, 7, 9 o 10 minutos de juego en una sola ronda.
+Gana el equipo con más bajas. Si quedan iguales, hay empate.
+Reaparecés a los cuatro segundos, con vida completa y el kit inicial.
+El servidor elige puntos alejados de los demás y prioriza la cobertura.
+Los cuerpos quedan 3,5 segundos. Los consumibles se sortean una vez.
+Al final aparece el resultado. Esperá tres segundos o hacé clic para
+ver las estadísticas. Volver a jugar reinicia la práctica. En la LAN
+te deja listo en la sala y el anfitrión puede iniciar la revancha.
 
 CONSUMIBLES POR EQUIPO
 Cada ronda trae una Coca-Cola, un sándwich y una pastilla por equipo.
@@ -85,7 +97,7 @@ Elegí de 1v1 a 5v5. El valor inicial es 3v3. Para diez personas elegí 5v5
 al crear la sala. Se puede completar con bots. Si los equipos están llenos,
 el anfitrión puede intercambiar puestos antes de iniciar. Revisen el equipo
 y la voz tras cambiar de lado. Todos deben usar la misma versión del servidor.
-En P19 el anfitrión escribe dos nombres distintos antes de crear la sala.
+En P20 el anfitrión escribe dos nombres distintos antes de crear la sala.
 Elegí un retrato o usá Personalizar. Mi conjunto recupera tu vestuario
 guardado. Los cambios de la sala duran esa partida y su revancha.
 En salas con uniforme estándar se usa el mismo conjunto para todos.
@@ -128,7 +140,7 @@ entre 50 y 100 %. El resultado depende de la PC y de la pantalla.
 Integrado usa modelos ligeros hasta 540p. Equilibrado muestra operadores
 GLB cercanos y sombras fijas hasta 900p. Alto y Automático llegan a 1080p,
 Ultra a 1440p. Si faltan modelos, el juego recurre a los ligeros.
-Usá el servidor de este ZIP y recargá cada navegador. El protocolo pickups1
+Usá el servidor de este ZIP y recargá cada navegador. El protocolo dm1
 es incompatible con las pestañas de la edición 0.12.0 anterior.
 
 RENDIMIENTO
@@ -165,8 +177,8 @@ SONIDO Y BAJAS
 Pulsá Activar sonido en el menú o M en la partida. La música baja al
 disparar. En Controles ajustá por separado música, efectos y gritos.
 Cada impacto tiñe los bordes de rojo. Al morir ves la caída en gris
-y seguís a un compañero hasta la ronda siguiente. Para quitar el giro
-de la caída llevá Balanceo y sacudidas a cero.
+y seguís a un compañero hasta la próxima ronda o hasta reaparecer en
+Deathmatch. Para quitar el giro llevá Balanceo y sacudidas a cero.
 La lista de bajas muestra autor, víctima, arma y aciertos a la cabeza.
 La primera baja de cada ronda y las rachas tienen un aviso destacado.
 Encadená las bajas en diez segundos entre una y otra.
@@ -192,7 +204,7 @@ El panel muestra la bajada, el ping p95 y la variación entre estados.
 
 PRUEBA DE OFICINA
 Abrí Prueba-LAN.html en una pestaña aparte para comparar la referencia
-0.2.0 con 0.12.0 P19. Anotá el perfil y los FPS objetivo si usás Automático.
+0.2.0 con 0.12.0 P20. Anotá el perfil y los FPS objetivo si usás Automático.
 Conservá cada versión en su propia carpeta.
 Con el mismo grupo medí ambos lados de cada mapa. Anotá el ping cada
 30 segundos y los FPS de la notebook más lenta. En la candidata jugá

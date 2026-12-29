@@ -32,6 +32,10 @@
     <div class="subtitle">Eliminación y baliza <span>/</span> Gana quien llegue a 4</div>
     <div class="modes"><button id="practice" aria-pressed="true"><svg><use href="#target"/></svg>Práctica</button>
     <button id="network" aria-pressed="false"><svg><use href="#net"/></svg>Red LAN</button></div>
+    <div class="ruleSelect" id="practiceRules">
+          <label>Modo <select id="practiceMode"><option value="rounds">Rondas</option><option value="dm">Deathmatch</option></select></label>
+          <label hidden>Tiempo <select id="practiceMinutes"></select></label>
+        </div>
     <div class="row"><span>Seleccioná el mapa</span><span id="modeInfo">1 jugador + 5 bots</span></div>
     <div class="maps">
       <button aria-pressed="true"><img alt=""><strong>Dársena</strong></button>
@@ -164,6 +168,10 @@
           <label>Formato<select id="size"><option value="1">1 vs 1</option><option value="2">2 vs 2</option><option value="3" selected>3 vs 3</option><option value="4">4 vs 4</option><option value="5">5 vs 5</option></select></label>
         </div>
         <div class="line"><label>▲ Equipo azul · obligatorio<input id="teamA" required placeholder="Ej. Marea" maxlength="16"></label><label>◆ Equipo coral · obligatorio<input id="teamB" required placeholder="Ej. Forja" maxlength="16"></label></div>
+        <div class="ruleSelect" id="roomRules">
+          <label>Modo <select id="roomMode"><option value="rounds">Rondas</option><option value="dm">Deathmatch</option></select></label>
+          <label hidden>Tiempo <select id="roomMinutes"></select></label>
+        </div>
         <label class="check"><input type="checkbox" id="fill" checked> Completar plazas con bots</label>
         <label class="check"><input type="checkbox" id="market"> Compra con créditos · 12 s de preparación</label>
         <label class="check"><input type="checkbox" id="beacon"> Baliza · ataque y defensa</label>
@@ -242,6 +250,31 @@
     </div>
   </section>
   <div id="notice" role="status"></div>
+</dialog>
+<dialog id="outcome" aria-labelledby="outcomeTitle">
+  <section id="verdict">
+    <svg class="insignia" viewBox="0 0 600 136" aria-hidden="true">
+      <defs>
+        <linearGradient id="goldEdge" x2="0" y2="1"><stop stop-color="#fff6c4"/><stop offset=".54" stop-color="#f3c468"/><stop offset="1" stop-color="#925126"/></linearGradient>
+        <g id="rays" fill="url(#goldEdge)">
+          <path d="M38 31L239 53 254 68 80 48Z"/><path d="M88 54L245 73 253 86 120 68Z"/>
+          <path d="M135 77L251 92 262 105 161 90Z"/><path d="M179 99L268 111 278 121 196 108Z"/>
+        </g>
+      </defs>
+      <use href="#rays"/><use href="#rays" transform="translate(600) scale(-1 1)"/>
+      <path d="M300 4L363 52 346 97 300 132 254 97 237 52Z" fill="#0a1823" stroke="url(#goldEdge)" stroke-width="3"/>
+      <path d="M300 14L352 55 338 91 300 121 262 91 248 55Z" fill="currentColor" fill-opacity=".17" stroke="currentColor"/>
+      <path d="M276 49H288L270 87H258ZM296 49H308L290 87H278ZM316 49H328L310 87H298Z" transform="translate(7)" fill="url(#goldEdge)"/>
+    </svg>
+    <h2 id="outcomeTitle"></h2>
+    <div id="finalScore"><b></b><strong></strong><b></b></div>
+    <p id="finalMode"></p>
+  </section>
+  <section id="summary" hidden>
+    <div class="resultHead"><h2 id="resultName"></h2><strong id="resultScore"></strong><span id="resultMode"></span></div>
+    <div id="finalStats"></div>
+    <div class="finalActions"><button id="backAfter">Menú principal</button><button id="again">Volver a jugar</button></div>
+  </section>
 </dialog>
 <div id="loading">TURNO CERO   /   Preparando escenarios…</div>
 <noscript>Activá JavaScript para jugar.</noscript>

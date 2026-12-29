@@ -14,6 +14,11 @@ export function fallingEye(p,seconds,pitch,motion=1){
     pitch:pitch*(1-settle)-.045*settle-.16*motion*Math.sin(Math.PI*t)}
 }
 
+// In ticks so every client drops a body before the four-second respawn.
+export const bodyTicks=210
+export const bodyPresent=(q,step)=>q.deathAt!=null&&step-q.deathAt<bodyTicks&&
+  step>=q.deathAt&&(q.alive===false||q.hp===0)&&!q.off
+
 // Compare authoritative health even when several snapshots arrive per frame.
 // The last shot may end a round and clear the simulator's hurt timer.
 export class Life {
