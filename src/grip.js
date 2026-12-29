@@ -13,7 +13,7 @@ function finger(parent,color,r,points){
     if(i===0||i===joints.length-1)path.push(v)
     else path.push(v.clone().lerp(joints[i-1],.24),v.clone().lerp(joints[i+1],.24))
   }
-  const n=path.length-1,sides=7
+  const n=path.length-1,sides=6
   const geo=new T.CylinderGeometry(1,1,1,sides,n,true)
   const p=geo.attributes.position,u=new T.Vector3(0,1,0),v=new T.Vector3(),d=new T.Vector3()
   for(let i=0;i<=n;i++){

@@ -31,8 +31,8 @@ try{
   console.log({open,wall,errors})
   assert.deepEqual(errors,[])
   assert.ok(open>.48&&wall<.35&&wall>.15)
-  mkdirSync('.tmp/p17-contact',{recursive:true})
-  await page.screenshot({path:'.tmp/p17-contact/capas.jpg',quality:94})
+  mkdirSync('.tmp/p18-contact',{recursive:true})
+  await page.screenshot({path:'.tmp/p18-contact/capas.jpg',quality:94})
 }finally{
   await browser.close();h.server.close();h.server.closeAllConnections()
 }

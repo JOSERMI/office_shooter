@@ -36,3 +36,28 @@ test('caída desde agachado, parado y en el aire con tope en el suelo y movimien
     assert.equal(fallingEye(p,0,.2,0).roll,0)
   }
 })
+
+import {Game} from '../src/sim.js'
+import {perspective} from '../src/view.js'
+import {bodyPresent,bodyTicks} from '../src/life.js'
+test('cuerpos por 3,5 s en los dos modos, sin exponer rivales detrás de cobertura',()=>{
+  for(const minutes of [0,5]){
+    const g=new Game(0,518,false,false,3,minutes)
+    const a=g.players[0],v=g.players[3]
+    g.phase='live';g.step=10
+    Object.assign(a,{x:0,z:10})
+    Object.assign(v,{x:0,z:6,hp:1})
+    g.applyHit(a,{victim:v})
+    const other=()=>perspective(g,{id:0}).players[3]
+    assert.equal(other().x,0)
+    assert.ok(!other().seen&&!other().alive)
+    a.z=-6
+    assert.equal(other().x,undefined)
+    a.z=10
+    g.step+=bodyTicks-1
+    assert.ok(bodyPresent(other(),g.step))
+    g.step++
+    assert.equal(other().x,undefined)
+    assert.ok(!bodyPresent(other(),g.step))
+  }
+})

@@ -6,7 +6,6 @@ import {teamVoice} from './voice.js'
 import {sessionPanel} from './session.js'
 import {HELLO,inputPacket} from './protocol.js'
 import {maps} from './maps.js'
-import {scoreboard} from './board.js'
 import {Events} from './interpolation.js'
 
 const $=id=>document.getElementById(id)
@@ -57,10 +56,10 @@ export function network(handlers){
     handlers.home(message)
   }
   function rooms(list){
-    $('rooms').replaceChildren(...list.map(r=>text('div',r.title+'   /   '+maps[r.map].name+'   ·   '+r.count+' de '+r.capacity+(r.locked?'   ·   Bloqueada':''))))
+    $('rooms').replaceChildren(...list.map(r=>text('div',r.title+'   /   '+maps[r.map].name+(r.minutes?' · Deathmatch '+r.minutes+' min':' · Rondas')+'   ·   '+r.count+' de '+r.capacity+(r.locked?'   ·   Bloqueada':''))))
     if(!list.length)$('rooms').textContent='Todavía no hay salas abiertas.'
   }
-  let preparing,prepared,finishAt=0
+  let preparing,prepared
   function stage(id,initial){
     if(id===prepared||id===preparing)return
     preparing=id
@@ -68,7 +67,7 @@ export function network(handlers){
     ready.disabled=true
     ready.textContent='Preparando mapa…'
     let limit
-    Promise.race([handlers.prepare(id,initial),new Promise(resolve=>{limit=setTimeout(resolve,4500)})])
+    Promise.race([handlers.prepare(id,initial,()=>room?.map===id&&seat?{members:room.members,size:room.size,local:seat.id}:null),new Promise(resolve=>{limit=setTimeout(resolve,4500)})])
       .catch(err=>console.warn('Preparación de mapa',err))
       .finally(()=>{
         clearTimeout(limit)
@@ -99,7 +98,7 @@ export function network(handlers){
     $('joinPanel').hidden=true;$('inRoom').hidden=false
     $('roomTitle').textContent=room.title
     $('roomSummary').textContent=maps[room.map].name+'  /  '+room.size+' vs '+room.size+
-      (room.beacon?'  ·  Baliza':'')+(room.tactical?'  ·  Táctico permitido':'  ·  Oficina')+(room.market?'  ·  Créditos':'  ·  Kits')+(room.fill?'  ·  Con bots':'  ·  Sin bots')+(room.locked?'  ·  Bloqueada':'')+(room.paused?'  ·  En pausa':'')
+      (room.minutes?'  ·  Deathmatch '+room.minutes+' min':'  ·  Rondas'+(room.beacon?' / Baliza':''))+(room.tactical?'  ·  Táctico permitido':'  ·  Oficina')+(room.market?'  ·  Créditos':'  ·  Kits')+(room.fill?'  ·  Con bots':'  ·  Sin bots')+(room.locked?'  ·  Bloqueada':'')+(room.paused?'  ·  En pausa':'')
     handlers.briefing(room.map,waiting?room.members:null,stride,mine.id)
     $('roomCode').textContent=room.code
     $('inviteUrl').value=location.origin+'/?s='+room.code
@@ -131,7 +130,7 @@ export function network(handlers){
     $('pauseRoom').hidden=waiting
     $('pauseRoom').disabled=!['ready','end'].includes(room.phase)
     $('pauseRoom').textContent=room.paused?'Reanudar':'Pausar'
-    $('results').hidden=room.phase!=='match'
+    $('results').hidden=true
     $('squads').replaceChildren(...room.teams.map((name,t)=>{
       const card=document.createElement('article')
       const occupied=room.members.filter(m=>Math.floor(m.id/stride)===t).length
@@ -218,24 +217,19 @@ export function network(handlers){
     if(m.type==='event'&&events.accept(m.event))handlers.event(m.event)
     if(m.type==='state'&&room&&seat){
       voice.playing(m.phase==='live'&&!m.observer&&!!m.players[seat.id].hp&&!room.paused)
-      // Let the final impact and fall play before showing the match results.
-      if(m.phase!=='match')finishAt=0
-      if(m.phase==='match'&&handlers.active()&&!showMenu&&!finishAt)finishAt=performance.now()+1550
-      // Give the last multi-kill time to finish, even if another cue was playing.
-      const finished=m.phase==='match'&&performance.now()>=finishAt&&(!handlers.pendingCall()||performance.now()>=finishAt+4600)
-      if(m.phase==='match'&&(!handlers.active()||showMenu||finished)){
-        if(handlers.active())handlers.lobby(room.map)
-        showMenu=true
-        modal()
-        $('roomTitle').textContent='Ganó '+m.teams[m.winner]+' · '+m.score.join(' – ')
-        scoreboard($('results'),m,seat.id)
+      if(m.phase==='match'){
+        // Once a player returns to the lobby, periodic final packets must
+        // never open the results dialog again.
+        if(showMenu&&!handlers.active())return
+        dialog.close()
+        handlers.state(m,seat.id,room.map,ping??'–',room.members)
         return
       }
       if(showMenu&&!room.paused&&!handlers.active()){
         showMenu=false;dialog.close()
       }
       if(!showMenu&&!room.paused)dialog.close()
-      handlers.state(m,seat.id,room.map,ping??'–')
+      handlers.state(m,seat.id,room.map,ping??'–',room.members)
     }
   }
   function connect(){
@@ -286,7 +280,7 @@ export function network(handlers){
     }
     notify('')
     send('create',{skin,recordName:$('recordName').checked,allowVoice:$('allowVoice').checked,allowExport:$('allowExport').checked,tactical:$('allowTactical').checked,standard:$('standard').checked,name:$('playerName').value,title:$('roomName').value,
-    skill:$('skill').selectedIndex,beacon:$('beacon').checked,market:$('market').checked,size:Number($('size').value),map:$('arena').selectedIndex,fill:$('fill').checked,
+    minutes:$('roomMode').value==='dm'?Number($('roomMinutes').value):0,skill:$('skill').selectedIndex,beacon:$('beacon').checked,market:$('market').checked,size:Number($('size').value),map:$('arena').selectedIndex,fill:$('fill').checked,
     teams})
   }
   $('refresh').onclick=()=>send('list')
@@ -331,6 +325,14 @@ export function network(handlers){
       $('connectInfo').textContent='Conectando…'
       modal();connect()
     },
+    rematch(ready){
+      if(!room||!seat)return
+      showMenu=true
+      handlers.lobby(room.map)
+      paint();modal()
+      if(ready)send('ready',{value:true})
+    },
+    get code(){return room?.code},
     send,quit,talk:voice.transmit,speaking:voice.speaking,menu(){showMenu=true;paint();modal()}
   }
 }

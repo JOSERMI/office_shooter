@@ -4,7 +4,7 @@ import {arms,equip,spreadFor} from './arsenal.js'
 export class Range extends Game {
   constructor(weapon){
     super(0)
-    this.range=true;this.phase='live';this.left=3600
+    this.pickups=[];this.range=true;this.phase='live';this.left=3600
     for(const p of this.players){p.bot=false;p.hp=p.id===0||p.id===3||p.id===4?100:0}
     Object.assign(this.players[0],{x:0,z:10,name:'Local'})
     equip(this.players[0],weapon)

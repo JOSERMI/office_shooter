@@ -2,9 +2,53 @@
 
 FPS táctico de oficina para partidas de 1 contra 1 hasta 5 contra 5 en Dársena y Azotea. Cada jugador necesita Chrome o Edge de escritorio con WebGL 2. Solo la PC que aloja la partida necesita Node.js 22 o posterior.
 
-[Escuchar la jugada](capturas/p10/locutor.mp3) · [Ver los controles](capturas/p11/controles.png) · [Ver el impacto](capturas/p8/impacto.jpg) · [Ver la caída](capturas/p8/caida.jpg) · [Descargar la candidata P17](dist/Turno-Cero-LAN-P17.zip)
+Dársena mide 41,6 × 46,8 m y Azotea, 44,2 × 39 m. Podés cruzar por ambos laterales, detrás de los edificios. Los contenedores de Dársena y los equipos de ventilación de Azotea cubren las salidas. Los puntos de aparición, el radar, la navegación de bots y el reparto de objetos usan los nuevos límites. Al actualizar el servidor, volvé a abrir el juego en todas las PC de la sala para que usen los mismos mapas.
+
+[Escuchar la jugada](capturas/p10/locutor.mp3) · [Ver los controles](capturas/p11/controles.png) · [Ver el impacto](capturas/p8/impacto.jpg) · [Ver la caída](capturas/p8/caida.jpg) · [Descargar la candidata P20](dist/Turno-Cero-LAN-P20.zip)
 
 ![Tano hizo puré a Delta en Dársena](capturas/p10/baja.jpg)
+
+## Inicio y resultado de partida · P23
+
+Al lanzar una partida o revancha, la [presentación de los equipos](capturas/p23/equipos.jpg) dura 2,6 segundos. La barra sigue el tiempo de preparación y muestra el mapa, los alias y los retratos de ambos equipos. En [práctica](capturas/p23/practica.jpg) los bots usan conjuntos distintos. En LAN se respetan los atuendos elegidos en la sala.
+
+La [cuenta de cine](capturas/p23/cuenta.jpg) ocupa los últimos tres segundos antes del combate. Podés elegir kit con las teclas numéricas. **GO!** aparece cuando el servidor habilita el movimiento. La presentación se salta en la galería de tiro, en las rondas posteriores y al entrar con el combate en marcha.
+
+El [anuncio de victoria](assets/audio/locutor/victory.mp3) usa la voz argentina original de Sound y funciona sin conexión. Respeta el silencio y el volumen del locutor. Si se está narrando la última racha, espera a que termine. Las derrotas y los empates solo muestran el resultado visual.
+
+## Rondas y Deathmatch por equipos · P20
+
+Elegí el modo en [Práctica](capturas/p20/modo.jpg) o al crear la sala. **Rondas** sigue siendo la opción inicial. Gana quien llegue a cuatro rondas de eliminación o baliza.
+
+En **Deathmatch**, elegí **5, 7, 9 o 10 minutos**. El reloj de juego empieza al terminar la preparación. Hay una sola ronda y gana el equipo con más bajas. Si quedan iguales, se declara empate. Las bajas cuentan aunque el jugador deje la sala.
+
+- Al morir, el cuerpo permanece en el suelo 3,5 segundos. En Deathmatch volvés a los cuatro segundos con vida completa y el kit inicial. Se conservan las estadísticas. El servidor sortea puntos alejados de los jugadores vivos y prioriza los que tienen cobertura.
+- La baliza se desactiva en Deathmatch. Los consumibles se reparten una sola vez. Un jugador que entra con la partida en curso puede reemplazar a un bot sin quedarse con sus puntos.
+- Al terminar aparece [Victoria](capturas/p23/victoria.jpg), [Derrota](capturas/p23/derrota.jpg) o Empate. Esperá tres segundos o hacé clic para abrir las [estadísticas de ambos equipos](capturas/p20/stats-lan.jpg). **Volver a jugar** reinicia la práctica o confirma tu plaza en la sala. El anfitrión lanza la revancha cuando todos están listos.
+
+### Pruebas de P20
+
+La [medición local de Deathmatch 5v5](reports/0.12.0-p20-join-chrome.json) en Chrome usó un navegador a 1280 × 720 con perfil Automático y nueve clientes WebSocket. Ambos mapas promediaron 60 FPS durante 1.520 cuadros de juego normal. El máximo fue de 19,2 ms en Dársena y 19,6 ms en Azotea. Al entrar a Dársena hubo un cuadro de 116,1 ms. La separación máxima entre estados fue de 67,5 ms. La pausa artificial de 244 ms figura por separado. En la [prueba de práctica del ZIP](reports/0.12.0-p20-chrome.json) el cuadro más largo en Azotea fue de 49,9 ms. La LAN física requiere una prueba con equipos distintos.
+
+Tras compilar con `npm run build`, ejecutá `node test/deathmatch-browser.js` para revisar la [caída](capturas/p20/suelo.jpg) y el resultado en práctica. Usá `node test/deathmatch-room-browser.js` para acelerar una partida de cinco minutos con bots y probar la revancha en sala. Para medir el juego en tiempo real ejecutá `node test/join.js --p20 --check`.
+
+## Consumibles por equipo · P19
+
+![Lata, sándwich y pastilla reunidos en Dársena para mostrar los modelos](capturas/p19/darsena.jpg)
+
+En Dársena y [Azotea](capturas/p19/azotea.jpg), cada equipo recibe tres objetos por ronda. Se sortean por carril y aparecen en posiciones equivalentes de cada lado. Solo ves los de tu equipo. **Pasá por encima para recogerlos** en práctica y LAN. La tecla G sigue reservada para las armas.
+
+| Radar | Objeto | Efecto |
+| --- | --- | --- |
+| Cruz verde | 1 Coca-Cola | Hasta 20 de vida |
+| Cruz verde | 1 sándwich | Hasta 20 de vida |
+| Rayo azul | 1 pastilla | +10 % de velocidad y +15 % de daño durante 20 segundos |
+
+Con 100 de vida la comida y la bebida quedan disponibles para otro compañero. Si llegan dos jugadores a la vez, el servidor elige al más cercano que pueda usar el objeto. Los bots también pueden recogerlos. La potencia no se acumula y termina al morir o cerrar la ronda. La curación efectiva y los segundos restantes aparecen sobre tu vida. La galería de tiro mantiene sus condiciones de prueba.
+
+Para verificarlo, ejecutá `npm run build`, `node test/pickup-browser.js` y `node test/join.js --p19 --check`. La primera prueba de navegador prepara una vista de los tres modelos juntos y verifica la recogida en práctica. La segunda conecta diez clientes locales.
+
+En [Chrome 5v5](reports/0.12.0-p19-join-chrome.json), con un navegador a 1280 × 720 en Automático y nueve clientes WebSocket en la misma PC, ambos mapas promediaron 60 FPS. El cuadro normal más largo fue de 22,8 ms en Dársena y 21,4 ms en Azotea. La separación máxima entre estados fue de 63 y 78,1 ms respectivamente. El bloqueo artificial de 244 ms se registra aparte de los cuadros normales. La [prueba funcional del ZIP](reports/0.12.0-p19-chrome.json) se ejecutó junto con la suite de pruebas y registró un cuadro de 66,6 ms en práctica en Azotea. Para medir la experiencia en la oficina hay que repetir la prueba con diez PC.
 
 ## Nombres del locutor en LAN
 
@@ -48,7 +92,7 @@ Al actualizar se copian los audios anteriores de `.tmp/sound-studio/`. Si seguí
 
 ## Locutor argentino y nombres de jugadores
 
-Abrí **Controles → Locutor**, escribí tu alias y el de un rival de prueba, elegí una de las 50 expresiones y pulsá **Probar voz**. La prueba activa el sonido del juego. Al entrar directamente en una partida, usá **M** para activar el audio. El volumen inicial del locutor es del 75 %. Llevá el control a cero para silenciar solo su voz.
+Abrí **Controles → Locutor**, escribí tu alias y el de un rival de prueba, elegí una de las 50 expresiones y pulsá **Probar voz**. La prueba activa el sonido del juego. En partida, usá **M** para silenciar o reactivar el audio. El volumen inicial del locutor es del 75 %. Llevá el control a cero para silenciar solo su voz.
 
 - **Nombrar jugadores** viene activado. Probá «Tano» y «Nico» con «le picó el boleto a». El rival solo sirve para la prueba. Tu alias queda guardado en el navegador para la próxima práctica y se ofrece al entrar en LAN. En la sala podés editarlo. En partida manda el nombre confirmado por el servidor, incluido el número que distingue a dos jugadores con el mismo nombre.
 - La lista incluye **75 nombres y apodos** grabados con el locutor, entre ellos los diez bots. Las bajas comunes nombran a quien dispara y a quien cae. La primera baja, las rachas y los cierres de equipo destacan al autor. En un duelo se nombran ambos. Al desmarcar la opción se mantienen los avisos y los alias quedan en pantalla.
@@ -62,7 +106,11 @@ Abrí **Controles → Locutor**, escribí tu alias y el de un rival de prueba, e
 
 ## Sonido y avisos de combate
 
-Pulsá **Activar sonido** en la portada o **M** durante una ronda. La música instrumental se repite en el menú, baja al entrar en combate y cede espacio a los disparos cercanos. Cada arma tiene un sonido propio. Al recibir un impacto se oye una de cuatro reacciones breves. Al acertar se oye una respuesta más suave. En **Controles** podés bajar a cero la música o los gritos y conservar los pasos, las armas y la radio.
+**Música opcional de partida.** En la PC anfitriona poné tus MP3 locales en `assets/audio/musica/ut/` y reiniciá el servidor. Usá nombres como `02-pista.mp3`, con dos cifras del 02 al 99, letras minúsculas sin tildes, números y guiones. La pista 01 queda excluida. Para jugar por doble clic en `dist/Turno-Cero.html`, ejecutá `npm run build` tras cambiar los archivos.
+
+Cada sala recorre la lista en orden aleatorio. Todos sus jugadores oyen el mismo tema, que se repite hasta el final de la partida y cambia en la revancha. No se reinicia al pasar de ronda, morir o abrir la pausa. La práctica tiene su propia rotación. Los MP3 se leen a demanda y quedan fuera de Git y del ZIP. Sin biblioteca o si falla una pista, sigue disponible la música original del juego.
+
+El sonido está activo por defecto y empieza con el primer clic o tecla. Para silenciarlo o reactivarlo usá el botón de la portada o **M** en partida. El navegador recuerda tu elección. La música de portada vuelve en la sala y al mostrar el resultado. En partida baja durante el combate y cede espacio a los disparos cercanos. Cada arma tiene un sonido propio. Al recibir un impacto se oye una de cuatro reacciones breves. Al acertar se oye una respuesta más suave. En **Controles** podés bajar a cero la música o los gritos y conservar los pasos, las armas y la radio.
 
 El borde rojo se desvanece hacia la mira y se renueva con cada impacto. Al morir, la cámara baja desde tu altura y gira al tocar el piso. Después de la caída seguís en gris a un compañero vivo hasta reaparecer. Para quitar el giro, llevá **Balanceo y sacudidas** a cero.
 
@@ -75,31 +123,63 @@ La prueba `node test/combat.js` reproduce esos eventos en una sala local 5v5 con
 
 Abrí [Turno-Cero.html](dist/Turno-Cero.html), elegí **Práctica**, mapa y **Jugar ahora**. En **Controles** podés ajustar la dificultad de los cinco bots y activar la baliza. **Mantené juntos los archivos de la carpeta `dist`** para que funcione sin conexión. Si copiás únicamente el HTML, faltarán el motor, los estilos y el juego. En modo local, el archivo offline de la misma carpeta contiene los modelos comprimidos del operador y las armas. Las texturas detalladas de los mapas y el modelo de baliza se cargan desde el servidor cuando jugás por HTTP o HTTPS. La práctica usa geometría y materiales locales de reemplazo si faltan esos recursos.
 
-En la [galería de tiro](capturas/galeria.jpg) elegí dos armas y alterná las series con las dos teclas físicas a la derecha de P. Enter repite la serie. El [vestuario](capturas/p17/topo.jpg) permite ver cada facción, elegir uniforme, guantes y acabado. El equipo puede imponer una apariencia estándar. Ninguna variante cambia la zona de impacto.
+En la [galería de tiro](capturas/galeria.jpg) elegí dos armas y alterná las series con las dos teclas físicas a la derecha de P. Enter repite la serie. El [vestuario](capturas/p18/topo.jpg) permite ver cada facción, elegir uniforme, guantes y acabado. El equipo puede imponer una apariencia estándar. Ninguna variante cambia la zona de impacto.
 
-## Vestuario y sala · P17
+## Vestuario y sala · P18
 
 En **Vestuario** elegí un retrato, ajustá el uniforme, los guantes y el acabado y pulsá **Guardar vestuario**. La selección se guarda en este navegador para la próxima partida. Usá **Girar** para ver la espalda y **Acercar** para inspeccionar la cara. Podés comparar las cinco armas por daño base, alcance y capacidad del cargador. La facción, el arma de muestra y la animación solo afectan la vista previa.
 
-En **Animación**, probá **Caminar**, **Correr**, **Paso lateral**, **Agacharse** y **Recargar**. Con **Girar** podés seguir el agarre y el movimiento de la capa desde otro ángulo. **Posar**, **Acercar** y **Probar capa** terminan la demostración. [Ver las cinco animaciones](capturas/p17/animaciones.mp4).
+En **Animación**, probá **Caminar**, **Correr**, **Paso lateral**, **Agacharse** y **Recargar**. Con **Girar** podés seguir el agarre y el movimiento de la capa desde otro ángulo. **Posar**, **Acercar** y **Probar capa** terminan la demostración. [Ver las cinco animaciones](capturas/p18/animaciones.mp4).
 
-En partida, el torso acompaña los giros y las frenadas. El modelo con esqueleto combina el paso frontal y lateral en diagonal y suaviza la transición de caminata a carrera. A corta distancia se ven los [rasgos de la cara](capturas/p17/rostro.jpg), el parpadeo en los ojos descubiertos, los mechones de pelo y las mangas que se doblan con el codo. A distancia se simplifican las mallas de la cabeza y la ropa.
+La vista de cuerpo entero permite revisar [el agarre y las botas de perfil](capturas/p18/perfil.jpg). En P18 se modelan las falanges de los guantes, la unión del torso con la pelvis, el volumen de las piernas, los bolsillos y las rodilleras. Probá la caminata y después agachate para ver cómo se dobla la tela y se apoya el pie. En [primera persona](capturas/p18/guantes.jpg) las manos siguen el movimiento de cada arma. El modelo lejano agrupa las piernas en una sola malla y conserva la articulación de los tobillos.
+
+En partida, el torso acompaña los giros y las frenadas. El modelo con esqueleto combina el paso frontal y lateral en diagonal y suaviza la transición de caminata a carrera. A corta distancia se ven los [rasgos de la cara](capturas/p18/rostro.jpg), el parpadeo en los ojos descubiertos, los mechones de pelo y las mangas que se doblan con el codo. A distancia se simplifican las mallas de la cabeza y la ropa.
 
 En la sala entrás con tu conjunto guardado. Un clic en un retrato aplica una combinación completa para esa sala. **Personalizar** abre los mismos ajustes y **Mi conjunto** recupera lo que guardaste. Cambiar de equipo o de vestuario requiere volver a pulsar **Estoy listo**. Con **Uniformes estándar obligatorios**, el anfitrión fija la apariencia para todos. Los cambios de ropa son cosméticos.
 
-Los 14 retratos incluyen Chaqueta, Faena, Táctico, Argentina, Belgrano, Sin remera, El Oso, Doctor Doom, Sistemas, Gerencia, Jesús, Zombi, Fentanilo y El Topo. Las camisetas toman los colores de [Argentina](https://www.adidas.com.ar/camiseta-titular-seleccion-argentina-26-messi/KA8118.html) y [Belgrano de Córdoba](https://belgrano.com.ar/2025/08/20/umbrocab2025/) y prescinden de escudos y patrocinadores. [Doctor Doom](capturas/p17/doom.jpg) lleva una máscara de metal, capucha verde y broches con cadena según la imagen aportada. [Gerencia](capturas/p17/gerencia.jpg) usa corsé bordó y gargantilla. [El Topo](capturas/p17/topo.jpg) es un lobo disfrazado de cordero.
+Los 14 retratos incluyen Chaqueta, Faena, Táctico, Argentina, Belgrano, Sin remera, El Oso, Doctor Doom, Sistemas, Gerencia, Jesús, Zombi, Fentanilo y El Topo. Las camisetas toman los colores de [Argentina](https://www.adidas.com.ar/camiseta-titular-seleccion-argentina-26-messi/KA8118.html) y [Belgrano de Córdoba](https://belgrano.com.ar/2025/08/20/umbrocab2025/) y prescinden de escudos y patrocinadores. [Doctor Doom](capturas/p18/doom.jpg) lleva una máscara de metal, capucha verde y broches con cadena según la imagen aportada. [Gerencia](capturas/p18/gerencia.jpg) usa corsé bordó y gargantilla. [El Topo](capturas/p18/topo.jpg) es un lobo disfrazado de cordero.
 
-El vestuario y la sala conservan los 14 íconos de P16. Trece salen de la ilustración de P14. El ícono de Doctor Doom usa el PNG aportado, encuadrado en el selector. Las caras de los catorce modelos tienen mallas y texturas propias tanto en el perfil ligero como en el modelo animado. El pelo, las capuchas y los cuellos tienen volumen. Las prendas de [Argentina](capturas/p17/argentina.jpg), Belgrano, Sistemas, Jesús, Doctor Doom, El Topo, Zombi y Fentanilo usan un atlas de tejidos que se carga por separado de las caras y los íconos. Mantené los archivos de `dist` juntos para jugar desde disco.
+El vestuario y la sala conservan los 14 íconos de P17. Trece salen de la ilustración de P14. El ícono de Doctor Doom usa el PNG aportado, encuadrado en el selector. Las caras de los catorce modelos tienen mallas y texturas propias tanto en el perfil ligero como en el modelo animado. El pelo, las capuchas y los cuellos tienen volumen. Las prendas de [Argentina](capturas/p18/argentina.jpg), Belgrano, Sistemas, Jesús, Doctor Doom, El Topo, Zombi y Fentanilo usan un atlas de tejidos que se carga por separado de las caras y los íconos. Mantené los archivos de `dist` juntos para jugar desde disco.
 
 Elegí Doctor Doom, Jesús o El Topo y pulsá **Probar capa** para ver la prenda de espalda con viento. **Parar viento** vuelve al movimiento en reposo. Durante la partida la tela reacciona al movimiento y a los giros. Cada navegador calcula los pliegues y conserva el emblema del equipo sobre la tela. Al acercarte a una pared, una esquina o el límite del mapa, la tela se pliega y se vuelve a extender cuando te alejás. La parte de la capa que queda por encima de una caja baja puede pasar sobre ella. Se usan los sólidos de Dársena y Azotea con margen para las terminaciones. Los adornos sueltos del mapa no tienen colisión individual.
 
-![La misma pose de Doctor Doom en espacio abierto y junto al contenedor en Dársena](capturas/p17/capas.jpg)
+![La misma pose de Doctor Doom en espacio abierto y junto al contenedor en Dársena](capturas/p18/capas.jpg)
 
 Después de compilar, ejecutá `node test/cape-browser.js` para reproducir esta comparación en Chrome. El ensayo mantiene la misma pose y el mismo viento en ambas posiciones. La prueba geométrica de `npm test` verifica las tres capas con los dos modelos y ambos mapas.
 
-La prueba en [Chrome](reports/0.12.0-p17-sala-chrome.json) y [Edge](reports/0.12.0-p17-sala-msedge.json) usa dos jugadores de navegador y ocho conexiones WebSocket simuladas para intercambiar puestos e iniciar una partida 5v5. El [ensayo del ZIP en Chrome](reports/0.12.0-p17-chrome.json) cubre práctica, marcador y reconexión. Todos los ensayos corrieron en una sola PC.
+La prueba en [Chrome](reports/0.12.0-p18-sala-chrome.json) y [Edge](reports/0.12.0-p18-sala-msedge.json) usa dos jugadores de navegador y ocho conexiones WebSocket simuladas para intercambiar puestos e iniciar una partida 5v5. El [ensayo del ZIP en Chrome](reports/0.12.0-p18-chrome.json) cubre práctica, marcador y reconexión. Todos los ensayos corrieron en una sola PC.
 
-### Rendimiento de los personajes en P17
+### Rendimiento de los personajes en P18
+
+La [escena 5v5](capturas/p18/5v5.jpg) muestra nueve personajes animados con tres capas. Alternamos dos pasadas de cada versión en Chrome a 1280 × 720, perfil Equilibrado fijo, con una RTX 3060 Laptop. El [ensayo de render](reports/0.12.0-p18-comparacion.json) carga el código y los seis archivos GLB de cada versión. El p95 es el tiempo que tardó como máximo el 95 % de los cuadros.
+
+| Mapa | FPS P17 → P18 | Tiempo p95 P18 | Triángulos P17 → P18 | Llamadas de dibujo P17 → P18 |
+| --- | ---: | ---: | ---: | ---: |
+| Dársena | 60 → 60 | 16,8 ms | 180.082 → 180.474 | 121 → 103 |
+| Azotea | 60 → 60 | 16,8 ms | 173.972 → 174.364 | 117 → 99 |
+
+En esa escena el cuadro más largo de P18 tardó 16,9 ms. El tiempo p95 de preparación y envío de dibujo en CPU pasó de 5,35 a 6,25 ms en Dársena y de 5,50 a 5,90 ms en Azotea. Para repetir la comparación compilá con `npm run build` y ejecutá `node test/character-bench.js --p18 --pair` con el commit `4212d1c` disponible. Los informes originales identifican P17 como `ab8180b`. Ambas referencias tienen el mismo código de juego y los mismos GLB. El ensayo verifica también los íconos de P17.
+
+El siguiente ensayo usa el perfil Automático con un objetivo de 60 FPS, una sala 5v5 con nueve clientes WebSocket, un navegador y un servidor en otro proceso. Las muestras de juego excluyen la entrada y la pausa artificial de 244 ms que la prueba introduce al final para verificar la red.
+
+| Navegador y mapa | Peor cuadro al entrar | Cuadro p95 en juego | Peor cuadro en juego | FPS en juego |
+| --- | ---: | ---: | ---: | ---: |
+| [Chrome](reports/0.12.0-p18-join-chrome.json) · Dársena | 65,1 ms | 17,4 ms | 22,5 ms | 60 |
+| Chrome · Azotea | 23,7 ms | 17,9 ms | 31 ms | 59,9 |
+| [Edge](reports/0.12.0-p18-join-reverse-msedge.json) · Azotea | 64 ms | 17,7 ms | 29,3 ms | 60 |
+| Edge · Dársena | 26,2 ms | 17 ms | 21 ms | 60 |
+
+En 3022 cuadros de juego normal, ninguno superó los 33,5 ms. Esta vez el peor cuadro de entrada tardó 65,1 ms. En la medición anterior de P17 había tardado 34,5 ms. Las pruebas con tráfico se hicieron en sesiones distintas.
+
+Dos ensayos de red de Edge en Azotea excedieron el umbral de 150 ms entre estados. En la [primera pasada](reports/0.12.0-p18-pausa-msedge.json) el intervalo llegó a 241,6 ms y en la [repetición](reports/0.12.0-p18-join-reverse-msedge.json) a 188 ms. En el servidor, esos envíos estuvieron separados por 241,34 y 185,81 ms y se solaparon con pausas del proceso. Los FPS del navegador, los intervalos de envío y el ping se miden por separado.
+
+Repetimos el mismo ensayo en Edge con los dos paquetes extraídos y sin otra prueba en paralelo. Ambos mantuvieron 60 FPS. La separación máxima entre estados fue de 64,7 ms en el [ZIP de P17](reports/0.12.0-p18-control-p17.json) y de 66,7 ms en el [ZIP de P18](reports/0.12.0-p18-control-zip.json). El peor cuadro normal de este último tardó 18,2 ms y la entrada llegó a 18,7 ms. Las copias del servidor coinciden byte a byte. Estas mediciones no descartan pausas ocasionales del anfitrión.
+
+Tras cargar el mapa, los perfiles con sombras dinámicas ensayan una vista de la salida con los conjuntos elegidos por los compañeros. Solo se copian los datos de vestuario al ensayo local. La simulación de la partida y el registro de impactos se mantienen independientes. El cálculo del apoyo de los pies de los seis ciclos GLB se hace al exportar los modelos. En 480 muestras el desvío máximo fue de unos 6 mm.
+
+Para repetir la prueba de red usá `node test/join.js --p18 --check` en Chrome y, en PowerShell, `$env:BROWSER='msedge'` seguido de `node test/join.js --p18 --check --reverse`. El entorno de prueba llegó a 60 Hz. Para evaluar 90 o 120 FPS o diez equipos físicos hay que repetir la medición en la red de la oficina.
+
+### Mediciones anteriores de P17
 
 En la [comparación con P16](reports/0.12.0-p17-comparacion.json) alternamos las versiones en Chrome con una RTX 3060 Laptop a 1280 × 720, perfil Equilibrado fijo. En cada mapa se ven [nueve jugadores animados](capturas/p17/5v5.jpg), tres de cerca y seis con menos geometría. Tres llevan capa. Se midieron dos tandas de 150 cuadros por versión y mapa tras 48 cuadros de calentamiento. Esta prueba aísla el dibujo de la escena del tráfico de red.
 
@@ -125,9 +205,9 @@ Para repetir las mediciones, compilá con `npm run build` y ejecutá `node test/
 
 ## Armar una partida en la oficina
 
-Para jugar con **P17** usá el servidor del ZIP de prueba y recargá todas las pestañas desde ese mismo servidor. La versión mantiene el protocolo `looks1` de P14. Recargar permite ver los nuevos modelos en todos los equipos.
+Para jugar con **P20** usá el servidor del ZIP de prueba y recargá las pestañas desde ese mismo servidor. El protocolo `dm1` exige que todos tengan la nueva versión para sincronizar el movimiento.
 
-1. Extraé el [ZIP del anfitrión](dist/Turno-Cero-LAN-0.12.0.zip) completo en una PC con Node.js. El ZIP incluye la dependencia del servidor. Los invitados solo necesitan su navegador.
+1. Extraé el [ZIP del anfitrión](dist/Turno-Cero-LAN-P20.zip) completo en una PC con Node.js. El ZIP incluye la dependencia del servidor. Los invitados solo necesitan su navegador.
 2. Ejecutá `Iniciar-LAN.cmd` y verificá la dirección de red que imprime. Si hay varias redes, copiá `host.example.json` a `host.json` y guardá la IPv4 de la oficina en `BIND`. El lanzador lee ese archivo y verifica los hashes al iniciar. También podés ejecutar `node diagnose.js --check` en la carpeta extraída.
 3. Abrí la URL **Solo anfitrión**. Mantenela privada porque el fragmento `#host` da acceso a la administración. En **Abrir salas LAN** completá tu alias, nombre de sala, mapa, formato y dos nombres de equipo distintos de 2 a 16 caracteres. Para diez personas elegí **5 vs 5** en lugar del valor inicial de tres por lado. Elegí si querés completar con bots y pulsá **Crear partida**.
 4. Pasá al grupo la URL de **Copiar enlace**. La invitación lleva solo el código de ocho caracteres. Si el navegador bloquea el portapapeles, pulsá Ctrl+C con la dirección seleccionada. También podés abrir `/LAN.html` en el servidor y escribir el código. La raíz `/` mantiene las invitaciones anteriores y la entrada del anfitrión.
@@ -135,7 +215,7 @@ Para jugar con **P17** usá el servidor del ZIP de prueba y recargá todas las p
 6. Hacé clic en el juego para capturar el mouse. Con **Esc → Ver sala** se puede volver a la invitación. El anfitrión puede bloquear ingresos, liberar plazas y pausar durante la preparación o entre rondas. Al final vuelvan a marcar **Estoy listo** para la **Revancha**. Cambiar el mapa pide volver a confirmar.
 7. Usá **Cerrar sala** y después Ctrl+C en la consola del servidor para terminar.
 
-![La sala con los dos equipos y los retratos para cambiarse](capturas/p17/sala.jpg)
+![La sala con los dos equipos y los retratos para cambiarse](capturas/p18/sala.jpg)
 
 Si se corta la conexión, mantené esa pestaña abierta. El cliente reintenta y el servidor reserva la plaza por 30 segundos desde la detección del corte. El ticket queda en memoria y se renueva en cada regreso. Recargar la página pierde el ticket. Salir voluntariamente libera la plaza. Quien entra como jugador nuevo con una ronda en marcha observa hasta la próxima. El servidor descarta las salas vacías tras un minuto de inactividad.
 
@@ -205,7 +285,7 @@ En Dársena se ven las grúas del puerto, contenedores apilados y luminarias. En
 | T | Avisos de equipo por sector en LAN. Vivos y eliminados tienen canales separados |
 | Tab | Ver equipos, bajas, asistencias, muertes, daño, objetivos, puntos y latencia |
 | Z sostenida | Hablar con el equipo si se habilitó la voz |
-| M | Activar o silenciar música y efectos, inicialmente apagados |
+| M | Activar o silenciar música y efectos, activos por defecto |
 | Esc | Abrir menú. La práctica se pausa y la LAN sigue |
 
 En **Controles** podés elegir perfil diestro o zurdo, reasignar acciones, invertir el eje vertical y calibrar sensibilidad, apuntado, mira y campo visual. Hay ajustes de movimiento, contraste, destello oscuro, subtítulos y volumen por canal. El navegador guarda preferencias si permite almacenamiento local. Para cambiar de perfil gráfico usá **Recargar y aplicar** antes de entrar a la sala.
@@ -215,6 +295,10 @@ La radio usa mensajes breves y efectos sin capturar el micrófono. El perfil Ofi
 [Vista de Dársena](capturas/juego-darsena.jpg) · [Vista de Azotea](capturas/juego-azotea.jpg) · [Marcador](capturas/tab.jpg)
 
 ## Modelos y calidad gráfica
+
+Los 14 personajes comparten las texturas de P21 en los modelos completos. Para ver los detalles de la ropa, los guantes y el calzado, elegí **Alto**. El perfil **Integrado** y los modelos lejanos usan la variante liviana. Podés ver el elenco en [Dársena](capturas/p22/darsena.jpg) y [Azotea](capturas/p22/azotea.jpg).
+
+La [prueba de P22 con nueve jugadores animados](reports/0.12.0-p22-elenco-alto-comparacion.json) alterna los mapas anteriores y los ampliados con los mismos materiales. Se ejecuta con `node test/character-bench.js --p22 --cast --high --pair`. La [prueba de sala 5v5](reports/0.12.0-p22-lan.json) usa una ventana de Chrome y nueve clientes WebSocket locales. Se ejecuta con `node test/capacity-render.js --p22` tras compilar.
 
 ![Operador con Pulso en Dársena](capturas/p7/operador.jpg)
 
@@ -266,7 +350,7 @@ En la raíz del repo ejecutá `npm ci` y `npm run build`. Para generar el ZIP en
 
 ## Comparar dos versiones en la oficina
 
-Abrí [Prueba-LAN.html](scripts/Prueba-LAN.html) desde la carpeta extraída en una pestaña aparte. Usá los datos reales de la referencia 0.2.0 o extraé su [ZIP](dist/Turno-Cero-LAN-0.2.0.zip) en otra carpeta y probalo antes de la candidata. Si partís de un clon, la referencia se puede compilar desde el commit `b4f3677` en una copia separada. Para probar esta compilación seleccioná **0.12.0 P17** y anotá el perfil gráfico. Con Automático registrá también los FPS objetivo. Detené cada servidor antes de iniciar el siguiente en la misma IP y puerto.
+Abrí [Prueba-LAN.html](scripts/Prueba-LAN.html) desde la carpeta extraída en una pestaña aparte. Usá los datos reales de la referencia 0.2.0 o extraé su [ZIP](dist/Turno-Cero-LAN-0.2.0.zip) en otra carpeta y probalo antes de la candidata. Si partís de un clon, la referencia se puede compilar desde el commit `b4f3677` en una copia separada. Para probar esta compilación seleccioná **0.12.0 P20** y anotá el perfil gráfico. Con Automático registrá también los FPS objetivo. Detené cada servidor antes de iniciar el siguiente en la misma IP y puerto.
 
 Registrá la experiencia de cada lado y los FPS mínimos de la notebook más lenta. Con dos o más PCs físicas, jugá como mínimo diez minutos de la candidata por mapa y anotá el ping cada 30 segundos. Si alcanza el grupo, repetí con dos salas. Usá una ficha nueva para cada configuración. El formulario calcula el percentil 95 de las lecturas manuales y las diferencias entre versiones. Descargá el JSON antes de cerrar la pestaña. La ficha no persiste ni transmite datos. Un borrador o una prueba automática no acreditan una sesión física.
 

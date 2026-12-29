@@ -15,12 +15,13 @@ export class Predictor {
     const prev=this.player
     this.player={...p}
     this.map=map
+    this.stepNo=state.step??0
     if(reset||this.key!==key){
       this.pending=[];this.offset=[0,0];this.key=key
       return
     }
     this.pending=this.pending.filter(u=>u.seq>state.ack)
-    for(const u of this.pending)move(map,this.player,u,DT)
+    for(const u of this.pending)move(map,this.player,u,DT,++this.stepNo)
     const dx=prev.x-this.player.x,dz=prev.z-this.player.z
     if(Math.hypot(dx,dz)<.45)this.offset=[dx,dz]
     else this.offset=[0,0]
@@ -31,7 +32,7 @@ export class Predictor {
     if(!action)throw Error('Control fuera de rango')
     this.pending.push(action)
     if(this.pending.length>60)this.pending.shift()
-    move(this.map,this.player,action,DT)
+    move(this.map,this.player,action,DT,++this.stepNo)
     return frame
   }
   current(dt){

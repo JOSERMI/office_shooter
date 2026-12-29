@@ -4,7 +4,7 @@ const sole=0x13171b,leather=0x332f2c,rim=0x504c44,cord=0xa59678
 
 // Sections from the big toe to the back of the heel. Round the sides but
 // leave the tread flat. The arch lifts off the floor between heel and ball.
-function last(g,color,side,rows,n=12){
+function last(g,color,side,rows,n=10){
   const shoe=contour(g,color,rows.map(([z,w,bottom,top])=>[z,w,(top-bottom)/2,-(top+bottom)/2]),n)
   for(const geo of [shoe.geometry,shoe.userData.coarse]){
     const p=geo.attributes.position
@@ -14,7 +14,11 @@ function last(g,color,side,rows,n=12){
       const round=a=>Math.sign(a)*Math.pow(Math.abs(a),.61)
       const center=-(hi+lo)/2,h=(hi-lo)/2
       const shift=side*(z<-.15?-.011:0)
-      p.setXYZ(i,shift+w*round(p.getX(i)/w),z,center+h*round((p.getZ(i)-center)/h))
+      const level=round((p.getZ(i)-center)/h)
+      // In the reduced mesh a single silhouette includes the sole and vamp.
+      const top=color===sole&&geo===shoe.userData.coarse?
+        (z<-.18?.063:z<-.1?.09:.135):hi
+      p.setXYZ(i,shift+w*round(p.getX(i)/w),z,-lo-(top-lo)*(1-level)*.5)
     }
     geo.computeVertexNormals()
   }
@@ -29,14 +33,14 @@ export function boot(g,side){
     [-.021,.059,.019,.043],[.014,.063,.007,.043],[.072,.066,.006,.045],[.092,.049,.008,.047]])
   last(g,leather,side,[[-.208,.028,.038,.056],[-.187,.063,.033,.079],
     [-.139,.072,.033,.091],[-.102,.071,.034,.108],[-.066,.064,.034,.146],
-    [-.03,.062,.035,.169],[.051,.066,.037,.158],[.084,.054,.04,.117]])
+    [-.03,.062,.035,.169],[.051,.066,.037,.158],[.084,.054,.04,.117]]).userData.nearOnly=true
   last(g,0x242526,side,[[-.21,.029,.043,.06],[-.19,.064,.041,.083],
     [-.161,.071,.041,.09],[-.15,.072,.042,.092]],10).userData.nearOnly=true
   contour(g,0x2c2b2a,[[.079,.063,.071],[.126,.068,.082,-.005],
     [.171,.071,.078,.002],[.192,.076,.077,.006],[.211,.072,.074,.005]],12)
   const cuff=contour(g,sole,[[.175,.073,.08,.003],[.19,.079,.082,.006],[.204,.076,.079,.006]],12)
   cuff.userData.nearOnly=true
-  for(const z of [-.165,-.137,-.108,-.08,.024,.051,.073]){
+  for(const z of [-.164,-.127,-.09,.024,.064]){
     const w=z<-.08?.126:.111
     const block=box(g,0x202322,0,.007,z,w,.014,.016)
     block.userData.nearOnly=true

@@ -6,7 +6,7 @@ import {mkdirSync} from 'node:fs'
 const h=await startHost()
 const browser=await chromium.launch({channel:'chrome',headless:true})
 const p=await browser.newPage({viewport:{width:1280,height:720}})
-const dir='.tmp/p17-motion'
+const dir='.tmp/p18-motion'
 const errors=[]
 p.on('pageerror',e=>errors.push(e.message))
 p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,200))})
@@ -26,13 +26,15 @@ try{
   const movie=process.argv.includes('--movie')
   for(const [id,mode] of [[3,'caminar'],[7,'correr'],[9,'lateral'],[13,'agachar'],[8,'recarga']]){
     await click('#allLooks [data-skin="'+id+'"]')
+    if(mode==='caminar')await click('#turnModel')
+    if(mode==='lateral')for(let turn=0;turn<3;turn++)await click('#turnModel')
     await select(mode)
     const clip={x:714,y:90,width:485,height:594}
     await p.clock.runFor(65)
     const first=await p.screenshot({clip})
     if(movie){
-      for(let i=0;i<40;i++){
-        await p.clock.runFor(i%2?62:63)
+      for(let i=0;i<50;i++){
+        await p.clock.runFor(50)
         await p.screenshot({path:dir+'/'+String(frame++).padStart(3,'0')+'.jpg',quality:93})
       }
     }else await p.clock.runFor(mode==='agachar'?1860:475)

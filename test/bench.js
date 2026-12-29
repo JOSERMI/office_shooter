@@ -8,6 +8,7 @@ import {distribution,report} from './report.js'
 import {setTimeout as delay} from 'node:timers/promises'
 import assert from 'node:assert/strict'
 
+import {distribute} from '../src/pickups.js'
 import {Room} from '../src/room.js'
 import {perspectives} from '../src/view.js'
 import {serialize} from '../src/sim.js'
@@ -25,7 +26,8 @@ function replay(map){
   })
   room.start()
   const g=room.game,bytes=[],bursts=[]
-  g.seed=771;g.phase='live';g.left=75
+  g.seed=771;g.pickups=distribute(g.map,g.seed,g.round,g.sides)
+  g.phase='live';g.left=75
   for(let tick=1;tick<=480;tick++){
     for(const p of g.players)p.u={f:1,yaw:Math.sin(tick/60+p.id)*.6+p.team*2.5,fire:true}
     g.tick()
@@ -138,7 +140,8 @@ try{
   console.table(maps)
   if(five){
     const reference=[0,1].map(replay)
-    report(freeze?'p13-recovery':'p13-five',{protocol:VERSION,maps,errors,reference})
+    const series=process.argv.includes('--p19')?'p19':'p13'
+    report(series+(freeze?'-recovery':'-five'),{protocol:VERSION,maps,errors,reference})
     console.table(reference)
     const baseline=JSON.parse(readFileSync(new URL('../reports/0.12.0-p11-before.json',import.meta.url)))
     for(const result of reference){

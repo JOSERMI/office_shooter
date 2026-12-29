@@ -1,15 +1,17 @@
 // All coordinates in metres. The same rectangles drive rendering, radar, navigation and hits.
+const offsets=[0,-7.5,7.5,-16.5,16.5]
+export const spawnAt=(map,side,slot)=>map.spawns[side*offsets.length+slot]
 function arena(name, width, depth, rows) {
   const blocks = rows.map(([x,z,w,d,h,kind]) => ({
     x,z,w,d,h,kind, left:x-w/2, right:x+w/2, near:z-d/2, far:z+d/2
   }))
-  const spawns = [1,-1].flatMap(side => [0,-6,6].map(x =>
+  const spawns = [1,-1].flatMap(side => offsets.map(x =>
     ({x:x*side,z:side*(depth/2-2),yaw:side>0 ? 0 : Math.PI})))
   return {name,width,depth,blocks,spawns}
 }
 
 export const maps = [
-  arena('Dársena',32,36,[
+  arena('Dársena',41.6,46.8,[
     [0,0,6.2,2.6,2.9,'red'], [-2,2.1,1.6,1.6,1.65,'box'],
     [2,-2.1,1.6,1.6,1.65,'box'],
     [-8,5,2.8,6.2,3,'blue'], [8,-5,2.8,6.2,3,'blue'],
@@ -18,8 +20,11 @@ export const maps = [
     [2.6,-11,3.4,1.8,1.85,'box'], [-2.6,11,3.4,1.8,1.85,'box'],
     [-12.8,10,2,2,1.1,'pallet'], [12.8,-10,2,2,1.1,'pallet'],
     [-6,-2.4,2,2,1.1,'pallet'], [6,2.4,2,2,1.1,'pallet'],
+    [17,11,2.6,6.2,2.9,'blue'], [-17,-11,2.6,6.2,2.9,'red'],
+    [-9.5,16,6.2,2.6,2.9,'red'], [9.5,-16,6.2,2.6,2.9,'blue'],
+    [5,14.6,3.4,2,1.85,'box'], [-5,-14.6,3.4,2,1.85,'box'],
   ]),
-  arena('Azotea',34,30,[
+  arena('Azotea',44.2,39,[
     [-5.5,0,4,7,4.6,'house'], [5.5,0,4,7,4.6,'house'],
     [0,0,2.6,2.6,2.35,'vent'],
     [-2.8,7,6.4,2.4,2.25,'vent'], [2.8,-7,6.4,2.4,2.25,'vent'],
@@ -27,7 +32,10 @@ export const maps = [
     [-14.6,3.5,4.8,2.6,3.4,'house'], [14.6,-3.5,4.8,2.6,3.4,'house'],
     [10,-2.8,2,2.2,1.86,'box'],[-10,2.8,2,2.2,1.86,'box'],
     [-10,10,2,2,1.05,'pallet'], [10,-10,2,2,1.05,'pallet'],
-    [4.8,8,2,2,1.85,'box'], [-4.8,-8,2,2,1.85,'box']
+    [4.8,8,2,2,1.85,'box'], [-4.8,-8,2,2,1.85,'box'],
+    [17,8.5,3.6,5.4,2.4,'vent'], [-17,-8.5,3.6,5.4,2.4,'vent'],
+    [-9.5,13.5,6,2.4,2.25,'vent'], [9.5,-13.5,6,2.4,2.25,'vent'],
+    [5,12.1,3.4,2,1.85,'box'], [-5,-12.1,3.4,2,1.85,'box']
   ])
 ]
 
@@ -94,13 +102,14 @@ export function visible(m,p,q) {
 const cache=new Map()
 export function navigation(m) {
   if(cache.has(m)) return cache.get(m)
-  const w=m.width, n=w*m.depth
-  const cells=Array.from({length:n},(_,i)=>({x:i%w+.5-w/2,z:Math.floor(i/w)+.5-m.depth/2}))
+  // The wall coordinates may be fractional. Keep whole metre cells centred.
+  const w=Math.floor(m.width),depth=Math.floor(m.depth),n=w*depth
+  const cells=Array.from({length:n},(_,i)=>({x:i%w+.5-w/2,z:Math.floor(i/w)+.5-depth/2}))
   const open=cells.map(p=>!blocked(m,p.x,p.z,.41))
   const nearest=p=>{
     let d=Infinity, id=-1
     // Fast path in open space. Resolve ties in the original grid order.
-    const x=Math.floor(p.x+w/2),z=Math.floor(p.z+m.depth/2)
+    const x=Math.floor(p.x+w/2),z=Math.floor(p.z+depth/2)
     for(let j=z-1;j<=z+1;j++)for(let k=x-1;k<=x+1;k++){
       const i=j*w+k
       if(k<0||k>=w||!open[i])continue

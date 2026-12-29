@@ -45,7 +45,7 @@ export function pavement(night){
   }
   const map=new T.CanvasTexture(c)
   map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping
-  map.repeat.set(night?7:6,7)
+  map.repeat.set(night?9.1:7.8,9.1)
   return map
 }
 

@@ -1,10 +1,39 @@
-TURNO CERO    /    CANDIDATA 0.12.0 P17
+TURNO CERO    /    CANDIDATA 0.12.0 P23
 
 PRÁCTICA SIN RED
 Abrí dist/Turno-Cero.html en Chrome o Edge de escritorio con WebGL 2.
 Mantené los archivos de dist juntos al copiar. El HTML usa los estilos y
-scripts locales de esa carpeta. El sonido se carga solo cuando lo activás.
+scripts locales de esa carpeta. El sonido arranca con el primer clic o tecla.
 Elegí Práctica, elegí Dársena o Azotea y tocá Jugar ahora.
+Dársena mide 41,6 × 46,8 m y Azotea mide 44,2 × 39 m. Los dos mapas
+tienen nuevos pasos laterales. Al actualizar el servidor, volvé a abrir
+el juego en cada PC para cargar la misma versión de los mapas.
+
+INICIO Y RESULTADO
+Los equipos aparecen antes de cada partida o revancha. Durante la cuenta
+de cine podés elegir kit. Al ver GO! ya podés moverte y disparar.
+El locutor anuncia la victoria. La derrota y el empate se muestran sin voz.
+
+MODOS DE JUEGO
+Elegí el modo en Práctica o al crear una sala LAN.
+Rondas mantiene eliminación y baliza. Gana el primer equipo que llega a 4.
+Deathmatch dura 5, 7, 9 o 10 minutos de juego en una sola ronda.
+Gana el equipo con más bajas. Si quedan iguales, hay empate.
+Reaparecés a los cuatro segundos, con vida completa y el kit inicial.
+El servidor elige puntos alejados de los demás y prioriza la cobertura.
+Los cuerpos quedan 3,5 segundos. Los consumibles se sortean una vez.
+Al final aparece el resultado. Esperá tres segundos o hacé clic para
+ver las estadísticas. Volver a jugar reinicia la práctica. En la LAN
+te deja listo en la sala y el anfitrión puede iniciar la revancha.
+
+CONSUMIBLES POR EQUIPO
+Cada ronda trae una Coca-Cola, un sándwich y una pastilla por equipo.
+Buscá las cruces verdes y el rayo azul en el radar. Pasá por encima
+para recogerlos. La G queda para levantar armas.
+La lata y el sándwich recuperan hasta 20 de vida cada uno. Si ya tenés
+100 se quedan disponibles. La pastilla da +10 % de velocidad y +15 %
+de daño durante 20 segundos. El efecto termina al morir o cerrar la
+ronda. Cada objeto se consume una sola vez y lo puede usar un bot.
 
 ESTUDIO PRIVADO DE VOCES
 Ejecutá npm run voces en esta carpeta y abrí en la misma PC
@@ -48,7 +77,7 @@ El servidor reserva la plaza 30 segundos al detectar la desconexión.
 
 WASD mueve, mouse o flechas orientan, clic o F dispara, clic derecho apunta,
 Shift camina, C o Ctrl izquierdo agacha, espacio salta, R recarga, Tab muestra
-el marcador y M activa el sonido. Esc abre el menú. La ronda en red sigue.
+el marcador y M alterna el sonido. Esc abre el menú. La ronda en red sigue.
 
 Q cambia de arma, G recoge, H lanza humo, V destello y B señuelo.
 E activa o detiene la baliza. T abre la radio de equipo. Durante la cuenta
@@ -76,7 +105,7 @@ Elegí de 1v1 a 5v5. El valor inicial es 3v3. Para diez personas elegí 5v5
 al crear la sala. Se puede completar con bots. Si los equipos están llenos,
 el anfitrión puede intercambiar puestos antes de iniciar. Revisen el equipo
 y la voz tras cambiar de lado. Todos deben usar la misma versión del servidor.
-En P17 el anfitrión escribe dos nombres distintos antes de crear la sala.
+En P20 el anfitrión escribe dos nombres distintos antes de crear la sala.
 Elegí un retrato o usá Personalizar. Mi conjunto recupera tu vestuario
 guardado. Los cambios de la sala duran esa partida y su revancha.
 En salas con uniforme estándar se usa el mismo conjunto para todos.
@@ -92,6 +121,8 @@ En Dársena y Azotea se pliegan contra las paredes, el perímetro y los
 obstáculos. Para verlo, pedile a un compañero que se arrime de espaldas
 a un contenedor, gire junto a una esquina y después salga corriendo.
 Los catorce íconos se conservan tal como estaban en la versión anterior.
+La vista de cuerpo entero muestra la postura, los guantes, los pantalones
+y las botas. Probá Girar con la caminata para ver el apoyo de perfil.
 En Vestuario, la lista Animación permite ver cómo camina, corre, se mueve
 de costado, se agacha o recarga cada personaje. La animación es de prueba
 y no se guarda con el uniforme. Acercar muestra el detalle de la cara.
@@ -117,7 +148,7 @@ entre 50 y 100 %. El resultado depende de la PC y de la pantalla.
 Integrado usa modelos ligeros hasta 540p. Equilibrado muestra operadores
 GLB cercanos y sombras fijas hasta 900p. Alto y Automático llegan a 1080p,
 Ultra a 1440p. Si faltan modelos, el juego recurre a los ligeros.
-Usá el servidor de este ZIP y recargá cada navegador. El protocolo looks1
+Usá el servidor de este ZIP y recargá cada navegador. El protocolo dm1
 es incompatible con las pestañas de la edición 0.12.0 anterior.
 
 RENDIMIENTO
@@ -133,7 +164,7 @@ LOCUTOR ARGENTINO
 En Controles, escribí tu alias y un rival de prueba, elegí una de las
 50 expresiones y pulsá Probar voz. Tu alias se guarda en este navegador
 para la próxima práctica y se ofrece al entrar en LAN.
-En partida activá el sonido con M. El volumen del locutor se regula
+En partida alterná el sonido con M. El volumen del locutor se regula
 aparte. A cero se silencian los anuncios sin perder música ni efectos.
 Solo destacados conserva primera baja, rachas y eliminación de equipo.
 La lista ofrece 75 nombres y apodos con la voz original. En LAN, si
@@ -150,12 +181,20 @@ su voz en español, el deletreo o un anuncio genérico. Desmarcá
 Nombrar jugadores si preferís que los alias queden solo en pantalla.
 Cuando un compañero transmite, el locutor baja de volumen.
 
+MÚSICA OPCIONAL DE PARTIDA
+El anfitrión puede poner sus MP3 locales en assets/audio/musica/ut/
+antes de iniciar el servidor. Usá nombres como 02-pista.mp3, del 02 al 99,
+con minúsculas sin tildes, números y guiones. Cada partida usa un tema
+para toda la sala. La música de portada vuelve al mostrar los resultados.
+El ZIP funciona con la música original aunque no agregues archivos.
+
 SONIDO Y BAJAS
-Pulsá Activar sonido en el menú o M en la partida. La música baja al
+El sonido viene activo. Podés silenciarlo en el menú o con M en partida.
+El navegador recuerda tu elección. La música baja al
 disparar. En Controles ajustá por separado música, efectos y gritos.
 Cada impacto tiñe los bordes de rojo. Al morir ves la caída en gris
-y seguís a un compañero hasta la ronda siguiente. Para quitar el giro
-de la caída llevá Balanceo y sacudidas a cero.
+y seguís a un compañero hasta la próxima ronda o hasta reaparecer en
+Deathmatch. Para quitar el giro llevá Balanceo y sacudidas a cero.
 La lista de bajas muestra autor, víctima, arma y aciertos a la cabeza.
 La primera baja de cada ronda y las rachas tienen un aviso destacado.
 Encadená las bajas en diez segundos entre una y otra.
@@ -181,7 +220,7 @@ El panel muestra la bajada, el ping p95 y la variación entre estados.
 
 PRUEBA DE OFICINA
 Abrí Prueba-LAN.html en una pestaña aparte para comparar la referencia
-0.2.0 con 0.12.0 P17. Anotá el perfil y los FPS objetivo si usás Automático.
+0.2.0 con 0.12.0 P20. Anotá el perfil y los FPS objetivo si usás Automático.
 Conservá cada versión en su propia carpeta.
 Con el mismo grupo medí ambos lados de cada mapa. Anotá el ping cada
 30 segundos y los FPS de la notebook más lenta. En la candidata jugá

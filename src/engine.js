@@ -7,7 +7,7 @@ export {
   LinearFilter,LinearMipmapLinearFilter,Matrix4,Mesh,MeshBasicMaterial,MeshLambertMaterial,
   MeshPhysicalMaterial,MeshStandardMaterial,Object3D,OctahedronGeometry,PCFShadowMap,PerspectiveCamera,
   PlaneGeometry,PointLight,RedFormat,RepeatWrapping,RingGeometry,Scene,ShaderMaterial,
-  SphereGeometry,Sprite,SpriteMaterial,SRGBColorSpace,TextureLoader,TorusGeometry,
+  Bone,Skeleton,SkinnedMesh,Sphere,SphereGeometry,Sprite,SpriteMaterial,SRGBColorSpace,TextureLoader,TorusGeometry,
   Vector3,WebGLRenderer
 } from 'three'
 export {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'

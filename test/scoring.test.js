@@ -76,3 +76,19 @@ test('Tab agrupa seis alias, bots, vivos, estadísticas y oculta la vida rival',
   assert.match(result.rows[1].label,/3 en pie/)
   assert.equal(result.rows[1].values[0].length,8)
 })
+
+import {columns} from '../src/board.js'
+import {verdict} from '../src/outcome.js'
+test('el final se muestra desde la perspectiva de cada equipo con las columnas correctas',()=>{
+  const g=new Game()
+  g.phase='match';g.winner=1;g.score=[2,4]
+  assert.equal(verdict(g,0),'Derrota')
+  assert.equal(verdict(g,3),'Victoria')
+  g.winner=-1;g.minutes=7;g.score=[1,1]
+  assert.equal(verdict(g,0),'Empate')
+  Object.assign(g.players[0],{kills:1,deaths:3,assists:2,damage:142,points:180})
+  const team=standings(g,0).rows[0]
+  assert.deepEqual(columns,['Player','Kills','Deaths','Assists','Damage','Objectives','Points','Ping (ms)'])
+  assert.deepEqual(team.values[0].slice(1,7),[1,3,2,142,0,180])
+  assert.match(team.label,/1 Kill$/)
+})

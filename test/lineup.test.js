@@ -51,3 +51,26 @@ test('al irse de la sala se descartan las apariencias que faltan preparar',async
   assert.deepEqual(made,[[1,8,false]])
   assert.equal(jobs.length,0)
 })
+
+import {spawnPreview} from '../src/lineup.js'
+
+test('la precarga ubica al jugador y su equipo actual sin tocar la sala ni simular entradas',()=>{
+  for(const size of [1,2,3,4,5]){
+    const local=Math.max(3,size)
+    const members=[player(0,7),player(local,8)]
+    if(size>1)members.push({...player(local+1,13),skin:{...styles[13].kit,hp:0,x:999}})
+    const snapshot=JSON.stringify(members)
+    const {game,local:id}=spawnPreview(0,styles[4].kit,{size,local,members})
+    assert.equal(id,local)
+    assert.equal(game.players[id].style,8)
+    assert.equal(game.players[id].team,1)
+    assert.notEqual(game.players[0].style,7)
+    if(size>1){
+      assert.equal(game.players[id+1].style,13)
+      assert.equal(game.players[id+1].hp,100)
+      assert.notEqual(game.players[id+1].x,999)
+    }
+    assert.equal(game.step,0)
+    assert.equal(JSON.stringify(members),snapshot)
+  }
+})

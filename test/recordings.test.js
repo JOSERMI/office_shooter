@@ -12,6 +12,8 @@ test('142 cortes locales sin colisiones, entre ellos todos los bots y los dígit
   const {outputFiles}=await build({entryPoints:['src/samples.js'],format:'iife',globalName:'Audio',
     loader:{'.mp3':'dataurl'},bundle:true,write:false})
   const {samples}=runInNewContext(outputFiles[0].text+';Audio')
+  const victory=Buffer.from(samples.victory.split(',')[1],'base64')
+  assert.equal(createHash('sha256').update(victory).digest('hex'),manifest['locutor-victory'].datos.sha256)
   assert.equal(segments.size,142)
   assert.equal(new Set(names.map(r=>r[1])).size,75)
   assert.equal(sayings.length,30)

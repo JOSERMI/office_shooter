@@ -1,6 +1,10 @@
+import {durations,respawnSeconds} from './deathmatch.js'
 import {lineup} from './lineup.js'
-import {radarArt} from './radar.js'
+import {HEAL,SPEED,DAMAGE,DURATION} from './pickups.js'
+import {radarArt,radarScale} from './radar.js'
 import {arms} from './arsenal.js'
+import {intro} from './intro.js'
+import {outcome} from './outcome.js'
 import {scoreboard} from './board.js'
 import {renderer} from './render.js'
 import {maps,sectors,sector} from './maps.js'
@@ -60,6 +64,7 @@ $('adaptive').onchange=$('fpsTarget').onchange=()=>{
 import dock from '../assets/maps/arena0.webp'
 import roof from '../assets/maps/arena1.webp'
 const thumbnails=[dock,roof]
+const opening=intro(thumbnails,prefs)
 let scene
 try {scene=renderer(canvas,initialQuality);scene.adapt($('adaptive').checked,prefs.fpsTarget)} catch(e) {
   $('error').textContent='No se pudo iniciar WebGL 2. Revisá la aceleración gráfica del navegador.'
@@ -76,7 +81,7 @@ import {network,invited} from './lan.js'
 
 import {order,priceList} from './shop.js'
 import {Range} from './range.js'
-import {outfit} from './skin.js'
+import {outfit,styles} from './skin.js'
 import {closet} from './closet.js'
 let look=outfit(prefs)
 const editLook=closet(scene,()=>map,()=>look,kit=>{
@@ -123,28 +128,51 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)clearCalls(
 const react=feedback($('feedback'),soundscape,prefs)
 let allowed=false
 let sampleAt=0,frames=0,fps=0
-let sound=false
-// Keep the office preview quiet until a player explicitly enables it.
-$('sound').onclick=async()=>{
-  sound=!sound
-  if(!sound)clearCalls()
+let sound=prefs.sound!==false,starting
+function showSound(){
   $('sound').setAttribute('aria-pressed',String(sound))
   $('soundLabel').textContent=sound?'Silenciar':'Activar sonido'
-  $('sound').title=(sound?'Silenciar':'Activar sonido')+' (M)'
+  $('sound').title=$('soundLabel').textContent+' (M)'
   $('wave').setAttribute('d',sound?'M16 8q4 4 0 8m3-11q7 7 0 14':'m16 9 6 6m0-6-6 6')
-  try{await soundscape.enable(sound)}
-  catch{
-    await soundscape.enable(false)
-    sound=false
-    $('soundLabel').textContent='Activar sonido'
-    $('sound').setAttribute('aria-pressed','false')
-    $('sound').title='No se pudo activar el sonido. Revisá los archivos locales e intentá de nuevo.'
-    $('wave').setAttribute('d','m16 8 6 6m0-6-6 6')
-  }
 }
-setupBooth(prefs,soundscape,async()=>{if(!sound)await $('sound').onclick()})
+function startSound(){
+  if(starting)return starting
+  const ready=soundscape.enable(true).catch(()=>{
+    if(starting!==ready)return
+    starting=null
+    sound=false
+    soundscape.enable(false)
+    showSound()
+    $('sound').title='No se pudo activar el sonido. Revisá los archivos locales e intentá de nuevo.'
+  })
+  return starting=ready
+}
+function setSound(on){
+  sound=prefs.sound=on
+  savePreferences(prefs)
+  showSound()
+  if(on)return startSound()
+  starting=null
+  clearCalls()
+  return soundscape.enable(false)
+}
+// Resume Web Audio inside the first gesture. A first click on mute must stay silent.
+function unlockSound(event){
+  if(!event.isTrusted||event.ctrlKey||event.metaKey||event.altKey||event.key==='Escape')return
+  window.removeEventListener('click',unlockSound,true)
+  window.removeEventListener('keydown',unlockSound,true)
+  if(sound&&!$('sound').contains(event.target))startSound()
+}
+showSound()
+if(sound){
+  window.addEventListener('click',unlockSound,true)
+  window.addEventListener('keydown',unlockSound,true)
+}
+$('sound').onclick=()=>setSound(!sound)
+const ensureSound=()=>sound?startSound():setSound(true)
+setupBooth(prefs,soundscape,ensureSound)
 $('testAudio').onclick=async()=>{
-  if(!sound)await $('sound').onclick()
+  await ensureSound()
   soundscape.play('metal0',-.95,1)
   setTimeout(()=>soundscape.play('metal1',.95,.33),650)
 }
@@ -166,8 +194,27 @@ cards.forEach((b,i)=>{
   b.firstElementChild.src=thumbnails[i]
   b.onclick=()=>select(i)
 })
+function configureRules(prefix,beacon){
+  const choice=$(prefix+'Mode'),duration=$(prefix+'Minutes')
+  for(const n of durations)duration.add(new Option(n+' min',n))
+  const update=()=>{
+    const timed=choice.value==='dm'
+    duration.parentElement.hidden=!timed
+    $(beacon).disabled=timed
+    $(beacon).parentElement.hidden=timed
+    if(prefix==='practice')document.querySelector('.subtitle').textContent=lan?'Elegí una sala o creá la tuya':timed?
+      'Una sola ronda   /   Gana el equipo con más bajas':'Eliminación y baliza   /   Gana quien llegue a 4'
+  }
+  choice.onchange=update
+  update()
+  return update
+}
+const practiceRules=configureRules('practice','practiceBeacon')
+configureRules('room','beacon')
 function mode(isLan) {
   lan=isLan
+  $('practiceRules').hidden=lan
+  practiceRules()
   $('network').setAttribute('aria-pressed',String(lan))
   $('practice').setAttribute('aria-pressed',String(!lan))
   $('modeInfo').textContent=lan?'Salas de 2 a 10 plazas':'1 jugador + 5 bots'
@@ -209,7 +256,7 @@ commands.forEach((txt,index)=>{
   $('wheel').append(b)
 })
 $('wheel').oncancel=()=>buttons.reset()
-function running(){return !$('wheel').open&&active&&!pause.open&&!$('roomPanel').open&&!$('help').open}
+function running(){return !$('outcome').open&&!$('wheel').open&&active&&!pause.open&&!$('roomPanel').open&&!$('help').open}
 function unlock(){
   locked=false
   if(document.pointerLockElement===canvas)document.exitPointerLock()
@@ -218,7 +265,20 @@ function lock() {
   if(!running())return
   try{canvas.requestPointerLock()?.catch(()=>{})}catch{}
 }
+const finalScreen=outcome(label=>{
+  soundscape.menuMusic()
+  $('outcome').classList.toggle('still',prefs.motion===0)
+  if(label==='Victoria')soundscape.victory()
+  else clearCalls()
+  neutral();unlock();buttons.reset()
+  for(const id of ['pause','help','wheel','roomPanel'])$(id).close()
+  hud.hidden=true
+  resetLife()
+},()=>lan?connection.rematch(true):startPractice(),
+  ()=>lan?connection.rematch(false):lobbyScreen(map))
 function resetNetwork() {
+  opening.reset()
+  finalScreen.close()
   clearCalls()
   remote=new RemoteFrames();predictor=new Predictor()
   state=null;round=match=-1;alive=false
@@ -226,6 +286,9 @@ function resetNetwork() {
   resetLife();soundscape.reset()
 }
 function lobbyScreen(i){
+  soundscape.menuMusic()
+  opening.reset()
+  finalScreen.close()
   if(!active&&i===map&&!menu.hidden)return
   $('wheel').close();$('signal').textContent=''
   resetLife()
@@ -235,7 +298,8 @@ function lobbyScreen(i){
   hud.hidden=true;menu.hidden=false
   select(i)
 }
-function receive(g,id,arena,ping){
+function receive(g,id,arena,ping,members){
+  if((!active||match!==g.match)&&g.phase!=='match')soundscape.matchMusic(lan?connection.code:null,g.match)
   if(!active){
     if($('dressing').open)$('dressing').close()
     map=arena;myId=id;active=true;menu.hidden=true;hud.hidden=false
@@ -243,11 +307,15 @@ function receive(g,id,arena,ping){
   }
   myId=id;rtt=ping
   const p=g.players[id]
+  if(g.minutes&&!alive&&p.hp&&!g.observer&&round===g.round&&match===g.match){
+    resetLife();yaw=p.yaw;pitch=0;buttons.reset();accum=0
+  }
   if(round!==g.round||match!==g.match){
     resetLife();soundscape.reset()
     round=g.round;match=g.match;yaw=p.yaw;pitch=p.pitch
     buttons.reset();accum=0
   }
+  opening.update(g,id,arena,members)
   const audible=sound&&prefs.announcer>0&&running()&&!document.hidden
   caller.read(g,p,performance.now(),audible,prefs.highlights)
   const damage=life.receive(p,g.observer,yaw,pitch)
@@ -260,13 +328,14 @@ function receive(g,id,arena,ping){
     predictor.sync(maps[map],g,id,reset)
   }
   state=g
+  if(g.phase==='match'&&!g.range)finalScreen.show(g,id,map,lan)
 }
 function resume(){pause.close();buttons.reset();lock()}
 const stageLooks=lineup(scene.ready,scene.warmLook,()=>active)
 const connection=network({
   keys:()=>prefs.keys,
   editLook,
-  prepare:(id,skin)=>scene.prepare(id,skin??look),
+  prepare:(id,skin,roster)=>scene.prepare(id,skin??look,roster),
   briefing(id,members,stride,local){
     stageLooks(members,stride,local)
     if(members)art.prepare(maps[id],members)
@@ -275,7 +344,6 @@ const connection=network({
   },
   aliases:members=>soundscape.roster(members),
   radio:announce,ceiling(value){allowed=value===true},reset:resetNetwork,lobby:lobbyScreen,resume,active:()=>active,state:receive,
-  pendingCall:()=>!!(caller.pending||soundscape.speaking),
   home(message){stageLooks(null);lobbyScreen(map);mode(true);$('error').textContent=message},
   event(e){if(e.type==='result')buttons.reset()}
 })
@@ -310,10 +378,17 @@ document.onpointerlockchange=()=>{
 }
 play.onclick=()=>{
   if(lan){connection.open(map,normalizeName(prefs.nickname,''),look);return}
+  startPractice()
+}
+function startPractice(){
+  active=false
   resetNetwork()
-  local=new Game(map,771,false,$('practiceBeacon').checked)
+  local=new Game(map,Math.floor(Math.random()*2**32),false,$('practiceBeacon').checked,3,
+    $('practiceMode').value==='dm'?Number($('practiceMinutes').value):0)
   local.skill=$('practiceSkill').selectedIndex
   const id=local.join(normalizeName(prefs.nickname,'Tano'))
+  // Match the practice portraits to the outfits worn in the arena.
+  for(const p of local.players)if(p.bot)Object.assign(p,styles[(look.style+p.id*3)%styles.length].kit)
   Object.assign(local.players[id],look)
   receive(local,id,map,0);lock()
 }
@@ -326,23 +401,34 @@ window.addEventListener('keydown',e=>{
   else order(local,local.players[myId],id,receipt)
 })
 function radar(g,p,yaw) {
-  const m=maps[map],c=ctx
+  const m=maps[map],c=ctx,scale=radarScale(m)
   c.setTransform(1,0,0,1,0,0)
   c.clearRect(0,0,300,300);c.drawImage(art.background(m),0,0)
-  c.translate(150,150);c.scale(7.6,7.6)
+  c.translate(150,150);c.scale(scale,scale)
   if(g.beacon){c.fillStyle='#ffcb27';c.fillRect(g.beacon.x-.65,g.beacon.z-.65,1.3,1.3)}
   if(g.sudden){c.fillStyle='#ffca2766';c.beginPath();c.arc(0,0,4.5,0,7);c.fill()}
+  for(const item of g.pickups??[]){
+    if(item.team!==p.team)continue
+    const {x,z}=item
+    c.fillStyle='#071629';c.beginPath();c.arc(x,z,1.22,0,7);c.fill()
+    if(item.kind==='pill'){
+      c.fillStyle='#56d6ff';c.beginPath();c.moveTo(x+.1,z-1.08);c.lineTo(x-.71,z+.1)
+      c.lineTo(x-.14,z+.1);c.lineTo(x-.26,z+1.08);c.lineTo(x+.76,z-.27);c.lineTo(x+.1,z-.27);c.fill()
+    }else{
+      c.fillStyle='#7eff9e';c.fillRect(x-.25,z-.87,.5,1.74);c.fillRect(x-.87,z-.25,1.74,.5)
+    }
+  }
   const labels=[]
   for(const q of g.players) if(q.hp && q.team===p.team && q!==p) {
     c.fillStyle=colors[p.team];c.beginPath();c.arc(q.x,q.z,.72,0,7);c.fill()
     const name=(q.bot?'BOT · ':'')+q.name
-    const x=clamp(q.x*7.6, -80,80),z=q.z*7.6
+    const x=clamp(q.x*scale, -80,80),z=q.z*scale
     const lanes=[20,-14,42,-36,64,-58,86,-80,108,-102]
     const y=lanes.map(d=>z+d).find(v=>v>=-130&&v<=144&&
       !labels.some(t=>Math.abs(t.x-x)<138&&Math.abs(t.y-v)<21))
     if(y!==undefined)labels.push({x,y,name})
   }
-  c.save();c.scale(1/7.6,1/7.6)
+  c.save();c.scale(1/scale,1/scale)
   for(const {x,y,name} of labels)art.draw(c,name,x,y)
   c.restore()
   c.translate(p.x,p.z);c.rotate(yaw);c.fillStyle='#ffce3c'
@@ -351,22 +437,25 @@ function radar(g,p,yaw) {
 function set(id,text) {if($(id).textContent!==text) $(id).textContent=text}
 let nextRadar=0,nextBoard=0
 function renderHud(g,p,me,dir) {
-  const seconds=Math.ceil(g.left),ready=g.phase==='ready'
+  const seconds=g.phase==='match'?0:Math.ceil(g.left),ready=g.phase==='ready'
   $('guide').hidden=!ready
   if(ready&&$('guide').dataset.map!==String(map)){
     $('guide').dataset.map=map
-    $('guide').lastElementChild.textContent=sectors[map].join('   /   ')+'     ·     Q Arma   H Humo   V Destello   B Señuelo   G Recoger'
+    $('guide').querySelector('span').textContent=sectors[map].join('   /   ')+'     ·     Q Arma   H Humo   V Destello   B Señuelo   G Recoger arma'
+    const [healthHint,pillHint]=$('guide').querySelectorAll('small b')
+    healthHint.textContent='Cruz verde  ·  +'+HEAL+' vida al pasar'
+    pillHint.textContent='Rayo azul  ·  +'+SPEED+'% velocidad / +'+DAMAGE+'% daño por '+DURATION+' s'
   }
   const b=g.beacon
   set('mission',b?(b.active?'BALIZA ACTIVA':'BALIZA')+' · '+((b.attack===me.team)!==b.active?'Mantené E para '+(b.active?'detener':'activar'):'Defendé la zona')+'  '+Math.floor(100*b.progress/(b.active?180:120))+'%':'')
   set('supply',ready&&!g.observer?((g.market?'CR '+p.balance+' · ':'KITS  ')+priceList(g.market)):'')
-  set('round',g.range?'GALERÍA':'RONDA '+g.round)
+  set('round',g.range?'GALERÍA':g.minutes?'DM':'RONDA '+g.round)
   set('timer',Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'))
   for(const i of [0,1]){
     const name=g.teams[i],total=g.players.filter(q=>!q.off&&q.team===i&&(q.alive??q.hp>0)).length
     const side=g.sides[i]?'Norte':'Sur',b=$(i?'red':'blue')
     const label=(i?'◆ ':'▲ ')+name
-    const desc=side+' · '+total+' en pie'
+    const desc=(g.minutes?'KILLS':side)+' · '+total+' en pie'
     const key=label+desc+g.score[i]
     if(b.dataset.key!==key){
       b.dataset.key=key
@@ -377,9 +466,17 @@ function renderHud(g,p,me,dir) {
   }
   set('status',sectors[map][sector(p.x)]+' · '+g.teams[me.team]+'  /  '+(lan?'LAN · '+rtt+' ms':'PRÁCTICA')+' · '+(fps||'–')+' FPS'+(auto?' · AUTO '+prefs.fpsTarget:''))
   $('status').style.color=colors[me.team]
-  set('banner',ready?'Equipo '+g.teams[me.team]+'  ·  '+seconds:g.phase==='live'?'':g.winner<0?'Empate':
-    (me.team===g.winner?'Ganaste':'Perdiste')+(g.phase==='match'?' la partida':' la ronda')+' · '+g.reason)
-  set('spectate',!alive?(p.hp?'Observando a '+(p.bot?'BOT · ':'')+p.name:'Eliminado'):p.swap?'Equipando…':g.drops?.some(d=>Math.hypot(d.x-p.x,d.z-p.z)<1.8)?'G · Recoger arma':p.reload?(p.weapon===3?'Cargando · '+p.ammo+' / 6':'Recargando…'):!p.ammo&&!p.reserve?'Sin munición':'')
+  set('banner',g.phase==='match'?'':ready?'Equipo '+g.teams[me.team]+'  ·  '+seconds:g.phase==='live'?'':g.winner<0?'Empate':
+    (me.team===g.winner?'Ganaste':'Perdiste')+' la ronda'+' · '+g.reason)
+  const wait=g.minutes&&!alive&&g.phase==='live'&&me.deathAt!=null?Math.ceil(respawnSeconds-(g.step-me.deathAt)*DT):0
+  set('spectate',wait>0?'Reaparecés en '+wait+' s':!alive?(p.hp?'Observando a '+(p.bot?'BOT · ':'')+p.name:'Eliminado'):p.swap?'Equipando…':g.drops?.some(d=>Math.hypot(d.x-p.x,d.z-p.z)<1.8)?'G · Recoger arma':p.reload?(p.weapon===3?'Cargando · '+p.ammo+' / 6':'Recargando…'):!p.ammo&&!p.reserve?'Sin munición':'')
+  const active=alive&&g.phase==='live',receipt=active&&me.pickup
+  const secondsLeft=active&&me.boostUntil?Math.ceil((me.boostUntil-g.step)*DT):0
+  const nearFood=active&&me.hp===100&&g.pickups?.some(q=>q.team===me.team&&q.kind!=='pill'&&(q.x-me.x)**2+(q.z-me.z)**2<2.25)
+  set('heal',receipt?.[2]?(receipt[1]==='cola'?'Coca-Cola':'Sándwich')+'  ·  +'+receipt[2]+' vida':
+    nearFood?'Vida al máximo':'')
+  set('boost',secondsLeft>0?
+    'Rayo azul  ·  +'+SPEED+'% velocidad  /  +'+DAMAGE+'% daño  ·  '+secondsLeft+' s':'')
   set('hp','+  '+p.hp)
   $('hp').style.borderColor=colors[p.team]
   $('hp').style.color=p.hp<35?'#ff7654':'white'
@@ -416,10 +513,11 @@ function animate(now) {
   const dt=frameSeconds(now-last,lan);last=now
   const playing=running()&&state
   const chat=lan&&connection.speaking()
-  soundscape.music(playing?state.phase:active?'pause':'menu',chat)
+  soundscape.music(playing?state.phase:active&&!$('outcome').open?'pause':'menu',chat)
   if(!playing||document.hidden){
     scene.idle(frameTime,prefs.motion/100)
-    if(!soundscape.previewing&&(caller.pending||soundscape.speaking))clearCalls()
+    // Let the final call finish over the result dialog.
+    if(!$('outcome').open&&!soundscape.previewing&&(caller.pending||soundscape.speaking))clearCalls()
     if(!playing)return
   }
   frames++
@@ -434,6 +532,7 @@ function animate(now) {
     if(lan){
       if(alive&&state.phase==='live')batch.push(predictor.step(u))
     }else{
+      if(local.phase==='match')break
       local.players[myId].u=u;local.tick()
       receive(local,myId,map,0)
     }

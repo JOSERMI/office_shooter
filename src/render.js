@@ -1,3 +1,5 @@
+import {pickupModels} from './pickup-models.js'
+import {spawnPreview} from './lineup.js'
 import {expression} from './heads.js'
 import {hangCape} from './cape.js'
 import {faceAtlas,clothAtlas} from './face-atlas.js'
@@ -11,7 +13,7 @@ import {handlingFor,reloadTime} from './arsenal.js'
 import {pose} from './pose.js'
 import {loadModel} from './detail.js'
 import {clear} from './utility.js'
-import {fallingEye} from './life.js'
+import {bodyPresent,bodyTicks,fallingEye} from './life.js'
 import {eye,base} from './maps.js'
 import * as T from 'three'
 import {world} from './world.js'
@@ -115,7 +117,7 @@ export function renderer(canvas,profile='equilibrado') {
   ink.fillStyle=fade;ink.fillRect(0,0,64,64)
   const footprint=new T.PlaneGeometry(1.28,1.49)
   const shadow=new T.MeshBasicMaterial({map:new T.CanvasTexture(contact),transparent:true,depthWrite:false})
-  const marks=actorMarks(footprint,shadow)
+  const marks=actorMarks(footprint,shadow),supplies=pickupModels()
   function bot(team) {
     const actor=operator(team)
     const fire=flash(actor,.106,1.42,-1.445,.117)
@@ -142,15 +144,15 @@ export function renderer(canvas,profile='equilibrado') {
     activeMenu=id
     playing=false
     fx.reset()
-    marks.hide()
+    marks.hide();supplies.hide()
     for(const {actor} of actors)actor.visible=false
     for(const s of smoke)s.visible=false
     if(thumb) {
-      camera.position.set(id?12:-10,id?8:7,id?11:14)
+      camera.position.set(id?15:-13,id?10:9,id?14:18)
       camera.lookAt(id?0:1,2.3,-3)
       camera.fov=57
     } else {
-      camera.position.set(id?10:-4,id?5.9:4.5,id?13.8:15.8)
+      camera.position.set(id?12:-5,id?7:5.6,id?17:20)
       camera.lookAt(id?-5:1.3,2,-10)
       camera.fov=57
     }
@@ -257,11 +259,11 @@ export function renderer(canvas,profile='equilibrado') {
   // Use the actual scene lights and the default framebuffer (same color space).
   // Keep rehearsal poses off screen and restore the menu before presenting.
   const prepared=new Map()
-  function prepare(id,skin){
-    if(!prepared.has(id))prepared.set(id,prime(id,skin))
+  function prepare(id,skin,roster){
+    if(!prepared.has(id))prepared.set(id,prime(id,skin,roster))
     return prepared.get(id)
   }
-  async function prime(id,skin){
+  async function prime(id,skin,roster){
     await preload(id)
     if(playing)return
     const stage=scenes[id]
@@ -284,7 +286,7 @@ export function renderer(canvas,profile='equilibrado') {
     const first=(library?.weapon??hands)(2,skin.glove,skin.paint)
     first.position.set(.2,-.28,-.63)
     const sampleCam=camera.clone()
-    sampleCam.position.set(0,1.56,id?13:16)
+    sampleCam.position.set(0,1.56,maps[id].spawns[0].z)
     sampleCam.rotation.set(0,0,0)
     sampleCam.updateProjectionMatrix()
     samples.position.set(0,0,sampleCam.position.z-3)
@@ -308,7 +310,7 @@ export function renderer(canvas,profile='equilibrado') {
     const rehearsal=new Game(id,711,false,false,5)
     rehearsal.round=-1
     const [me,...others]=rehearsal.players
-    Object.assign(me,skin,{x:0,z:id?13:16,yaw:0})
+    Object.assign(me,skin,maps[id].spawns[0])
     for(const [i,q] of others.entries()){
       Object.assign(q,{x:(i%3-1)*1.4,z:me.z-3-4*Math.floor(i/3),seen:true,yaw:Math.PI})
     }
@@ -324,16 +326,15 @@ export function renderer(canvas,profile='equilibrado') {
         // Restore the menu in the same animation frame.
         gl.setScissorTest(false)
         gl.shadowMap.needsUpdate=true
-        const spawn=new Game(id,711,false,false,5)
-        Object.assign(spawn.players[0],skin)
-        frame(id,spawn,0,spawn.players[0].yaw,0,false,0)
+        const {game,local}=spawnPreview(id,skin,roster?.())
+        frame(id,game,local,game.players[local].yaw,0,false,0)
       }
     }finally{
       gl.setScissorTest(false)
       playing=false
       previous=-1
       for(const slot of actors){
-        slot.last=null;slot.round=null;slot.far=undefined;slot.actor.visible=false
+        slot.body=null;slot.round=null;slot.far=undefined;slot.actor.visible=false
       }
       fx.reset()
     }
@@ -385,6 +386,7 @@ export function renderer(canvas,profile='equilibrado') {
     }
     if(state.beacon){scenes[map].add(markerSite);markerSite.position.set(state.beacon.x,.035,state.beacon.z)}
     const p=state.players[who]
+    supplies.update(scenes[map],state,p,motion)
     while(smoke.length<(state.clouds?.length||0))smoke.push(cloud())
     for(let i=state.players.length;i<actors.length;i++)actors[i].actor.visible=false
     smoke.forEach((s,i)=>{
@@ -399,7 +401,8 @@ export function renderer(canvas,profile='equilibrado') {
         actors[q.id]=bot(q.team)
       }
       const data=actors[q.id]
-      if((q.hp||q.seen)&&q.id!==who){
+      const body=q.id!==who&&bodyPresent(q,state.step)&&q.x!=null
+      if((q.hp||q.seen||body&&!data.body)&&q.id!==who){
         const limit=(resolution.near??config.near)/(aim?handlingFor(p.weapon??2).zoom:1)
         data.far=!limit||distant(Math.hypot(q.x-p.x,q.z-p.z),data.far,limit)
         const full=library&&!data.far
@@ -419,24 +422,38 @@ export function renderer(canvas,profile='equilibrado') {
       const {actor,fire}=data
       if(actor.parent!==scenes[map]) scenes[map].add(actor)
       const slot=actors[q.id]
-      if(slot.round!==state.round){slot.round=state.round;slot.last=null;actor.motion=actor.follow=null;slot.fabric?.reset()}
-      const dead=q.alive===false||q.hp===0
-      if(dead&&slot.last&&q.id!==who){
-        const last=slot.last
-        actor.position.set(last.x,base(last),last.z)
-        actor.visible=actor.advance?actor.advance(last,dt,false,true):pose(actor,last,dt,false,true)
-        if(actor.visible)slot.fabric?.advance(last,dt,true,motion,maps[map])
-        if(actor.visible)expression(actor,state.time,q.id,true)
+      if(slot.round!==state.round||slot.match!==state.match){
+        slot.match=state.match;slot.body=null;slot.round=state.round;actor.motion=actor.follow=null;slot.fabric?.reset()}
+      if(body){
         fire.visible=data.ally=false
+        if(!slot.body||slot.body.tick!==q.deathAt){
+          actor.equip(q.weapon,q.paint)
+          actor.detail(slot.far)
+          actor.rotation.y=-q.yaw
+          slot.body={tick:q.deathAt,rest:false,age:0,
+            pose:{id:q.id,x:q.x,z:q.z,y:0,yaw:q.yaw,weapon:q.weapon}}
+          slot.body.floor=base(slot.body.pose)
+        }
+        const remains=slot.body,last=remains.pose
+        const age=Math.max(remains.age+dt,(state.step-q.deathAt)/60)
+        actor.visible=age<bodyTicks/60
+        if(actor.visible&&!remains.rest){
+          actor.position.set(last.x,base(last),last.z)
+          const elapsed=Math.min(1,age-remains.age)
+          remains.rest=!(actor.advance?actor.advance(last,elapsed,false,true):pose(actor,last,elapsed,false,true))
+          slot.fabric?.advance(last,dt,true,motion,maps[map])
+          expression(actor,state.time,q.id,true)
+        }
+        remains.age=age
         continue
       }
+      if(slot.body){
+        slot.body=null;slot.fabric?.reset()
+        actor.motion=actor.follow=null
+      }
       actor.visible=(!fall||q.team===p.team)&&!!(q.hp||q.seen) && q.id!==who&&(p.team===q.team||q.seen||clear(state,p,q))
-      if(actor.visible){
-        const last=slot.last??={}
-        last.x=q.x;last.z=q.z;last.y=q.y;last.yaw=q.yaw;last.crouch=q.crouch
-        actor.detail(slot.far)
-      }else slot.last=null
       if(!actor.visible) continue
+      actor.detail(slot.far)
       actor.equip(q.weapon,q.paint)
       if(actor.advance&&!high&&!baked.has(map))actor.traverse(o=>{o.castShadow=false})
       actor.position.set(q.x,base(q),q.z)

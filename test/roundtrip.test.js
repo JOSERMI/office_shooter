@@ -9,9 +9,9 @@ for(const [map,size] of [[0,1],[1,2],[0,3],[1,4],[0,5],[1,5]])test('partida comp
   // sampling less often to avoid benchmarking the local socket queues here.
   let step,tick=0
   const host=await startHost({schedule:fn=>{step=fn;return ()=>{}},sendEvery:60})
-  t.after(()=>host.server.close())
   const clients=[]
-  let code,local
+  t.after(()=>{for(const c of clients)c.ws.terminate();host.server.close()})
+  let code,local,layout
   for(let i=0;i<size*2;i++){
     const c=await connect(host,!i)
     c.send(i?'join':'create',{code,map,size,name:'Luna',fill:false})
@@ -62,12 +62,26 @@ for(const [map,size] of [[0,1],[1,2],[0,3],[1,4],[0,5],[1,5]])test('partida comp
     }))
     await advance(60-start%60)
     const results=await Promise.all(states)
+    // Each room now draws its own spawns. Feed only the initial placement
+    // to the reference simulation, never a player's state or live power.
+    const key=results[0].match+'/'+results[0].round
+    if(layout!==key){
+      assert.equal(results[0].phase,'ready')
+      local.pickups=results.slice(0,2).flatMap((view,team)=>{
+        assert.equal(view.pickups.length,3)
+        assert.ok(view.pickups.every(q=>q.team===team))
+        return view.pickups
+      })
+      layout=key
+    }
     for(const [i,g] of results.entries()){
       assert.equal(g.phase,local.phase)
       assert.equal(g.round,local.round)
       assert.deepEqual(g.score,local.score)
       assert.deepEqual(g.sides,local.sides)
       const id=clients[i].seat.id
+      assert.deepEqual(g.pickups,local.pickups.filter(q=>q.team===local.players[id].team))
+      assert.equal(g.players[id].boostUntil,local.players[id].boostUntil)
       for(const key of ['x','z','hp','points','ammo'])
         assert.ok(Math.abs(g.players[id][key]-local.players[id][key])<.001,key)
     }
@@ -102,14 +116,17 @@ for(const [map,size] of [[0,1],[1,2],[0,3],[1,4],[0,5],[1,5]])test('partida comp
       await new Promise(resolve=>setTimeout(resolve,1010))
       const mover=clients[team]
       const yaw=team===Number(expected[0]+expected[1]>=3)?0:Math.PI
-      for(let i=0;i<24;i++){
+      // Drive into the control zone from the actual spawn, including after a side swap.
+      const runner=local.players[mover.seat.id]
+      for(let i=0;i<40&&Math.abs(runner.z)>3.4;i++){
         const frames=Array.from({length:8},(_,j)=>encode(i*8+j+1,{f:1,r:map===1&&i<3?1:0,yaw,pitch:0}))
         mover.send('input',{match,round,frames})
         mover.send('ping',{at:i})
         await mover.next('pong')
         await advance(8,mover.seat.id,frames)
       }
-      await advance(150)
+      assert.ok(Math.hypot(runner.x,runner.z)<=4.5,'Llegó a la zona de control')
+      await advance(180) // Hold for three full seconds, independent of the next snapshot.
       expected[team]++
       const states=await sample()
       for(const g of states){

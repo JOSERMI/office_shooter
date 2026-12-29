@@ -63,7 +63,7 @@ export function skyline(g,far,m,night){
     for(const x of [-11,11])for(let i=-3;i<=3;i++)
       box(g,i%2?ink:0xc29335,x+i*.25,.017,z,.166,.007,.54).rotation.y=.57*s
     if(night){
-      const hub=group(far,-s*8,0,s*20)
+      const hub=group(far,-s*8,0,s*(m.depth/2+5))
       box(hub,0x353946,0,-2,0,8,9,5)
       for(let i=-2;i<=2;i++){
         const x=i*1.42
@@ -84,7 +84,7 @@ export function skyline(g,far,m,night){
         box(mast,0xff4535,0,4.11,0,.12,.15,.12,false)
       }
     }else{
-      const yard=group(far,0,0,s*35)
+      const yard=group(far,0,0,s*(m.depth/2+17))
       for(let j=-3;j<=3;j++){
         const x=j*6.45
         for(let i=0;i<2+(j&1);i++){

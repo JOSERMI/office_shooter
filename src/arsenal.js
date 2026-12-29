@@ -22,9 +22,9 @@ export const armor=[
   {name:'Chaleco ligero',absorb:.2,speed:.97,price:150},
   {name:'Chaleco pesado',absorb:.4,speed:.87,price:400}
 ]
-export function damage(w,zone,distance,vest=0){
+export function damage(w,zone,distance,vest=0,multiplier=1){
   const scale=zone==='head'?3:zone==='legs'?.72:1-armor[vest].absorb
-  return Math.round(w.power*scale*Math.max(.32,1-Math.max(0,distance-w.range)*.045))
+  return Math.round(w.power*scale*multiplier*Math.max(.32,1-Math.max(0,distance-w.range)*.045))
 }
 export const supply=id=>({id,ammo:arms[id].mag,reserve:arms[id].stock})
 export const kits=[[2,0],[1,1],[3,2]]

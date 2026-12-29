@@ -1,4 +1,4 @@
-import {sampleFrames,report} from './report.js'
+import {sampleFrames,report as record} from './report.js'
 import {readFileSync} from 'node:fs'
 const version=JSON.parse(readFileSync('package.json')).version
 const frames=[],initialStatus=[]
@@ -8,6 +8,7 @@ import {once} from 'node:events'
 import assert from 'node:assert/strict'
 import {pathToFileURL} from 'node:url'
 const channel=process.env.BROWSER||'chrome'
+const report=(test,data)=>record(process.argv.includes('--p22')?'p22-'+channel:process.argv.includes('--textiles')?'p21-'+channel:test,data)
 const root=process.env.ZIP_ROOT
 const {lobby}=await import(root?pathToFileURL(root+'/server.js'):'../server.js')
 import {connect} from './peers.js'
@@ -34,6 +35,7 @@ const page=async url=>{
   await p.goto(url);await p.waitForFunction(()=>document.fonts.status==='loaded')
   await p.waitForFunction(()=>['glb','reserva'].includes(document.documentElement.dataset.rigState))
   assert.equal(await p.getAttribute('html','data-rig-state'),'glb')
+  if(!root)assert.equal(await p.getAttribute('html','data-uniform'),'ready')
   assert.ok((await p.textContent('footer')).includes('V'+version))
   return p
 }
@@ -67,7 +69,6 @@ try {
   await shot('galeria')
   await p.keyboard.press('Escape');await p.click('#exit')
   await p.setViewportSize({width:960,height:600})
-  await p.click('#sound')
   assert.equal(await p.getAttribute('#sound','aria-pressed'),'true')
   await p.click('#controls')
   await p.waitForSelector('#fov')
@@ -231,7 +232,7 @@ try {
   await a.close()
   assert.ok([...detailed].some(x=>x.endsWith('glb')))
   assert.ok([...detailed].some(x=>x.endsWith('.webp')))
-  report(process.argv.includes('--p17')?'p17-'+channel:process.argv.includes('--p16')?'p16-'+channel:process.argv.includes('--p15')?'p15-'+channel:process.argv.includes('--p14')?'p14-'+channel:process.argv.includes('--p13')?'p13-'+channel:process.argv.includes('--p12')?'p12-'+channel:process.argv.includes('--p11')?'p11-'+channel:channel,{initialStatus,assets:[...detailed],fromZip:!!root,controls:true,range:true,wardrobe:true,radio:true,microphone:'sin API de dispositivos',viewports:[1280,1920],engine:browser.version(),pagesLAN:2,reconnects:1,scoreboard:{players:6,aliasLength:16,width:1280,height:720},frames,errors})
+  report(process.argv.includes('--p20')?'p20-'+channel:process.argv.includes('--p19')?'p19-'+channel:process.argv.includes('--p18')?'p18-'+channel:process.argv.includes('--p17')?'p17-'+channel:process.argv.includes('--p16')?'p16-'+channel:process.argv.includes('--p15')?'p15-'+channel:process.argv.includes('--p14')?'p14-'+channel:process.argv.includes('--p13')?'p13-'+channel:process.argv.includes('--p12')?'p12-'+channel:process.argv.includes('--p11')?'p11-'+channel:channel,{initialStatus,assets:[...detailed],fromZip:!!root,controls:true,range:true,wardrobe:true,radio:true,microphone:'sin API de dispositivos',viewports:[1280,1920],engine:browser.version(),pagesLAN:2,reconnects:1,scoreboard:{players:6,aliasLength:16,width:1280,height:720},frames,errors})
   assert.deepEqual(errors,[])
 }finally{
   await browser.close();server.close()

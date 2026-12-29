@@ -2,6 +2,7 @@ node_modules/
 dist/
 .tmp/
 .utilero/
+/assets/audio/musica/ut/
 *.log
 host.json
 *.key

@@ -1,4 +1,4 @@
-// Load the local sound bank only after explicit activation. Using a classic
+// Load the local sound bank on the first user gesture. Using a classic
 // script also keeps practice functional when launched without an HTTP server.
 let audio
 function samples(){
@@ -13,6 +13,7 @@ function samples(){
 import {roomClips} from './room-clips.js'
 import {locationMix} from './spatial.js'
 import {installedVoice,playReport} from './narration.js'
+import {matchTrack} from './playlist.js'
 import {maps} from './maps.js'
 export function mixer(prefs){
   const bank={},active=new Map(),last=new Map()
@@ -26,8 +27,12 @@ export function mixer(prefs){
   let level=-1,duckUntil=0,nextCry=0,variant=0
   // Speech owns a single channel outside the effects pool. It never evicts
   // a footstep, and the next line starts only after the previous one ends.
-  let call,callGain,callLevel=-1
+  let call,callGain,callLevel=-1,victoryPending=false
+  function victory(){
+    victoryPending=enabled&&prefs.announcer>0&&!document.hidden
+  }
   function silenceCall(){
+    victoryPending=false
     call?.playback?.stop()
     call=null
   }
@@ -51,13 +56,71 @@ export function mixer(prefs){
     })
     return true
   }
+  const practice=String(Math.random())
+  let practiceMatch=0,track='',media,source
+  function stopBed(){
+    bed?.stop();bed=null
+    if(media){
+      media.onerror=null
+      media.pause()
+      media.removeAttribute('src')
+      media.load()
+      source?.disconnect()
+      source=media=null
+    }
+    level=-1
+  }
+  function selectTrack(file){
+    if(track===file)return
+    stopBed()
+    track=file
+  }
+  function matchMusic(room,match){
+    selectTrack(matchTrack(window.TurnoTracks||[],room||practice,room?match:++practiceMatch))
+  }
+  function menuMusic(){selectTrack('')}
+  function startBed(){
+    if(!track){
+      bed=ctx.createBufferSource()
+      bed.buffer=bank.music
+      bed.loop=true
+      bed.connect(bedGain);bed.start()
+      return
+    }
+    const player=media=new Audio()
+    player.loop=true
+    // file:// URLs may have separate opaque origins. Avoid routing those
+    // through a MediaElementSource, which would silently output zeroes.
+    if(location.protocol==='file:')player.volume=0
+    else{
+      source=ctx.createMediaElementSource(player)
+      source.connect(bedGain)
+    }
+    const fallback=()=>{if(media===player)menuMusic()}
+    player.onerror=fallback
+    player.src='../assets/audio/musica/ut/'+track
+    player.play().catch(fallback)
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)stopBed()
+  })
   function music(phase,chat=false){
+    // A long final streak owns the channel until it finishes. Never speak over it.
+    if(victoryPending&&!call&&bank.victory){
+      victoryPending=false
+      say({parts:['victory'],text:'¡Victoria!'})
+    }
     balance(chat)
-    if(!bed)return
+    if(!enabled||!bank.music||document.hidden||!prefs.music){
+      if(bed||media)stopBed()
+      return
+    }
+    if(!bed&&!media)startBed()
     const mix=phase==='live' ? .47 : phase==='pause' ? .33 : 1
-    const gain=document.hidden ? 0 : .62*mix*prefs.music/100*(call||chat ? .18 : ctx.currentTime<duckUntil ? .32 : 1)
+    const gain=.62*mix*prefs.music/100*(call||chat ? .18 : ctx.currentTime<duckUntil ? .32 : 1)
     if(gain===level)return
-    bedGain.gain.setTargetAtTime(gain,ctx.currentTime,gain<level?.045:.32)
+    if(media&&!source)media.volume=gain
+    else bedGain.gain.setTargetAtTime(gain,ctx.currentTime,gain<level?.045:.32)
     level=gain
   }
   async function enable(on){
@@ -66,7 +129,7 @@ export function mixer(prefs){
       silenceCall()
       for(const node of active.keys())node.stop()
       active.clear()
-      bed?.stop();bed=null;level=-1
+      stopBed()
       return
     }
     if(!ctx){
@@ -80,6 +143,7 @@ export function mixer(prefs){
     }
     installedVoice()
     await ctx.resume()
+    if(!enabled)return
     roster(members)
     decoding??=samples().then(data=>Promise.all(Object.entries(data).map(async([key,src])=>{
       if(bank[key])return
@@ -88,12 +152,6 @@ export function mixer(prefs){
       bank[key]=await ctx.decodeAudioData(bytes.buffer)
     }))).catch(err=>{decoding=null;throw err})
     await decoding
-    if(!enabled||bed)return
-    bed=ctx.createBufferSource()
-    bed.buffer=bank.music
-    bed.loop=true
-    bed.connect(bedGain);bed.start()
-    music('menu')
   }
   function wound(damage,fatal){
     if(!enabled)return
@@ -156,7 +214,8 @@ export function mixer(prefs){
       once('fake'+q.x+q.z,Math.floor(tick/22),()=>play('gun2',pan,gain))
     }
   }
-  return {roster,hasAlias:name=>bank.aliases.has(name),frame,play,enable,music,wound,say,silenceCall,
+  return {roster,hasAlias:name=>bank.aliases.has(name),frame,play,enable,music,wound,say,silenceCall,victory,
+    matchMusic,menuMusic,
     get speaking(){return call?.playback?.text},
     get previewing(){return !!call?.preview},
     reset(){silenceCall();last.clear();nextCry=duckUntil=0}

@@ -1,12 +1,15 @@
+import {durations,safeSpawn,respawnSeconds} from './deathmatch.js'
+import {distribute,collect,SPEED,DAMAGE} from './pickups.js'
 import {think} from './bots.js'
 import {station,resolve} from './beacon.js'
 import {utility,clear} from './utility.js'
 import {allow} from './shop.js'
-import {arms,armor,handlingFor,supply,damage as power,cycle,spreadFor} from './arsenal.js'
+import {arms,armor,handlingFor,supply,damage as power,equip,cycle,spreadFor} from './arsenal.js'
 import {teamNames} from './names.js'
-import {maps, blocked, contact, eye, base, ray, visible, wallDistance, navigation} from './maps.js'
+import {maps, spawnAt, blocked, contact, eye, base, ray, visible, wallDistance, navigation} from './maps.js'
 
-export const DT=1/60, MAG=24, GOAL=4
+const HZ=60
+export const DT=1/HZ, MAG=24, GOAL=4
 const totals=()=>({kills:0,deaths:0,points:0,assists:0,damage:0,goals:0,botKills:0})
 const bots=['Vega','Nexo','Luz','Atlas','Lima','Roco','Delta','Mora','Río','Sur']
 export const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x))
@@ -15,7 +18,7 @@ export const distance=(a,b)=>Math.hypot(b.x-a.x,b.z-a.z)
 
 const playerLabel=p=>p.bot?'BOT · '+p.name:p.name
 
-export function move(m,p,u,dt) {
+export function move(m,p,u,dt,step=0) {
   const f=u.f||0,r=u.r||0,yaw=u.yaw??p.yaw
   p.crouch=!!u.crouch
   p.y=p.y||0
@@ -28,7 +31,7 @@ export function move(m,p,u,dt) {
     p.y=Math.max(0,p.y+p.vy*dt)
     if(!p.y){p.vy=0;p.groundDelay=.28}
   }
-  const speed=(p.crouch?1.9:p.bot?3.15:u.slow||u.aim?2.65:5.5)*armor[p.vest||0].speed/Math.max(1,Math.hypot(f,r))
+  const speed=(p.crouch?1.9:p.bot?3.15:u.slow||u.aim?2.65:5.5)*armor[p.vest||0].speed*(p.boostUntil>=step?1+SPEED/100:1)/Math.max(1,Math.hypot(f,r))
   const gain=Math.min(1,dt*(p.y?8:24))
   const approach=(v,goal)=>{const n=(v||0)*(1-gain)+goal*gain;return Math.abs(n)<.005?0:n}
   p.vx=approach(p.vx,speed*(Math.sin(yaw)*f+Math.cos(yaw)*r))
@@ -52,8 +55,13 @@ export function hitTest(m,players,p,yaw,pitch,onMiss) {
   return victim && victim.team!==p.team ? {victim,range:t,legs:eye(p)+slope*t<base(victim)+(victim.crouch?.38:.68),head:eye(p)+slope*t>=base(victim)+(victim.crouch?1.03:1.63)} : null
 }
 
+// Before the first kit window only. The server and practice use one clock.
+export const lineupSeconds=2.6
+export const kitSeconds=market=>market?12:3
 export class Game {
-  constructor(mapId=0,seed=771,market=false,beacon=false,stride=3) {
+  constructor(mapId=0,seed=771,market=false,beacon=false,stride=3,minutes=0) {
+    this.minutes=durations.includes(minutes)?minutes:0
+    if(this.minutes)beacon=false
     this.stride=stride
     this.mode=beacon;this.skill=1
     this.seed=seed;this.market=market
@@ -68,42 +76,60 @@ export class Game {
   }
   spawnPoint(p){
     const side=this.sides[p.team],index=p.id%this.stride
-    if(index<3)return this.map.spawns[side*3+index]
-    return {...this.map.spawns[side*3],x:(side?-1:1)*(index===3?-13:13)}
+    return spawnAt(this.map,side,index)
   }
   spawn() {
     this.history=[]
     this.step=0;this.drops=[];this.clouds=[];this.decoys=[]
     this.round++
     this.beacon=this.mode?station(this.map,this.round):null
-    this.sides=this.score[0]+this.score[1]>=3?[1,0]:[0,1]
+    this.sides=!this.minutes&&this.score[0]+this.score[1]>=3?[1,0]:[0,1]
+    this.pickups=distribute(this.map,this.seed,this.round,this.sides)
     this.reason=''
     this.zone=[0,0]
     this.sudden=this.draws>=2
     this.phase='ready'
-    this.left=this.market?12:3
+    this.left=kitSeconds(this.market)+(this.round===1?lineupSeconds:0)
     this.lastWinner=this.winner
     this.winner=-1
     this.feed=[];this.eliminations=0;this.chains=new Map()
     this.awarded=new Set()
     this.damageLog=this.players.map(()=>new Map())
-    for(const p of this.players) Object.assign(p,this.spawnPoint(p),{
-      used:0,blind:0,weapon:2,spare:supply(0),vest:0,heat:0,swap:0,burst:0,held:false,serial:0,impact:null,
+    for(const p of this.players){
+      this.resetPlayer(p,this.spawnPoint(p))
+      allow(this,p)
+    }
+  }
+  resetPlayer(p,position){
+    Object.assign(p,position,{
+      deathAt:undefined,
+      boostUntil:undefined,pickup:undefined,used:0,blind:0,weapon:2,spare:supply(0),vest:0,heat:0,swap:0,burst:0,held:false,serial:0,impact:null,
       hp:100,y:0,vy:0,vx:0,vz:0,crouch:false,jumpHeld:false,groundDelay:0, ammo:MAG, reserve:MAG*3, reload:0, cd:0, pitch:0, u:{}, target:-1,
       ai:null,thinkAt:0,flash:0,hit:0, hurt:0, moving:false
     })
-    for(const p of this.players)allow(this,p)
+    this.damageLog[p.id].clear()
+  }
+  respawn(p){
+    this.resetPlayer(p,safeSpawn(this,p))
+    const kit=this.kits[p.id]
+    equip(p,kit.weapon,kit.vest)
+  }
+  finish(){
+    this.phase=this.minutes||Math.max(...this.score)>=GOAL?'match':'end'
+    this.left=this.phase==='match'?6:3.5
+    this.emit?.('result',{winner:this.winner,round:this.round,score:[...this.score]})
+    for(const q of this.players){q.flash=q.hurt=q.hit=0;q.moving=false;q.boostUntil=q.pickup=undefined}
   }
   join(name) {
     // Balance seats, replacing a bot without spawning a new life in an active round.
     const id=Array.from({length:this.stride},(_,i)=>[i,this.stride+i]).flat().find(i=>this.players[i].bot)
     if(id===undefined) return -1
     const p=this.players[id]
-    Object.assign(p,{name,bot:false,u:{},...totals()})
+    Object.assign(p,{name,bot:false,u:{},pickup:undefined,boostUntil:undefined,...totals()})
     return id
   }
   leave(id) {
-    Object.assign(this.players[id],{name:bots[id],bot:true,...totals(),u:{},target:-1,thinkAt:0})
+    Object.assign(this.players[id],{name:bots[id],bot:true,...totals(),pickup:undefined,boostUntil:undefined,u:{},target:-1,thinkAt:0})
   }
   objective(p,id){
     if(this.awarded.has(id))return
@@ -141,7 +167,7 @@ export class Game {
     if(!hit||!hit.victim.hp||this.phase==='end'||this.phase==='match')return
     const v=hit.victim
     if(v.team===p.team)return
-    const damage=Math.min(v.hp,power(arms[p.weapon],hit.head?'head':hit.legs?'legs':'body',hit.range||0,v.vest))
+    const damage=Math.min(v.hp,power(arms[p.weapon],hit.head?'head':hit.legs?'legs':'body',hit.range||0,v.vest,p.boostUntil>=this.step?1+DAMAGE/100:1))
     const ledger=this.damageLog[v.id]
     const key=p.uid||p.id
     ledger.set(key,(ledger.get(key)||0)+damage)
@@ -150,6 +176,12 @@ export class Game {
     v.hurt=.28
     p.hit=.18
     if(!v.hp) {
+      v.deathAt=this.step
+      if(this.minutes){
+        this.score[p.team]++
+        this.chains.delete(v.uid||v.id)
+        if(this.drops.length>=16)this.drops.shift()
+      }
       this.drops.push({id:v.weapon,ammo:v.ammo,reserve:v.reserve,x:v.x,z:v.z})
       p.kills++;p.points+=100;v.deaths++
       if(v.bot)p.botKills++
@@ -180,12 +212,21 @@ export class Game {
       return
     }
     if(this.phase==='ready') {
-      if(this.left<=0) { this.phase='live'; this.left=this.sudden?25:75 }
+      if(this.left<=0){
+        this.phase='live'
+        this.left=this.minutes?this.minutes*60:this.sudden?25:75
+        this.kits=this.players.map(({weapon,vest})=>({weapon,vest}))
+      }
       return
     }
     this.clouds=this.clouds.filter(c=>c.end>this.time)
     this.decoys=this.decoys.filter(c=>c.end>this.time)
-    this.step++;this.record()
+    this.step++
+    if(this.minutes){
+      this.left=Math.max(0,this.minutes*60-this.step*DT)
+      for(const p of this.players)if(!p.off&&!p.hp&&this.step-p.deathAt>=HZ*respawnSeconds)this.respawn(p)
+    }
+    this.record()
     const firing=[]
     for(const p of this.players) {
       p.flash=Math.max(0,p.flash-DT); p.hit=Math.max(0,p.hit-DT); p.hurt=Math.max(0,p.hurt-DT)
@@ -197,12 +238,22 @@ export class Game {
       p.blind=Math.max(0,p.blind-DT)
       if(u.utility)utility(this,p,u.utility)
       p.moving=!!(u.f||u.r)
-      move(this.map,p,u,DT)
+      move(this.map,p,u,DT,this.step)
       if(cycle(p,this.drops,DT))firing.push(p)
     }
     // Decide which shots hit against a single frame before resolving any eliminations.
     const shots=firing.map(p=>[p,Array.from({length:arms[p.weapon].pellets},(_,j)=>this.trace(p,j))])
     for(const [p,hit] of shots)this.shoot(p,hit)
+    collect(this,HZ)
+    if(this.minutes){
+      if(this.left===0){
+        const [a,b]=this.score
+        this.winner=a===b?-1:a>b?0:1
+        this.reason='Bajas por equipo'
+        this.finish()
+      }
+      return
+    }
     const alive=[0,1].map(t=>this.players.filter(q=>q.team===t&&q.hp).length)
     if(this.sudden){
       const inside=[0,1].map(t=>this.players.some(p=>p.hp&&p.team===t&&Math.hypot(p.x,p.z)<=4.5))
@@ -227,14 +278,11 @@ export class Game {
       if(outcome)Object.assign(this,outcome)
       if(this.winner<0){this.draws++;this.reason='Empate · se repite'}
       else {this.draws=0;this.score[this.winner]++}
-      this.phase=Math.max(...this.score)>=GOAL?'match':'end'
-      this.left=this.phase==='match'?6:3.5
-      this.emit?.('result',{winner:this.winner,round:this.round,score:[...this.score]})
-      for(const q of this.players) {q.flash=q.hurt=q.hit=0; q.moving=false}
+      this.finish()
     }
   }
   snapshot() {
-    return {beacon:this.beacon,clouds:this.clouds,decoys:this.decoys,market:this.market,drops:this.drops,step:this.step,sudden:this.sudden,zone:this.zone,reason:this.reason,teams:this.teams,sides:this.sides,time:this.time,round:this.round,left:this.left,phase:this.phase,
+    return {departures:this.departures,minutes:this.minutes,beacon:this.beacon,clouds:this.clouds,decoys:this.decoys,market:this.market,drops:this.drops,pickups:this.pickups.slice(),step:this.step,sudden:this.sudden,zone:this.zone,reason:this.reason,teams:this.teams,sides:this.sides,time:this.time,round:this.round,left:this.left,phase:this.phase,
       score:this.score,winner:this.winner,feed:this.feed.filter(row=>this.time-row[3]<5),
       players:this.players.map(({u,ai,cd,thinkAt,target,ready,held,burst,spare,...p})=>({...p,aim:!!u?.aim}))}
   }
