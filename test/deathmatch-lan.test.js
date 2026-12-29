@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Room,RuleError} from '../src/room.js'
+import {lineupSeconds} from '../src/sim.js'
 import {startHost,connect} from './peers.js'
 
 test('rondas por defecto y duración validada por el anfitrión',()=>{
@@ -51,13 +52,13 @@ test('partida LAN de cinco minutos, puntaje final empatado y revancha con todos 
     a.send('start')
     await a.next('room',r=>r.phase==='ready'&&r.match===match)
     const state=b.next('state',s=>s.match===match&&s.phase==='live')
-    await until(tick+240)
+    await until(tick+lineupSeconds*60+240)
     const g=await state
     assert.equal(g.minutes,5);assert.equal(g.round,1)
     assert.deepEqual(g.score,[0,0])
     if(match===1){
       const result=a.next('state',s=>s.phase==='match')
-      await until(18300)
+      await until(18300+lineupSeconds*60)
       assert.equal((await result).winner,-1)
       a.send('results')
       const history=await a.next('results')

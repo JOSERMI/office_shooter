@@ -8,6 +8,7 @@ const h=await startHost({schedule:fn=>{step=fn;return ()=>{}},idleMs:90000})
 const browser=await chromium.launch({channel:process.env.BROWSER||'chrome',headless:true})
 const output=process.env.CAPTURES||'.tmp/p20'
 try{
+  mkdirSync(output,{recursive:true})
   const page=await browser.newPage({viewport:{width:1280,height:720}})
   const errors=[]
   page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
@@ -31,6 +32,13 @@ try{
     // The first packet reveals the HUD before the next frame writes the mode.
     await page.waitForFunction(()=>document.getElementById('round').textContent.length>0)
     assert.equal(await page.textContent('#round'),'DM')
+    await page.waitForSelector('#versus')
+    assert.deepEqual(await page.locator('#sides h2').allTextContents(),['Los del fondo','Los de arriba'])
+    assert.equal(await page.locator('#sides .portrait').count(),10)
+    assert.equal(await page.textContent('#sides .local b'),'Tano')
+    assert.match(await page.textContent('#format'),/Deathmatch · 5 min/)
+    await page.waitForTimeout(430)
+    await page.screenshot({path:output+'/equipos.jpg',quality:93})
   }
   await start()
   // Keep the actual server rules and all ten seats, accelerating only
@@ -43,7 +51,6 @@ try{
   assert.equal(await page.locator('#finalStats .scoreRow').count(),10)
   assert.equal(await page.evaluate(()=>document.querySelector('#finalStats').scrollWidth<=document.querySelector('#finalStats').clientWidth),true)
   await page.waitForTimeout(500)
-  mkdirSync(output,{recursive:true})
   await page.screenshot({path:output+'/stats-lan.jpg',quality:94})
   await page.click('#again')
   await page.waitForSelector('#ready[aria-pressed="true"]')

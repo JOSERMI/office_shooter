@@ -3,6 +3,7 @@ import {lineup} from './lineup.js'
 import {HEAL,SPEED,DAMAGE,DURATION} from './pickups.js'
 import {radarArt,radarScale} from './radar.js'
 import {arms} from './arsenal.js'
+import {intro} from './intro.js'
 import {outcome} from './outcome.js'
 import {scoreboard} from './board.js'
 import {renderer} from './render.js'
@@ -63,6 +64,7 @@ $('adaptive').onchange=$('fpsTarget').onchange=()=>{
 import dock from '../assets/maps/arena0.webp'
 import roof from '../assets/maps/arena1.webp'
 const thumbnails=[dock,roof]
+const opening=intro(thumbnails)
 let scene
 try {scene=renderer(canvas,initialQuality);scene.adapt($('adaptive').checked,prefs.fpsTarget)} catch(e) {
   $('error').textContent='No se pudo iniciar WebGL 2. Revisá la aceleración gráfica del navegador.'
@@ -79,7 +81,7 @@ import {network,invited} from './lan.js'
 
 import {order,priceList} from './shop.js'
 import {Range} from './range.js'
-import {outfit} from './skin.js'
+import {outfit,styles} from './skin.js'
 import {closet} from './closet.js'
 let look=outfit(prefs)
 const editLook=closet(scene,()=>map,()=>look,kit=>{
@@ -271,6 +273,7 @@ const finalScreen=outcome(()=>{
 },()=>lan?connection.rematch(true):startPractice(),
   ()=>lan?connection.rematch(false):lobbyScreen(map))
 function resetNetwork() {
+  opening.reset()
   finalScreen.close()
   clearCalls()
   remote=new RemoteFrames();predictor=new Predictor()
@@ -279,6 +282,7 @@ function resetNetwork() {
   resetLife();soundscape.reset()
 }
 function lobbyScreen(i){
+  opening.reset()
   finalScreen.close()
   if(!active&&i===map&&!menu.hidden)return
   $('wheel').close();$('signal').textContent=''
@@ -289,7 +293,7 @@ function lobbyScreen(i){
   hud.hidden=true;menu.hidden=false
   select(i)
 }
-function receive(g,id,arena,ping){
+function receive(g,id,arena,ping,members){
   if(!active){
     if($('dressing').open)$('dressing').close()
     map=arena;myId=id;active=true;menu.hidden=true;hud.hidden=false
@@ -305,6 +309,7 @@ function receive(g,id,arena,ping){
     round=g.round;match=g.match;yaw=p.yaw;pitch=p.pitch
     buttons.reset();accum=0
   }
+  opening.update(g,id,arena,members)
   const audible=sound&&prefs.announcer>0&&running()&&!document.hidden
   caller.read(g,p,performance.now(),audible,prefs.highlights)
   const damage=life.receive(p,g.observer,yaw,pitch)
@@ -376,6 +381,8 @@ function startPractice(){
     $('practiceMode').value==='dm'?Number($('practiceMinutes').value):0)
   local.skill=$('practiceSkill').selectedIndex
   const id=local.join(normalizeName(prefs.nickname,'Tano'))
+  // Match the practice portraits to the outfits worn in the arena.
+  for(const p of local.players)if(p.bot)Object.assign(p,styles[(look.style+p.id*3)%styles.length].kit)
   Object.assign(local.players[id],look)
   receive(local,id,map,0);lock()
 }

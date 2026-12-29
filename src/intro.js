@@ -1,0 +1,59 @@
+import {portrait} from './closet.js'
+import {styles} from './skin.js'
+import {maps} from './maps.js'
+import {lineupSeconds,kitSeconds} from './sim.js'
+
+function text(tag,value){
+  const node=document.createElement(tag)
+  node.textContent=value
+  return node
+}
+
+// Rival skins come from the public lobby, not the filtered combat snapshot.
+function squad(name,players,id,members){
+  const side=document.createElement('section')
+  const title=text('h2',name)
+  if(name.length>11)title.className='long'
+  side.append(title)
+  side.dataset.size=players.length
+  for(const p of players){
+    const style=p.style??members?.find(m=>m.id===p.id)?.skin.style??0
+    const row=document.createElement('div')
+    const alias=text('b',p.name)
+    if(p.name.length>11)alias.className='long'
+    const label=text('span','')
+    label.append(alias,text('small',styles[style].name))
+    row.append(portrait(style),label)
+    if(p.id===id||p.bot)row.append(text('em',p.bot?'BOT':'VOS'))
+    if(p.id===id)row.className='local'
+    side.append(row)
+  }
+  return side
+}
+
+export function intro(thumbnails){
+  const $=id=>document.getElementById(id)
+  const versus=$('versus')
+  function reset(){
+    versus.hidden=true
+  }
+  function update(g,id,map,members){
+    if(g.round!==1||g.range||g.observer||g.phase!=='ready'){
+      if(!versus.hidden)reset()
+      return
+    }
+    const remaining=g.left-kitSeconds(g.market)
+    if(remaining<=0){versus.hidden=true;return}
+    if(versus.hidden){
+      const teams=g.teams.map((name,t)=>squad(name,g.players.filter(p=>!p.off&&p.team===t),id,members))
+      $('sides').replaceChildren(teams[0],text('strong','VS'),teams[1])
+      $('venue').textContent=maps[map].name
+      $('venueArt').src=thumbnails[map]
+      const mode=g.minutes?'Deathmatch · '+g.minutes+' min':g.beacon?'Rondas · Baliza':'Rondas'
+      $('format').textContent=mode+'   /   '+teams.map(t=>t.dataset.size).join(' VS ')
+      versus.hidden=false
+    }
+    $('loadBar').style.transform='scaleX('+Math.max(0,1-remaining/lineupSeconds)+')'
+  }
+  return {update,reset}
+}

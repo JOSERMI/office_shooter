@@ -507,3 +507,41 @@ main .subtitle{margin-bottom:1.6vh}
 @keyframes raise{from{opacity:0;transform:translateY(12px)}}
 @keyframes stamped{from{opacity:0;transform:scale(1.24);letter-spacing:.13em}}
 @media(prefers-reduced-motion:reduce){#verdict *,#summary{animation:none}}
+
+/* Match presentation. The scene continues warming behind a single fixed layer. */
+#versus{
+  position:absolute;inset:0;z-index:3;isolation:isolate;overflow:hidden;display:grid;
+  grid-template-rows:20% 64% 16%;justify-items:center;align-items:center;
+  background:#05101d;text-align:center;--row:min(8.9vh,6.8vw,102px)
+}
+#venueArt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;opacity:.52}
+#versus:before{content:'';position:absolute;inset:0;z-index:-1;background:
+  linear-gradient(180deg,#020812eb,transparent 32% 65%,#020913fa),
+  linear-gradient(102deg,#00486dce,#06203bc7 36%,#071221d9 49%,#321723bf 65%,#712016b8)}
+#versus header{position:static;display:block;margin-top:2.4vh}
+#format,.loadingMatch{font:normal clamp(11px,1.95vh,22px) Barlow;text-transform:uppercase;letter-spacing:.22em;white-space:pre;color:var(--sun);margin:0}
+#venue{font:normal min(9vh,10vw)/1.04 Titular;text-transform:uppercase;letter-spacing:.025em;margin:.05em 0 0;text-shadow:0 3px 15px #001020}
+#sides{display:grid;grid-template-columns:1fr 15% 1fr;align-items:center;width:min(91%,151vh,1540px)}
+#sides>strong{font:italic min(8.6vw,13vh)/1 Titular;color:var(--sun);text-shadow:0 .04em #402703,0 0 .7em #ffb31e66;padding-right:.14em}
+#sides section{--squad:var(--ice);--team:8,67,95;min-width:0;text-align:left;animation:arrive .36s ease-out both}
+#sides section:last-child{--squad:var(--heat);--team:103,39,31;text-align:right;--from:18px}
+#sides h2{font:normal min(4.2vw,6.6vh)/1.1 Titular;color:var(--squad);letter-spacing:.015em;margin:0;padding:.08em 0 .13em;border-bottom:2px solid;white-space:nowrap}
+#sides h2.long{font-size:min(2.65vw,4.3vh)}
+#sides section>div{height:var(--row);display:flex;align-items:center;gap:min(1.3vw,2vh);margin-top:.65vh;
+  padding:0 min(1.1vw,2vh) 0 0;border-inline-start:3px solid var(--squad);
+  background:linear-gradient(90deg,rgba(var(--team),.95),#061221d9 80%,#06122189)}
+#sides section:last-child>div{flex-direction:row-reverse;border-left:0;border-right:3px solid var(--squad);padding:0 0 0 min(1.1vw,2vh);
+  background:linear-gradient(-90deg,rgba(var(--team),.95),#061221d9 80%,#06122189)}
+#sides .portrait{height:100%;border-radius:0}
+#sides span{flex:1;min-width:0;display:grid;gap:.22vh}
+#sides b{font:normal min(2.25vw,3.35vh)/1.05 Barlow;white-space:nowrap}
+#sides b.long{font-size:min(1.26vw,1.95vh)}
+#sides small,#sides em{font:normal clamp(9px,min(1.08vw,1.72vh),18px) Barlow;color:#c4d8e7;letter-spacing:.09em;text-transform:uppercase}
+#sides em{color:var(--squad);font-style:normal}
+#sides .local{box-shadow:inset 0 0 0 1px var(--sun)}
+#sides .local em{background:var(--sun);color:#0c1823;padding:.22em .5em;border-radius:2px}
+.loadingMatch{width:min(42vw,540px);color:white}
+.loadingMatch>div{height:4px;background:#c7ddff33;margin-top:1.6vh;overflow:hidden}
+#loadBar{display:block;width:100%;height:100%;background:var(--sun);transform-origin:left;transition:transform .06s linear}
+@keyframes arrive{from{opacity:0;transform:translateX(var(--from,-18px))}}
+@media(prefers-reduced-motion:reduce){#sides section{animation:none}#loadBar{transition:none}}

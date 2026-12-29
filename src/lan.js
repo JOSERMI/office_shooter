@@ -222,14 +222,14 @@ export function network(handlers){
         // never open the results dialog again.
         if(showMenu&&!handlers.active())return
         dialog.close()
-        handlers.state(m,seat.id,room.map,ping??'–')
+        handlers.state(m,seat.id,room.map,ping??'–',room.members)
         return
       }
       if(showMenu&&!room.paused&&!handlers.active()){
         showMenu=false;dialog.close()
       }
       if(!showMenu&&!room.paused)dialog.close()
-      handlers.state(m,seat.id,room.map,ping??'–')
+      handlers.state(m,seat.id,room.map,ping??'–',room.members)
     }
   }
   function connect(){
