@@ -332,6 +332,7 @@ export function network(handlers){
       paint();modal()
       if(ready)send('ready',{value:true})
     },
+    get code(){return room?.code},
     send,quit,talk:voice.transmit,speaking:voice.speaking,menu(){showMenu=true;paint();modal()}
   }
 }

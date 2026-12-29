@@ -1,6 +1,8 @@
 import {chromium} from 'playwright-core'
 import {mkdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
+import {observeMusic,playingTrack} from './observe-music.js'
+import {matchTrack} from '../src/playlist.js'
 import {startHost} from './peers.js'
 
 let step,tick=0
@@ -12,6 +14,7 @@ try{
   const page=await browser.newPage({viewport:{width:1280,height:720}})
   const errors=[]
   page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+  await observeMusic(page)
   await page.goto(h.origin+'/#host='+h.server.admin)
   await page.click('#play')
   await page.fill('#playerName','Tano')
@@ -23,6 +26,10 @@ try{
   await page.click('#createGame')
   await page.waitForSelector('#roomSummary')
   assert.match(await page.textContent('#roomSummary'),/Deathmatch 5 min/)
+  const tracks=await page.evaluate(()=>window.TurnoTracks)
+  const code=await page.textContent('#roomCode')
+  await page.waitForFunction(()=>scoreMusic().menu===1)
+  assert.equal(await page.evaluate(()=>scoreMusic().started),0)
   await page.click('#ready')
   async function start(){
     await page.click('#startMatch')
@@ -41,6 +48,7 @@ try{
     await page.screenshot({path:output+'/equipos.jpg',quality:93})
   }
   await start()
+  if(tracks.length)assert.equal(await playingTrack(page),matchTrack(tracks,code,1))
   // The server clock drives the film. Wall time alone cannot start combat.
   function pump(n){
     for(let i=n-1;i>=0;i--)step(++tick,Date.now(),i)
@@ -66,6 +74,8 @@ try{
     await new Promise(resolve=>setImmediate(resolve))
   }
   await page.waitForSelector('#summary')
+  await page.waitForFunction(()=>scoreMusic().menu===1)
+  assert.deepEqual(await page.evaluate(()=>scoreMusic().active),[])
   assert.equal(await page.locator('#finalStats .scoreRow').count(),10)
   assert.equal(await page.evaluate(()=>document.querySelector('#finalStats').scrollWidth<=document.querySelector('#finalStats').clientWidth),true)
   await page.waitForTimeout(500)
@@ -73,6 +83,8 @@ try{
   await page.click('#again')
   await page.waitForSelector('#ready[aria-pressed="true"]')
   await start()
+  if(tracks.length)assert.equal(await playingTrack(page),matchTrack(tracks,code,2))
+  else assert.equal(await page.evaluate(()=>scoreMusic().menu),1)
   await page.waitForFunction(()=>document.getElementById('blue').textContent.endsWith('0'))
   assert.ok(!await page.isVisible('#outcome'))
   assert.deepEqual(errors,[])

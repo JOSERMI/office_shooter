@@ -106,7 +106,11 @@ Abrí **Controles → Locutor**, escribí tu alias y el de un rival de prueba, e
 
 ## Sonido y avisos de combate
 
-El sonido está activo por defecto y empieza con el primer clic o tecla. Para silenciarlo o reactivarlo usá el botón de la portada o **M** en partida. El navegador recuerda tu elección. La música instrumental se repite en el menú, baja al entrar en combate y cede espacio a los disparos cercanos. Cada arma tiene un sonido propio. Al recibir un impacto se oye una de cuatro reacciones breves. Al acertar se oye una respuesta más suave. En **Controles** podés bajar a cero la música o los gritos y conservar los pasos, las armas y la radio.
+**Música opcional de partida.** En la PC anfitriona poné tus MP3 locales en `assets/audio/musica/ut/` y reiniciá el servidor. Usá nombres como `02-pista.mp3`, con dos cifras del 02 al 99, letras minúsculas sin tildes, números y guiones. La pista 01 queda excluida. Para jugar por doble clic en `dist/Turno-Cero.html`, ejecutá `npm run build` tras cambiar los archivos.
+
+Cada sala recorre la lista en orden aleatorio. Todos sus jugadores oyen el mismo tema, que se repite hasta el final de la partida y cambia en la revancha. No se reinicia al pasar de ronda, morir o abrir la pausa. La práctica tiene su propia rotación. Los MP3 se leen a demanda y quedan fuera de Git y del ZIP. Sin biblioteca o si falla una pista, sigue disponible la música original del juego.
+
+El sonido está activo por defecto y empieza con el primer clic o tecla. Para silenciarlo o reactivarlo usá el botón de la portada o **M** en partida. El navegador recuerda tu elección. La música de portada vuelve en la sala y al mostrar el resultado. En partida baja durante el combate y cede espacio a los disparos cercanos. Cada arma tiene un sonido propio. Al recibir un impacto se oye una de cuatro reacciones breves. Al acertar se oye una respuesta más suave. En **Controles** podés bajar a cero la música o los gritos y conservar los pasos, las armas y la radio.
 
 El borde rojo se desvanece hacia la mira y se renueva con cada impacto. Al morir, la cámara baja desde tu altura y gira al tocar el piso. Después de la caída seguís en gris a un compañero vivo hasta reaparecer. Para quitar el giro, llevá **Balanceo y sacudidas** a cero.
 

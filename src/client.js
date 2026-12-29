@@ -266,6 +266,7 @@ function lock() {
   try{canvas.requestPointerLock()?.catch(()=>{})}catch{}
 }
 const finalScreen=outcome(label=>{
+  soundscape.menuMusic()
   $('outcome').classList.toggle('still',prefs.motion===0)
   if(label==='Victoria')soundscape.victory()
   else clearCalls()
@@ -285,6 +286,7 @@ function resetNetwork() {
   resetLife();soundscape.reset()
 }
 function lobbyScreen(i){
+  soundscape.menuMusic()
   opening.reset()
   finalScreen.close()
   if(!active&&i===map&&!menu.hidden)return
@@ -297,6 +299,7 @@ function lobbyScreen(i){
   select(i)
 }
 function receive(g,id,arena,ping,members){
+  if((!active||match!==g.match)&&g.phase!=='match')soundscape.matchMusic(lan?connection.code:null,g.match)
   if(!active){
     if($('dressing').open)$('dressing').close()
     map=arena;myId=id;active=true;menu.hidden=true;hud.hidden=false
@@ -510,7 +513,7 @@ function animate(now) {
   const dt=frameSeconds(now-last,lan);last=now
   const playing=running()&&state
   const chat=lan&&connection.speaking()
-  soundscape.music(playing?state.phase:active?'pause':'menu',chat)
+  soundscape.music(playing?state.phase:active&&!$('outcome').open?'pause':'menu',chat)
   if(!playing||document.hidden){
     scene.idle(frameTime,prefs.motion/100)
     // Let the final call finish over the result dialog.

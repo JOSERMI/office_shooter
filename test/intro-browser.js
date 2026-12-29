@@ -1,3 +1,4 @@
+import {observeMusic,playingTrack} from './observe-music.js'
 import {chromium} from 'playwright-core'
 import {mkdirSync} from 'node:fs'
 import {resolve} from 'node:path'
@@ -11,6 +12,7 @@ try{
   const page=await browser.newPage({viewport:{width:960,height:600}})
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
+  await observeMusic(page)
   await page.goto(pathToFileURL(resolve('dist/Turno-Cero.html')).href)
   await page.click('.maps button:nth-child(2)')
   await page.click('#play')
@@ -34,6 +36,23 @@ try{
   await page.waitForSelector('#go',{timeout:3000})
   assert.ok(await page.isHidden('#leader'))
   await page.waitForSelector('#go',{state:'hidden',timeout:2000})
+  const tracks=await page.evaluate(()=>window.TurnoTracks)
+  if(tracks.length){
+    const title=await playingTrack(page)
+    assert.ok(tracks.includes(title))
+    await page.keyboard.press('Escape')
+    await page.waitForSelector('#pause')
+    assert.equal(await playingTrack(page),title)
+    await page.click('#resume')
+    await page.keyboard.press('m')
+    await page.waitForFunction(()=>!scoreMusic().active.length)
+    await page.keyboard.press('m')
+    assert.equal(await playingTrack(page),title)
+    await page.keyboard.press('Escape')
+    await page.click('#exit')
+    await page.waitForFunction(()=>scoreMusic().menu===1)
+    assert.deepEqual(await page.evaluate(()=>scoreMusic().active),[])
+  }
   assert.deepEqual(errors,[])
   console.log('Presentación offline 3v3 en Azotea OK')
 }finally{await browser.close()}

@@ -1,4 +1,5 @@
 // Freeze simulation time on a test-only host. No hooks in the shipped game.
+import {observeMusic,playingTrack} from './observe-music.js'
 import {chromium} from 'playwright-core'
 import {mkdirSync} from 'node:fs'
 import {startHost} from './peers.js'
@@ -34,6 +35,7 @@ try{
       return stop.apply(this,args)
     }
   })
+  await observeMusic(page)
   await page.goto(origin+'/#host='+server.admin)
   assert.equal(await page.getAttribute('#sound','aria-pressed'),'true')
   await page.click('#controls')
@@ -52,6 +54,7 @@ try{
   await page.click('#ready')
   await page.click('#startMatch')
   await page.waitForFunction(()=>document.querySelector('#timer').textContent==='1:08')
+  const music=await page.evaluate(()=>window.TurnoTracks.length)?await playingTrack(page):null
   const me=game.players.find(p=>p.name==='Tano'),rival=game.players[5]
   const hit=(p,v,head=true)=>game.shoot(p,{victim:v,head})
   await page.waitForTimeout(1700)
@@ -80,6 +83,10 @@ try{
   game.spawn()
   await page.waitForFunction(()=>!document.body.classList.contains('fallen')&&!document.querySelector('#feed').textContent)
   assert.equal(await page.locator('#game').evaluate(n=>getComputedStyle(n).filter),'none')
+  if(music){
+    assert.equal(await playingTrack(page),music)
+    assert.equal(await page.evaluate(()=>scoreMusic().started),1)
+  }
   game.phase='match';game.winner=1;game.score=[3,4]
   await page.waitForSelector('#summary')
   assert.deepEqual(errors,[])

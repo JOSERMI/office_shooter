@@ -181,6 +181,13 @@ su voz en español, el deletreo o un anuncio genérico. Desmarcá
 Nombrar jugadores si preferís que los alias queden solo en pantalla.
 Cuando un compañero transmite, el locutor baja de volumen.
 
+MÚSICA OPCIONAL DE PARTIDA
+El anfitrión puede poner sus MP3 locales en assets/audio/musica/ut/
+antes de iniciar el servidor. Usá nombres como 02-pista.mp3, del 02 al 99,
+con minúsculas sin tildes, números y guiones. Cada partida usa un tema
+para toda la sala. La música de portada vuelve al mostrar los resultados.
+El ZIP funciona con la música original aunque no agregues archivos.
+
 SONIDO Y BAJAS
 El sonido viene activo. Podés silenciarlo en el menú o con M en partida.
 El navegador recuerda tu elección. La música baja al
