@@ -170,7 +170,12 @@ try{
   assert.equal(final.peak,1)
   assert.equal(final.completed.length,13)
   for(const {played,expected} of final.completed.slice(-2))assert.ok(played>=expected-.08)
-  assert.ok(Math.abs(final.completed.at(-1).expected-2.2)<.05)
+  const victoryDuration=await p.evaluate(async()=>{
+    const bytes=Uint8Array.from(atob(window.TurnoAudio.samples.victory.split(',')[1]),c=>c.charCodeAt(0))
+    const ctx=new OfflineAudioContext(1,1,44100)
+    return (await ctx.decodeAudioData(bytes.buffer)).duration
+  })
+  assert.ok(Math.abs(final.completed.at(-1).expected-victoryDuration)<.05)
   await p.waitForSelector('#summary')
   assert.equal(await p.evaluate(()=>log.lines),13)
   assert.deepEqual(errors,[])
