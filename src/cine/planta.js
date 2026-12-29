@@ -79,12 +79,10 @@ export function lobby(logo){
   // Fondo de listones de madera con el logo iluminado.
   o.box(dark,ANCHO*2,ALTO,.3,0,ALTO/2,-LARGO)
   for(let i=0;i<64;i++)if(Math.abs(i-31.5)>17||true)o.box(wood,.2,ALTO-.6,.12+.1*r(),-12.7+i*.4,ALTO/2,-LARGO+.24)
-  o.box(white,9.6,2.5,.16,0,4.55,-LARGO+.5)
-  o.box(cold,9.7,.05,.1,0,3.25,-LARGO+.52);o.box(cold,9.7,.05,.1,0,5.85,-LARGO+.52)
   const sign=logo.clone()
-  sign.scale.setScalar(.34)
+  sign.scale.setScalar(.31)
   sign.position.set(0,4.55,-LARGO+.64)
-  sign.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.emissive=m.material.color.clone();m.material.emissiveIntensity=.42}})
+  sign.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.emissive=m.material.color.clone();const c=m.material.color,k=.2126*c.r+.7152*c.g+.0722*c.b;m.material.emissiveIntensity=k<.1?2.2:.5}})
   root.add(sign)
   // Laterales: ascensores a la derecha, tablero y jardín vertical a la izquierda.
   for(const s of [-1,1]){

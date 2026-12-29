@@ -5,7 +5,7 @@ Cada fragmento es un nodo con el pivote en su centro. Armado, se lee entero.
 import re
 from cuerpo import *
 
-ANCHO = 25.
+ANCHO = 28.5
 rng = np.random.default_rng(39)
 
 
@@ -79,19 +79,7 @@ def main():
             v.co.y -= depth
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         area = size[0] * size[2]
-        out += [(p, tone, 'letra') for p in shatter(bm, int(np.clip(area / 1.3, 3, 11)), 50 + n)]
-    # Panel luminoso de respaldo, con los cantos inclinados.
-    w, h = ANCHO / 2 + 1.5, (hi[1] - lo[1]) * k / 2 + 1.1
-    bm = bmesh.new()
-    front = [bm.verts.new((x, .02, z)) for x, z in ((-w, -h), (w - 1.1, -h), (w, h), (-w + 1.1, h))]
-    back = [bm.verts.new((v.co.x, .42, v.co.z)) for v in front]
-    bm.faces.new(front)
-    bm.faces.new(back[::-1])
-    for i in range(4):
-        j = (i + 1) % 4
-        bm.faces.new((front[j], front[i], back[i], back[j]))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    out += [(p, (.9, .93, .97), 'panel') for p in shatter(bm, 54, 7)]
+        out += [(p, tone, 'letra') for p in shatter(bm, int(np.clip(area / .7, 4, 18)), 50 + n)]
     for i, (bm, tone, kind) in enumerate(out):
         pts = np.array([v.co[:] for v in bm.verts])
         center = (pts.max(0) + pts.min(0)) / 2

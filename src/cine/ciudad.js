@@ -37,7 +37,7 @@ export class Obra{
 }
 
 // Muro vidriado resuelto en el shader: paños, marcos y luces por ventana.
-export function facade({cell=[1.5,3.5],frame=[.07,.12],glass=0x17324a,wall=0x59636e,lit=.3,glow=1.5,instanced=false}={}){
+export function facade({cell=[1.5,3.5],frame=[.07,.12],glass=0x17324a,wall=0x59636e,lit=.3,glow=1.5,instanced=false,apagado=null}={}){
   const m=new T.MeshStandardMaterial({color:wall,roughness:.62,metalness:.25})
   m.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,{vidrio:{value:new T.Color(glass)}})
@@ -56,8 +56,11 @@ export function facade({cell=[1.5,3.5],frame=[.07,.12],glass=0x17324a,wall=0x596
         float pano=mix(abre.x*abre.y,${((1-2*frame[0])*(1-2*frame[1])).toFixed(3)},lejos)*step(an.y,.5);
         float suerte=azar(celda+floor(muroS*97.));
         float prende=mix(smoothstep(${(1-lit).toFixed(3)}-.02,${(1-lit).toFixed(3)}+.02,suerte),${lit.toFixed(3)},lejos);
+        float calmo=${apagado?`step(abs(muroP.x),${apagado[0].toFixed(1)})*step(abs(muroP.y-${apagado[1].toFixed(1)}),${apagado[2].toFixed(1)})*step(8.5,muroP.z)`:'0.'};
+        prende*=1.-calmo;
         float tono=azar(celda*1.7+3.1);
-        diffuseColor.rgb=mix(diffuseColor.rgb*(.75+.5*muroS),vidrio*(.6+.8*tono),pano);`)
+        diffuseColor.rgb=mix(diffuseColor.rgb*(.75+.5*muroS),vidrio*(.6+.8*tono),pano);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.006,.009,.016),calmo);`)
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.09+.05*tono,pano);')
       .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,.72,pano);')
       .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
@@ -65,7 +68,7 @@ export function facade({cell=[1.5,3.5],frame=[.07,.12],glass=0x17324a,wall=0x596
         vec3 lampara=mix(vec3(1.,.62,.27),vec3(.72,.88,1.),step(.72,tono));
         totalEmissiveRadiance+=lampara*pano*prende*cortina*(.35+tono)*${glow.toFixed(2)};`)
   }
-  m.customProgramCacheKey=()=>['muro',cell,frame,lit,glow,instanced].join('/')
+  m.customProgramCacheKey=()=>['muro',cell,frame,lit,glow,instanced,apagado].join('/')
   return m
 }
 
@@ -118,7 +121,7 @@ function slope(g,height,fall){
 // una grieta de luz con los colores de la marca, sobre un zócalo vidriado.
 export function tower(){
   const root=new T.Group(),o=new Obra()
-  const skin=facade({cell:[1.55,3.6],frame:[.05,.1],glass:0x1d4262,wall:0x9aa6b2,lit:.3,glow:.85})
+  const skin=facade({cell:[1.55,3.6],frame:[.05,.1],glass:0x1d4262,wall:0x9aa6b2,lit:.3,glow:.85,apagado:[17,CARTEL[1]+.8,5.4]})
   const dark=new T.MeshStandardMaterial({color:0x1a212b,roughness:.45,metalness:.6})
   const metal=new T.MeshStandardMaterial({color:0xc3ccd6,roughness:.3,metalness:.85})
   const left=[[-16,3],[-13,9.4],[-1.6,9.4],[-1.6,-9],[-12,-9],[-16,-5]]
@@ -132,8 +135,9 @@ export function tower(){
     const light=new T.MeshBasicMaterial({color:new T.Color(color).multiplyScalar(2.1)})
     light.userData.light=true
     const h=17.5
-    o.box(light,.16,h-.7,.2,(i%2?-.62:.62),12+h/2+i*h,6.05)
-    o.box(light,2.9,.12,.2,0,12+i*h,6.05)
+    // El tramo que pasa por detrás del logo queda apagado.
+    if(i!==4)o.box(light,.16,h-.7,.2,(i%2?-.62:.62),12+h/2+i*h,6.05)
+    if(i!==4)o.box(light,2.9,.12,.2,0,12+i*h,6.05)
   })
   // Zócalo, terrazas y marquesina.
   o.box(dark,34,1.1,24,0,8.55,-1.2)

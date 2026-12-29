@@ -260,7 +260,8 @@ export async function cinematic(canvas,{level='alto',encuadre=0,sound=.8,reduced
     if(flame.visible){flame.position.copy(route(s-.095,tmp));flame.scale.setScalar(7+1.4*Math.sin(s*83))}
     wound.visible=s>S.impacto+.06
     sign.at(s);rubble.at(s);rubble.visible=s>S.impacto
-    sign.material.emissiveIntensity=0
+    // El cartel está encendido y se apaga con el golpe.
+    sign.material.emissiveIntensity=s<S.impacto?1.2:.12+1.08*Math.exp(-(s-S.impacto)*4)
     fire.visible=s>S.impacto;wake.visible=s>S.misil-.7&&s<S.bajada+1.4;cloud.visible=s>7.8&&s<S.planta+1
     fire.at(s);wake.at(s);cloud.at(s)
     const boom=s-S.impacto

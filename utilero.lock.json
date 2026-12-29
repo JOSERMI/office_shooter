@@ -607,13 +607,13 @@
     "cine-logo-glb": {
       "archivo": "assets/cine/logo.glb",
       "licencia": "Original · Turno Cero",
-      "sha256": "2733cc108da9d70dfc803be541f70011e8594856f31387faf35ce9574df4711c",
-      "bytes": 422192,
+      "sha256": "685adbb95bb16352de13b0fb9ff0df2281291c4a854db4c9a8e24a8b17e57006",
+      "bytes": 562428,
       "manual": true,
       "datos": {
         "autor": "Turno Cero",
-        "bytes": "422192",
-        "sha256": "2733cc108da9d70dfc803be541f70011e8594856f31387faf35ce9574df4711c"
+        "bytes": "562428",
+        "sha256": "685adbb95bb16352de13b0fb9ff0df2281291c4a854db4c9a8e24a8b17e57006"
       }
     },
     "cine-male-young-averagemuscle-averageweight-idealproportions-target": {

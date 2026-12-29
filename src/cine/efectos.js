@@ -24,7 +24,15 @@ export function flying(geometry,material){
         float vuela2=clamp(cuando-empuje.w,0.,suelo);
         vec3 transformed=rotar(giro.xyz,giro.w*vuela2)*position+centro+empuje.xyz*vuela2-vec3(0.,${(PESO/2).toFixed(3)}*vuela2*vuela2,0.);`)
   }
-  material.onBeforeCompile=patch
+  material.onBeforeCompile=shader=>{
+    patch(shader)
+    if(!material.vertexColors)return
+    // Letra corpórea: el frente se enciende con su color, más los tonos
+    // oscuros que los claros, y el canto con luz blanca que la recorta.
+    shader.vertexShader='varying float canto;\n'+shader.vertexShader.replace('vec3 transformed=','canto=1.-smoothstep(.35,.6,abs(normal.z));\nvec3 transformed=')
+    shader.fragmentShader='varying float canto;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',
+      'float claro=dot(vColor.rgb,vec3(.2126,.7152,.0722));totalEmissiveRadiance*=mix(vColor.rgb*mix(2.4,.32,smoothstep(.06,.3,claro)),vec3(.62,.68,.78),canto);')
+  }
   material.customProgramCacheKey=()=>'volar'
   const mesh=new T.Mesh(geometry,material)
   // Las sombras usan otro material: necesita el mismo desplazamiento.
@@ -67,13 +75,12 @@ export function shards(gltf){
   gltf.scene.traverse(o=>{
     if(!o.isMesh)return
     const c=o.getWorldPosition(new T.Vector3()),d=Math.hypot(c.x,c.y)
-    const panel=o.material.name.startsWith('panel')
     const k=16/(1+d*.2)
     pieces.push({geometry:o.geometry,center:[c.x+CARTEL[0],c.y+CARTEL[1],c.z+CARTEL[2]],
-      velocity:[c.x*k*.16+(r()-.5)*5,c.y*1.6+4+r()*9,(panel?3:7)+r()*(panel?8:15)*(1.2-d*.04)],
+      velocity:[c.x*k*.16+(r()-.5)*5,c.y*1.6+4+r()*9,6+r()*15*(1.2-d*.04)],
       start:S.impacto+d*.006,axis:direction(r),spin:(r()-.5)*13,ground:.25+r()*.2,color:o.material.color.toArray()})
   })
-  return flying(launch(pieces),new T.MeshStandardMaterial({roughness:.4,metalness:.05,emissive:0xffffff,emissiveIntensity:0}))
+  return flying(launch(pieces),new T.MeshStandardMaterial({roughness:.4,metalness:.05,emissive:0xffffff,emissiveIntensity:1.2}))
 }
 export function debris(){
   const r=random(91),pieces=[],glass=[.35,.55,.7],grey=[.16,.18,.2]
