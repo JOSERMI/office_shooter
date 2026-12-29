@@ -64,7 +64,7 @@ $('adaptive').onchange=$('fpsTarget').onchange=()=>{
 import dock from '../assets/maps/arena0.webp'
 import roof from '../assets/maps/arena1.webp'
 const thumbnails=[dock,roof]
-const opening=intro(thumbnails)
+const opening=intro(thumbnails,prefs)
 let scene
 try {scene=renderer(canvas,initialQuality);scene.adapt($('adaptive').checked,prefs.fpsTarget)} catch(e) {
   $('error').textContent='No se pudo iniciar WebGL 2. Revisá la aceleración gráfica del navegador.'

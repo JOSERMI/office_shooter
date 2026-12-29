@@ -41,6 +41,24 @@ try{
     await page.screenshot({path:output+'/equipos.jpg',quality:93})
   }
   await start()
+  // The server clock drives the film. Wall time alone cannot start combat.
+  function pump(n){
+    for(let i=n-1;i>=0;i--)step(++tick,Date.now(),i)
+  }
+  pump(180)
+  await page.waitForSelector('#leader')
+  assert.equal(await page.textContent('#count'),'3')
+  await page.waitForTimeout(1080)
+  assert.equal(await page.textContent('#count'),'3')
+  for(const digit of [2,1]){
+    pump(60)
+    await page.waitForFunction(d=>document.querySelector('#count').innerText===String(d),digit)
+  }
+  pump(48)
+  await page.waitForSelector('#go')
+  assert.ok(await page.isHidden('#leader'))
+  pump(60)
+  await page.waitForSelector('#go',{state:'hidden'})
   // Keep the actual server rules and all ten seats, accelerating only
   // the test clock. Publish at the end of each 10-second interval.
   for(let i=0;i<31;i++){

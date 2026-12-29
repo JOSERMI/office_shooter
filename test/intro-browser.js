@@ -23,6 +23,17 @@ try{
   await page.waitForTimeout(750)
   await page.screenshot({path:output+'/practica.jpg',quality:92})
   await page.waitForSelector('#versus',{state:'hidden'})
+  for(const number of [3,2,1]){
+    await page.waitForFunction(n=>document.querySelector('#count').innerText===String(n),number,{timeout:3500})
+    assert.ok(await page.isVisible('#leader'))
+    if(number===2){
+      await page.waitForTimeout(310)
+      await page.screenshot({path:output+'/cuenta.jpg',quality:94})
+    }
+  }
+  await page.waitForSelector('#go',{timeout:3000})
+  assert.ok(await page.isHidden('#leader'))
+  await page.waitForSelector('#go',{state:'hidden',timeout:2000})
   assert.deepEqual(errors,[])
   console.log('Presentación offline 3v3 en Azotea OK')
 }finally{await browser.close()}

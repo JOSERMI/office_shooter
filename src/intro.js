@@ -31,15 +31,41 @@ function squad(name,players,id,members){
   return side
 }
 
-export function intro(thumbnails){
+export function intro(thumbnails,prefs){
   const $=id=>document.getElementById(id)
-  const versus=$('versus')
+  const versus=$('versus'),leader=$('leader'),count=$('count'),go=$('go')
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+  let frame=-1
   function reset(){
-    versus.hidden=true
+    versus.hidden=leader.hidden=go.hidden=true
+    frame=-1
   }
+  // Advance the film by authoritative match time, including pauses and late packets.
   function update(g,id,map,members){
     if(g.round!==1||g.range||g.observer||g.phase!=='ready'){
-      if(!versus.hidden)reset()
+      if(frame<0&&versus.hidden)return
+      if(frame>=0&&g.round===1&&g.phase==='live'&&!g.observer&&g.step<33){
+        if(go.hidden){
+          leader.hidden=true
+          go.hidden=false
+        }
+      }else reset()
+      return
+    }
+    if(g.left<=3){
+      versus.hidden=true
+      const n=Math.max(1,Math.ceil(g.left))
+      const next=Math.min(71,Math.floor((3-g.left)*24))
+      if(next===frame)return
+      frame=next
+      if(leader.hidden){
+        leader.hidden=false
+        const still=reduced.matches||prefs.motion===0
+        leader.classList.toggle('still',still)
+        go.classList.toggle('still',still)
+      }
+      if(count.textContent!==String(n))count.textContent=String(n)
+      if(!leader.classList.contains('still'))leader.style.setProperty('--sweep',(frame%24)*15+'deg')
       return
     }
     const remaining=g.left-kitSeconds(g.market)

@@ -545,3 +545,28 @@ main .subtitle{margin-bottom:1.6vh}
 #loadBar{display:block;width:100%;height:100%;background:var(--sun);transform-origin:left;transition:transform .06s linear}
 @keyframes arrive{from{opacity:0;transform:translateX(var(--from,-18px))}}
 @media(prefers-reduced-motion:reduce){#sides section{animation:none}#loadBar{transition:none}}
+
+/* Optical leader. Each sweep lasts 24 film frames on the match clock. */
+#leader{position:absolute;inset:0;z-index:3;--rail:clamp(18px,3.2vw,70px);--sweep:0deg;background:#100f0c;padding:1.7vh var(--rail) 13vh}
+#leader:before,#leader:after{content:'';position:absolute;inset:0 auto 0 .66vw;width:calc(var(--rail) - 1.32vw);background:repeating-linear-gradient(180deg,#dfd7bd 0 2.4vh,transparent 2.4vh 5.6vh);opacity:.78}
+#leader:after{left:auto;right:.66vw}
+.filmGate{height:100%;position:relative;isolation:isolate;display:grid;place-items:center;overflow:hidden;border-radius:1vw;background:
+  radial-gradient(ellipse at center,transparent 40%,#43331533 72%,#241705ad 110%),
+  conic-gradient(#544f4575 var(--sweep),transparent 0),#c8bfaa;box-shadow:inset 0 0 2.2vh #100e0ade}
+.filmGate:before,.filmGate:after{content:'';position:absolute;inset:0;z-index:-1}
+.filmGate:before{background:
+  linear-gradient(90deg,transparent calc(50% - 1px),#2d251eaa 50%,transparent calc(50% + 2px)),
+  linear-gradient(0deg,transparent calc(50% - 1px),#2d251eaa 50%,transparent calc(50% + 2px))}
+.filmGate:after{width:2px;height:140vmax;left:50%;top:auto;bottom:50%;background:#241d15aa;transform-origin:bottom;transform:rotate(var(--sweep))}
+.leaderDial{position:absolute;width:min(70vh,76vw);aspect-ratio:1;border:clamp(3px,.69vh,10px) solid #fff9e3db;border-radius:50%;box-shadow:0 0 4px #fff4cb88}
+.leaderDial:after{content:'';position:absolute;inset:6%;border:clamp(2px,.44vh,7px) solid #fffbe9de;border-radius:50%}
+#count{font:normal min(63vh,68vw)/1 Arial,sans-serif;color:#191915;filter:blur(.09vh);transform:translateY(-.015em)}
+.grain{position:absolute;inset:-6%;opacity:.39;background:
+  linear-gradient(90deg,transparent 14%,#fff8 14.06%,transparent 14.15% 14.5%,#241c1766 14.57%,transparent 14.7% 77%,#fff6 77.08%,transparent 77.15%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='dust'%3E%3CfeTurbulence baseFrequency='.56' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath filter='url(%23dust)' d='M0 0h180v180H0z'/%3E%3C/svg%3E")}
+#leader:not(.still) .grain{animation:reel .68s steps(4) infinite}
+@keyframes reel{0%{transform:translate(-2%,1%)}33%{transform:translate(2%,-4%)}67%{transform:translate(-3%,3%)}100%{transform:translate(3%,0)}}
+#hud:has(#leader:not([hidden])) #supply{z-index:4;background:none;bottom:0;height:13vh;display:grid;align-items:center;width:90%;left:5%;font-size:clamp(10px,min(1.36vw,2.15vh),21px);padding:.5vh;color:#f4e9cd;line-height:1.35}
+#go{position:absolute;z-index:3;inset:22% 0 auto;text-align:center;font:normal min(13vh,16vw)/1 Titular;color:var(--sun);text-shadow:0 .05em #271c04,0 0 .22em #091220}
+#go:not(.still){animation:takeoff .52s ease-out both}
+@keyframes takeoff{0%{transform:scale(.8)}22%,66%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-10px)}}
