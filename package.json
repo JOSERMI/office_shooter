@@ -14,6 +14,7 @@
     "lan": "node server.js --lan",
     "lan:lab": "node server.js --lan --lab",
     "test": "node --test test/*.test.js",
+    "intro": "node test/cine-browser.js",
     "smoke": "node test/browser.js",
     "soak": "node --expose-gc test/soak.js",
     "join": "node test/join.js --check",

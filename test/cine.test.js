@@ -1,0 +1,79 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {S,story,when,duration,camera,shots,shotsFired,lastShot,words,pop,curve} from '../src/cine/guion.js'
+import {neutral,mix,timeline,Actor} from '../src/cine/actor.js'
+import {boss,friend,dev,places,release} from '../src/cine/elenco.js'
+
+const steps=Array.from({length:387},(_,i)=>i*.05)
+test('la historia avanza sin retroceder y queda congelada al final',()=>{
+  for(let i=1;i<steps.length;i++)assert.ok(story(steps[i])>=story(steps[i-1])-1e-9,'t='+steps[i])
+  assert.equal(story(duration),S.congela)
+  assert.equal(story(duration+60),S.congela)
+  for(const s of [S.impacto,S.tickets,S.fuego])assert.ok(Math.abs(story(when(s))-s)<1e-3)
+})
+test('los momentos respetan el orden pedido',()=>{
+  const order=['misil','impacto','bajada','puerta','planta','tickets','saca','plomo','huida','fuego','congela'].map(k=>S[k])
+  assert.deepEqual(order,[...order].sort((a,b)=>a-b))
+  // El arma recién dispara cuando ya apuntó, y sigue tirando al congelar.
+  assert.ok(shotsFired[0]>S.plomo)
+  const age=S.congela-shotsFired[lastShot(S.congela)]
+  assert.ok(age>=0&&age<.075,'el fogonazo tiene que verse en el cuadro final')
+  assert.ok(release>S.huida&&release<S.congela)
+})
+test('la cámara no pega saltos y no atraviesa el piso',()=>{
+  let last=camera(0)
+  for(let t=.02;t<=duration;t+=.02){
+    const now=camera(t),move=Math.hypot(...now.at.map((v,i)=>v-last.at[i]))
+    assert.ok(move<2.1,'salto de '+move.toFixed(2)+' m en t='+t.toFixed(2))
+    assert.ok(now.at[1]>.5&&now.fov>25&&now.fov<75)
+    last=now
+  }
+  assert.equal(shots.at(-1).t,duration)
+})
+test('los diálogos usan el texto pedido y quedan en el cuadro final',()=>{
+  const by=id=>words.find(w=>w.id===id)
+  assert.equal([by('tickets').text].flat().join(' '),'¿¿QUERÉS TUS TICKETS???')
+  assert.equal([by('plomo').text].flat().join(' '),'¡¡TOMÁ PLOMO!!')
+  assert.equal(pop(by('tickets'),S.tickets+.6),1)
+  assert.equal(pop(by('tickets'),S.congela),0)
+  for(const id of ['plomo','ratata','nooo'])assert.equal(pop(by(id),S.congela),1,id)
+})
+test('las poses se mezclan sin perder campos ni producir valores inválidos',()=>{
+  const line=timeline([[0,neutral],[1,{...neutral,hip:[1,0,0],face:{grito:1}},.5]])
+  assert.deepEqual(line(.2).hip,[0,0,0])
+  assert.deepEqual(line(2).hip,[1,0,0])
+  assert.equal(mix(neutral,line(2),.5).face.grito,.5)
+  for(let s=0;s<=S.congela;s+=.05){
+    const all=[boss(s).pose,dev(s).pose,...['valentina','camila','renata'].map(n=>friend(n,s))]
+    for(const p of all)for(const k in neutral)for(const v of k==='face'?Object.values(p.face):[p[k]].flat())
+      assert.ok(Number.isFinite(v),k+' en '+s.toFixed(2))
+  }
+})
+test('la curva monótona no se pasa de sus claves',()=>{
+  const f=curve([[0,0],[1,5],[2,5],[3,1]])
+  for(let t=0;t<=3;t+=.01)assert.ok(f(t)>=-1e-9&&f(t)<=5+1e-9)
+})
+test('cada personaje trae esqueleto, gestos y pesos normalizados',()=>{
+  for(const name of ['jefe','dev',...Object.keys(places).slice(1)]){
+    const file=readFileSync('assets/cine/'+name+'.glb'),size=file.readUInt32LE(12)
+    const doc=JSON.parse(file.subarray(20,20+size)),bin=file.subarray(28+size)
+    const nodes=new Set(doc.nodes.map(n=>n.name))
+    for(const bone of ['pelvis','spine_03','head','eye_l','upperarm_r','hand_l','index_03_r','foot_l','ball_r'])assert.ok(nodes.has(bone),name+' '+bone)
+    const face=doc.meshes.find(m=>m.extras?.targetNames)
+    for(const g of ['boca','grito','sonrisa','enojo','susto','parpadeo'])assert.ok(face.extras.targetNames.includes(g),name+' '+g)
+    assert.ok(!face.weights||face.weights.every(w=>w===0),'los gestos arrancan en cero')
+    let triangles=0
+    for(const mesh of doc.meshes)for(const p of mesh.primitives){
+      triangles+=doc.accessors[p.indices].count/3
+      const a=doc.accessors[p.attributes.WEIGHTS_0],v=doc.bufferViews[a.bufferView]
+      for(let i=0;i<a.count;i+=97){
+        const at=v.byteOffset+i*4
+        assert.equal(bin[at]+bin[at+1]+bin[at+2]+bin[at+3],255)
+      }
+    }
+    assert.ok(triangles<95000,name+' '+triangles)
+    assert.ok(file.length<2e6,name+' '+file.length)
+  }
+  assert.equal(typeof Actor,'function')
+})

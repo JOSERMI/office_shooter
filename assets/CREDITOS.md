@@ -31,6 +31,54 @@ Generado por `utilero` a partir de `utilero.lock.json`: no se edita a mano. Los 
 | barlow-interfaz | - | - | OFL-1.1 |
 | barlow-licencia | puesto a mano | - | OFL-1.1 |
 | barlow-titulos | - | - | OFL-1.1 |
+| cine-african-female-young-target | - | - | CC0-1.0 |
+| cine-asian-female-young-target | - | - | CC0-1.0 |
+| cine-base-obj | - | - | CC0-1.0 |
+| cine-camila-glb | puesto a mano | - | Original · Turno Cero |
+| cine-caucasian-female-young-target | - | - | CC0-1.0 |
+| cine-caucasian-male-old-target | - | - | CC0-1.0 |
+| cine-caucasian-male-young-target | - | - | CC0-1.0 |
+| cine-chin-bones-decr-target | - | - | CC0-1.0 |
+| cine-chin-prominent-incr-target | - | - | CC0-1.0 |
+| cine-chin-width-incr-target | - | - | CC0-1.0 |
+| cine-dev-glb | puesto a mano | - | Original · Turno Cero |
+| cine-eye-left-closure-target | - | - | CC0-1.0 |
+| cine-eye-left-opened-up-target | - | - | CC0-1.0 |
+| cine-eye-right-closure-target | - | - | CC0-1.0 |
+| cine-eye-right-opened-up-target | - | - | CC0-1.0 |
+| cine-eyebrows-left-down-target | - | - | CC0-1.0 |
+| cine-eyebrows-left-inner-up-target | - | - | CC0-1.0 |
+| cine-eyebrows-left-up-target | - | - | CC0-1.0 |
+| cine-eyebrows-right-down-target | - | - | CC0-1.0 |
+| cine-eyebrows-right-inner-up-target | - | - | CC0-1.0 |
+| cine-eyebrows-right-up-target | - | - | CC0-1.0 |
+| cine-female-young-averagemuscle-averageweight-idealproportions-target | - | - | CC0-1.0 |
+| cine-jefe-glb | puesto a mano | - | Original · Turno Cero |
+| cine-l-cheek-bones-incr-target | - | - | CC0-1.0 |
+| cine-l-cheek-volume-incr-target | - | - | CC0-1.0 |
+| cine-logo-dicsys-ai-svg | - | - | Marca de Dicsys. Uso interno. |
+| cine-logo-glb | puesto a mano | - | Original · Turno Cero |
+| cine-male-young-averagemuscle-averageweight-idealproportions-target | - | - | CC0-1.0 |
+| cine-mouth-corner-puller-target | - | - | CC0-1.0 |
+| cine-mouth-open-target | - | - | CC0-1.0 |
+| cine-mouth-retraction-target | - | - | CC0-1.0 |
+| cine-mpfb_eyelids-jpg | - | - | CC0-1.0 |
+| cine-mpfb_lips-jpg | - | - | CC0-1.0 |
+| cine-nose-compression-target | - | - | CC0-1.0 |
+| cine-nose-point-up-target | - | - | CC0-1.0 |
+| cine-nose-scale-horiz-decr-target | - | - | CC0-1.0 |
+| cine-nose-scale-horiz-incr-target | - | - | CC0-1.0 |
+| cine-nose-volume-incr-target | - | - | CC0-1.0 |
+| cine-r-cheek-bones-incr-target | - | - | CC0-1.0 |
+| cine-r-cheek-volume-incr-target | - | - | CC0-1.0 |
+| cine-renata-glb | puesto a mano | - | Original · Turno Cero |
+| cine-rig.game_engine-json | - | - | CC0-1.0 |
+| cine-stomach-pregnant-incr-target | - | - | CC0-1.0 |
+| cine-universal-female-young-averagemuscle-minweight-target | - | - | CC0-1.0 |
+| cine-universal-male-young-averagemuscle-maxweight-target | - | - | CC0-1.0 |
+| cine-universal-male-young-averagemuscle-minweight-target | - | - | CC0-1.0 |
+| cine-valentina-glb | puesto a mano | - | Original · Turno Cero |
+| cine-weights.game_engine-json | - | - | CC0-1.0 |
 | concrete_floor_worn_02-diffuse | - | - | CC0-1.0 |
 | concrete_floor_worn_02-nor_gl | - | - | CC0-1.0 |
 | concrete_floor_worn_02-rough | - | - | CC0-1.0 |

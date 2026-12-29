@@ -1,5 +1,5 @@
 import {build,transform} from 'esbuild'
-import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
+import {mkdirSync,readFileSync,unlinkSync,writeFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {gzipSync} from 'node:zlib'
 import {weave} from './scripts/rig/weave.js'
@@ -26,7 +26,7 @@ async function bundle(entry,base,options={}){
 const motor=await bundle('engine','motor',{globalName:'TurnoMotor'})
 const worker=await bundle('worker','red')
 const audio=await bundle('samples','audio',{globalName:'TurnoAudio'})
-const game=await bundle('client','juego',{plugins:[{
+const shared={plugins:[{
   name:'motor-compartido',
   setup(b){
     b.onResolve({filter:/^three(\/|$)/},()=>({path:'motor',namespace:'local'}))
@@ -34,7 +34,12 @@ const game=await bundle('client','juego',{plugins:[{
       contents:'export const {'+Object.keys(engine).join(',')+'}=TurnoMotor'
     }))
   }
-}]})
+}]}
+const game=await bundle('client','juego',shared)
+// Va dentro de la página: un módulo suelto no carga desde una carpeta.
+const film=await bundle('cine/pagina','intro',{...shared,format:'esm'})
+const filmCode=readFileSync('dist/'+film,'utf8')
+unlinkSync('dist/'+film)
 const doom=asset('doom','png',readFileSync('assets/doom-p16.png'))
 const icons=asset('iconos','webp',readFileSync('assets/retratos-p14.webp'))
 const faces=readFileSync('assets/retratos-p15.webp')
@@ -56,6 +61,14 @@ for(const name of ['guardia',...arms.map(a=>a.name.toLowerCase())]){
   rigs.push(asset(name,'glb',bytes))
   local[name]=gzipSync(bytes,{level:9}).toString('base64')
 }
+// Modelos de la intro: fuera de los del combate, que se piden siempre.
+const cast={},packed={}
+for(const name of ['jefe','dev','valentina','camila','renata','logo']){
+  const bytes=readFileSync('assets/cine/'+name+'.glb')
+  cast[name]=asset(name,'glb',bytes)
+  packed[name]=gzipSync(bytes,{level:9}).toString('base64')
+}
+const cineLocal=asset('intro-local','js','window.TurnoCine='+JSON.stringify(packed))
 const textiles=asset('uniformes','js','window.TurnoTextiles='+JSON.stringify(await weave()))
 const offline=asset('offline','js','window.TurnoGLB='+JSON.stringify(local))
 const page=read('src/index.html')
@@ -67,6 +80,14 @@ const page=read('src/index.html')
 const pages=['Turno-Cero.html','LAN.html']
 writeFileSync('dist/'+pages[0],page)
 writeFileSync('dist/'+pages[1],page.replace('<html ','<html data-lan="1" ').replace('FPS táctico</title>','LAN</title>'))
+// La intro se abre sola en Intro.html mientras no se una al inicio.
+const introStyle=(await transform(read('src/cine/intro.css'),{loader:'css',minify:true})).code
+  .replace(/url\((\w+\.woff2)\)/g,(_,name)=>'url(data:font/woff2;base64,'+readFileSync('assets/'+name).toString('base64')+')')
+pages.push('Intro.html')
+writeFileSync('dist/Intro.html',read('src/cine/intro.html')
+  .replace('/* estilos */',()=>introStyle)
+  .replace('<script>/* motor */</script>',()=>'<script src="'+motor+'"></script>\n<script type="module">'+filmCode.replaceAll('</script','<\\/script')+'</script>\n<a hidden href="'+notices+'">Licencias</a>')
+  .replace('<html lang="es">',()=>'<html lang="es" data-textiles="'+textiles+'" data-cloth="'+cloth+'" data-portraits="'+portraits+'" data-local-faces="'+localFaces+'" data-local-models="'+offline+'" data-audio="'+audio+'" data-cine=\''+JSON.stringify(cast)+'\' data-cine-local="'+cineLocal+'">'))
 // A single portable document for browser speech and the optional local Sound studio.
 // Include the font license even when the file is copied out of the ZIP.
 const labStyle=read('src/voces.css').replace('../assets/titulos.woff2',
@@ -80,6 +101,6 @@ const lab=read('src/voces.html')
   .replace('</body>',()=>'<!-- Barlow · '+read('assets/OFL.txt')+' -->\n</body>')
 pages.push('Voces.html')
 writeFileSync('dist/Voces.html',lab)
-const manifest={pages,shared:[motor,game,css,portraits,cloth,icons,doom,textiles],audio,notices,rigs,offline,localFaces,worker}
+const manifest={pages,shared:[motor,game,css,portraits,cloth,icons,doom,textiles],audio,notices,rigs,offline,localFaces,worker,cine:Object.values(cast),cineLocal}
 writeFileSync('dist/manifest.json',JSON.stringify(manifest,null,2)+'\n')
 for(const file of Object.values(manifest).flat())console.log(file,readFileSync('dist/'+file).length,'bytes')

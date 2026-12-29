@@ -304,6 +304,40 @@ Automático estima el refresco en el menú y adapta su objetivo cuando detecta q
 
 Al apuntar con aumento se amplía la distancia de detalle. Ultra intenta supermuestreo de 1,25× con un límite de píxeles. La resolución efectiva depende de la ventana, la pantalla y la carga. En los perfiles manuales podés cambiar **Ajustar resolución según los FPS** durante la partida. Si la tasa sostenida cae por debajo de 45 FPS, reduce gradualmente ambas dimensiones hasta un mínimo del 75 %. Con margen sostenido por encima de 57 FPS recupera resolución. El texto conserva el tamaño.
 
+## Intro 3D · P24
+
+`Intro.html` muestra la intro en vivo, con el motor del juego: un misil destruye el logo de la torre, la cámara baja con los restos hasta la planta baja, el jefe responde a los tickets a los tiros y la escena se congela mientras el desarrollador huye. Dura 19 segundos. La torre, el salón y los cinco personajes son originales. Las armas y los guardias son los del juego.
+
+Todavía no está unida al inicio. Para verla, `npm run build` y abrir `dist/Intro.html`, o `npm start` y entrar a `/Intro.html`.
+
+| Parámetro | Qué hace |
+| --- | --- |
+| `?final` | Va directo al cuadro congelado |
+| `?menu` | Corre la escena a la derecha, con lugar para el menú |
+| `?nivel=bajo`, `medio` o `alto` | Resolución, brillos y reflejo del piso. Por defecto, `alto` |
+
+Para unirla al juego alcanza con esto:
+
+```js
+import {cinematic} from './cine/cine.js'
+const film=await cinematic(canvas,{level:'medio',encuadre:.22,onfreeze:mostrarMenu})
+film.play()              // film.skip() salta al final
+const fondo=film.still() // WebP del cuadro congelado
+film.dispose()           // libera la GPU antes de la partida
+```
+
+El sonido se activa con `film.sound()`, después de un gesto de la persona. Los tiempos, la cámara y los diálogos están en `src/cine/guion.js`, y las poses en `src/cine/elenco.js`. Con movimiento reducido se muestra solo el cuadro final.
+
+Los modelos se regeneran con Blender 5.3 como módulo de Python (`bpy`), en el entorno o en `.tmp/blender`:
+
+```powershell
+py -3.13 scripts/cine/gente.py
+py -3.13 scripts/cine/logo.py
+node scripts/cine/compactar.js (Get-ChildItem assets/cine/*.glb)
+```
+
+Los cuerpos parten de la malla base de MakeHuman y MPFB, con licencia CC0. `utilero` guarda el origen de cada archivo. `npm run intro` prueba la página por servidor, desde una carpeta y en pantalla angosta. Con `-- --capturas --video` también genera `capturas/p24`.
+
 ## Compilar y verificar
 
 En la raíz del repo ejecutá `npm ci` y `npm run build`. Para generar el ZIP en Windows ejecutá `./scripts/pack.ps1` después de compilar. Los archivos generados quedan en `dist/` y se excluyen de Git.
