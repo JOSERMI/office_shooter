@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Game,move,DT} from '../src/sim.js'
 import {Range} from '../src/range.js'
-import {blocked,navigation,sector,maps} from '../src/maps.js'
+import {blocked,navigation,sector,maps,spawnAt} from '../src/maps.js'
 import {distribute} from '../src/pickups.js'
 
 function match(){
@@ -32,7 +32,7 @@ for(const map of maps)test(map.name+' · posiciones accesibles, simétricas y va
         assert.equal(p.z<0,!!sides[team])
         assert.ok(items.some(q=>q.team!==team&&p.kind===q.kind&&p.x===-q.x&&p.z===-q.z))
         assert.ok(items.every(q=>q===p||Math.hypot(q.x-p.x,q.z-p.z)>=3.5))
-        let pos=map.spawns[3*sides[team]]
+        let pos=spawnAt(map,sides[team],0)
         for(let i=0;i<100&&pos!==p;i++)pos=route(pos,p)
         assert.equal(pos,p)
       }

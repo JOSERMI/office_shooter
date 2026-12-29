@@ -1,0 +1,260 @@
+{
+  "version": "0.12.0",
+  "node": "v24.12.0",
+  "test": "p22-elenco-alto-comparacion",
+  "bytes": 19279,
+  "gzip": 6353,
+  "scope": "Local. Medir RTT y GPU reales en las PCs de la oficina.",
+  "reference": "96c7ce2",
+  "engine": "159.0.8154.113",
+  "scene": "5v5 local, 9 actores animados, 9 GLB en Alto, elenco mixto, 1280 × 720, sin tráfico de partida.",
+  "views": [
+    {
+      "label": "p21",
+      "map": 0,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "width": 1280,
+      "height": 720,
+      "skinned": 9,
+      "fps": 59.996,
+      "frameMS": {
+        "samples": 240,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.9
+      },
+      "submitMS": {
+        "samples": 240,
+        "p50": 2,
+        "p95": 2.8,
+        "p99": 3.4,
+        "max": 4.1
+      },
+      "over33": 0,
+      "triangles": 350015,
+      "calls": 120
+    },
+    {
+      "label": "p21",
+      "map": 1,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "width": 1280,
+      "height": 720,
+      "skinned": 9,
+      "fps": 59.994,
+      "frameMS": {
+        "samples": 240,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.8
+      },
+      "submitMS": {
+        "samples": 240,
+        "p50": 2.3,
+        "p95": 3.1,
+        "p99": 3.8,
+        "max": 4.8
+      },
+      "over33": 0,
+      "triangles": 337971,
+      "calls": 121
+    },
+    {
+      "label": "p22-elenco-alto",
+      "map": 0,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "width": 1280,
+      "height": 720,
+      "skinned": 9,
+      "fps": 59.996,
+      "frameMS": {
+        "samples": 240,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.9
+      },
+      "submitMS": {
+        "samples": 240,
+        "p50": 2,
+        "p95": 3,
+        "p99": 3.6,
+        "max": 3.8
+      },
+      "over33": 0,
+      "triangles": 356043,
+      "calls": 119
+    },
+    {
+      "label": "p22-elenco-alto",
+      "map": 1,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "width": 1280,
+      "height": 720,
+      "skinned": 9,
+      "fps": 59.993,
+      "frameMS": {
+        "samples": 240,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.8
+      },
+      "submitMS": {
+        "samples": 240,
+        "p50": 2.2,
+        "p95": 3.2,
+        "p99": 4.2,
+        "max": 5
+      },
+      "over33": 0,
+      "triangles": 339579,
+      "calls": 116
+    },
+    {
+      "label": "p22-elenco-alto",
+      "map": 0,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "width": 1280,
+      "height": 720,
+      "skinned": 9,
+      "fps": 59.996,
+      "frameMS": {
+        "samples": 240,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.9
+      },
+      "submitMS": {
+        "samples": 240,
+        "p50": 1.9,
+        "p95": 2.5,
+        "p99": 2.8,
+        "max": 2.8
+      },
+      "over33": 0,
+      "triangles": 356043,
+      "calls": 119
+    },
+    {
+      "label": "p22-elenco-alto",
+      "map": 1,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "width": 1280,
+      "height": 720,
+      "skinned": 9,
+      "fps": 59.996,
+      "frameMS": {
+        "samples": 240,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.9
+      },
+      "submitMS": {
+        "samples": 240,
+        "p50": 2.2,
+        "p95": 3.4,
+        "p99": 4.2,
+        "max": 4.7
+      },
+      "over33": 0,
+      "triangles": 339579,
+      "calls": 116
+    },
+    {
+      "label": "p21",
+      "map": 0,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "width": 1280,
+      "height": 720,
+      "skinned": 9,
+      "fps": 59.994,
+      "frameMS": {
+        "samples": 240,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.9
+      },
+      "submitMS": {
+        "samples": 240,
+        "p50": 2,
+        "p95": 2.9,
+        "p99": 3.9,
+        "max": 5.3
+      },
+      "over33": 0,
+      "triangles": 350015,
+      "calls": 120
+    },
+    {
+      "label": "p21",
+      "map": 1,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "width": 1280,
+      "height": 720,
+      "skinned": 9,
+      "fps": 59.996,
+      "frameMS": {
+        "samples": 240,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 17
+      },
+      "submitMS": {
+        "samples": 240,
+        "p50": 2.3,
+        "p95": 3,
+        "p99": 3.8,
+        "max": 3.9
+      },
+      "over33": 0,
+      "triangles": 337971,
+      "calls": 121
+    }
+  ],
+  "summary": [
+    {
+      "label": "p21",
+      "map": 0,
+      "fps": 59.995,
+      "p95": 16.8,
+      "cpu95": 2.85,
+      "triangles": 350015,
+      "calls": 120
+    },
+    {
+      "label": "p22-elenco-alto",
+      "map": 0,
+      "fps": 59.996,
+      "p95": 16.8,
+      "cpu95": 2.75,
+      "triangles": 356043,
+      "calls": 119
+    },
+    {
+      "label": "p21",
+      "map": 1,
+      "fps": 59.995,
+      "p95": 16.8,
+      "cpu95": 3.05,
+      "triangles": 337971,
+      "calls": 121
+    },
+    {
+      "label": "p22-elenco-alto",
+      "map": 1,
+      "fps": 59.994,
+      "p95": 16.8,
+      "cpu95": 3.3,
+      "triangles": 339579,
+      "calls": 116
+    }
+  ],
+  "errors": []
+}

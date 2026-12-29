@@ -6,8 +6,9 @@ const cells=new WeakMap()
 function locations(map){
   if(cells.has(map))return cells.get(map)
   const points=[]
-  for(let x=1.5-map.width/2;x<map.width/2-1;x+=2)
-    for(let z=1.5-map.depth/2;z<map.depth/2-1;z+=2)
+  const outerX=Math.floor(map.width/2-1),outerZ=Math.floor(map.depth/2-1)
+  for(let x=-outerX;x<=outerX;x+=2)
+    for(let z=-outerZ;z<=outerZ;z+=2)
       if(!blocked(map,x,z,.65))points.push({x,z})
   cells.set(map,points)
   return points

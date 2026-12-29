@@ -6,7 +6,7 @@ import {utility,clear} from './utility.js'
 import {allow} from './shop.js'
 import {arms,armor,handlingFor,supply,damage as power,equip,cycle,spreadFor} from './arsenal.js'
 import {teamNames} from './names.js'
-import {maps, blocked, contact, eye, base, ray, visible, wallDistance, navigation} from './maps.js'
+import {maps, spawnAt, blocked, contact, eye, base, ray, visible, wallDistance, navigation} from './maps.js'
 
 const HZ=60
 export const DT=1/HZ, MAG=24, GOAL=4
@@ -73,8 +73,7 @@ export class Game {
   }
   spawnPoint(p){
     const side=this.sides[p.team],index=p.id%this.stride
-    if(index<3)return this.map.spawns[side*3+index]
-    return {...this.map.spawns[side*3],x:(side?-1:1)*(index===3?-13:13)}
+    return spawnAt(this.map,side,index)
   }
   spawn() {
     this.history=[]

@@ -1,6 +1,7 @@
 // After npm run build, --p18 --pair alternates the P17 and working versions.
 // Each side uses its own GLBs in the same browser with identical textures.
 // --textiles --pair measures the same nine animated players on main and here.
+// --p22 --pair compares both sets of maps with the same P21 materials.
 // Add --cast for the roster, --high for all nine GLBs (fixed high preset).
 import {build} from 'esbuild'
 import {chromium} from 'playwright-core'
@@ -12,12 +13,13 @@ import {distribution,report} from './report.js'
 import {startHost} from './peers.js'
 
 const pair=process.argv.includes('--pair'),initial=process.argv.includes('--baseline')
-const textiles=process.argv.includes('--textiles')
+const expanded=process.argv.includes('--p22')
+const textiles=expanded||process.argv.includes('--textiles')
 const high=textiles&&process.argv.includes('--high'),cast=textiles&&process.argv.includes('--cast')
 const next=process.argv.includes('--p18')
-const ref=textiles?'8f17aaf':next?'4212d1c':'fb813b3'
-const labelOld=textiles?'main':next?'p17':'p16'
-const labelNew=textiles?'p21-'+(cast?'elenco':'topo')+(high?'-alto':''):next?'p18':'p17'
+const ref=expanded?'96c7ce2':textiles?'8f17aaf':next?'4212d1c':'fb813b3'
+const labelOld=expanded?'p21':textiles?'main':next?'p17':'p16'
+const labelNew=textiles?(expanded?'p22-':'p21-')+(cast?'elenco':'topo')+(high?'-alto':''):next?'p18':'p17'
 let previous
 if(next||textiles){
   for(const file of ['assets/retratos-p14.webp','assets/doom-p16.png']){
@@ -52,7 +54,7 @@ try{
     p.on('pageerror',e=>errors.push(e.message))
     p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,220))})
     await p.route('**/scene.html',route=>route.fulfill({contentType:'text/html',body:
-      `<!DOCTYPE html><html data-textiles="${key==='current'?asset('uniformes')||'':''}" data-portraits="${asset('retratos')}" data-cloth="${asset('tejidos')}"><body style="margin:0;overflow:hidden"><canvas></canvas></body></html>`}))
+      `<!DOCTYPE html><html data-textiles="${expanded||key==='current'?asset('uniformes')||'':''}" data-portraits="${asset('retratos')}" data-cloth="${asset('tejidos')}"><body style="margin:0;overflow:hidden"><canvas></canvas></body></html>`}))
     // The shared catalog supplies the request paths, not the file contents.
     const loaded=new Set()
     for(const path of manifest.rigs){
@@ -72,7 +74,7 @@ try{
       const {frames,cpu,triangles,calls,...stats}=await p.evaluate(id=>window.measure(id),map)
       assert.equal(loaded.size,6)
       assert.equal(stats.skinned,high?9:3)
-      if(textiles&&key==='current')assert.equal(await p.getAttribute('html','data-uniform'),'ready')
+      if(textiles&&(expanded||key==='current'))assert.equal(await p.getAttribute('html','data-uniform'),'ready')
       assert.equal(stats.width,1280)
       const row={label,map,...stats,fps:1000*frames.length/frames.reduce((a,b)=>a+b),
         frameMS:distribution(frames),submitMS:distribution(cpu),over33:frames.filter(v=>v>33.5).length,
@@ -91,7 +93,9 @@ try{
     summary.push({label,map,fps:1000/mean(v=>1000/v.fps),p95:mean(v=>v.frameMS.p95),
       cpu95:mean(v=>v.submitMS.p95),triangles:mean(v=>v.triangles),calls:mean(v=>v.calls)})
   }
-  if(textiles&&pair)for(const map of [0,1]){
+  // The new perimeter adds static geometry. Only a materials-only comparison
+  // can require an identical number of triangles and draws.
+  if(textiles&&!expanded&&pair)for(const map of [0,1]){
     const [base,current]=summary.filter(r=>r.map===map)
     for(const key of ['triangles','calls'])assert.equal(current[key],base[key])
   }

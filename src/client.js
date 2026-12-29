@@ -1,7 +1,7 @@
 import {durations,respawnSeconds} from './deathmatch.js'
 import {lineup} from './lineup.js'
 import {HEAL,SPEED,DAMAGE,DURATION} from './pickups.js'
-import {radarArt} from './radar.js'
+import {radarArt,radarScale} from './radar.js'
 import {arms} from './arsenal.js'
 import {outcome} from './outcome.js'
 import {scoreboard} from './board.js'
@@ -388,10 +388,10 @@ window.addEventListener('keydown',e=>{
   else order(local,local.players[myId],id,receipt)
 })
 function radar(g,p,yaw) {
-  const m=maps[map],c=ctx
+  const m=maps[map],c=ctx,scale=radarScale(m)
   c.setTransform(1,0,0,1,0,0)
   c.clearRect(0,0,300,300);c.drawImage(art.background(m),0,0)
-  c.translate(150,150);c.scale(7.6,7.6)
+  c.translate(150,150);c.scale(scale,scale)
   if(g.beacon){c.fillStyle='#ffcb27';c.fillRect(g.beacon.x-.65,g.beacon.z-.65,1.3,1.3)}
   if(g.sudden){c.fillStyle='#ffca2766';c.beginPath();c.arc(0,0,4.5,0,7);c.fill()}
   for(const item of g.pickups??[]){
@@ -409,13 +409,13 @@ function radar(g,p,yaw) {
   for(const q of g.players) if(q.hp && q.team===p.team && q!==p) {
     c.fillStyle=colors[p.team];c.beginPath();c.arc(q.x,q.z,.72,0,7);c.fill()
     const name=(q.bot?'BOT · ':'')+q.name
-    const x=clamp(q.x*7.6, -80,80),z=q.z*7.6
+    const x=clamp(q.x*scale, -80,80),z=q.z*scale
     const lanes=[20,-14,42,-36,64,-58,86,-80,108,-102]
     const y=lanes.map(d=>z+d).find(v=>v>=-130&&v<=144&&
       !labels.some(t=>Math.abs(t.x-x)<138&&Math.abs(t.y-v)<21))
     if(y!==undefined)labels.push({x,y,name})
   }
-  c.save();c.scale(1/7.6,1/7.6)
+  c.save();c.scale(1/scale,1/scale)
   for(const {x,y,name} of labels)art.draw(c,name,x,y)
   c.restore()
   c.translate(p.x,p.z);c.rotate(yaw);c.fillStyle='#ffce3c'

@@ -32,7 +32,7 @@ try{
     const g=window.practice()
     g.left=0
     for(const p of g.players)p.bot=false
-    Object.assign(g.players[3],{hp:1,x:-.77,z:12.82,yaw:Math.PI/2})
+    Object.assign(g.players[3],{hp:1,x:-.77,z:g.players[0].z-3.18,yaw:Math.PI/2})
   })
   await page.waitForFunction(()=>window.practice().phase==='live')
   assert.equal(await page.textContent('#round'),'DM')

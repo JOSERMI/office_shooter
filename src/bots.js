@@ -1,4 +1,4 @@
-import {eye,navigation,blocked} from './maps.js'
+import {eye,navigation,blocked,spawnAt} from './maps.js'
 import {clear} from './utility.js'
 const dist=(p,q)=>Math.hypot(q.x-p.x,q.z-p.z)
 // Find a point ahead on the same walkable route. Testing the segment at
@@ -48,7 +48,7 @@ export function think(g,p){
  }
  const side=g.sides[p.team]
  const lead=g.players[p.team*g.stride]
- let goal=g.map.spawns[(1-side)*3+(a.lane+Math.floor(g.time/8))%3]
+ let goal=spawnAt(g.map,1-side,(a.lane+Math.floor(g.time/8))%3)
  // Patrol through the shared center after a sweep, instead of camping
  // an empty spawn while the other squad searches the opposite end.
  if(!b&&(dist(p,goal)<1.8||g.step>60*18))a.regroup=true

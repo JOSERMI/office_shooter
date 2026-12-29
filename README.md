@@ -2,6 +2,8 @@
 
 FPS táctico de oficina para partidas de 1 contra 1 hasta 5 contra 5 en Dársena y Azotea. Cada jugador necesita Chrome o Edge de escritorio con WebGL 2. Solo la PC que aloja la partida necesita Node.js 22 o posterior.
 
+Dársena mide 41,6 × 46,8 m y Azotea, 44,2 × 39 m. Podés cruzar por ambos laterales, detrás de los edificios. Los contenedores de Dársena y los equipos de ventilación de Azotea cubren las salidas. Los puntos de aparición, el radar, la navegación de bots y el reparto de objetos usan los nuevos límites. Al actualizar el servidor, volvé a abrir el juego en todas las PC de la sala para que usen los mismos mapas.
+
 [Escuchar la jugada](capturas/p10/locutor.mp3) · [Ver los controles](capturas/p11/controles.png) · [Ver el impacto](capturas/p8/impacto.jpg) · [Ver la caída](capturas/p8/caida.jpg) · [Descargar la candidata P20](dist/Turno-Cero-LAN-P20.zip)
 
 ![Tano hizo puré a Delta en Dársena](capturas/p10/baja.jpg)
@@ -281,6 +283,10 @@ La radio usa mensajes breves y efectos sin capturar el micrófono. El perfil Ofi
 [Vista de Dársena](capturas/juego-darsena.jpg) · [Vista de Azotea](capturas/juego-azotea.jpg) · [Marcador](capturas/tab.jpg)
 
 ## Modelos y calidad gráfica
+
+Los 14 personajes comparten las texturas de P21 en los modelos completos. Para ver los detalles de la ropa, los guantes y el calzado, elegí **Alto**. El perfil **Integrado** y los modelos lejanos usan la variante liviana. Podés ver el elenco en [Dársena](capturas/p22/darsena.jpg) y [Azotea](capturas/p22/azotea.jpg).
+
+La [prueba de P22 con nueve jugadores animados](reports/0.12.0-p22-elenco-alto-comparacion.json) alterna los mapas anteriores y los ampliados con los mismos materiales. Se ejecuta con `node test/character-bench.js --p22 --cast --high --pair`. La [prueba de sala 5v5](reports/0.12.0-p22-lan.json) usa una ventana de Chrome y nueve clientes WebSocket locales. Se ejecuta con `node test/capacity-render.js --p22` tras compilar.
 
 ![Operador con Pulso en Dársena](capturas/p7/operador.jpg)
 

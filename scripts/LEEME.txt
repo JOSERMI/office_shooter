@@ -1,10 +1,13 @@
-TURNO CERO    /    CANDIDATA 0.12.0 P20
+TURNO CERO    /    CANDIDATA 0.12.0 P22
 
 PRÁCTICA SIN RED
 Abrí dist/Turno-Cero.html en Chrome o Edge de escritorio con WebGL 2.
 Mantené los archivos de dist juntos al copiar. El HTML usa los estilos y
 scripts locales de esa carpeta. El sonido arranca con el primer clic o tecla.
 Elegí Práctica, elegí Dársena o Azotea y tocá Jugar ahora.
+Dársena mide 41,6 × 46,8 m y Azotea mide 44,2 × 39 m. Los dos mapas
+tienen nuevos pasos laterales. Al actualizar el servidor, volvé a abrir
+el juego en cada PC para cargar la misma versión de los mapas.
 
 MODOS DE JUEGO
 Elegí el modo en Práctica o al crear una sala LAN.
