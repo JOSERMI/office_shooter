@@ -28,6 +28,8 @@ try{
     await page.waitForSelector('#readyLine',{state:'hidden'})
     step(++tick,Date.now())
     await page.waitForSelector('#hud')
+    // The first packet reveals the HUD before the next frame writes the mode.
+    await page.waitForFunction(()=>document.getElementById('round').textContent.length>0)
     assert.equal(await page.textContent('#round'),'DM')
   }
   await start()
