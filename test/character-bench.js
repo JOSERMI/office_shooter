@@ -1,5 +1,7 @@
 // After npm run build, --p18 --pair alternates the P17 and working versions.
 // Each side uses its own GLBs in the same browser with identical textures.
+// --textiles --pair measures the same nine animated players on main and here.
+// Add --cast for the roster, --high for all nine GLBs (fixed high preset).
 import {build} from 'esbuild'
 import {chromium} from 'playwright-core'
 import {execFileSync} from 'node:child_process'
@@ -10,10 +12,14 @@ import {distribution,report} from './report.js'
 import {startHost} from './peers.js'
 
 const pair=process.argv.includes('--pair'),initial=process.argv.includes('--baseline')
+const textiles=process.argv.includes('--textiles')
+const high=textiles&&process.argv.includes('--high'),cast=textiles&&process.argv.includes('--cast')
 const next=process.argv.includes('--p18')
-const ref=next?'4212d1c':'fb813b3',labelOld=next?'p17':'p16',labelNew=next?'p18':'p17'
+const ref=textiles?'8f17aaf':next?'4212d1c':'fb813b3'
+const labelOld=textiles?'main':next?'p17':'p16'
+const labelNew=textiles?'p21-'+(cast?'elenco':'topo')+(high?'-alto':''):next?'p18':'p17'
 let previous
-if(next){
+if(next||textiles){
   for(const file of ['assets/retratos-p14.webp','assets/doom-p16.png']){
     assert.deepEqual(readFileSync(file),execFileSync('git',['show',ref+':'+file],{maxBuffer:4194304}))
   }
@@ -46,7 +52,7 @@ try{
     p.on('pageerror',e=>errors.push(e.message))
     p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,220))})
     await p.route('**/scene.html',route=>route.fulfill({contentType:'text/html',body:
-      `<!DOCTYPE html><html data-portraits="${asset('retratos')}" data-cloth="${asset('tejidos')}"><body style="margin:0;overflow:hidden"><canvas></canvas></body></html>`}))
+      `<!DOCTYPE html><html data-textiles="${key==='current'?asset('uniformes')||'':''}" data-portraits="${asset('retratos')}" data-cloth="${asset('tejidos')}"><body style="margin:0;overflow:hidden"><canvas></canvas></body></html>`}))
     // The shared catalog supplies the request paths, not the file contents.
     const loaded=new Set()
     for(const path of manifest.rigs){
@@ -59,12 +65,14 @@ try{
       })
     }
     await p.goto(h.origin+'/scene.html')
+    await p.evaluate(opts=>{window.trial=opts},{textiles,high,cast})
     await p.addScriptTag({content:code[key]})
     const label=initial||key==='old'?labelOld:labelNew
     for(const map of [0,1]){
       const {frames,cpu,triangles,calls,...stats}=await p.evaluate(id=>window.measure(id),map)
       assert.equal(loaded.size,6)
-      assert.equal(stats.skinned,3)
+      assert.equal(stats.skinned,high?9:3)
+      if(textiles&&key==='current')assert.equal(await p.getAttribute('html','data-uniform'),'ready')
       assert.equal(stats.width,1280)
       const row={label,map,...stats,fps:1000*frames.length/frames.reduce((a,b)=>a+b),
         frameMS:distribution(frames),submitMS:distribution(cpu),over33:frames.filter(v=>v>33.5).length,
@@ -83,6 +91,14 @@ try{
     summary.push({label,map,fps:1000/mean(v=>1000/v.fps),p95:mean(v=>v.frameMS.p95),
       cpu95:mean(v=>v.submitMS.p95),triangles:mean(v=>v.triangles),calls:mean(v=>v.calls)})
   }
+  if(textiles&&pair)for(const map of [0,1]){
+    const [base,current]=summary.filter(r=>r.map===map)
+    for(const key of ['triangles','calls'])assert.equal(current[key],base[key])
+  }
+  const detail=high?'9 GLB en Alto':'3 GLB y 6 ligeros en Equilibrado'
+  const scene=textiles?
+    '5v5 local, 9 actores animados, '+detail+', '+(cast?'elenco mixto':'El Topo')+', 1280 × 720, sin tráfico de partida.':
+    '5v5 local, nueve actores animados, tres capas, tres GLB cercanos, seis ligeros. Equilibrado fijo a 1280 × 720, sin tráfico de partida.'
   report(labelNew+(initial?'-base':pair?'-comparacion':'-escena'),{reference:ref,engine:browser.version(),
-    scene:'5v5 local, nueve actores animados, tres capas, tres GLB cercanos, seis ligeros. Equilibrado fijo a 1280 × 720, sin tráfico de partida.',views,summary,errors})
+    scene,views,summary,errors})
 }finally{await browser.close();h.server.close();h.server.closeAllConnections()}

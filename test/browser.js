@@ -1,4 +1,4 @@
-import {sampleFrames,report} from './report.js'
+import {sampleFrames,report as record} from './report.js'
 import {readFileSync} from 'node:fs'
 const version=JSON.parse(readFileSync('package.json')).version
 const frames=[],initialStatus=[]
@@ -8,6 +8,7 @@ import {once} from 'node:events'
 import assert from 'node:assert/strict'
 import {pathToFileURL} from 'node:url'
 const channel=process.env.BROWSER||'chrome'
+const report=(test,data)=>record(process.argv.includes('--textiles')?'p21-'+channel:test,data)
 const root=process.env.ZIP_ROOT
 const {lobby}=await import(root?pathToFileURL(root+'/server.js'):'../server.js')
 import {connect} from './peers.js'
@@ -34,6 +35,7 @@ const page=async url=>{
   await p.goto(url);await p.waitForFunction(()=>document.fonts.status==='loaded')
   await p.waitForFunction(()=>['glb','reserva'].includes(document.documentElement.dataset.rigState))
   assert.equal(await p.getAttribute('html','data-rig-state'),'glb')
+  if(!root)assert.equal(await p.getAttribute('html','data-uniform'),'ready')
   assert.ok((await p.textContent('footer')).includes('V'+version))
   return p
 }

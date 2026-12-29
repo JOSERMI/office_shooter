@@ -11,6 +11,8 @@ export function pantTint(style){
 }
 
 export function pantColor(team,style){
+  // Match the ripstop dye on the low-detail silhouette across the LOD cut.
+  if(style===13)return 0x4a5347
   const tint=pantTint(style)
   if(!tint)return team?0x53373a:0x263949
   const c=new T.Color(0x53605d)
