@@ -2,6 +2,7 @@ import {build,transform} from 'esbuild'
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {gzipSync} from 'node:zlib'
+import {weave} from './scripts/rig/weave.js'
 import {arms} from './src/arsenal.js'
 import * as engine from './src/engine.js'
 
@@ -55,13 +56,14 @@ for(const name of ['guardia',...arms.map(a=>a.name.toLowerCase())]){
   rigs.push(asset(name,'glb',bytes))
   local[name]=gzipSync(bytes,{level:9}).toString('base64')
 }
+const textiles=asset('uniformes','js','window.TurnoTextiles='+JSON.stringify(await weave()))
 const offline=asset('offline','js','window.TurnoGLB='+JSON.stringify(local))
 const page=read('src/index.html')
   .replace('{{version}}',JSON.parse(read('package.json')).version)
   .replace('<style>/* styles */</style>','<link rel="stylesheet" href="'+css+'">')
   .replace('<script>/* client */</script>','<script src="'+motor+'"></script>\n<script src="'+game+'"></script>')
   .replace('<!-- licenses -->','<a hidden href="'+notices+'">Licencias</a>')
-  .replace('<html lang="es">','<html lang="es" data-net-script="'+worker+'" data-cloth="'+cloth+'" data-portraits="'+portraits+'" data-local-faces="'+localFaces+'" data-local-models="'+offline+'" data-audio="'+audio+'">')
+  .replace('<html lang="es">','<html lang="es" data-textiles="'+textiles+'" data-net-script="'+worker+'" data-cloth="'+cloth+'" data-portraits="'+portraits+'" data-local-faces="'+localFaces+'" data-local-models="'+offline+'" data-audio="'+audio+'">')
 const pages=['Turno-Cero.html','LAN.html']
 writeFileSync('dist/'+pages[0],page)
 writeFileSync('dist/'+pages[1],page.replace('<html ','<html data-lan="1" ').replace('FPS táctico</title>','LAN</title>'))
@@ -78,6 +80,6 @@ const lab=read('src/voces.html')
   .replace('</body>',()=>'<!-- Barlow · '+read('assets/OFL.txt')+' -->\n</body>')
 pages.push('Voces.html')
 writeFileSync('dist/Voces.html',lab)
-const manifest={pages,shared:[motor,game,css,portraits,cloth,icons,doom],audio,notices,rigs,offline,localFaces,worker}
+const manifest={pages,shared:[motor,game,css,portraits,cloth,icons,doom,textiles],audio,notices,rigs,offline,localFaces,worker}
 writeFileSync('dist/manifest.json',JSON.stringify(manifest,null,2)+'\n')
 for(const file of Object.values(manifest).flat())console.log(file,readFileSync('dist/'+file).length,'bytes')

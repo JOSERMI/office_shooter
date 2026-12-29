@@ -4,7 +4,8 @@ import {maps,blocked} from './src/maps.js'
 import {Game} from './src/sim.js'
 import {faceAtlas,clothAtlas} from './src/face-atlas.js'
 
-const canvas=document.querySelector('canvas'),engine=renderer(canvas,'equilibrado')
+const {textiles,high,cast}=window.trial??{}
+const canvas=document.querySelector('canvas'),engine=renderer(canvas,high?'alto':'equilibrado')
 engine.adapt(false,60)
 const gl=canvas.getContext('webgl2'),debug=gl.getExtension('WEBGL_debug_renderer_info')
 const gpu=gl.getParameter(debug?debug.UNMASKED_RENDERER_WEBGL:gl.RENDERER)
@@ -13,16 +14,18 @@ window.measure=async map=>{
   await Promise.all([engine.preload(map),faceAtlas(),clothAtlas()])
   const game=new Game(map,711,false,false,5)
   const [me,...others]=game.players
-  const styles=[7,9,3,8,6,10,13,4,11]
+  const styles=!textiles?[7,9,3,8,6,10,13,4,11]:!cast?Array(9).fill(13)
+    :map?[4,12,13,8,1,2,10,11,0]:[3,6,9,0,5,7,8,2,1]
   const lanes=[-1.05,0,1.05,-5.5,-3.35,-.43,.6,3.35,5.5]
   Object.assign(me,{x:0,z:map?14.58:17.58,yaw:0,weapon:2})
   for(const [i,p] of others.entries()){
     const distance=i<3?3:Math.abs(lanes[i])<1?5.82:5.04
+    if(textiles)p.glove=cast?i%3:2
     Object.assign(p,{seen:true,style:styles[i],weapon:2,moving:true,z:me.z-distance})
   }
   const frames=[],cpu=[],triangles=[],calls=[]
   let prior,skinned
-  for(let i=-48;i<150;i++){
+  for(let i=-48;i<(textiles?240:150);i++){
     const now=await next(),t=i/60
     game.time=10+t
     for(const [j,p] of others.entries()){

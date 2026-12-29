@@ -3,6 +3,7 @@ import {arms} from './arsenal.js'
 import {animateGuard} from './guard.js'
 import {animatedArm} from './weapon-rig.js'
 import {fitCostume} from './costumes.js'
+import {textiles} from './textiles.js'
 import {dress} from './outfitting.js'
 
 async function offline(){
@@ -38,6 +39,7 @@ export function collection(){
   return pending??=load()
 }
 async function load(){
+  const layers=textiles()
   const reader=await (location.protocol==='file:'?offline():online())
   const names=['guardia',...arms.map(w=>w.name.toLowerCase())]
   const loader=new GLTFLoader()
@@ -46,12 +48,14 @@ async function load(){
     if(!model.scene.getObjectByName(name==='guardia'?'Socket':'Muzzle')||!model.animations.length)throw Error(name)
     return model
   }))
+  const tailor=await layers
   function weapon(id=2,glove=0,paint=0,first=true){
     return dress(animatedArm(guns[id],id,first),{glove,paint})
   }
   function soldier(team,style=0,glove=0){
     const actor=dress(animateGuard(guard),{team,style,glove})
     fitCostume(actor,team,style)
+    tailor?.(actor,style,glove)
     const move=actor.advance
     let arm,key=-1
     actor.userData={team,style,glove}

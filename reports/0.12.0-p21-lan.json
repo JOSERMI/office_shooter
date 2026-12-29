@@ -1,0 +1,49 @@
+{
+  "version": "0.12.0",
+  "node": "v24.12.0",
+  "test": "p21-lan",
+  "bytes": 17151,
+  "gzip": 5661,
+  "scope": "Local. Medir RTT y GPU reales en las PCs de la oficina.",
+  "views": [
+    {
+      "size": 5,
+      "teamRows": 10,
+      "fits": true,
+      "swapped": true,
+      "map": 0,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "fps": 59.994,
+      "frameMS": {
+        "samples": 79,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.9,
+        "max": 16.9
+      }
+    },
+    {
+      "size": 5,
+      "teamRows": 10,
+      "fits": true,
+      "swapped": true,
+      "map": 1,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "fps": 59.998,
+      "frameMS": {
+        "samples": 79,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.8
+      }
+    }
+  ],
+  "errors": []
+}
