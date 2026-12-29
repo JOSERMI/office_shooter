@@ -111,7 +111,6 @@ try{
   assert.ok(await list.evaluate(e=>e.scrollTop>0))
   assert.deepEqual(await back.boundingBox(),initial)
   await p.click('#closeHelp')
-  await p.click('#sound')
   await p.waitForFunction(()=>window.bed)
   await p.click('#play')
   assert.equal(await p.inputValue('#playerName'),'Tano')
@@ -167,7 +166,7 @@ try{
   await p.waitForFunction(()=>!log.live)
   assert.equal(await p.evaluate(()=>log.lines),12)
   assert.ok(await p.evaluate(()=>window.played>=window.expected-.08))
-  await p.waitForSelector('#roomPanel[open]')
+  await p.waitForSelector('#summary')
   assert.deepEqual(errors,[])
   console.log(channel,'· prueba offline, volumen, preferencias, dos rondas 5v5 con nombres, bajas y rachas, música, subtítulos, voz sin solapamientos, silencio y aviso final completo OK')
 }finally{

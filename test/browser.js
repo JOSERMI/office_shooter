@@ -69,7 +69,6 @@ try {
   await shot('galeria')
   await p.keyboard.press('Escape');await p.click('#exit')
   await p.setViewportSize({width:960,height:600})
-  await p.click('#sound')
   assert.equal(await p.getAttribute('#sound','aria-pressed'),'true')
   await p.click('#controls')
   await p.waitForSelector('#fov')

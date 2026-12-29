@@ -82,7 +82,7 @@ Al actualizar se copian los audios anteriores de `.tmp/sound-studio/`. Si seguí
 
 ## Locutor argentino y nombres de jugadores
 
-Abrí **Controles → Locutor**, escribí tu alias y el de un rival de prueba, elegí una de las 50 expresiones y pulsá **Probar voz**. La prueba activa el sonido del juego. Al entrar directamente en una partida, usá **M** para activar el audio. El volumen inicial del locutor es del 75 %. Llevá el control a cero para silenciar solo su voz.
+Abrí **Controles → Locutor**, escribí tu alias y el de un rival de prueba, elegí una de las 50 expresiones y pulsá **Probar voz**. La prueba activa el sonido del juego. En partida, usá **M** para silenciar o reactivar el audio. El volumen inicial del locutor es del 75 %. Llevá el control a cero para silenciar solo su voz.
 
 - **Nombrar jugadores** viene activado. Probá «Tano» y «Nico» con «le picó el boleto a». El rival solo sirve para la prueba. Tu alias queda guardado en el navegador para la próxima práctica y se ofrece al entrar en LAN. En la sala podés editarlo. En partida manda el nombre confirmado por el servidor, incluido el número que distingue a dos jugadores con el mismo nombre.
 - La lista incluye **75 nombres y apodos** grabados con el locutor, entre ellos los diez bots. Las bajas comunes nombran a quien dispara y a quien cae. La primera baja, las rachas y los cierres de equipo destacan al autor. En un duelo se nombran ambos. Al desmarcar la opción se mantienen los avisos y los alias quedan en pantalla.
@@ -96,7 +96,7 @@ Abrí **Controles → Locutor**, escribí tu alias y el de un rival de prueba, e
 
 ## Sonido y avisos de combate
 
-Pulsá **Activar sonido** en la portada o **M** durante una ronda. La música instrumental se repite en el menú, baja al entrar en combate y cede espacio a los disparos cercanos. Cada arma tiene un sonido propio. Al recibir un impacto se oye una de cuatro reacciones breves. Al acertar se oye una respuesta más suave. En **Controles** podés bajar a cero la música o los gritos y conservar los pasos, las armas y la radio.
+El sonido está activo por defecto y empieza con el primer clic o tecla. Para silenciarlo o reactivarlo usá el botón de la portada o **M** en partida. El navegador recuerda tu elección. La música instrumental se repite en el menú, baja al entrar en combate y cede espacio a los disparos cercanos. Cada arma tiene un sonido propio. Al recibir un impacto se oye una de cuatro reacciones breves. Al acertar se oye una respuesta más suave. En **Controles** podés bajar a cero la música o los gritos y conservar los pasos, las armas y la radio.
 
 El borde rojo se desvanece hacia la mira y se renueva con cada impacto. Al morir, la cámara baja desde tu altura y gira al tocar el piso. Después de la caída seguís en gris a un compañero vivo hasta reaparecer. Para quitar el giro, llevá **Balanceo y sacudidas** a cero.
 
@@ -271,7 +271,7 @@ En Dársena se ven las grúas del puerto, contenedores apilados y luminarias. En
 | T | Avisos de equipo por sector en LAN. Vivos y eliminados tienen canales separados |
 | Tab | Ver equipos, bajas, asistencias, muertes, daño, objetivos, puntos y latencia |
 | Z sostenida | Hablar con el equipo si se habilitó la voz |
-| M | Activar o silenciar música y efectos, inicialmente apagados |
+| M | Activar o silenciar música y efectos, activos por defecto |
 | Esc | Abrir menú. La práctica se pausa y la LAN sigue |
 
 En **Controles** podés elegir perfil diestro o zurdo, reasignar acciones, invertir el eje vertical y calibrar sensibilidad, apuntado, mira y campo visual. Hay ajustes de movimiento, contraste, destello oscuro, subtítulos y volumen por canal. El navegador guarda preferencias si permite almacenamiento local. Para cambiar de perfil gráfico usá **Recargar y aplicar** antes de entrar a la sala.

@@ -3,7 +3,7 @@ TURNO CERO    /    CANDIDATA 0.12.0 P20
 PRÁCTICA SIN RED
 Abrí dist/Turno-Cero.html en Chrome o Edge de escritorio con WebGL 2.
 Mantené los archivos de dist juntos al copiar. El HTML usa los estilos y
-scripts locales de esa carpeta. El sonido se carga solo cuando lo activás.
+scripts locales de esa carpeta. El sonido arranca con el primer clic o tecla.
 Elegí Práctica, elegí Dársena o Azotea y tocá Jugar ahora.
 
 MODOS DE JUEGO
@@ -69,7 +69,7 @@ El servidor reserva la plaza 30 segundos al detectar la desconexión.
 
 WASD mueve, mouse o flechas orientan, clic o F dispara, clic derecho apunta,
 Shift camina, C o Ctrl izquierdo agacha, espacio salta, R recarga, Tab muestra
-el marcador y M activa el sonido. Esc abre el menú. La ronda en red sigue.
+el marcador y M alterna el sonido. Esc abre el menú. La ronda en red sigue.
 
 Q cambia de arma, G recoge, H lanza humo, V destello y B señuelo.
 E activa o detiene la baliza. T abre la radio de equipo. Durante la cuenta
@@ -156,7 +156,7 @@ LOCUTOR ARGENTINO
 En Controles, escribí tu alias y un rival de prueba, elegí una de las
 50 expresiones y pulsá Probar voz. Tu alias se guarda en este navegador
 para la próxima práctica y se ofrece al entrar en LAN.
-En partida activá el sonido con M. El volumen del locutor se regula
+En partida alterná el sonido con M. El volumen del locutor se regula
 aparte. A cero se silencian los anuncios sin perder música ni efectos.
 Solo destacados conserva primera baja, rachas y eliminación de equipo.
 La lista ofrece 75 nombres y apodos con la voz original. En LAN, si
@@ -174,7 +174,8 @@ Nombrar jugadores si preferís que los alias queden solo en pantalla.
 Cuando un compañero transmite, el locutor baja de volumen.
 
 SONIDO Y BAJAS
-Pulsá Activar sonido en el menú o M en la partida. La música baja al
+El sonido viene activo. Podés silenciarlo en el menú o con M en partida.
+El navegador recuerda tu elección. La música baja al
 disparar. En Controles ajustá por separado música, efectos y gritos.
 Cada impacto tiñe los bordes de rojo. Al morir ves la caída en gris
 y seguís a un compañero hasta la próxima ronda o hasta reaparecer en

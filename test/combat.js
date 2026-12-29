@@ -35,8 +35,11 @@ try{
     }
   })
   await page.goto(origin+'/#host='+server.admin)
-  await page.click('#sound')
+  assert.equal(await page.getAttribute('#sound','aria-pressed'),'true')
+  await page.click('#controls')
+  await page.click('#closeHelp')
   await page.waitForFunction(()=>cues.some(c=>c.loop&&c.duration>29))
+  assert.equal(await page.evaluate(()=>cues.filter(c=>c.loop).length),1)
   await page.click('#sound')
   await page.waitForFunction(()=>cues.some(c=>c.muted))
   await page.click('#sound')
@@ -78,7 +81,7 @@ try{
   await page.waitForFunction(()=>!document.body.classList.contains('fallen')&&!document.querySelector('#feed').textContent)
   assert.equal(await page.locator('#game').evaluate(n=>getComputedStyle(n).filter),'none')
   game.phase='match';game.winner=1;game.score=[3,4]
-  await page.waitForSelector('#roomPanel[open]')
+  await page.waitForSelector('#summary')
   assert.deepEqual(errors,[])
   console.log('LAN 5v5 · música, silencio, disparo, gritos, primera, doble, impacto, caída, espectador y reaparición OK')
 }finally{

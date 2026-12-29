@@ -33,7 +33,6 @@ try{
       }
     })
     await p.goto(host.origin+'/'+(admin?'#host='+host.server.admin:'?lan=1'))
-    await p.click('#sound')
     await p.click('#play')
     await p.fill('#playerName',admin?'Rogelio':'Fentanilo')
     assert.ok(await p.isChecked('#recordName'))

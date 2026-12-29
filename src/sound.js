@@ -1,4 +1,4 @@
-// Load the local sound bank only after explicit activation. Using a classic
+// Load the local sound bank on the first user gesture. Using a classic
 // script also keeps practice functional when launched without an HTTP server.
 let audio
 function samples(){
@@ -80,6 +80,7 @@ export function mixer(prefs){
     }
     installedVoice()
     await ctx.resume()
+    if(!enabled)return
     roster(members)
     decoding??=samples().then(data=>Promise.all(Object.entries(data).map(async([key,src])=>{
       if(bank[key])return

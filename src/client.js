@@ -126,28 +126,51 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)clearCalls(
 const react=feedback($('feedback'),soundscape,prefs)
 let allowed=false
 let sampleAt=0,frames=0,fps=0
-let sound=false
-// Keep the office preview quiet until a player explicitly enables it.
-$('sound').onclick=async()=>{
-  sound=!sound
-  if(!sound)clearCalls()
+let sound=prefs.sound!==false,starting
+function showSound(){
   $('sound').setAttribute('aria-pressed',String(sound))
   $('soundLabel').textContent=sound?'Silenciar':'Activar sonido'
-  $('sound').title=(sound?'Silenciar':'Activar sonido')+' (M)'
+  $('sound').title=$('soundLabel').textContent+' (M)'
   $('wave').setAttribute('d',sound?'M16 8q4 4 0 8m3-11q7 7 0 14':'m16 9 6 6m0-6-6 6')
-  try{await soundscape.enable(sound)}
-  catch{
-    await soundscape.enable(false)
-    sound=false
-    $('soundLabel').textContent='Activar sonido'
-    $('sound').setAttribute('aria-pressed','false')
-    $('sound').title='No se pudo activar el sonido. Revisá los archivos locales e intentá de nuevo.'
-    $('wave').setAttribute('d','m16 8 6 6m0-6-6 6')
-  }
 }
-setupBooth(prefs,soundscape,async()=>{if(!sound)await $('sound').onclick()})
+function startSound(){
+  if(starting)return starting
+  const ready=soundscape.enable(true).catch(()=>{
+    if(starting!==ready)return
+    starting=null
+    sound=false
+    soundscape.enable(false)
+    showSound()
+    $('sound').title='No se pudo activar el sonido. Revisá los archivos locales e intentá de nuevo.'
+  })
+  return starting=ready
+}
+function setSound(on){
+  sound=prefs.sound=on
+  savePreferences(prefs)
+  showSound()
+  if(on)return startSound()
+  starting=null
+  clearCalls()
+  return soundscape.enable(false)
+}
+// Resume Web Audio inside the first gesture. A first click on mute must stay silent.
+function unlockSound(event){
+  if(!event.isTrusted||event.ctrlKey||event.metaKey||event.altKey||event.key==='Escape')return
+  window.removeEventListener('click',unlockSound,true)
+  window.removeEventListener('keydown',unlockSound,true)
+  if(sound&&!$('sound').contains(event.target))startSound()
+}
+showSound()
+if(sound){
+  window.addEventListener('click',unlockSound,true)
+  window.addEventListener('keydown',unlockSound,true)
+}
+$('sound').onclick=()=>setSound(!sound)
+const ensureSound=()=>sound?startSound():setSound(true)
+setupBooth(prefs,soundscape,ensureSound)
 $('testAudio').onclick=async()=>{
-  if(!sound)await $('sound').onclick()
+  await ensureSound()
   soundscape.play('metal0',-.95,1)
   setTimeout(()=>soundscape.play('metal1',.95,.33),650)
 }
@@ -480,7 +503,8 @@ function animate(now) {
   soundscape.music(playing?state.phase:active?'pause':'menu',chat)
   if(!playing||document.hidden){
     scene.idle(frameTime,prefs.motion/100)
-    if(!soundscape.previewing&&(caller.pending||soundscape.speaking))clearCalls()
+    // Let the final call finish over the result dialog.
+    if(!$('outcome').open&&!soundscape.previewing&&(caller.pending||soundscape.speaking))clearCalls()
     if(!playing)return
   }
   frames++
