@@ -8,7 +8,7 @@ import {once} from 'node:events'
 import assert from 'node:assert/strict'
 import {pathToFileURL} from 'node:url'
 const channel=process.env.BROWSER||'chrome'
-const report=(test,data)=>record(process.argv.includes('--textiles')?'p21-'+channel:test,data)
+const report=(test,data)=>record(process.argv.includes('--p22')?'p22-'+channel:process.argv.includes('--textiles')?'p21-'+channel:test,data)
 const root=process.env.ZIP_ROOT
 const {lobby}=await import(root?pathToFileURL(root+'/server.js'):'../server.js')
 import {connect} from './peers.js'
@@ -69,7 +69,6 @@ try {
   await shot('galeria')
   await p.keyboard.press('Escape');await p.click('#exit')
   await p.setViewportSize({width:960,height:600})
-  await p.click('#sound')
   assert.equal(await p.getAttribute('#sound','aria-pressed'),'true')
   await p.click('#controls')
   await p.waitForSelector('#fov')

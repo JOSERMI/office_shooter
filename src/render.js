@@ -148,11 +148,11 @@ export function renderer(canvas,profile='equilibrado') {
     for(const {actor} of actors)actor.visible=false
     for(const s of smoke)s.visible=false
     if(thumb) {
-      camera.position.set(id?12:-10,id?8:7,id?11:14)
+      camera.position.set(id?15:-13,id?10:9,id?14:18)
       camera.lookAt(id?0:1,2.3,-3)
       camera.fov=57
     } else {
-      camera.position.set(id?10:-4,id?5.9:4.5,id?13.8:15.8)
+      camera.position.set(id?12:-5,id?7:5.6,id?17:20)
       camera.lookAt(id?-5:1.3,2,-10)
       camera.fov=57
     }
@@ -286,7 +286,7 @@ export function renderer(canvas,profile='equilibrado') {
     const first=(library?.weapon??hands)(2,skin.glove,skin.paint)
     first.position.set(.2,-.28,-.63)
     const sampleCam=camera.clone()
-    sampleCam.position.set(0,1.56,id?13:16)
+    sampleCam.position.set(0,1.56,maps[id].spawns[0].z)
     sampleCam.rotation.set(0,0,0)
     sampleCam.updateProjectionMatrix()
     samples.position.set(0,0,sampleCam.position.z-3)
@@ -310,7 +310,7 @@ export function renderer(canvas,profile='equilibrado') {
     const rehearsal=new Game(id,711,false,false,5)
     rehearsal.round=-1
     const [me,...others]=rehearsal.players
-    Object.assign(me,skin,{x:0,z:id?13:16,yaw:0})
+    Object.assign(me,skin,maps[id].spawns[0])
     for(const [i,q] of others.entries()){
       Object.assign(q,{x:(i%3-1)*1.4,z:me.z-3-4*Math.floor(i/3),seen:true,yaw:Math.PI})
     }

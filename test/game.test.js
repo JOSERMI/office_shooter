@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {once} from 'node:events'
 import {WebSocket} from 'ws'
-import {Game,DT,MAG,move,hitTest} from '../src/sim.js'
+import {Game,DT,MAG,move,hitTest,lineupSeconds} from '../src/sim.js'
 import {maps,blocked,navigation,visible} from '../src/maps.js'
 import {lobby} from '../server.js'
 
@@ -93,7 +93,8 @@ test('seis clientes mantienen su estado ante controles inválidos',async t=>{
     while(tick<target)step(++tick,Date.now())
     return Promise.all(results)
   }
-  const before=await sample(4)
+  const before=await sample(4+Math.ceil(lineupSeconds))
+  assert.ok(before.every(s=>s.phase==='live'))
   for(const frames of [[{hp:500}],[[1,1,0,0,0,1,0]],[[1,80,0,0,0,1]]]){
     a.send('input',{match:1,round:1,frames,x:500,hp:500,score:[4,0]})
     assert.match((await a.next('error')).message,/Entradas/)

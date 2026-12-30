@@ -24,8 +24,8 @@ export function finish(scene,id){
  ctx.strokeStyle='#1f130e42'
  for(const side of [-1,1])for(let j=0;j<13;j++){
    const shift=side*1.04+j*.026
-   ctx.beginPath();ctx.moveTo(shift-3,18)
-   ctx.bezierCurveTo(shift-3,12,shift+3,14,shift+3,3)
+   ctx.beginPath();ctx.moveTo(shift-3,m.depth/2)
+   ctx.bezierCurveTo(shift-3,m.depth/3,shift+3,m.depth*.39,shift+3,3)
    ctx.lineWidth=.017+j%3*.014;ctx.stroke()
  }
  const light=new T.CanvasTexture(c)
@@ -41,7 +41,7 @@ export function finish(scene,id){
  }
  return async()=>{
    const ground=await surface('concrete_floor_worn_02')
-   apply(floor,ground,6)
+   apply(floor,ground,7.8)
    if(id||!ground)return
    const [steel,rust]=await Promise.all(['worn_corrugated_iron','rusty_metal_06'].map(surface))
    const batches=new Map()

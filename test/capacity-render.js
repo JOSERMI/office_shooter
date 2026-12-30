@@ -4,7 +4,8 @@ import {startHost,connect} from './peers.js'
 import {sampleFrames,report} from './report.js'
 import assert from 'node:assert/strict'
 
-const textiles=process.argv.includes('--textiles')
+const expanded=process.argv.includes('--p22')
+const textiles=expanded||process.argv.includes('--textiles')
 const host=await startHost()
 const browser=await chromium.launch({headless:true,channel:process.env.BROWSER||'chrome'})
 const errors=[],views=[]
@@ -72,6 +73,6 @@ try{
     for(const c of peers)c.ws.close()
   }
   assert.deepEqual(errors,[])
-  report(textiles?'p21-lan':'capacity-render',{views,errors})
+  report(expanded?'p22-lan':textiles?'p21-lan':'capacity-render',{views,errors})
   console.log(textiles?'Dos partidas 5v5 con vestuario mixto OK':'Seis configuraciones a 720p, radar, marcador y cambio de mapa OK')
 }finally{await browser.close();host.server.close()}

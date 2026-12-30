@@ -71,7 +71,6 @@ const page=async admin=>{
     }
   })
   await p.goto(origin+'/'+(admin?'#host='+host.server.admin:'?lan=1'))
-  if(admin)await p.click('#sound')
   await p.click('#play')
   await p.fill('#playerName',admin?'Sol':'Nube')
   return p

@@ -3,6 +3,7 @@ import {mkdirSync,readFileSync,unlinkSync,writeFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {gzipSync} from 'node:zlib'
 import {weave} from './scripts/rig/weave.js'
+import {musicLibrary} from './src/music-library.js'
 import {arms} from './src/arsenal.js'
 import * as engine from './src/engine.js'
 
@@ -71,10 +72,12 @@ for(const name of ['jefe','dev','valentina','camila','renata','logo']){
 const cineLocal=asset('intro-local','js','window.TurnoCine='+JSON.stringify(packed))
 const textiles=asset('uniformes','js','window.TurnoTextiles='+JSON.stringify(await weave()))
 const offline=asset('offline','js','window.TurnoGLB='+JSON.stringify(local))
+// file:// has no catalog endpoint. The LAN host builds its own list on startup.
+writeFileSync('dist/musica.js',musicLibrary().script)
 const page=read('src/index.html')
   .replace('{{version}}',JSON.parse(read('package.json')).version)
   .replace('<style>/* styles */</style>','<link rel="stylesheet" href="'+css+'">')
-  .replace('<script>/* client */</script>','<script src="'+motor+'"></script>\n<script src="'+game+'"></script>')
+  .replace('<script>/* client */</script>','<script src="'+motor+'"></script>\n<script src="musica.js"></script>\n<script src="'+game+'"></script>')
   .replace('<!-- licenses -->','<a hidden href="'+notices+'">Licencias</a>')
   .replace('<html lang="es">','<html lang="es" data-textiles="'+textiles+'" data-net-script="'+worker+'" data-cloth="'+cloth+'" data-portraits="'+portraits+'" data-local-faces="'+localFaces+'" data-local-models="'+offline+'" data-audio="'+audio+'">')
 const pages=['Turno-Cero.html','LAN.html']

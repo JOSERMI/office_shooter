@@ -3,6 +3,7 @@ import {createServer as https} from 'node:https'
 import {readFileSync} from 'node:fs'
 import {readFile} from 'node:fs/promises'
 import {gzipSync} from 'node:zlib'
+import {musicLibrary,streamMusic} from './music-library.js'
 import {networkInterfaces} from 'node:os'
 
 export function interfaces() {
@@ -37,12 +38,16 @@ export function web(options={}) {
     const type=file.split('.').at(-1)
     routes.set('/'+file,{data,gzip:gzipSync(data,{level:9}),type:mime[type],page:type==='html'})
   }
+  const music=musicLibrary(options.musicDir)
+  const list=Buffer.from(music.script)
+  routes.set('/musica.js',{data:list,gzip:gzipSync(list),type:mime.js,page:true})
   const catalog=Buffer.from(JSON.stringify(Object.fromEntries(manifest.rigs.map(f=>[f.split('-')[0],f]))))
   routes.set('/v4/catalog.json',{data:catalog,gzip:gzipSync(catalog),type:'application/json',page:true})
   routes.set('/',routes.get('/Turno-Cero.html'))
   const files=new Map()
   const serve=async(req,res)=>{
     const path=req.url.split('?')[0]
+    if(music.paths.has(path)&&['GET','HEAD'].includes(req.method))return streamMusic(req,res,music.paths.get(path))
     // Only an opaque seat identifier can address audio. The cache directory,
     // archive of takes and Sound API are never served over this port.
     const alias=/^\/v4\/alias\/([\w-]{12})\.(wav|mp3)$/.exec(path)

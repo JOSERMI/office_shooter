@@ -1,8 +1,9 @@
 import {durations,respawnSeconds} from './deathmatch.js'
 import {lineup} from './lineup.js'
 import {HEAL,SPEED,DAMAGE,DURATION} from './pickups.js'
-import {radarArt} from './radar.js'
+import {radarArt,radarScale} from './radar.js'
 import {arms} from './arsenal.js'
+import {intro} from './intro.js'
 import {outcome} from './outcome.js'
 import {scoreboard} from './board.js'
 import {renderer} from './render.js'
@@ -63,6 +64,7 @@ $('adaptive').onchange=$('fpsTarget').onchange=()=>{
 import dock from '../assets/maps/arena0.webp'
 import roof from '../assets/maps/arena1.webp'
 const thumbnails=[dock,roof]
+const opening=intro(thumbnails,prefs)
 let scene
 try {scene=renderer(canvas,initialQuality);scene.adapt($('adaptive').checked,prefs.fpsTarget)} catch(e) {
   $('error').textContent='No se pudo iniciar WebGL 2. Revisá la aceleración gráfica del navegador.'
@@ -79,7 +81,7 @@ import {network,invited} from './lan.js'
 
 import {order,priceList} from './shop.js'
 import {Range} from './range.js'
-import {outfit} from './skin.js'
+import {outfit,styles} from './skin.js'
 import {closet} from './closet.js'
 let look=outfit(prefs)
 const editLook=closet(scene,()=>map,()=>look,kit=>{
@@ -126,28 +128,51 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)clearCalls(
 const react=feedback($('feedback'),soundscape,prefs)
 let allowed=false
 let sampleAt=0,frames=0,fps=0
-let sound=false
-// Keep the office preview quiet until a player explicitly enables it.
-$('sound').onclick=async()=>{
-  sound=!sound
-  if(!sound)clearCalls()
+let sound=prefs.sound!==false,starting
+function showSound(){
   $('sound').setAttribute('aria-pressed',String(sound))
   $('soundLabel').textContent=sound?'Silenciar':'Activar sonido'
-  $('sound').title=(sound?'Silenciar':'Activar sonido')+' (M)'
+  $('sound').title=$('soundLabel').textContent+' (M)'
   $('wave').setAttribute('d',sound?'M16 8q4 4 0 8m3-11q7 7 0 14':'m16 9 6 6m0-6-6 6')
-  try{await soundscape.enable(sound)}
-  catch{
-    await soundscape.enable(false)
-    sound=false
-    $('soundLabel').textContent='Activar sonido'
-    $('sound').setAttribute('aria-pressed','false')
-    $('sound').title='No se pudo activar el sonido. Revisá los archivos locales e intentá de nuevo.'
-    $('wave').setAttribute('d','m16 8 6 6m0-6-6 6')
-  }
 }
-setupBooth(prefs,soundscape,async()=>{if(!sound)await $('sound').onclick()})
+function startSound(){
+  if(starting)return starting
+  const ready=soundscape.enable(true).catch(()=>{
+    if(starting!==ready)return
+    starting=null
+    sound=false
+    soundscape.enable(false)
+    showSound()
+    $('sound').title='No se pudo activar el sonido. Revisá los archivos locales e intentá de nuevo.'
+  })
+  return starting=ready
+}
+function setSound(on){
+  sound=prefs.sound=on
+  savePreferences(prefs)
+  showSound()
+  if(on)return startSound()
+  starting=null
+  clearCalls()
+  return soundscape.enable(false)
+}
+// Resume Web Audio inside the first gesture. A first click on mute must stay silent.
+function unlockSound(event){
+  if(!event.isTrusted||event.ctrlKey||event.metaKey||event.altKey||event.key==='Escape')return
+  window.removeEventListener('click',unlockSound,true)
+  window.removeEventListener('keydown',unlockSound,true)
+  if(sound&&!$('sound').contains(event.target))startSound()
+}
+showSound()
+if(sound){
+  window.addEventListener('click',unlockSound,true)
+  window.addEventListener('keydown',unlockSound,true)
+}
+$('sound').onclick=()=>setSound(!sound)
+const ensureSound=()=>sound?startSound():setSound(true)
+setupBooth(prefs,soundscape,ensureSound)
 $('testAudio').onclick=async()=>{
-  if(!sound)await $('sound').onclick()
+  await ensureSound()
   soundscape.play('metal0',-.95,1)
   setTimeout(()=>soundscape.play('metal1',.95,.33),650)
 }
@@ -240,7 +265,11 @@ function lock() {
   if(!running())return
   try{canvas.requestPointerLock()?.catch(()=>{})}catch{}
 }
-const finalScreen=outcome(()=>{
+const finalScreen=outcome(label=>{
+  soundscape.menuMusic()
+  $('outcome').classList.toggle('still',prefs.motion===0)
+  if(label==='Victoria')soundscape.victory()
+  else clearCalls()
   neutral();unlock();buttons.reset()
   for(const id of ['pause','help','wheel','roomPanel'])$(id).close()
   hud.hidden=true
@@ -248,6 +277,7 @@ const finalScreen=outcome(()=>{
 },()=>lan?connection.rematch(true):startPractice(),
   ()=>lan?connection.rematch(false):lobbyScreen(map))
 function resetNetwork() {
+  opening.reset()
   finalScreen.close()
   clearCalls()
   remote=new RemoteFrames();predictor=new Predictor()
@@ -256,6 +286,8 @@ function resetNetwork() {
   resetLife();soundscape.reset()
 }
 function lobbyScreen(i){
+  soundscape.menuMusic()
+  opening.reset()
   finalScreen.close()
   if(!active&&i===map&&!menu.hidden)return
   $('wheel').close();$('signal').textContent=''
@@ -266,7 +298,8 @@ function lobbyScreen(i){
   hud.hidden=true;menu.hidden=false
   select(i)
 }
-function receive(g,id,arena,ping){
+function receive(g,id,arena,ping,members){
+  if((!active||match!==g.match)&&g.phase!=='match')soundscape.matchMusic(lan?connection.code:null,g.match)
   if(!active){
     if($('dressing').open)$('dressing').close()
     map=arena;myId=id;active=true;menu.hidden=true;hud.hidden=false
@@ -282,6 +315,7 @@ function receive(g,id,arena,ping){
     round=g.round;match=g.match;yaw=p.yaw;pitch=p.pitch
     buttons.reset();accum=0
   }
+  opening.update(g,id,arena,members)
   const audible=sound&&prefs.announcer>0&&running()&&!document.hidden
   caller.read(g,p,performance.now(),audible,prefs.highlights)
   const damage=life.receive(p,g.observer,yaw,pitch)
@@ -353,6 +387,8 @@ function startPractice(){
     $('practiceMode').value==='dm'?Number($('practiceMinutes').value):0)
   local.skill=$('practiceSkill').selectedIndex
   const id=local.join(normalizeName(prefs.nickname,'Tano'))
+  // Match the practice portraits to the outfits worn in the arena.
+  for(const p of local.players)if(p.bot)Object.assign(p,styles[(look.style+p.id*3)%styles.length].kit)
   Object.assign(local.players[id],look)
   receive(local,id,map,0);lock()
 }
@@ -365,10 +401,10 @@ window.addEventListener('keydown',e=>{
   else order(local,local.players[myId],id,receipt)
 })
 function radar(g,p,yaw) {
-  const m=maps[map],c=ctx
+  const m=maps[map],c=ctx,scale=radarScale(m)
   c.setTransform(1,0,0,1,0,0)
   c.clearRect(0,0,300,300);c.drawImage(art.background(m),0,0)
-  c.translate(150,150);c.scale(7.6,7.6)
+  c.translate(150,150);c.scale(scale,scale)
   if(g.beacon){c.fillStyle='#ffcb27';c.fillRect(g.beacon.x-.65,g.beacon.z-.65,1.3,1.3)}
   if(g.sudden){c.fillStyle='#ffca2766';c.beginPath();c.arc(0,0,4.5,0,7);c.fill()}
   for(const item of g.pickups??[]){
@@ -386,13 +422,13 @@ function radar(g,p,yaw) {
   for(const q of g.players) if(q.hp && q.team===p.team && q!==p) {
     c.fillStyle=colors[p.team];c.beginPath();c.arc(q.x,q.z,.72,0,7);c.fill()
     const name=(q.bot?'BOT · ':'')+q.name
-    const x=clamp(q.x*7.6, -80,80),z=q.z*7.6
+    const x=clamp(q.x*scale, -80,80),z=q.z*scale
     const lanes=[20,-14,42,-36,64,-58,86,-80,108,-102]
     const y=lanes.map(d=>z+d).find(v=>v>=-130&&v<=144&&
       !labels.some(t=>Math.abs(t.x-x)<138&&Math.abs(t.y-v)<21))
     if(y!==undefined)labels.push({x,y,name})
   }
-  c.save();c.scale(1/7.6,1/7.6)
+  c.save();c.scale(1/scale,1/scale)
   for(const {x,y,name} of labels)art.draw(c,name,x,y)
   c.restore()
   c.translate(p.x,p.z);c.rotate(yaw);c.fillStyle='#ffce3c'
@@ -477,10 +513,11 @@ function animate(now) {
   const dt=frameSeconds(now-last,lan);last=now
   const playing=running()&&state
   const chat=lan&&connection.speaking()
-  soundscape.music(playing?state.phase:active?'pause':'menu',chat)
+  soundscape.music(playing?state.phase:active&&!$('outcome').open?'pause':'menu',chat)
   if(!playing||document.hidden){
     scene.idle(frameTime,prefs.motion/100)
-    if(!soundscape.previewing&&(caller.pending||soundscape.speaking))clearCalls()
+    // Let the final call finish over the result dialog.
+    if(!$('outcome').open&&!soundscape.previewing&&(caller.pending||soundscape.speaking))clearCalls()
     if(!playing)return
   }
   frames++

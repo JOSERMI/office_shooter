@@ -2,9 +2,19 @@
 
 FPS táctico de oficina para partidas de 1 contra 1 hasta 5 contra 5 en Dársena y Azotea. Cada jugador necesita Chrome o Edge de escritorio con WebGL 2. Solo la PC que aloja la partida necesita Node.js 22 o posterior.
 
+Dársena mide 41,6 × 46,8 m y Azotea, 44,2 × 39 m. Podés cruzar por ambos laterales, detrás de los edificios. Los contenedores de Dársena y los equipos de ventilación de Azotea cubren las salidas. Los puntos de aparición, el radar, la navegación de bots y el reparto de objetos usan los nuevos límites. Al actualizar el servidor, volvé a abrir el juego en todas las PC de la sala para que usen los mismos mapas.
+
 [Escuchar la jugada](capturas/p10/locutor.mp3) · [Ver los controles](capturas/p11/controles.png) · [Ver el impacto](capturas/p8/impacto.jpg) · [Ver la caída](capturas/p8/caida.jpg) · [Descargar la candidata P20](dist/Turno-Cero-LAN-P20.zip)
 
 ![Tano hizo puré a Delta en Dársena](capturas/p10/baja.jpg)
+
+## Inicio y resultado de partida · P23
+
+Al lanzar una partida o revancha, la [presentación de los equipos](capturas/p23/equipos.jpg) dura 2,6 segundos. La barra sigue el tiempo de preparación y muestra el mapa, los alias y los retratos de ambos equipos. En [práctica](capturas/p23/practica.jpg) los bots usan conjuntos distintos. En LAN se respetan los atuendos elegidos en la sala.
+
+La [cuenta de cine](capturas/p23/cuenta.jpg) ocupa los últimos tres segundos antes del combate. Podés elegir kit con las teclas numéricas. **GO!** aparece cuando el servidor habilita el movimiento. La presentación se salta en la galería de tiro, en las rondas posteriores y al entrar con el combate en marcha.
+
+El [anuncio de victoria](assets/audio/locutor/victory.mp3) usa la voz argentina original de Sound y funciona sin conexión. Respeta el silencio y el volumen del locutor. Si se está narrando la última racha, espera a que termine. Las derrotas y los empates solo muestran el resultado visual.
 
 ## Rondas y Deathmatch por equipos · P20
 
@@ -14,7 +24,7 @@ En **Deathmatch**, elegí **5, 7, 9 o 10 minutos**. El reloj de juego empieza al
 
 - Al morir, el cuerpo permanece en el suelo 3,5 segundos. En Deathmatch volvés a los cuatro segundos con vida completa y el kit inicial. Se conservan las estadísticas. El servidor sortea puntos alejados de los jugadores vivos y prioriza los que tienen cobertura.
 - La baliza se desactiva en Deathmatch. Los consumibles se reparten una sola vez. Un jugador que entra con la partida en curso puede reemplazar a un bot sin quedarse con sus puntos.
-- Al terminar aparece [Victoria](capturas/p20/victoria.jpg), [Derrota](capturas/p20/derrota.jpg) o Empate. Esperá tres segundos o hacé clic para abrir las [estadísticas de ambos equipos](capturas/p20/stats-lan.jpg). **Volver a jugar** reinicia la práctica o confirma tu plaza en la sala. El anfitrión lanza la revancha cuando todos están listos.
+- Al terminar aparece [Victoria](capturas/p23/victoria.jpg), [Derrota](capturas/p23/derrota.jpg) o Empate. Esperá tres segundos o hacé clic para abrir las [estadísticas de ambos equipos](capturas/p20/stats-lan.jpg). **Volver a jugar** reinicia la práctica o confirma tu plaza en la sala. El anfitrión lanza la revancha cuando todos están listos.
 
 ### Pruebas de P20
 
@@ -82,7 +92,7 @@ Al actualizar se copian los audios anteriores de `.tmp/sound-studio/`. Si seguí
 
 ## Locutor argentino y nombres de jugadores
 
-Abrí **Controles → Locutor**, escribí tu alias y el de un rival de prueba, elegí una de las 50 expresiones y pulsá **Probar voz**. La prueba activa el sonido del juego. Al entrar directamente en una partida, usá **M** para activar el audio. El volumen inicial del locutor es del 75 %. Llevá el control a cero para silenciar solo su voz.
+Abrí **Controles → Locutor**, escribí tu alias y el de un rival de prueba, elegí una de las 50 expresiones y pulsá **Probar voz**. La prueba activa el sonido del juego. En partida, usá **M** para silenciar o reactivar el audio. El volumen inicial del locutor es del 75 %. Llevá el control a cero para silenciar solo su voz.
 
 - **Nombrar jugadores** viene activado. Probá «Tano» y «Nico» con «le picó el boleto a». El rival solo sirve para la prueba. Tu alias queda guardado en el navegador para la próxima práctica y se ofrece al entrar en LAN. En la sala podés editarlo. En partida manda el nombre confirmado por el servidor, incluido el número que distingue a dos jugadores con el mismo nombre.
 - La lista incluye **75 nombres y apodos** grabados con el locutor, entre ellos los diez bots. Las bajas comunes nombran a quien dispara y a quien cae. La primera baja, las rachas y los cierres de equipo destacan al autor. En un duelo se nombran ambos. Al desmarcar la opción se mantienen los avisos y los alias quedan en pantalla.
@@ -96,7 +106,11 @@ Abrí **Controles → Locutor**, escribí tu alias y el de un rival de prueba, e
 
 ## Sonido y avisos de combate
 
-Pulsá **Activar sonido** en la portada o **M** durante una ronda. La música instrumental se repite en el menú, baja al entrar en combate y cede espacio a los disparos cercanos. Cada arma tiene un sonido propio. Al recibir un impacto se oye una de cuatro reacciones breves. Al acertar se oye una respuesta más suave. En **Controles** podés bajar a cero la música o los gritos y conservar los pasos, las armas y la radio.
+**Música opcional de partida.** En la PC anfitriona poné tus MP3 locales en `assets/audio/musica/ut/` y reiniciá el servidor. Usá nombres como `02-pista.mp3`, con dos cifras del 02 al 99, letras minúsculas sin tildes, números y guiones. La pista 01 queda excluida. Para jugar por doble clic en `dist/Turno-Cero.html`, ejecutá `npm run build` tras cambiar los archivos.
+
+Cada sala recorre la lista en orden aleatorio. Todos sus jugadores oyen el mismo tema, que se repite hasta el final de la partida y cambia en la revancha. No se reinicia al pasar de ronda, morir o abrir la pausa. La práctica tiene su propia rotación. Los MP3 se leen a demanda y quedan fuera de Git y del ZIP. Sin biblioteca o si falla una pista, sigue disponible la música original del juego.
+
+El sonido está activo por defecto y empieza con el primer clic o tecla. Para silenciarlo o reactivarlo usá el botón de la portada o **M** en partida. El navegador recuerda tu elección. La música de portada vuelve en la sala y al mostrar el resultado. En partida baja durante el combate y cede espacio a los disparos cercanos. Cada arma tiene un sonido propio. Al recibir un impacto se oye una de cuatro reacciones breves. Al acertar se oye una respuesta más suave. En **Controles** podés bajar a cero la música o los gritos y conservar los pasos, las armas y la radio.
 
 El borde rojo se desvanece hacia la mira y se renueva con cada impacto. Al morir, la cámara baja desde tu altura y gira al tocar el piso. Después de la caída seguís en gris a un compañero vivo hasta reaparecer. Para quitar el giro, llevá **Balanceo y sacudidas** a cero.
 
@@ -271,7 +285,7 @@ En Dársena se ven las grúas del puerto, contenedores apilados y luminarias. En
 | T | Avisos de equipo por sector en LAN. Vivos y eliminados tienen canales separados |
 | Tab | Ver equipos, bajas, asistencias, muertes, daño, objetivos, puntos y latencia |
 | Z sostenida | Hablar con el equipo si se habilitó la voz |
-| M | Activar o silenciar música y efectos, inicialmente apagados |
+| M | Activar o silenciar música y efectos, activos por defecto |
 | Esc | Abrir menú. La práctica se pausa y la LAN sigue |
 
 En **Controles** podés elegir perfil diestro o zurdo, reasignar acciones, invertir el eje vertical y calibrar sensibilidad, apuntado, mira y campo visual. Hay ajustes de movimiento, contraste, destello oscuro, subtítulos y volumen por canal. El navegador guarda preferencias si permite almacenamiento local. Para cambiar de perfil gráfico usá **Recargar y aplicar** antes de entrar a la sala.
@@ -281,6 +295,10 @@ La radio usa mensajes breves y efectos sin capturar el micrófono. El perfil Ofi
 [Vista de Dársena](capturas/juego-darsena.jpg) · [Vista de Azotea](capturas/juego-azotea.jpg) · [Marcador](capturas/tab.jpg)
 
 ## Modelos y calidad gráfica
+
+Los 14 personajes comparten las texturas de P21 en los modelos completos. Para ver los detalles de la ropa, los guantes y el calzado, elegí **Alto**. El perfil **Integrado** y los modelos lejanos usan la variante liviana. Podés ver el elenco en [Dársena](capturas/p22/darsena.jpg) y [Azotea](capturas/p22/azotea.jpg).
+
+La [prueba de P22 con nueve jugadores animados](reports/0.12.0-p22-elenco-alto-comparacion.json) alterna los mapas anteriores y los ampliados con los mismos materiales. Se ejecuta con `node test/character-bench.js --p22 --cast --high --pair`. La [prueba de sala 5v5](reports/0.12.0-p22-lan.json) usa una ventana de Chrome y nueve clientes WebSocket locales. Se ejecuta con `node test/capacity-render.js --p22` tras compilar.
 
 ![Operador con Pulso en Dársena](capturas/p7/operador.jpg)
 

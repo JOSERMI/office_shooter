@@ -6,7 +6,7 @@ import {utility,clear} from './utility.js'
 import {allow} from './shop.js'
 import {arms,armor,handlingFor,supply,damage as power,equip,cycle,spreadFor} from './arsenal.js'
 import {teamNames} from './names.js'
-import {maps, blocked, contact, eye, base, ray, visible, wallDistance, navigation} from './maps.js'
+import {maps, spawnAt, blocked, contact, eye, base, ray, visible, wallDistance, navigation} from './maps.js'
 
 const HZ=60
 export const DT=1/HZ, MAG=24, GOAL=4
@@ -55,6 +55,9 @@ export function hitTest(m,players,p,yaw,pitch,onMiss) {
   return victim && victim.team!==p.team ? {victim,range:t,legs:eye(p)+slope*t<base(victim)+(victim.crouch?.38:.68),head:eye(p)+slope*t>=base(victim)+(victim.crouch?1.03:1.63)} : null
 }
 
+// Before the first kit window only. The server and practice use one clock.
+export const lineupSeconds=2.6
+export const kitSeconds=market=>market?12:3
 export class Game {
   constructor(mapId=0,seed=771,market=false,beacon=false,stride=3,minutes=0) {
     this.minutes=durations.includes(minutes)?minutes:0
@@ -73,8 +76,7 @@ export class Game {
   }
   spawnPoint(p){
     const side=this.sides[p.team],index=p.id%this.stride
-    if(index<3)return this.map.spawns[side*3+index]
-    return {...this.map.spawns[side*3],x:(side?-1:1)*(index===3?-13:13)}
+    return spawnAt(this.map,side,index)
   }
   spawn() {
     this.history=[]
@@ -87,7 +89,7 @@ export class Game {
     this.zone=[0,0]
     this.sudden=this.draws>=2
     this.phase='ready'
-    this.left=this.market?12:3
+    this.left=kitSeconds(this.market)+(this.round===1?lineupSeconds:0)
     this.lastWinner=this.winner
     this.winner=-1
     this.feed=[];this.eliminations=0;this.chains=new Map()

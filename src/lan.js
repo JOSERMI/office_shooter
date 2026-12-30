@@ -222,14 +222,14 @@ export function network(handlers){
         // never open the results dialog again.
         if(showMenu&&!handlers.active())return
         dialog.close()
-        handlers.state(m,seat.id,room.map,ping??'–')
+        handlers.state(m,seat.id,room.map,ping??'–',room.members)
         return
       }
       if(showMenu&&!room.paused&&!handlers.active()){
         showMenu=false;dialog.close()
       }
       if(!showMenu&&!room.paused)dialog.close()
-      handlers.state(m,seat.id,room.map,ping??'–')
+      handlers.state(m,seat.id,room.map,ping??'–',room.members)
     }
   }
   function connect(){
@@ -332,6 +332,7 @@ export function network(handlers){
       paint();modal()
       if(ready)send('ready',{value:true})
     },
+    get code(){return room?.code},
     send,quit,talk:voice.transmit,speaking:voice.speaking,menu(){showMenu=true;paint();modal()}
   }
 }

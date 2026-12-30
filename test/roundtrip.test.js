@@ -116,14 +116,17 @@ for(const [map,size] of [[0,1],[1,2],[0,3],[1,4],[0,5],[1,5]])test('partida comp
       await new Promise(resolve=>setTimeout(resolve,1010))
       const mover=clients[team]
       const yaw=team===Number(expected[0]+expected[1]>=3)?0:Math.PI
-      for(let i=0;i<24;i++){
+      // Drive into the control zone from the actual spawn, including after a side swap.
+      const runner=local.players[mover.seat.id]
+      for(let i=0;i<40&&Math.abs(runner.z)>3.4;i++){
         const frames=Array.from({length:8},(_,j)=>encode(i*8+j+1,{f:1,r:map===1&&i<3?1:0,yaw,pitch:0}))
         mover.send('input',{match,round,frames})
         mover.send('ping',{at:i})
         await mover.next('pong')
         await advance(8,mover.seat.id,frames)
       }
-      await advance(150)
+      assert.ok(Math.hypot(runner.x,runner.z)<=4.5,'Llegó a la zona de control')
+      await advance(180) // Hold for three full seconds, independent of the next snapshot.
       expected[team]++
       const states=await sample()
       for(const g of states){

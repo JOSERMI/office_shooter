@@ -641,6 +641,16 @@
         "sha256": "6a77da57da01a4d07f230f4c40be24edf838b82e5b9e623f88e4d6f9de0cb919"
       }
     },
+    "locutor-victory": {
+      "destino": "audio/locutor/victory.mp3",
+      "manual": true,
+      "licencia": "Original · Sound",
+      "datos": {
+        "autor": "Sound",
+        "bytes": "30860",
+        "sha256": "a9c88468cc9ef113f124ee4fc0704870ad457ccb488c5f5a0932dcb25a1912bc"
+      }
+    },
     "locutor-defeat": {
       "destino": "audio/locutor/defeat.mp3",
       "manual": true,

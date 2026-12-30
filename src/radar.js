@@ -1,5 +1,6 @@
 // Rasterize fixed geometry and the small name atlas once on the CPU.
 // Dynamic markers and visibility are still taken from each current state.
+export const radarScale=map=>274/Math.max(map.width,map.depth)
 export function radarArt(){
   const layer=(width,height)=>{
     const el=document.createElement('canvas')
@@ -14,7 +15,8 @@ export function radarArt(){
       current=map
       base.clearRect(0,0,300,300)
       base.fillStyle='#06111eef';base.fillRect(0,0,300,300)
-      base.save();base.translate(150,150);base.scale(7.6,7.6)
+      const scale=radarScale(map)
+      base.save();base.translate(150,150);base.scale(scale,scale)
       base.fillStyle='#253548';base.fillRect(-map.width/2,-map.depth/2,map.width,map.depth)
       base.fillStyle='#72879c'
       for(const b of map.blocks)base.fillRect(b.left,b.near,b.w,b.d)

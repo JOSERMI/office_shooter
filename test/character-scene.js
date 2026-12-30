@@ -17,7 +17,7 @@ window.measure=async map=>{
   const styles=!textiles?[7,9,3,8,6,10,13,4,11]:!cast?Array(9).fill(13)
     :map?[4,12,13,8,1,2,10,11,0]:[3,6,9,0,5,7,8,2,1]
   const lanes=[-1.05,0,1.05,-5.5,-3.35,-.43,.6,3.35,5.5]
-  Object.assign(me,{x:0,z:map?14.58:17.58,yaw:0,weapon:2})
+  Object.assign(me,{x:0,z:maps[map].depth/2-.42,yaw:0,weapon:2})
   for(const [i,p] of others.entries()){
     const distance=i<3?3:Math.abs(lanes[i])<1?5.82:5.04
     if(textiles)p.glove=cast?i%3:2

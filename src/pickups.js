@@ -9,7 +9,7 @@ const cache=new WeakMap()
 function lanes(map){
   if(cache.has(map))return cache.get(map)
   const paths=[[],[],[]]
-  for(let x=1.5-map.width/2;x<map.width/2-1;x++)for(let z=2.5;z<map.depth/2-4;z++){
+  for(let x=1.5-Math.floor(map.width/2);x<Math.floor(map.width/2)-1;x++)for(let z=2.5;z<map.depth/2-4;z++){
     if(Math.hypot(x,z)<5||Math.hypot(x,z-4.3)<3)continue
     if(Math.abs(Math.abs(x)-13)<2.5&&Math.abs(z-7)<2.5)continue
     if(!blocked(map,x,z,1)&&!blocked(map,-x,-z,1))paths[sector(x)].push({x,z})

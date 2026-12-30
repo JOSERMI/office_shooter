@@ -1,10 +1,18 @@
-TURNO CERO    /    CANDIDATA 0.12.0 P20
+TURNO CERO    /    CANDIDATA 0.12.0 P23
 
 PRÁCTICA SIN RED
 Abrí dist/Turno-Cero.html en Chrome o Edge de escritorio con WebGL 2.
 Mantené los archivos de dist juntos al copiar. El HTML usa los estilos y
-scripts locales de esa carpeta. El sonido se carga solo cuando lo activás.
+scripts locales de esa carpeta. El sonido arranca con el primer clic o tecla.
 Elegí Práctica, elegí Dársena o Azotea y tocá Jugar ahora.
+Dársena mide 41,6 × 46,8 m y Azotea mide 44,2 × 39 m. Los dos mapas
+tienen nuevos pasos laterales. Al actualizar el servidor, volvé a abrir
+el juego en cada PC para cargar la misma versión de los mapas.
+
+INICIO Y RESULTADO
+Los equipos aparecen antes de cada partida o revancha. Durante la cuenta
+de cine podés elegir kit. Al ver GO! ya podés moverte y disparar.
+El locutor anuncia la victoria. La derrota y el empate se muestran sin voz.
 
 MODOS DE JUEGO
 Elegí el modo en Práctica o al crear una sala LAN.
@@ -69,7 +77,7 @@ El servidor reserva la plaza 30 segundos al detectar la desconexión.
 
 WASD mueve, mouse o flechas orientan, clic o F dispara, clic derecho apunta,
 Shift camina, C o Ctrl izquierdo agacha, espacio salta, R recarga, Tab muestra
-el marcador y M activa el sonido. Esc abre el menú. La ronda en red sigue.
+el marcador y M alterna el sonido. Esc abre el menú. La ronda en red sigue.
 
 Q cambia de arma, G recoge, H lanza humo, V destello y B señuelo.
 E activa o detiene la baliza. T abre la radio de equipo. Durante la cuenta
@@ -156,7 +164,7 @@ LOCUTOR ARGENTINO
 En Controles, escribí tu alias y un rival de prueba, elegí una de las
 50 expresiones y pulsá Probar voz. Tu alias se guarda en este navegador
 para la próxima práctica y se ofrece al entrar en LAN.
-En partida activá el sonido con M. El volumen del locutor se regula
+En partida alterná el sonido con M. El volumen del locutor se regula
 aparte. A cero se silencian los anuncios sin perder música ni efectos.
 Solo destacados conserva primera baja, rachas y eliminación de equipo.
 La lista ofrece 75 nombres y apodos con la voz original. En LAN, si
@@ -173,8 +181,16 @@ su voz en español, el deletreo o un anuncio genérico. Desmarcá
 Nombrar jugadores si preferís que los alias queden solo en pantalla.
 Cuando un compañero transmite, el locutor baja de volumen.
 
+MÚSICA OPCIONAL DE PARTIDA
+El anfitrión puede poner sus MP3 locales en assets/audio/musica/ut/
+antes de iniciar el servidor. Usá nombres como 02-pista.mp3, del 02 al 99,
+con minúsculas sin tildes, números y guiones. Cada partida usa un tema
+para toda la sala. La música de portada vuelve al mostrar los resultados.
+El ZIP funciona con la música original aunque no agregues archivos.
+
 SONIDO Y BAJAS
-Pulsá Activar sonido en el menú o M en la partida. La música baja al
+El sonido viene activo. Podés silenciarlo en el menú o con M en partida.
+El navegador recuerda tu elección. La música baja al
 disparar. En Controles ajustá por separado música, efectos y gritos.
 Cada impacto tiñe los bordes de rojo. Al morir ves la caída en gris
 y seguís a un compañero hasta la próxima ronda o hasta reaparecer en

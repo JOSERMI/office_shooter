@@ -28,6 +28,7 @@ function observe(record){
   const edges=new WeakMap(),connect=AudioNode.prototype.connect
   const start=AudioBufferSourceNode.prototype.start
   window.log={lines:0,peak:0,live:0}
+  window.completed=[]
   AudioNode.prototype.connect=function(destination,...args){
     edges.set(this,destination)
     if(record&&destination===this.context.destination){
@@ -58,6 +59,7 @@ function observe(record){
         log.live--
         window.played=this.context.currentTime-begin
         window.expected=this.buffer.duration
+        completed.push({played,expected})
       })
     }
     return start.apply(this,args)
@@ -111,7 +113,6 @@ try{
   assert.ok(await list.evaluate(e=>e.scrollTop>0))
   assert.deepEqual(await back.boundingBox(),initial)
   await p.click('#closeHelp')
-  await p.click('#sound')
   await p.waitForFunction(()=>window.bed)
   await p.click('#play')
   assert.equal(await p.inputValue('#playerName'),'Tano')
@@ -164,10 +165,19 @@ try{
   game.phase='match';game.winner=me.team;game.score=[4,2]
   await p.waitForFunction(text=>document.querySelector('#commentary').textContent===text,'Tano · '+captions.fiveOffice)
   // The results dialog may not truncate the long five-kill call.
-  await p.waitForFunction(()=>!log.live)
-  assert.equal(await p.evaluate(()=>log.lines),12)
-  assert.ok(await p.evaluate(()=>window.played>=window.expected-.08))
-  await p.waitForSelector('#roomPanel[open]')
+  await p.waitForFunction(()=>log.lines===13&&!log.live)
+  const final=await p.evaluate(()=>({...log,completed}))
+  assert.equal(final.peak,1)
+  assert.equal(final.completed.length,13)
+  for(const {played,expected} of final.completed.slice(-2))assert.ok(played>=expected-.08)
+  const victoryDuration=await p.evaluate(async()=>{
+    const bytes=Uint8Array.from(atob(window.TurnoAudio.samples.victory.split(',')[1]),c=>c.charCodeAt(0))
+    const ctx=new OfflineAudioContext(1,1,44100)
+    return (await ctx.decodeAudioData(bytes.buffer)).duration
+  })
+  assert.ok(Math.abs(final.completed.at(-1).expected-victoryDuration)<.05)
+  await p.waitForSelector('#summary')
+  assert.equal(await p.evaluate(()=>log.lines),13)
   assert.deepEqual(errors,[])
   console.log(channel,'· prueba offline, volumen, preferencias, dos rondas 5v5 con nombres, bajas y rachas, música, subtítulos, voz sin solapamientos, silencio y aviso final completo OK')
 }finally{

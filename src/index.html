@@ -22,7 +22,7 @@
 <section id="menu">
   <header>
     <div class="brand"><b class="logo"></b> FPS TÁCTICO <i></i> LAN</div>
-    <div class="tools"><button id="sound" title="Activar sonido (M)" aria-label="Sonido" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2Z"/><path id="wave" d="m16 9 6 6m0-6-6 6"/></svg><span id="soundLabel">Activar sonido</span></button>
+    <div class="tools"><button id="sound" title="Silenciar (M)" aria-label="Sonido" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2Z"/><path id="wave" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg><span id="soundLabel">Silenciar</span></button>
     <button id="closet"><svg><use href="#gear"/></svg>Vestuario</button>
     <button id="controls"><svg><use href="#keys"/></svg>Controles</button>
     <button id="fullscreen" title="Pantalla completa" aria-label="Pantalla completa"><svg><use href="#expand"/></svg></button></div>
@@ -138,6 +138,20 @@
   <div id="mission" style="position:absolute;top:16%;left:50%;transform:translateX(-50%);color:#ffe065;text-shadow:1px 1px 3px black"></div><div id="supply"></div>
   <div id="commentary" aria-live="polite"></div>
   <div id="board" hidden></div>
+  <div id="versus" hidden>
+    <img id="venueArt" alt="">
+    <header><p id="format"></p><h1 id="venue"></h1></header>
+    <div id="sides"></div>
+    <div class="loadingMatch" role="status">Cargando…<div><i id="loadBar"></i></div></div>
+  </div>
+  <div id="leader" hidden>
+    <div class="filmGate">
+      <div class="leaderDial" aria-hidden="true"></div>
+      <span id="count" aria-live="polite"></span>
+      <div class="grain" aria-hidden="true"></div>
+    </div>
+  </div>
+  <div id="go" role="status" hidden>GO!</div>
 </div>
 <dialog id="wheel" aria-label="Radio de equipo"></dialog>
 <dialog id="pause">

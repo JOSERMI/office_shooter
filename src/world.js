@@ -159,7 +159,8 @@ export function world(id) {
   scene.fog=new T.FogExp2(night?0xba88a5:0xf8e4c4,night?.017:.013)
   const sun=new T.DirectionalLight(night?0xff9866:0xffdeae,night?2.07:2.46)
   sun.position.set(-25,night?13:19,-18)
-  Object.assign(sun.shadow.camera,{left:-27,right:27,top:27,bottom:-27,far:80})
+  const extent=Math.ceil(Math.hypot(m.width,m.depth)/2)+2
+  Object.assign(sun.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent,far:80})
   sun.castShadow=true; sun.shadow.mapSize.set(2048,2048)
   sun.shadow.normalBias=.022; sun.shadow.bias=-.0003
   scene.add(sun,new T.HemisphereLight(night?0xafbfde:0xfff9ed,night?0x5a4964:0x94a7c2,1.86))
@@ -168,10 +169,9 @@ export function world(id) {
   fittings(g,m,night)
   skyline(g,far,m,night)
   panels(scene,m,night)
-  for(let i=-14;i<17;i+=4) {
-    box(g,night?0x40465a:0x908879,i,.002,0,.028,.004,d)
-    box(g,night?0x40465a:0x908879,0,.002,i,w,.004,.028)
-  }
+  // Keep seams and railing posts equally spaced on both sides of the origin.
+  for(let i=2;i<w/2;i+=4)for(const s of [-1,1])box(g,night?0x40465a:0x908879,s*i,.002,0,.028,.004,d)
+  for(let i=2;i<d/2;i+=4)for(const s of [-1,1])box(g,night?0x40465a:0x908879,0,.002,s*i,w,.004,.028)
   for(const s of [-1,1]) {
     box(g,night?0x8b92a6:0xddd1ba,0,.58,s*(d/2+.14),w+.6,1.16,.3)
     box(g,ink,0,1.16,s*(d/2+.14),w+.6,.105,.36)
@@ -179,21 +179,19 @@ export function world(id) {
     box(g,ink,s*(w/2+.14),1.16,0,.36,.105,d)
     box(g,gold,s*(w/2-1.5),.01,0,.13,.012,d)
     box(g,gold,0,.01,s*(d/2-4),w,.012,.14)
-    for(let i=-14;i<14;i+=2) box(g,ivory,i,.012,s*4,1.07,.013,.12)
-    for(let i=-15;i<16;i+=5) {
-      box(g,ink,i,1.63,s*(d/2+.14),.11,.96,.11)
-      box(g,ink,s*(w/2+.14),1.63,i,.11,.96,.11)
-    }
+    for(let i=-Math.floor(w/4)*2+2;i<w/2-1;i+=2) box(g,ivory,i,.012,s*4,1.07,.013,.12)
+    for(let i=-Math.floor(w/10)*5;i<w/2;i+=5)box(g,ink,i,1.63,s*(d/2+.14),.11,.96,.11)
+    for(let i=-Math.floor(d/10)*5;i<d/2;i+=5)box(g,ink,s*(w/2+.14),1.63,i,.11,.96,.11)
     box(g,ink,0,2.07,s*(d/2+.14),w,.05,.05)
     box(g,ink,s*(w/2+.14),2.07,0,.05,.05,d)
     if(night) {
-      tower(far,s*11,-24*s)
+      tower(far,s*11,-s*(d/2+9))
       box(g,0xff674a,s*(w/2+.14),1.24,0,.36,.05,d,false)
     } else {
-      building(g, -s*8.5,-s*21,13,5,7,false)
-      sign(scene,s===1?'01':'02',-s*10,3.2,-s*18.46,2.8,2,'#1a6580','#fff6df',s===1?0:pi)
-      crane(far, s*6,-s*29,s===1?-.22:pi-.22)
-      for(let j=0;j<3;j++) cargo(far,s*19,0,(j-1)*7,j%2===0,true)
+      building(g,-s*8.5,-s*(d/2+3),13,5,7,false)
+      sign(scene,s===1?'01':'02',-s*10,3.2,-s*(d/2+.46),2.8,2,'#1a6580','#fff6df',s===1?0:pi)
+      crane(far,s*6,-s*(d/2+11),s===1?-.22:pi-.22)
+      for(let j=0;j<3;j++) cargo(far,s*(w/2+3),0,(j-1)*7,j%2===0,true)
     }
   }
   for(const b of m.blocks) {
@@ -227,7 +225,7 @@ export function world(id) {
   const rand=()=>((seed=(seed*16807)%2147483647)/2147483647)
   box(far,night?0x52476d:0x4398ac,0,-2.8,0,180,.4,180)
   for(let i=0;i<80;i++) {
-    const a=i*pi/40, radius=night?30+rand()*33:48+rand()*24
+    const a=i*pi/40, radius=night?extent+4+rand()*33:48+rand()*24
     const x=Math.sin(a)*radius,z=Math.cos(a)*radius,ht=night?rand()**2*23+1:rand()**2*10+1
     const col=night?[0x222550,0x3c4063,0x414970][i%3]:0x9cbac0
     box(far,col,x,ht/2-2,z,5,ht+4,5)
