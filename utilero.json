@@ -790,6 +790,486 @@
         "bytes": "64220",
         "sha256": "adc4ce9ef3f299b682d74c44eb03eb2f63b49a8919bfc395591c82b7fd9e18e3"
       }
+    },
+    "cine-caucasian-female-young-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/caucasian-female-young.target",
+      "destino": "original/cine/formas/caucasian-female-young.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-african-female-young-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/african-female-young.target",
+      "destino": "original/cine/formas/african-female-young.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-asian-female-young-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/asian-female-young.target",
+      "destino": "original/cine/formas/asian-female-young.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-caucasian-male-young-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/caucasian-male-young.target",
+      "destino": "original/cine/formas/caucasian-male-young.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-caucasian-male-old-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/caucasian-male-old.target",
+      "destino": "original/cine/formas/caucasian-male-old.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-universal-male-young-averagemuscle-maxweight-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/universal-male-young-averagemuscle-maxweight.target",
+      "destino": "original/cine/formas/universal-male-young-averagemuscle-maxweight.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-universal-male-young-averagemuscle-minweight-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/universal-male-young-averagemuscle-minweight.target",
+      "destino": "original/cine/formas/universal-male-young-averagemuscle-minweight.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-universal-female-young-averagemuscle-minweight-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/universal-female-young-averagemuscle-minweight.target",
+      "destino": "original/cine/formas/universal-female-young-averagemuscle-minweight.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-female-young-averagemuscle-averageweight-idealproportions-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/proportions/female-young-averagemuscle-averageweight-idealproportions.target",
+      "destino": "original/cine/formas/female-young-averagemuscle-averageweight-idealproportions.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-male-young-averagemuscle-averageweight-idealproportions-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/proportions/male-young-averagemuscle-averageweight-idealproportions.target",
+      "destino": "original/cine/formas/male-young-averagemuscle-averageweight-idealproportions.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-stomach-pregnant-incr-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/stomach/stomach-pregnant-incr.target",
+      "destino": "original/cine/formas/stomach-pregnant-incr.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-chin-width-incr-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/chin/chin-width-incr.target",
+      "destino": "original/cine/formas/chin-width-incr.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-chin-prominent-incr-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/chin/chin-prominent-incr.target",
+      "destino": "original/cine/formas/chin-prominent-incr.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-chin-bones-decr-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/chin/chin-bones-decr.target",
+      "destino": "original/cine/formas/chin-bones-decr.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-nose-scale-horiz-incr-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/nose/nose-scale-horiz-incr.target",
+      "destino": "original/cine/formas/nose-scale-horiz-incr.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-nose-scale-horiz-decr-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/nose/nose-scale-horiz-decr.target",
+      "destino": "original/cine/formas/nose-scale-horiz-decr.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-nose-point-up-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/nose/nose-point-up.target",
+      "destino": "original/cine/formas/nose-point-up.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-nose-volume-incr-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/nose/nose-volume-incr.target",
+      "destino": "original/cine/formas/nose-volume-incr.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-l-cheek-bones-incr-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/cheek/l-cheek-bones-incr.target",
+      "destino": "original/cine/formas/l-cheek-bones-incr.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-r-cheek-bones-incr-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/cheek/r-cheek-bones-incr.target",
+      "destino": "original/cine/formas/r-cheek-bones-incr.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-l-cheek-volume-incr-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/cheek/l-cheek-volume-incr.target",
+      "destino": "original/cine/formas/l-cheek-volume-incr.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-r-cheek-volume-incr-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/cheek/r-cheek-volume-incr.target",
+      "destino": "original/cine/formas/r-cheek-volume-incr.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-mouth-open-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/expression/units/caucasian/mouth-open.target",
+      "destino": "original/cine/formas/mouth-open.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-mouth-corner-puller-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/expression/units/caucasian/mouth-corner-puller.target",
+      "destino": "original/cine/formas/mouth-corner-puller.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-mouth-retraction-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/expression/units/caucasian/mouth-retraction.target",
+      "destino": "original/cine/formas/mouth-retraction.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-nose-compression-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/expression/units/caucasian/nose-compression.target",
+      "destino": "original/cine/formas/nose-compression.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-eye-left-closure-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/expression/units/caucasian/eye-left-closure.target",
+      "destino": "original/cine/formas/eye-left-closure.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-eye-left-opened-up-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/expression/units/caucasian/eye-left-opened-up.target",
+      "destino": "original/cine/formas/eye-left-opened-up.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-eyebrows-left-down-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/expression/units/caucasian/eyebrows-left-down.target",
+      "destino": "original/cine/formas/eyebrows-left-down.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-eyebrows-left-up-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/expression/units/caucasian/eyebrows-left-up.target",
+      "destino": "original/cine/formas/eyebrows-left-up.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-eyebrows-left-inner-up-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/expression/units/caucasian/eyebrows-left-inner-up.target",
+      "destino": "original/cine/formas/eyebrows-left-inner-up.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-eye-right-closure-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/expression/units/caucasian/eye-right-closure.target",
+      "destino": "original/cine/formas/eye-right-closure.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-eye-right-opened-up-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/expression/units/caucasian/eye-right-opened-up.target",
+      "destino": "original/cine/formas/eye-right-opened-up.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-eyebrows-right-down-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/expression/units/caucasian/eyebrows-right-down.target",
+      "destino": "original/cine/formas/eyebrows-right-down.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-eyebrows-right-up-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/expression/units/caucasian/eyebrows-right-up.target",
+      "destino": "original/cine/formas/eyebrows-right-up.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-eyebrows-right-inner-up-target": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/expression/units/caucasian/eyebrows-right-inner-up.target",
+      "destino": "original/cine/formas/eyebrows-right-inner-up.target",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-base-obj": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/3dobjs/base.obj",
+      "destino": "original/cine/base.obj",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MakeHuman"
+      }
+    },
+    "cine-rig.game_engine-json": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/33c2ef9af463d4e3c245026dfb5e27902584102c/src/mpfb/data/rigs/standard/rig.game_engine.json",
+      "destino": "original/cine/rig.game_engine.json",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MPFB · MakeHuman"
+      }
+    },
+    "cine-weights.game_engine-json": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/33c2ef9af463d4e3c245026dfb5e27902584102c/src/mpfb/data/rigs/standard/weights.game_engine.json",
+      "destino": "original/cine/weights.game_engine.json",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MPFB · MakeHuman"
+      }
+    },
+    "cine-mpfb_lips-jpg": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/33c2ef9af463d4e3c245026dfb5e27902584102c/src/mpfb/data/textures/mpfb_lips.jpg",
+      "destino": "original/cine/mpfb_lips.jpg",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MPFB · MakeHuman"
+      }
+    },
+    "cine-mpfb_eyelids-jpg": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/33c2ef9af463d4e3c245026dfb5e27902584102c/src/mpfb/data/textures/mpfb_eyelids.jpg",
+      "destino": "original/cine/mpfb_eyelids.jpg",
+      "licencia": "CC0-1.0",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "MPFB · MakeHuman"
+      }
+    },
+    "cine-logo-dicsys-ai-svg": {
+      "url": "https://www.dicsys.ai/recursos/logo-dicsys-ai.svg",
+      "destino": "original/cine/logo-dicsys-ai.svg",
+      "licencia": "Marca de Dicsys. Uso interno.",
+      "validar": "ninguno",
+      "tope_kb": 4000,
+      "datos": {
+        "autor": "Dicsys"
+      }
+    },
+    "cine-camila-glb": {
+      "destino": "cine/camila.glb",
+      "manual": true,
+      "licencia": "Original · Turno Cero",
+      "datos": {
+        "autor": "Turno Cero",
+        "bytes": "1896480",
+        "sha256": "d59296a10288b7012bf172da6f75de6ec6d78eba9a61b6f0cab352b2c869973e"
+      }
+    },
+    "cine-dev-glb": {
+      "destino": "cine/dev.glb",
+      "manual": true,
+      "licencia": "Original · Turno Cero",
+      "datos": {
+        "autor": "Turno Cero",
+        "bytes": "1421428",
+        "sha256": "ff47e2e8d71c0ce6cc805d6ee78877386bec941f01652bf9db92c8f88d6389f2"
+      }
+    },
+    "cine-jefe-glb": {
+      "destino": "cine/jefe.glb",
+      "manual": true,
+      "licencia": "Original · Turno Cero",
+      "datos": {
+        "autor": "Turno Cero",
+        "bytes": "1408216",
+        "sha256": "c8986a8c1675ae3aeb82b9a50bf59a9cfca2e147d3e398a99cbd7ee6759fa5ff"
+      }
+    },
+    "cine-logo-glb": {
+      "destino": "cine/logo.glb",
+      "manual": true,
+      "licencia": "Original · Turno Cero",
+      "datos": {
+        "autor": "Turno Cero",
+        "bytes": "562428",
+        "sha256": "685adbb95bb16352de13b0fb9ff0df2281291c4a854db4c9a8e24a8b17e57006"
+      }
+    },
+    "cine-renata-glb": {
+      "destino": "cine/renata.glb",
+      "manual": true,
+      "licencia": "Original · Turno Cero",
+      "datos": {
+        "autor": "Turno Cero",
+        "bytes": "1681448",
+        "sha256": "8569cf1eb2b925a6fc11d77508725d356d54f23af4fce9527a3071fa269f9936"
+      }
+    },
+    "cine-valentina-glb": {
+      "destino": "cine/valentina.glb",
+      "manual": true,
+      "licencia": "Original · Turno Cero",
+      "datos": {
+        "autor": "Turno Cero",
+        "bytes": "1773760",
+        "sha256": "6d4673752cf3800f6892d5b99d3fc0cf95bdf1000080a2e954ac739233147356"
+      }
     }
   }
 }
