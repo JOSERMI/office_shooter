@@ -7,7 +7,7 @@ import {Predictor} from '../src/prediction.js'
 import {decode,encode} from '../src/protocol.js'
 
 test('5v5 · cada equipo comparte sus existencias y el aviso queda en el jugador',()=>{
-  const g=new Game(1,2,false,false,5)
+  const g=new Game(1,2,false,5)
   for(const p of g.players)p.bot=false
   g.phase='live';g.left=75
   const links=g.players.map(()=>({write:stateWriter(),read:stateReader(),cache:{}}))

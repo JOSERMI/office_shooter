@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {startHost,connect} from './peers.js'
 import {encode,decode} from '../src/protocol.js'
 import {Game} from '../src/sim.js'
+import {equip} from '../src/arsenal.js'
 
 for(const [map,size] of [[0,1],[1,2],[0,3],[1,4],[0,5],[1,5]])test('partida completa y revancha · mapa '+map+' · '+size+'v'+size,async t=>{
   // Keep the real 60 Hz rules and WebSockets. Drive the clock from the test,
@@ -23,7 +24,7 @@ for(const [map,size] of [[0,1],[1,2],[0,3],[1,4],[0,5],[1,5]])test('partida comp
     for(const p of local.players)if(p.bot)p.hp=0
   }
   async function start(){
-    local=new Game(map,771,false,false,Math.max(3,size))
+    local=new Game(map,771,false,Math.max(3,size))
     for(const c of clients)assert.equal(local.join('Luna'),c.seat.id)
     seatLocal()
     for(const c of clients)c.send('ready',{value:true})
@@ -62,8 +63,8 @@ for(const [map,size] of [[0,1],[1,2],[0,3],[1,4],[0,5],[1,5]])test('partida comp
     }))
     await advance(60-start%60)
     const results=await Promise.all(states)
-    // Each room now draws its own spawns. Feed only the initial placement
-    // to the reference simulation, never a player's state or live power.
+    // Each room draws its own supplies and weapons. Feed only the initial
+    // placement to the reference simulation, never a player's state or live power.
     const key=results[0].match+'/'+results[0].round
     if(layout!==key){
       assert.equal(results[0].phase,'ready')
@@ -72,6 +73,11 @@ for(const [map,size] of [[0,1],[1,2],[0,3],[1,4],[0,5],[1,5]])test('partida comp
         assert.ok(view.pickups.every(q=>q.team===team))
         return view.pickups
       })
+      // A seat only knows what is in its own hands.
+      for(const [i,view] of results.entries()){
+        const id=clients[i].seat.id
+        equip(local.players[id],view.players[id].weapon)
+      }
       layout=key
     }
     for(const [i,g] of results.entries()){

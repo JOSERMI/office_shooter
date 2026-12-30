@@ -319,7 +319,7 @@ export function renderer(canvas,profile='equilibrado') {
     if(!await company(id,skin,next))return false
     // Run the very same first-person and remote-actor path once with a
     // local disposable formation. No connection, tick or input is involved.
-    const rehearsal=new Game(id,711,false,false,5)
+    const rehearsal=new Game(id,711,false,5)
     rehearsal.round=-1
     const [me,...others]=rehearsal.players
     Object.assign(me,skin,maps[id].spawns[0])
@@ -385,7 +385,7 @@ export function renderer(canvas,profile='equilibrado') {
       await next()
     }
     const cast=[0,1].map(shift=>{
-      const game=new Game(id,712+shift,false,false,5)
+      const game=new Game(id,712+shift,false,5)
       game.round=-2-shift
       const [me,...others]=game.players
       Object.assign(me,skin,maps[id].spawns[0],{weapon:2,serial:0,flash:0})

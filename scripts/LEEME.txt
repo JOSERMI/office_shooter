@@ -11,7 +11,7 @@ el juego en cada PC para cargar la misma versión de los mapas.
 
 INICIO Y RESULTADO
 Los equipos aparecen antes de cada partida o revancha. Durante la cuenta
-de cine podés elegir kit. Al ver GO! ya podés moverte y disparar.
+ves qué arma te tocó. Al ver GO! ya podés moverte y disparar.
 El locutor anuncia la victoria. La derrota y el empate se muestran sin voz.
 
 MODOS DE JUEGO
@@ -19,12 +19,18 @@ Elegí el modo en Práctica o al crear una sala LAN.
 Rondas mantiene eliminación y baliza. Gana el primer equipo que llega a 4.
 Deathmatch dura 1, 5, 7, 9 o 10 minutos de juego en una sola ronda.
 Gana el equipo con más bajas. Si quedan iguales, hay empate.
-Reaparecés a los cuatro segundos, con vida completa y el kit inicial.
+Reaparecés a los cuatro segundos, con vida completa y otra arma.
 El servidor elige puntos alejados de los demás y prioriza la cobertura.
 Los cuerpos quedan 3,5 segundos. Los consumibles se sortean una vez.
 Al final aparece el resultado. Esperá tres segundos o hacé clic para
 ver las estadísticas. Volver a jugar reinicia la práctica. En la LAN
 te deja listo en la sala y el anfitrión puede iniciar la revancha.
+
+ARMAS
+En cada vida te toca al azar Rayo, Pulso, Trueno o Faro, nunca la misma dos
+veces seguidas. Bruma, la pistola, va siempre de secundaria. No hay tienda,
+kits ni chalecos. Al morir, el arma que tenías en la mano queda en el piso
+con la munición que le quedaba. Con G la cambiás por la tuya.
 
 CONSUMIBLES POR EQUIPO
 Cada ronda trae una Coca-Cola, un sándwich y una pastilla por equipo.
@@ -80,8 +86,7 @@ Shift camina, C o Ctrl izquierdo agacha, espacio salta, R recarga, Tab muestra
 el marcador y M alterna el sonido. Esc abre el menú. La ronda en red sigue.
 
 Q cambia de arma, G recoge, H lanza humo, V destello y B señuelo.
-E activa o detiene la baliza. T abre la radio de equipo. Durante la cuenta
-atrás, 1 a 3 seleccionan kits o 1 a 5 compran con créditos según el modo.
+E activa o detiene la baliza. T abre la radio de equipo.
 El perfil Oficina es el predeterminado. Ajustes y calidad en Controles.
 
 Los avisos de Three.js y Barlow están incluidos en el HTML. El servidor

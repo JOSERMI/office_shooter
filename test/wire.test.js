@@ -8,7 +8,7 @@ import {serialize} from '../src/sim.js'
 
 test('diez perspectivas independientes y equivalentes en dos mapas',()=>{
   for(const map of [0,1]){
-    const room=new Room('AC',{size:5,map,beacon:true,market:true})
+    const room=new Room('AC',{size:5,map,beacon:true})
     const links=Array.from({length:10},()=>{
       const m=room.join('Río')
       m.ready=true

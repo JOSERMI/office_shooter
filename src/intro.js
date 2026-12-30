@@ -1,7 +1,7 @@
 import {portrait} from './closet.js'
 import {styles} from './skin.js'
 import {maps} from './maps.js'
-import {lineupSeconds,kitSeconds} from './sim.js'
+import {lineupSeconds,readySeconds} from './sim.js'
 
 function text(tag,value){
   const node=document.createElement(tag)
@@ -68,7 +68,7 @@ export function intro(thumbnails,prefs){
       if(!leader.classList.contains('still'))leader.style.setProperty('--sweep',(frame%24)*15+'deg')
       return
     }
-    const remaining=g.left-kitSeconds(g.market)
+    const remaining=g.left-readySeconds
     if(remaining<=0){versus.hidden=true;return}
     if(versus.hidden){
       const teams=g.teams.map((name,t)=>squad(name,g.players.filter(p=>!p.off&&p.team===t),id,members))

@@ -11,12 +11,14 @@ test('métricas de bajada UTF-8, latencia y variación',()=>{
   const d=stats.record('z',{type:'pong',at:974},1000)
   assert.deepEqual(d,{down:.004,rtt:26,jitter:6})
 })
-test('la vista compartida no pierde el saldo del dueño ni lo muestra al aliado',()=>{
-  const r=new Room('T',{market:true})
+test('la vista compartida no pierde el impacto del dueño ni lo muestra al aliado',()=>{
+  const r=new Room('T')
   r.join('Río').ready=true;r.start()
-  const g=r.game,s=g.snapshot()
-  assert.equal(perspective(g,{id:1},s).players[0].balance,undefined)
-  assert.equal(perspective(g,{id:0},s).players[0].balance,1200)
+  const g=r.game
+  g.players[0].impact=[1,2,3]
+  const s=g.snapshot()
+  assert.equal(perspective(g,{id:1},s).players[0].impact,undefined)
+  assert.deepEqual(perspective(g,{id:0},s).players[0].impact,[1,2,3])
 })
 test('una entrada demorada evalúa el tiro en el presente sin ampliar el historial',()=>{
   const r=new Room('R',{size:1,fill:false}),a=r.join('Mar')

@@ -25,7 +25,7 @@ const src=(await build({stdin:{contents:`
     await view.preload?.(id)
     const resources=performance.getEntriesByType('resource').filter(r=>r.name.includes('/v3/'))
       .map(r=>({name:r.name.split('/').pop(),bytes:r.encodedBodySize}))
-    const g=new Game(id,771,false,cut),p=g.players[0]
+    const g=new Game(id,771,cut),p=g.players[0]
     Object.assign(p,{x,z,yaw})
     if(weapon!=null)p.weapon=weapon
     for(const [i,q] of g.players.slice(1).entries()){

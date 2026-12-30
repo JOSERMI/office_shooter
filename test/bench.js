@@ -17,7 +17,7 @@ import {statePrefix,encodeRows,stateWriter,stateReader} from '../src/wire.js'
 // Repeat exactly the same inputs independent of OS scheduling. Validate every
 // decoded perspective against what the server authorized at that instant.
 function replay(map){
-  const room=new Room('AC',{size:5,map,beacon:true,market:true})
+  const room=new Room('AC',{size:5,map,beacon:true})
   const links=Array.from({length:10},(_,i)=>{
     const seat=room.join('Player'+i)
     seat.uid=String(i).padStart(12,'0')

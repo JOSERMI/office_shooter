@@ -59,7 +59,7 @@ const src=(await build({stdin:{contents:`
       // Same camera, pixel count and detail in each run, regardless of host speed.
       v.adapt(true,60)
     }
-    const g=new Game(id,711,false,false,5),p=g.players[0]
+    const g=new Game(id,711,false,5),p=g.players[0]
     p.z=id?14:17
     for(const [i,q] of g.players.slice(1).entries()){
       Object.assign(q,{x:(i%3-1)*(i<3?2:4.2)+(i===4?1:0),z:p.z-3.1-2.35*Math.floor(i/3),

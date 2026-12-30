@@ -98,7 +98,7 @@ export function network(handlers){
     $('joinPanel').hidden=true;$('inRoom').hidden=false
     $('roomTitle').textContent=room.title
     $('roomSummary').textContent=maps[room.map].name+'  /  '+room.size+' vs '+room.size+
-      (room.minutes?'  ·  Deathmatch '+room.minutes+' min':'  ·  Rondas'+(room.beacon?' / Baliza':''))+(room.tactical?'  ·  Táctico permitido':'  ·  Oficina')+(room.market?'  ·  Créditos':'  ·  Kits')+(room.fill?'  ·  Con bots':'  ·  Sin bots')+(room.locked?'  ·  Bloqueada':'')+(room.paused?'  ·  En pausa':'')
+      (room.minutes?'  ·  Deathmatch '+room.minutes+' min':'  ·  Rondas'+(room.beacon?' / Baliza':''))+(room.tactical?'  ·  Táctico permitido':'  ·  Oficina')+(room.fill?'  ·  Con bots':'  ·  Sin bots')+(room.locked?'  ·  Bloqueada':'')+(room.paused?'  ·  En pausa':'')
     handlers.briefing(room.map,waiting?room.members:null,stride,mine.id)
     $('roomCode').textContent=room.code
     $('inviteUrl').value=location.origin+'/?s='+room.code
@@ -280,7 +280,7 @@ export function network(handlers){
     }
     notify('')
     send('create',{skin,recordName:$('recordName').checked,allowVoice:$('allowVoice').checked,allowExport:$('allowExport').checked,tactical:$('allowTactical').checked,standard:$('standard').checked,name:$('playerName').value,title:$('roomName').value,
-    minutes:$('roomMode').value==='dm'?Number($('roomMinutes').value):0,skill:$('skill').selectedIndex,beacon:$('beacon').checked,market:$('market').checked,size:Number($('size').value),map:Number($('arena').value),fill:$('fill').checked,
+    minutes:$('roomMode').value==='dm'?Number($('roomMinutes').value):0,skill:$('skill').selectedIndex,beacon:$('beacon').checked,size:Number($('size').value),map:Number($('arena').value),fill:$('fill').checked,
     teams})
   }
   $('refresh').onclick=()=>send('list')

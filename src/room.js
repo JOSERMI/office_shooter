@@ -30,7 +30,6 @@ export class Room {
     requireRule(options.minutes==null||options.minutes===0||durations.includes(options.minutes),'Duración inválida')
     this.minutes=options.minutes??0
     this.beacon=!this.minutes&&options.beacon===true
-    this.market=options.market===true
     this.fill=options.fill!==false
     this.teams=teamNames(options.teams)
     this.title=normalizeName(options.title,'Sala '+code.slice(0,4))
@@ -116,7 +115,7 @@ export class Room {
     for(const m of this.members.values())m.ready=false
   }
   info(){
-    return {type:'room',minutes:this.minutes,voice:!!this.voice,code:this.code,title:this.title,size:this.size,beacon:this.beacon,market:this.market,map:this.map,fill:this.fill,
+    return {type:'room',minutes:this.minutes,voice:!!this.voice,code:this.code,title:this.title,size:this.size,beacon:this.beacon,map:this.map,fill:this.fill,
       standard:this.standard,tactical:this.tactical,locked:this.locked,teams:this.teams,paused:this.paused,phase:this.game?.phase||'lobby',match:this.match,
       members:[...this.members.values()].map(({id,name,uid,skin,ready,late,trade,until,nameAudio})=>
         ({id,name,uid,skin:{...skin},ready,late,trade:!!trade,away:!!until,...(nameAudio?{nameAudio}:{})}))}
@@ -127,7 +126,7 @@ export class Room {
     requireRule(this.fill||this.members.size===this.size*2,'Faltan jugadores o bots')
     this.match++
     this.paused=false
-    this.game=new Game(this.map,randomBytes(4).readUInt32LE(),this.market,this.beacon,this.stride,this.minutes)
+    this.game=new Game(this.map,randomBytes(4).readUInt32LE(),this.beacon,this.stride,this.minutes)
     this.game.teams=this.teams
     this.game.skill=this.skill
     this.game.emit=(type,data)=>this.publish?.(this.events.add(type,{match:this.match,...data}))

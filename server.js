@@ -2,7 +2,6 @@ import {aliasCache,aliasText} from './scripts/alias-cache.js'
 import {stateWriter,statePrefix,encodeRows} from './src/wire.js'
 import {voiceRoom} from './src/voice-relay.js'
 import {call} from './src/radio.js'
-import {order} from './src/shop.js'
 import {perspectives} from './src/view.js'
 import {pathToFileURL} from 'node:url'
 import {web,clock,start} from './src/host.js'
@@ -105,11 +104,6 @@ export function lobby(options={}) {
       }
       if(m.type==='voiceSignal'||m.type==='voiceJoin')return r.voice?.receive(s,m)
       if(m.type==='radio')return call(r,s,m.index,Date.now(),(x,data)=>send(x.peer?.ws,data))
-      if(m.type==='order'){
-        if(!s.late&&r.game&&m.round===r.game.round&&m.match===r.match)
-          order(r.game,r.game.players[s.id],m.id,m.seq)
-        return
-      }
       if(m.type==='input'){
         if(!s.late&&r.game?.phase==='live'&&m.match===r.match&&m.round===r.game.round&&!r.paused){
           if(r.minutes&&(!r.game.players[s.id].hp||m.tick<s.since))return

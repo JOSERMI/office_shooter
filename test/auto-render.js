@@ -13,7 +13,7 @@ const script=(await build({stdin:{resolveDir:process.cwd(),contents:`
   window.exercise=async id=>{
     await scene.preload(id)
     scene.adapt(false,90)
-    const g=new Game(id,771,false,false,5)
+    const g=new Game(id,771,false,5)
     const p=g.players[0]
     p.z=id?14:17
     for(const [i,q] of g.players.slice(1).entries()){

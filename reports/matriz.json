@@ -4,23 +4,6 @@
       "size": 1,
       "fill": false,
       "beacon": false,
-      "market": false,
-      "map": 1,
-      "ok": true
-    },
-    {
-      "size": 1,
-      "fill": false,
-      "beacon": false,
-      "market": true,
-      "map": 0,
-      "ok": true
-    },
-    {
-      "size": 1,
-      "fill": false,
-      "beacon": true,
-      "market": false,
       "map": 1,
       "ok": true
     },
@@ -28,31 +11,13 @@
       "size": 1,
       "fill": false,
       "beacon": true,
-      "market": true,
-      "map": 0,
-      "ok": true
-    },
-    {
-      "size": 1,
-      "fill": true,
-      "beacon": false,
-      "market": false,
-      "map": 0,
-      "ok": true
-    },
-    {
-      "size": 1,
-      "fill": true,
-      "beacon": false,
-      "market": true,
       "map": 1,
       "ok": true
     },
     {
       "size": 1,
       "fill": true,
-      "beacon": true,
-      "market": false,
+      "beacon": false,
       "map": 0,
       "ok": true
     },
@@ -60,15 +25,6 @@
       "size": 1,
       "fill": true,
       "beacon": true,
-      "market": true,
-      "map": 1,
-      "ok": true
-    },
-    {
-      "size": 2,
-      "fill": false,
-      "beacon": false,
-      "market": false,
       "map": 0,
       "ok": true
     },
@@ -76,15 +32,6 @@
       "size": 2,
       "fill": false,
       "beacon": false,
-      "market": true,
-      "map": 1,
-      "ok": true
-    },
-    {
-      "size": 2,
-      "fill": false,
-      "beacon": true,
-      "market": false,
       "map": 0,
       "ok": true
     },
@@ -92,31 +39,13 @@
       "size": 2,
       "fill": false,
       "beacon": true,
-      "market": true,
-      "map": 1,
-      "ok": true
-    },
-    {
-      "size": 2,
-      "fill": true,
-      "beacon": false,
-      "market": false,
-      "map": 1,
-      "ok": true
-    },
-    {
-      "size": 2,
-      "fill": true,
-      "beacon": false,
-      "market": true,
       "map": 0,
       "ok": true
     },
     {
       "size": 2,
       "fill": true,
-      "beacon": true,
-      "market": false,
+      "beacon": false,
       "map": 1,
       "ok": true
     },
@@ -124,15 +53,6 @@
       "size": 2,
       "fill": true,
       "beacon": true,
-      "market": true,
-      "map": 0,
-      "ok": true
-    },
-    {
-      "size": 3,
-      "fill": false,
-      "beacon": false,
-      "market": false,
       "map": 1,
       "ok": true
     },
@@ -140,15 +60,6 @@
       "size": 3,
       "fill": false,
       "beacon": false,
-      "market": true,
-      "map": 0,
-      "ok": true
-    },
-    {
-      "size": 3,
-      "fill": false,
-      "beacon": true,
-      "market": false,
       "map": 1,
       "ok": true
     },
@@ -156,31 +67,13 @@
       "size": 3,
       "fill": false,
       "beacon": true,
-      "market": true,
-      "map": 0,
-      "ok": true
-    },
-    {
-      "size": 3,
-      "fill": true,
-      "beacon": false,
-      "market": false,
-      "map": 0,
-      "ok": true
-    },
-    {
-      "size": 3,
-      "fill": true,
-      "beacon": false,
-      "market": true,
       "map": 1,
       "ok": true
     },
     {
       "size": 3,
       "fill": true,
-      "beacon": true,
-      "market": false,
+      "beacon": false,
       "map": 0,
       "ok": true
     },
@@ -188,15 +81,6 @@
       "size": 3,
       "fill": true,
       "beacon": true,
-      "market": true,
-      "map": 1,
-      "ok": true
-    },
-    {
-      "size": 4,
-      "fill": false,
-      "beacon": false,
-      "market": false,
       "map": 0,
       "ok": true
     },
@@ -204,15 +88,6 @@
       "size": 4,
       "fill": false,
       "beacon": false,
-      "market": true,
-      "map": 1,
-      "ok": true
-    },
-    {
-      "size": 4,
-      "fill": false,
-      "beacon": true,
-      "market": false,
       "map": 0,
       "ok": true
     },
@@ -220,31 +95,13 @@
       "size": 4,
       "fill": false,
       "beacon": true,
-      "market": true,
-      "map": 1,
-      "ok": true
-    },
-    {
-      "size": 4,
-      "fill": true,
-      "beacon": false,
-      "market": false,
-      "map": 1,
-      "ok": true
-    },
-    {
-      "size": 4,
-      "fill": true,
-      "beacon": false,
-      "market": true,
       "map": 0,
       "ok": true
     },
     {
       "size": 4,
       "fill": true,
-      "beacon": true,
-      "market": false,
+      "beacon": false,
       "map": 1,
       "ok": true
     },
@@ -252,15 +109,6 @@
       "size": 4,
       "fill": true,
       "beacon": true,
-      "market": true,
-      "map": 0,
-      "ok": true
-    },
-    {
-      "size": 5,
-      "fill": false,
-      "beacon": false,
-      "market": false,
       "map": 1,
       "ok": true
     },
@@ -268,15 +116,6 @@
       "size": 5,
       "fill": false,
       "beacon": false,
-      "market": true,
-      "map": 0,
-      "ok": true
-    },
-    {
-      "size": 5,
-      "fill": false,
-      "beacon": true,
-      "market": false,
       "map": 1,
       "ok": true
     },
@@ -284,31 +123,13 @@
       "size": 5,
       "fill": false,
       "beacon": true,
-      "market": true,
-      "map": 0,
-      "ok": true
-    },
-    {
-      "size": 5,
-      "fill": true,
-      "beacon": false,
-      "market": false,
-      "map": 0,
-      "ok": true
-    },
-    {
-      "size": 5,
-      "fill": true,
-      "beacon": false,
-      "market": true,
       "map": 1,
       "ok": true
     },
     {
       "size": 5,
       "fill": true,
-      "beacon": true,
-      "market": false,
+      "beacon": false,
       "map": 0,
       "ok": true
     },
@@ -316,8 +137,7 @@
       "size": 5,
       "fill": true,
       "beacon": true,
-      "market": true,
-      "map": 1,
+      "map": 0,
       "ok": true
     }
   ],

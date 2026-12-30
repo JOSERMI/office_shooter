@@ -1,12 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {rifles} from './rifles.js'
 import {Game,move,DT} from '../src/sim.js'
 import {Range} from '../src/range.js'
 import {blocked,navigation,sector,maps,spawnAt} from '../src/maps.js'
 import {distribute} from '../src/pickups.js'
 
 function match(){
-  const g=new Game(0,817,false,false,5)
+  const g=new Game(0,817,false,5)
   g.phase='live';g.left=75
   for(const p of g.players)p.bot=false
   return g
@@ -60,7 +61,7 @@ test('la comida se reserva a heridos del equipo, gana el más cercano y se limit
 })
 
 test('potencia por 1200 pasos desde la recogida, sin apilar, con daño y velocidad reales',()=>{
-  const g=match(),p=g.players[0],v=g.players[5]
+  const g=rifles(match()),p=g.players[0],v=g.players[5]
   place(g,p,'pill')
   const pill=g.pickups.find(q=>!q.team&&q.kind==='pill')
   g.tick()

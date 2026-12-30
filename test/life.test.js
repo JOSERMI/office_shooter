@@ -42,7 +42,7 @@ import {perspective} from '../src/view.js'
 import {bodyPresent,bodyTicks} from '../src/life.js'
 test('cuerpos por 3,5 s en los dos modos, sin exponer rivales detrás de cobertura',()=>{
   for(const minutes of [0,5]){
-    const g=new Game(0,518,false,false,3,minutes)
+    const g=new Game(0,518,false,3,minutes)
     const a=g.players[0],v=g.players[3]
     g.phase='live';g.step=10
     Object.assign(a,{x:0,z:10})

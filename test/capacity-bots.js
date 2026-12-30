@@ -11,7 +11,7 @@ for(const size of [3,4,5])for(const map of [0,1]){
   const rounds=[],cpu=process.cpuUsage()
   let ticks=0
   for(let i=0;i<12;i++){
-    const g=new Game(map,80+i,false,!!(i%2),size)
+    const g=new Game(map,80+i,!!(i%2),size)
     g.skill=1
     if(i%4>1){g.score=[2,1];g.spawn()}
     let contact=null

@@ -1,5 +1,6 @@
 import {eye,navigation,blocked,spawnAt} from './maps.js'
 import {clear} from './utility.js'
+import {arms} from './arsenal.js'
 const dist=(p,q)=>Math.hypot(q.x-p.x,q.z-p.z)
 // Find a point ahead on the same walkable route. Testing the segment at
 // capsule radius avoids clipping the inside corner of a container.
@@ -39,7 +40,9 @@ export function think(g,p){
    if(p.target!==seen.id){
      p.target=seen.id;p.ready=g.time+[1.1,.68,.32][g.skill]+((g.seed+p.id*31+g.step)%21)/60
    }
-   return {yaw:Math.atan2(seen.x-p.x,p.z-seen.z),pitch:Math.atan2(eye(seen)-eye(p),dist(p,seen)),fire:g.time>p.ready,r:Math.sin(g.time*2+p.id)*.36}
+   return {yaw:Math.atan2(seen.x-p.x,p.z-seen.z),pitch:Math.atan2(eye(seen)-eye(p),dist(p,seen)),fire:g.time>p.ready,
+     // A shotgun is useless from across the yard. Close the distance.
+     f:p.weapon===3&&dist(p,seen)>8?1:0,r:Math.sin(g.time*2+p.id)*.36}
  }
  p.target=-1
  if(g.time-a.last>1.5){
@@ -71,5 +74,5 @@ export function think(g,p){
  }
  const r=a.escape>g.time?(a.stuck%2?1:-1):Math.max(-.75,Math.min(.75,lateral))
  const free=!blocked(g.map,p.x+Math.cos(yaw)*r*.45,p.z+Math.sin(yaw)*r*.45)
- return {yaw,pitch:0,f:1,r:free?r:0,reload:p.ammo<6}
+ return {yaw,pitch:0,f:1,r:free?r:0,reload:p.ammo<Math.min(6,arms[p.weapon].mag/2)}
 }

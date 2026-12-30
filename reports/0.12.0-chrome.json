@@ -2,26 +2,20 @@
   "version": "0.12.0",
   "node": "v24.12.0",
   "test": "chrome",
-  "bytes": 13774,
-  "gzip": 4727,
+  "bytes": 20167,
+  "gzip": 6656,
   "scope": "Local. Medir RTT y GPU reales en las PCs de la oficina.",
   "initialStatus": [
-    "Muelle · Faro  /  LAN · 1 ms · – FPS",
-    "Muelle · Cumbre  /  LAN · 1 ms · – FPS"
+    "– FPS",
+    "– FPS"
   ],
   "assets": [
     "/v3/concrete_floor_worn_02_diff_1k.webp",
     "/v3/concrete_floor_worn_02_nor_gl_1k.webp",
     "/v3/concrete_floor_worn_02_rough_1k.webp",
-    "/v3/worn_corrugated_iron_diff_1k.webp",
-    "/v3/worn_corrugated_iron_nor_gl_1k.webp",
-    "/v3/worn_corrugated_iron_rough_1k.webp",
-    "/v3/rusty_metal_06_diff_1k.webp",
-    "/v3/rusty_metal_06_nor_gl_1k.webp",
-    "/v3/rusty_metal_06_rough_1k.webp",
-    "/v3/baliza0.glb"
+    "/v3/baliza1.glb"
   ],
-  "fromZip": true,
+  "fromZip": false,
   "controls": true,
   "range": true,
   "wardrobe": true,
@@ -47,13 +41,13 @@
         "width": 960,
         "height": 600
       },
-      "fps": 60.008,
+      "fps": 59.995,
       "frameMS": {
-        "samples": 79,
+        "samples": 78,
         "p50": 16.7,
-        "p95": 16.9,
-        "p99": 20.2,
-        "max": 20.2
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.8
       }
     },
     {
@@ -62,13 +56,13 @@
         "width": 960,
         "height": 600
       },
-      "fps": 59.986,
+      "fps": 59.991,
       "frameMS": {
         "samples": 78,
         "p50": 16.7,
         "p95": 16.8,
-        "p99": 18.5,
-        "max": 18.5
+        "p99": 18.6,
+        "max": 18.6
       }
     }
   ],

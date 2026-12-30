@@ -1,5 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
+import {rifles} from './rifles.js'
 import {once} from 'node:events'
 import {WebSocket} from 'ws'
 import {Game,DT,MAG,move,hitTest,lineupSeconds} from '../src/sim.js'
@@ -42,7 +43,7 @@ test('La primera cobertura y los compañeros bloquean el tiro. El impacto alto s
   v.team=1;v.z=-4;assert.equal(fire(0),null)
 })
 test('Cadencia, recarga y reserva',()=>{
-  const g=new Game(),p=g.players[g.join('A')]
+  const g=rifles(new Game()),p=g.players[g.join('A')]
   g.phase='live';g.left=75;p.u={fire:true}
   for(let i=0;i<6;i++)g.tick()
   assert.equal(p.ammo,MAG-1)

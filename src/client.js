@@ -80,7 +80,6 @@ import {RemoteFrames} from './interpolation.js'
 import {Predictor,frameSeconds} from './prediction.js'
 import {network,invited} from './lan.js'
 
-import {order,priceList} from './shop.js'
 import {Range} from './range.js'
 import {outfit,styles} from './skin.js'
 import {closet} from './closet.js'
@@ -113,7 +112,7 @@ window.addEventListener('keydown',e=>{
 settings($('help'),prefs)
 let map=1,lan=invited||!!document.documentElement.dataset.lan||location.search.includes('lan='),active=false,local,state,myId=0
 let yaw=0,pitch=0,round=-1,match=-1,locked=false,rtt=0,accum=0,last=performance.now()
-let remote,predictor,alive=false
+let remote,predictor,alive=false,drawnUntil=0
 import {Life} from './life.js'
 import {feedback} from './feedback.js'
 const life=new Life(),injury=$('injury')
@@ -318,6 +317,7 @@ function receive(g,id,arena,ping,members){
   const p=g.players[id]
   if(g.minutes&&!alive&&p.hp&&!g.observer&&round===g.round&&match===g.match){
     resetLife();yaw=p.yaw;pitch=0;buttons.reset();accum=0
+    drawnUntil=performance.now()+2600
   }
   if(round!==g.round||match!==g.match){
     resetLife();soundscape.reset()
@@ -407,7 +407,7 @@ async function startPractice(){
   if(lan||active&&!busy)return
   active=false
   resetNetwork()
-  local=new Game(map,Math.floor(Math.random()*2**32),false,$('practiceBeacon').checked,3,
+  local=new Game(map,Math.floor(Math.random()*2**32),$('practiceBeacon').checked,3,
     $('practiceMode').value==='dm'?Number($('practiceMinutes').value):0)
   local.skill=$('practiceSkill').selectedIndex
   const id=local.join(normalizeName(prefs.nickname,'Tano'))
@@ -416,14 +416,6 @@ async function startPractice(){
   Object.assign(local.players[id],look)
   receive(local,id,map,0);lock()
 }
-let receipt=0
-window.addEventListener('keydown',e=>{
-  if(!running()||e.repeat||state.phase!=='ready'||!/^Digit[1-5]$/.test(e.code))return
-  const id=Number(e.code[5])-1
-  receipt=Math.max(receipt,state.players[myId].receipt||0)+1
-  if(lan)connection.send('order',{match,round,id,seq:receipt})
-  else order(local,local.players[myId],id,receipt)
-})
 function radar(g,p,yaw) {
   const m=maps[map],c=ctx,scale=radarScale(m)
   c.setTransform(1,0,0,1,0,0)
@@ -472,7 +464,9 @@ function renderHud(g,p,me,dir) {
   }
   const b=g.beacon
   set('mission',b?(b.active?'BALIZA ACTIVA':'BALIZA')+' · '+((b.attack===me.team)!==b.active?'Mantené E para '+(b.active?'detener':'activar'):'Defendé la zona')+'  '+Math.floor(100*b.progress/(b.active?180:120))+'%':'')
-  set('supply',ready&&!g.observer?((g.market?'CR '+p.balance+' · ':'KITS  ')+priceList(g.market)):'')
+  // The draw changes the weapon in hand on every life. Say which one it is.
+  set('supply',!g.range&&!g.observer&&me.hp&&(ready||performance.now()<drawnUntil)?
+    'Te tocó  '+arms[me.weapon].name+'  ·  '+arms[me.weapon].type:'')
   set('round',g.range?'GALERÍA':g.minutes?'DM':'RONDA '+g.round)
   set('timer',Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'))
   for(const i of [0,1]){

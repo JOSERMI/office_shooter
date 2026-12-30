@@ -19,7 +19,7 @@ $runtime = @(
     "scripts/voice-history.js", "scripts/alias-cache.js", "scripts/sound-client.js", "scripts/sound-clips.js", "scripts/voice-studio.js",
     "src/wire.js", "src/voice-relay.js", "src/voice-signal.js", "src/results.js", "src/host.js", "src/music-library.js", "src/maps.js", "src/sim.js", "src/pickups.js", "src/deathmatch.js", "src/life.js", "src/room.js",
     "src/protocol.js", "src/names.js", "src/interpolation.js",
-    "src/transport.js", "src/view.js", "src/bots.js", "src/arsenal.js", "src/shop.js",
+    "src/transport.js", "src/view.js", "src/bots.js", "src/arsenal.js",
     "src/utility.js", "src/beacon.js", "src/skin.js", "src/radio.js", "assets/CREDITOS.md"
 )
 foreach ($file in $runtime) {

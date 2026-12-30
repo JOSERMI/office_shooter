@@ -73,7 +73,7 @@ test('el reloj descuenta trabajo, agrupa diez entradas y cancela una recuperaciÃ
 })
 
 test('cabecera comÃºn y datos privados equivalen a las diez vistas',()=>{
-  const g=new Game(1,17,true,true,5)
+  const g=new Game(1,17,true,5)
   g.drops=[{x:0,z:12,id:4},{x:0,z:-12,id:2}]
   g.teams=['A "uno"','B \\ dos']
   const writers=g.players.map(()=>stateWriter()),readers=g.players.map(()=>stateReader())

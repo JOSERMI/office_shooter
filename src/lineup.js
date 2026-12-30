@@ -4,7 +4,7 @@ import {Game} from './sim.js'
 // Sample the latest lobby selection after map textures have loaded. Copy
 // cosmetic fields only into a disposable game, never into live state.
 export function spawnPreview(map,initial,roster){
-  const game=new Game(map,711,false,false,Math.max(3,roster?.size??5))
+  const game=new Game(map,711,false,Math.max(3,roster?.size??5))
   const local=roster?.local??0
   Object.assign(game.players[local],outfit(initial))
   for(const member of roster?.members??[]){
