@@ -3,6 +3,7 @@ import {createServer as https} from 'node:https'
 import {readFileSync} from 'node:fs'
 import {readFile} from 'node:fs/promises'
 import {gzipSync} from 'node:zlib'
+import {fileURLToPath} from 'node:url'
 import {musicLibrary,streamMedia} from './music-library.js'
 import {networkInterfaces} from 'node:os'
 
@@ -18,13 +19,12 @@ export function config(args=process.argv.slice(2),env=process.env) {
   const flag=args.indexOf('--bind')
   const address=opted?(flag<0?addresses[0]:args[flag+1]):'127.0.0.1'
   if(opted&&!addresses.includes(address)) throw Error('Elegí la IPv4 de la oficina con --lan --bind IP. Disponibles: '+addresses.join(', '))
-  const port=Number(env.PORT||8787),limit=Number(env.ROOMS||4)
+  const port=Number(env.PORT||8787)
   if(!Number.isInteger(port)||port<1||port>65535)throw Error('PORT debe estar entre 1 y 65535')
-  if(!Number.isInteger(limit)||limit<1||limit>16)throw Error('ROOMS debe estar entre 1 y 16')
   if(Boolean(env.TC_CERT)!==Boolean(env.TC_KEY))throw Error('Configurá juntos TC_CERT y TC_KEY')
   const tls=env.TC_CERT?{cert:readFileSync(env.TC_CERT),key:readFileSync(env.TC_KEY)}:null
   if(opted&&!tls&&!args.includes('--lab'))throw Error('LAN requiere TC_CERT y TC_KEY. En una LAN privada aislada usá --lab para HTTP.')
-  return {address,port,limit,...(tls?{tls}:{})}
+  return {address,port,...(tls?{tls}:{})}
 }
 export function web(options={}) {
   const manifest=JSON.parse(readFileSync(new URL('../dist/manifest.json',import.meta.url)))
@@ -135,6 +135,8 @@ export function start(factory) {
   options.nameLimit=Number(process.env.TC_NOMBRES??20)
   if(!Number.isInteger(options.nameLimit)||options.nameLimit<0||options.nameLimit>100)throw Error('TC_NOMBRES debe estar entre 0 y 100')
   console.log(options.nameLimit?'Locutor · Sound para alias nuevos, hasta '+options.nameLimit+' tomas por día en esta PC.':'Locutor · Solo audios locales.')
+  // Next to server.js, so it survives an update of dist or assets.
+  options.ranking=process.env.TC_RANKING||fileURLToPath(new URL('../ranking/ranking.json',import.meta.url))
   const server=factory(options)
   server.on('error',e=>{
     console.error(e.code==='EADDRINUSE'?'Puerto ocupado. Elegí otro PORT o cerrá el otro host.':e.message)
@@ -143,8 +145,8 @@ export function start(factory) {
   })
   server.listen(options.port,options.address,()=>{
     const base=(options.tls?'https://':'http://')+options.address+':'+options.port+'/'
-    console.log('Cero Tickets · Jugadores  '+base)
-    if(server.admin) console.log('Solo anfitrión · No compartir  '+base+'#host='+server.admin)
+    console.log('Cero Tickets · Pasale esta dirección a todos  '+base)
+    console.log('Hay una sola partida. La configura quien entra primero.')
     console.log('Ctrl+C para detener')
   })
   for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>server.close())

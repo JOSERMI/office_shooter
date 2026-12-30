@@ -3,12 +3,11 @@ import assert from 'node:assert/strict'
 import {Game} from '../src/sim.js'
 import {safeSpawn,durations} from '../src/deathmatch.js'
 import {blocked} from '../src/maps.js'
-import {order} from '../src/shop.js'
+import {arms} from '../src/arsenal.js'
 
 function start(map=0,minutes=5){
-  const g=new Game(map,173,false,true,5,minutes)
+  const g=new Game(map,173,true,5,minutes)
   for(const p of g.players)p.bot=false
-  order(g,g.players[5],1,1)
   g.left=0;g.tick()
   assert.equal(g.beacon,null)
   return g
@@ -38,15 +37,20 @@ for(const minutes of durations)test('Deathmatch de '+minutes+' minutos, sin cort
   assert.equal(tie.phase,'match')
 })
 
-test('reapariciones separadas, sin munición ni efectos heredados y con el kit elegido',()=>{
+test('reapariciones separadas, sin munición ni efectos heredados y con otra arma',()=>{
   const g=start(),[p,,,,,v,w]=g.players
-  v.kills=2;v.boostUntil=500;v.blind=1;v.weapon=0
+  v.kills=2;v.boostUntil=500;v.blind=1;v.ammo=2
+  const gun=v.weapon,other=w.weapon
   kill(g,p,v);kill(g,p,w)
   for(let i=0;i<239;i++)g.tick()
   assert.equal(v.hp,0)
   g.tick()
   assert.equal(v.hp,100);assert.equal(w.hp,100)
-  assert.equal(v.weapon,1);assert.equal(v.ammo,30)
+  // The dropped weapon keeps its rounds. The new one is another, and full.
+  assert.deepEqual(g.drops.map(d=>[d.id,d.ammo]),[[gun,2],[other,arms[other].mag]])
+  assert.notEqual(v.weapon,gun);assert.notEqual(w.weapon,other)
+  assert.equal(v.ammo,arms[v.weapon].mag);assert.equal(v.reserve,arms[v.weapon].stock)
+  assert.equal(v.spare.id,0)
   assert.equal(v.kills,2);assert.equal(v.deaths,1)
   assert.equal(v.blind,0);assert.equal(v.boostUntil,undefined)
   assert.equal(g.damageLog[v.id].size,0)

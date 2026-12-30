@@ -1,16 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {rifles} from './rifles.js'
 import {Room} from '../src/room.js'
 import {Game} from '../src/sim.js'
 test('un humano con el mismo alias que el bot se distingue en el aviso de baja',()=>{
-  const g=new Game(),p=g.players[g.join('Atlas')]
+  const g=rifles(new Game()),p=g.players[g.join('Atlas')]
   g.shoot(p,{victim:g.players[3],head:true})
   assert.deepEqual(g.feed[0].slice(0,2),['Atlas','BOT · Atlas'])
 })
 
 test('Marea sigue arriba 2 a 1 al cambiar de lado, aun con otros nombres',()=>{
   const r=new Room('X',{teams:['Sur','Norte']})
-  r.join('Jugador').ready=true;r.start()
+  r.join('Jugador');r.start()
   const g=r.game,p=g.players[0]
   const z=p.z
   p.kills=3;g.score=[2,1];g.spawn()
@@ -20,7 +21,7 @@ test('Marea sigue arriba 2 a 1 al cambiar de lado, aun con otros nombres',()=>{
   assert.equal(p.kills,3)
 })
 function duel(){
-  const g=new Game()
+  const g=rifles(new Game())
   for(const p of g.players){p.bot=false;p.hp=p.id%3?0:100}
   g.phase='live';g.left=0
   return g
@@ -55,7 +56,7 @@ test('resultado de 4 a 3 en eliminación',()=>{
 })
 
 test('asistencia, baja, daño efectivo limitado, sin duplicar objetivo o eliminación',()=>{
-  const g=new Game(),[a,b,,v]=g.players
+  const g=rifles(new Game()),[a,b,,v]=g.players
   a.bot=b.bot=false
   g.shoot(a,{victim:v,head:false})
   g.shoot(b,{victim:v,head:true});g.shoot(b,{victim:v,head:true})

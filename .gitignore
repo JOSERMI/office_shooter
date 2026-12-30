@@ -9,3 +9,4 @@ host.json
 *.pem
 .locutor/
 .voces/
+/ranking/

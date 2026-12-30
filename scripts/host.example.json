@@ -1,6 +1,5 @@
 {
   "PORT": 8787,
-  "ROOMS": 4,
   "TC_NOMBRES": 20,
   "BIND": "",
   "TC_CERT": "",

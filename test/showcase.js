@@ -19,7 +19,7 @@ const src=(await build({stdin:{contents:`
   const output=document.createElement('canvas')
   output.width=1280;output.height=720
   const ctx=output.getContext('2d')
-  const games=[0,1].map(i=>new Game(i,711,false,false))
+  const games=[0,1].map(i=>new Game(i,711,false))
   window.prepare=()=>Promise.all([0,1].map(v.preload))
   window.draw=frame=>{
     const cut=Math.floor(frame/90),map=cut%2

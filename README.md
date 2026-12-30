@@ -10,27 +10,27 @@ Dársena mide 41,6 × 46,8 m y Azotea, 44,2 × 39 m. Podés cruzar por ambos lat
 
 ## Inicio y resultado de partida · P23
 
-Al lanzar una partida o revancha, la [presentación de los equipos](capturas/p23/equipos.jpg) dura 2,6 segundos. La barra sigue el tiempo de preparación y muestra el mapa, los alias y los retratos de ambos equipos. En [práctica](capturas/p23/practica.jpg) los bots usan conjuntos distintos. En LAN se respetan los atuendos elegidos en la sala.
+Al empezar cada partida, la [presentación de los equipos](capturas/p23/equipos.jpg) dura 2,6 segundos. La barra sigue el tiempo de preparación y muestra el mapa, los alias y los retratos de ambos equipos. En [práctica](capturas/p23/practica.jpg) los bots usan conjuntos distintos. En LAN se respetan los atuendos elegidos en la sala.
 
-La [cuenta de cine](capturas/p23/cuenta.jpg) ocupa los últimos tres segundos antes del combate. Podés elegir kit con las teclas numéricas. **GO!** aparece cuando el servidor habilita el movimiento. La presentación se salta en la galería de tiro, en las rondas posteriores y al entrar con el combate en marcha.
+La [cuenta de cine](capturas/p23/cuenta.jpg) ocupa los últimos tres segundos antes del combate. En pantalla ves el arma que te tocó. **GO!** aparece cuando el servidor habilita el movimiento. La presentación se salta en la galería de tiro, en las rondas posteriores y al entrar con el combate en marcha.
 
 El [anuncio de victoria](assets/audio/locutor/victory.mp3) usa la voz argentina original de Sound y funciona sin conexión. Respeta el silencio y el volumen del locutor. Si se está narrando la última racha, espera a que termine. Las derrotas y los empates solo muestran el resultado visual.
 
 ## Rondas y Deathmatch por equipos · P20
 
-Elegí el modo en [Práctica](capturas/p20/modo.jpg) o al crear la sala. **Rondas** sigue siendo la opción inicial. Gana quien llegue a cuatro rondas de eliminación o baliza.
+Elegí el modo en [Práctica](capturas/p20/modo.jpg) o al entrar primero en la LAN. **Deathmatch** es la opción inicial. En **Rondas** gana quien llegue a cuatro rondas de eliminación o baliza.
 
-En **Deathmatch**, elegí **1, 5, 7, 9 o 10 minutos**. El reloj de juego empieza al terminar la preparación. Hay una sola ronda y gana el equipo con más bajas. Si quedan iguales, se declara empate. Las bajas cuentan aunque el jugador deje la sala.
+En **Deathmatch**, elegí **1, 5, 7, 9 o 10 minutos**. El reloj de juego empieza al terminar la preparación. Hay una sola ronda y gana el equipo con más bajas. Si quedan iguales, se declara empate. Las bajas cuentan aunque el jugador se vaya.
 
-- Al morir, el cuerpo permanece en el suelo 3,5 segundos. En Deathmatch volvés a los cuatro segundos con vida completa y el kit inicial. Se conservan las estadísticas. El servidor sortea puntos alejados de los jugadores vivos y prioriza los que tienen cobertura.
+- Al morir, el cuerpo permanece en el suelo 3,5 segundos. En Deathmatch volvés a los cuatro segundos con vida completa y otra arma sorteada. Se conservan las estadísticas. El servidor sortea puntos alejados de los jugadores vivos y prioriza los que tienen cobertura.
 - La baliza se desactiva en Deathmatch. Los consumibles se reparten una sola vez. Un jugador que entra con la partida en curso puede reemplazar a un bot sin quedarse con sus puntos.
-- Al terminar aparece [Victoria](capturas/p23/victoria.jpg), [Derrota](capturas/p23/derrota.jpg) o Empate. Esperá tres segundos o hacé clic para abrir las [estadísticas de ambos equipos](capturas/p20/stats-lan.jpg). **Volver a jugar** reinicia la práctica o confirma tu plaza en la sala. El anfitrión lanza la revancha cuando todos están listos.
+- Al terminar aparece [Victoria](capturas/p23/victoria.jpg), [Derrota](capturas/p23/derrota.jpg) o Empate. Esperá tres segundos o hacé clic para abrir las [estadísticas de ambos equipos](capturas/p20/stats-lan.jpg). **Volver a jugar** reinicia la práctica. En LAN la próxima partida arranca sola a los 15 segundos.
 
 ### Pruebas de P20
 
 La [medición local de Deathmatch 5v5](reports/0.12.0-p20-join-chrome.json) en Chrome usó un navegador a 1280 × 720 con perfil Automático y nueve clientes WebSocket. Ambos mapas promediaron 60 FPS durante 1.520 cuadros de juego normal. El máximo fue de 19,2 ms en Dársena y 19,6 ms en Azotea. Al entrar a Dársena hubo un cuadro de 116,1 ms. La separación máxima entre estados fue de 67,5 ms. La pausa artificial de 244 ms figura por separado. En la [prueba de práctica del ZIP](reports/0.12.0-p20-chrome.json) el cuadro más largo en Azotea fue de 49,9 ms. La LAN física requiere una prueba con equipos distintos.
 
-Tras compilar con `npm run build`, ejecutá `node test/deathmatch-browser.js` para revisar la [caída](capturas/p20/suelo.jpg) y el resultado en práctica. Usá `node test/deathmatch-room-browser.js` para acelerar una partida de cinco minutos con bots y probar la revancha en sala. Para medir el juego en tiempo real ejecutá `node test/join.js --p20 --check`.
+Tras compilar con `npm run build`, ejecutá `node test/deathmatch-browser.js` para revisar la [caída](capturas/p20/suelo.jpg) y el resultado en práctica. Usá `node test/deathmatch-room-browser.js` para acelerar una partida de cinco minutos con bots y probar que la siguiente arranca sola. Para medir el juego en tiempo real ejecutá `node test/join.js --p20 --check`.
 
 ## Consumibles por equipo · P19
 
@@ -55,7 +55,7 @@ En [Chrome 5v5](reports/0.12.0-p19-join-chrome.json), con un navegador a 1280 ×
 Para preparar el [ZIP de prueba con nombres automáticos](dist/Cero-Tickets-LAN-preview.zip), ejecutá `npm run build` y `./scripts/pack.ps1 -Preview` en PowerShell. El anfitrión puede usar `npm start`, `npm run lan` o el lanzador del paquete actualizado. Sound necesita Internet, el comando `codex` y la cuenta que tiene guardado el locutor original. La LAN funciona sin esos requisitos. El proceso de la partida se conecta directamente al complemento y no necesita que el probador esté abierto.
 
 - El cupo por servidor es de 20 alias nuevos por día UTC. Cambiá `TC_NOMBRES` entre 0 y 100 en el entorno o en `host.json` del lanzador. Con 0 solo se reproducen grabaciones disponibles. Las solicitudes usan la cuota de Sound. Cada nombre se pide en una toma de 30 segundos con repeticiones y se recorta una sola lectura para jugar.
-- Al entrar se usa el nombre definitivo de la sala, incluidos los sufijos de duplicados. Se unifican mayúsculas y separadores de palabras. Los nombres y dígitos que ya se pueden armar con las grabaciones incluidas se resuelven en el navegador.
+- Al entrar se usa el nombre que confirmó el servidor. Se unifican mayúsculas y separadores de palabras. Los nombres y dígitos que ya se pueden armar con las grabaciones incluidas se resuelven en el navegador.
 - Conservá la carpeta privada `.locutor/` del anfitrión entre actualizaciones. Los clips y comprobantes se guardan allí, y las tomas originales en `.tmp/sound-studio/`. Quedan fuera de Git y del ZIP. Solo se publica el clip de una plaza activa o reservada. Las grabaciones generadas pueden variar en pronunciación. Una solicitud de resultado incierto queda registrada para evitar otra generación automática.
 - Para probar la integración, ejecutá `node test/alias-browser.js` tras compilar. Usa dos jugadores y un proveedor simulado, sin gastar cuota de Sound.
 
@@ -94,9 +94,9 @@ Al actualizar se copian los audios anteriores de `.tmp/sound-studio/`. Si seguí
 
 Abrí **Controles → Locutor**, escribí tu alias y el de un rival de prueba, elegí una de las 50 expresiones y pulsá **Probar voz**. La prueba activa el sonido del juego. En partida, usá **M** para silenciar o reactivar el audio. El volumen inicial del locutor es del 75 %. Llevá el control a cero para silenciar solo su voz.
 
-- **Nombrar jugadores** viene activado. Probá «Tano» y «Nico» con «le picó el boleto a». El rival solo sirve para la prueba. Tu alias queda guardado en el navegador para la próxima práctica y se ofrece al entrar en LAN. En la sala podés editarlo. En partida manda el nombre confirmado por el servidor, incluido el número que distingue a dos jugadores con el mismo nombre.
+- **Nombrar jugadores** viene activado. Probá «Tano» y «Nico» con «le picó el boleto a». El rival solo sirve para la prueba. Tu nombre queda guardado en el navegador para la próxima práctica y se ofrece al entrar en LAN, donde podés cambiarlo.
 - La lista incluye **75 nombres y apodos** grabados con el locutor, entre ellos los diez bots. Las bajas comunes nombran a quien dispara y a quien cae. La primera baja, las rachas y los cierres de equipo destacan al autor. En un duelo se nombran ambos. Al desmarcar la opción se mantienen los avisos y los alias quedan en pantalla.
-- Al crear una sala o entrar en la LAN, el servidor busca el alias en su caché. Si falta y la casilla **Locutor argentino** está marcada, envía el alias al complemento Sound del anfitrión y guarda la grabación para las próximas partidas. Desmarcala antes de entrar para evitar una generación nueva. El control **Nombrar jugadores** decide qué escuchás en tu PC.
+- Al entrar en la LAN, el servidor busca el alias en su caché. Si falta y la casilla **Locutor argentino** está marcada, envía el alias al complemento Sound del anfitrión y guarda la grabación para las próximas partidas. Desmarcala antes de entrar para evitar una generación nueva. El control **Nombrar jugadores** decide qué escuchás en tu PC.
 - Podés jugar mientras se prepara el audio. **Escuchar mi alias** permite comprobarlo en la sala. Cuando está listo, todos los clientes de esa sala reciben el mismo clip para bajas y rachas. Durante la espera, en práctica o sin Sound, se usa la voz local española, el deletreo grabado o un aviso genérico.
 - **Bajas y rachas** distingue tus jugadas, las de tus compañeros y las del rival. **Solo destacados** anuncia la primera baja de la ronda, las rachas de dos a cinco y la eliminación de un equipo.
 - El locutor deja terminar la frase actual y prioriza la jugada más importante cuando coinciden varias bajas. Las bajas de antes de una reconexión quedan fuera de la locución.
@@ -108,7 +108,7 @@ Abrí **Controles → Locutor**, escribí tu alias y el de un rival de prueba, e
 
 **Música opcional de partida.** En la PC anfitriona poné tus MP3 locales en `assets/audio/musica/ut/` y reiniciá el servidor. Usá nombres como `02-pista.mp3`, con dos cifras del 02 al 99, letras minúsculas sin tildes, números y guiones. La pista 01 queda excluida. Para jugar por doble clic en `dist/Cero-Tickets.html`, ejecutá `npm run build` tras cambiar los archivos.
 
-Cada sala recorre la lista en orden aleatorio. Todos sus jugadores oyen el mismo tema, que se repite hasta el final de la partida y cambia en la revancha. No se reinicia al pasar de ronda, morir o abrir la pausa. La práctica tiene su propia rotación. Los MP3 se leen a demanda y quedan fuera de Git y del ZIP. Sin biblioteca o si falla una pista, sigue disponible la música original del juego.
+El servidor recorre la lista en orden aleatorio. Todos sus jugadores oyen el mismo tema, que se repite hasta el final de la partida y cambia en la siguiente. No se reinicia al pasar de ronda, morir o abrir la pausa. La práctica tiene su propia rotación. Los MP3 se leen a demanda y quedan fuera de Git y del ZIP. Sin biblioteca o si falla una pista, sigue disponible la música original del juego.
 
 El sonido está activo por defecto y empieza con el primer clic o tecla. Para silenciarlo o reactivarlo usá el botón de la portada o **M** en partida. El navegador recuerda tu elección. La música de portada vuelve en la sala y al mostrar el resultado. En partida baja durante el combate y cede espacio a los disparos cercanos. Cada arma tiene un sonido propio. Al recibir un impacto se oye una de cuatro reacciones breves. Al acertar se oye una respuesta más suave. En **Controles** podés bajar a cero la música o los gritos y conservar los pasos, las armas y la radio.
 
@@ -116,7 +116,7 @@ El borde rojo se desvanece hacia la mira y se renueva con cada impacto. Al morir
 
 A la derecha aparecen las tres bajas más recientes durante cinco segundos, con alias, color de equipo, arma y tiros a la cabeza. La primera baja de cada ronda, una racha de dos a cinco y la eliminación del equipo rival tienen avisos especiales. Por ejemplo, **Tano liquidó a Mora**. El servidor cuenta una racha si pasan hasta diez segundos entre bajas del mismo jugador. Se reinicia al cambiar de ronda. Los avisos se inspiran en las [reglas de bajas múltiples de League of Legends](https://wiki.leagueoflegends.com/en-us/Kill) y no cambian los puntos.
 
-La prueba `node test/combat.js` reproduce esos eventos en una sala local 5v5 con bots. Usa un servidor de prueba con el reloj de la simulación controlado y verifica el audio en el navegador.
+La prueba `node test/combat.js` reproduce esos eventos en una partida local 5v5 con bots. Usa un servidor de prueba con el reloj de la simulación controlado y verifica el audio en el navegador.
 
 
 ## Practicar en esta PC
@@ -135,7 +135,7 @@ La vista de cuerpo entero permite revisar [el agarre y las botas de perfil](capt
 
 En partida, el torso acompaña los giros y las frenadas. El modelo con esqueleto combina el paso frontal y lateral en diagonal y suaviza la transición de caminata a carrera. A corta distancia se ven los [rasgos de la cara](capturas/p18/rostro.jpg), el parpadeo en los ojos descubiertos, los mechones de pelo y las mangas que se doblan con el codo. A distancia se simplifican las mallas de la cabeza y la ropa.
 
-En la sala entrás con tu conjunto guardado. Un clic en un retrato aplica una combinación completa para esa sala. **Personalizar** abre los mismos ajustes y **Mi conjunto** recupera lo que guardaste. Cambiar de equipo o de vestuario requiere volver a pulsar **Estoy listo**. Con **Uniformes estándar obligatorios**, el anfitrión fija la apariencia para todos. Los cambios de ropa son cosméticos.
+Entrás a la LAN con tu conjunto guardado. Entre partidas, un clic en un retrato aplica una combinación completa. **Personalizar** abre los mismos ajustes y **Mi conjunto** recupera lo que guardaste. Con **Uniformes estándar obligatorios**, todos usan la misma apariencia. Los cambios de ropa son cosméticos.
 
 Los 14 retratos incluyen Chaqueta, Faena, Táctico, Argentina, Belgrano, Sin remera, El Oso, Doctor Doom, Sistemas, Gerencia, Jesús, Zombi, Fentanilo y El Topo. Las camisetas toman los colores de [Argentina](https://www.adidas.com.ar/camiseta-titular-seleccion-argentina-26-messi/KA8118.html) y [Belgrano de Córdoba](https://belgrano.com.ar/2025/08/20/umbrocab2025/) y prescinden de escudos y patrocinadores. [Doctor Doom](capturas/p18/doom.jpg) lleva una máscara de metal, capucha verde y broches con cadena según la imagen aportada. [Gerencia](capturas/p18/gerencia.jpg) usa corsé bordó y gargantilla. [El Topo](capturas/p18/topo.jpg) es un lobo disfrazado de cordero.
 
@@ -205,19 +205,34 @@ Para repetir las mediciones, compilá con `npm run build` y ejecutá `node test/
 
 ## Armar una partida en la oficina
 
-Para jugar con **P20** usá el servidor del ZIP de prueba y recargá las pestañas desde ese mismo servidor. El protocolo `dm1` exige que todos tengan la nueva versión para sincronizar el movimiento.
+Para jugar con **P20** usá el servidor del ZIP de prueba y recargá las pestañas desde ese mismo servidor. El protocolo exige que todos tengan la misma versión.
 
 1. Extraé el [ZIP del anfitrión](dist/Cero-Tickets-LAN.zip) completo en una PC con Node.js. El ZIP incluye la dependencia del servidor. Los invitados solo necesitan su navegador.
 2. Ejecutá `Iniciar-LAN.cmd` y verificá la dirección de red que imprime. Si hay varias redes, copiá `host.example.json` a `host.json` y guardá la IPv4 de la oficina en `BIND`. El lanzador lee ese archivo y verifica los hashes al iniciar. También podés ejecutar `node diagnose.js --check` en la carpeta extraída.
-3. Abrí la URL **Solo anfitrión**. Mantenela privada porque el fragmento `#host` da acceso a la administración. En **Abrir salas LAN** completá tu alias, nombre de sala, mapa, formato y dos nombres de equipo distintos de 2 a 16 caracteres. Para diez personas elegí **5 vs 5** en lugar del valor inicial de tres por lado. Elegí si querés completar con bots y pulsá **Crear partida**.
-4. Pasá al grupo la URL de **Copiar enlace**. La invitación lleva solo el código de ocho caracteres. Si el navegador bloquea el portapapeles, pulsá Ctrl+C con la dirección seleccionada. También podés abrir `/LAN.html` en el servidor y escribir el código. La raíz `/` mantiene las invitaciones anteriores y la entrada del anfitrión.
-5. Cada invitado elige **Abrir salas LAN**, completa el alias y pulsa **Entrar**. Los nombres repetidos reciben un número. Usá **Cambiarme** si hay lugar. Con el equipo lleno, pulsá **Pedir intercambio**. Un rival puede aceptarlo y vos podés cancelar el pedido. El anfitrión también puede intercambiar dos puestos en una sala llena. Revisen el equipo, la voz y la confirmación de cada jugador después del intercambio. El anfitrión puede **Editar nombres de equipos** antes de iniciar. Mientras se ve **Preparando mapa…**, el juego prepara las texturas, los materiales y la primera vista con diez puestos. Cuando se habilita **Estoy listo**, todos lo pulsan, incluido el anfitrión. El anfitrión pulsa **Iniciar**. Sin bots deben ocuparse todas las plazas.
-6. Hacé clic en el juego para capturar el mouse. Con **Esc → Ver sala** se puede volver a la invitación. El anfitrión puede bloquear ingresos, liberar plazas y pausar durante la preparación o entre rondas. Al final vuelvan a marcar **Estoy listo** para la **Revancha**. Cambiar el mapa pide volver a confirmar.
-7. Usá **Cerrar sala** y después Ctrl+C en la consola del servidor para terminar.
+3. Pasale a todo el grupo la dirección que imprime el servidor. No hay códigos, invitaciones ni lista de salas: **hay una sola partida** y se entra con el nombre.
+4. **Quien entra primero la configura.** Elige **Red LAN → Entrar a la partida**, escribe su nombre y define mapa, formato, modo, tiempo y si los lugares libres se completan con bots. En **Más opciones** están la dificultad, la baliza, los nombres de los equipos, los uniformes, el perfil Táctico y la voz. Todo viene con un valor puesto: con escribir el nombre alcanza.
+5. **El resto se suma sólo con su nombre**, en cualquier momento, hasta completar los lugares (diez en 5 vs 5). Cada persona va al equipo con menos gente y reemplaza a un bot. En Deathmatch entra al instante; en Rondas mira hasta la próxima. No puede haber dos personas con el mismo nombre a la vez.
+6. Hacé clic en el juego para capturar el mouse. Al terminar se ven el resultado y una cuenta de 15 segundos, y **la próxima partida arranca sola** con los mismos ajustes. En ese descanso, **Ver equipos y vestuario** permite cambiar de atuendo y pasarse de equipo con **Cambiarme** o **Pedir intercambio**. Durante la partida, **Esc → Ver sala** muestra los equipos, la voz y el silencio de compañeros.
+7. Para cambiar los ajustes tienen que salir todos: la partida se cierra con la última persona y la próxima que entra la configura de nuevo. Ctrl+C en la consola detiene el servidor.
 
-![La sala con los dos equipos y los retratos para cambiarse](capturas/p18/sala.jpg)
+Sin bots, la partida espera a que haya al menos una persona de cada lado. Si nadie elige completar con bots y quedan lugares libres, se juega con los que haya.
 
-Si se corta la conexión, mantené esa pestaña abierta. El cliente reintenta y el servidor reserva la plaza por 30 segundos desde la detección del corte. El ticket queda en memoria y se renueva en cada regreso. Recargar la página pierde el ticket. Salir voluntariamente libera la plaza. Quien entra como jugador nuevo con una ronda en marcha observa hasta la próxima. El servidor descarta las salas vacías tras un minuto de inactividad.
+| Quien entra primero | El resto |
+| --- | --- |
+| ![Nombre y ajustes de la partida](capturas/p31/entrada.jpg) | ![Sólo el nombre](capturas/p31/unirse.jpg) |
+
+![Entre partidas: equipos, vestuario, ranking y cuenta regresiva](capturas/p31/espera.jpg)
+
+### Ranking histórico
+
+El servidor acumula las bajas y las muertes de cada nombre, partida tras partida. Se ve antes de entrar, en **Esc → Ver sala** y entre partidas; el [resultado](capturas/p31/final.jpg) dice en qué puesto quedaste. Ordena por bajas y, si empatan, por menos muertes.
+
+- **Suman sólo las bajas entre personas.** Las de bots no cuentan, ni las que recibe alguien que perdió la conexión. Las partidas de práctica tampoco.
+- **El nombre es la única identidad.** «Tano» y «TANO» son la misma persona. No hay contraseña: quien use tu nombre suma en tu fila.
+- Se guarda en `ranking/ranking.json`, junto a `server.js`, al terminar cada partida y cada 15 segundos si hubo bajas. Conservá esa carpeta al actualizar el servidor. Queda fuera de Git y del ZIP. `TC_RANKING` cambia la ruta.
+- Para empezar de cero, detené el servidor y borrá el archivo. Si se daña, el servidor lo aparta con la terminación `.ilegible` y arranca uno nuevo.
+
+Si se corta la conexión, mantené esa pestaña abierta. El cliente reintenta y el servidor reserva la plaza por 30 segundos desde la detección del corte. Si recargaste la página, entrá con el mismo nombre antes de que venza la reserva y recuperás tu lugar con tus puntos. Salir voluntariamente libera la plaza. Mientras alguien escribe su nombre, la pantalla muestra en vivo si la partida se creó, se llenó o terminó. Quien entra con el mapa sin preparar espera unos segundos en el botón y no en combate.
 
 ### Distinguir una demora de red de una pausa de la pantalla
 
@@ -227,15 +242,15 @@ Un [Web Worker](src/worker.js) se ocupa del WebSocket. El [receptor](src/receive
 
 ### Interfaz, puerto y cifrado
 
-Usá una red privada autorizada. Evitá publicar el puerto en Internet. Las salas usan invitaciones y un enlace privado de administración, sin cuentas. El script no modifica el firewall. Si las PCs están aisladas, consultá a TI.
+Usá una red privada autorizada. Evitá publicar el puerto en Internet. Cualquiera que llegue a la dirección puede entrar: no hay cuentas, códigos ni administrador. El script no modifica el firewall. Si las PCs están aisladas, consultá a TI.
 
 - Para HTTPS y WSS, configurá `TC_CERT` y `TC_KEY` con las rutas a archivos PEM del certificado y la clave privada. El certificado debe ser válido para la IP y de confianza en los equipos. Ejecutá `node server.js --lan --bind IP` reemplazando IP por la IPv4 del anfitrión.
-- En un laboratorio aislado, sin certificado, el lanzador de Windows pide confirmar el uso de HTTP y WebSocket sin cifrado. El comando equivalente es `node server.js --lan --lab --bind IP`. Los códigos y el acceso del anfitrión viajan sin cifrar en ese modo.
-- Se escucha en una sola interfaz. `PORT` cambia el puerto TCP predeterminado 8787 y `ROOMS` permite de 1 a 16 salas, con 4 por defecto.
+- En un laboratorio aislado, sin certificado, el lanzador de Windows pide confirmar el uso de HTTP y WebSocket sin cifrado. El comando equivalente es `node server.js --lan --lab --bind IP`. Los nombres viajan sin cifrar en ese modo.
+- Se escucha en una sola interfaz. `PORT` cambia el puerto TCP predeterminado 8787.
 
 ## Hablar con el equipo
 
-La voz viene apagada. Para usarla iniciá el servidor con TLS y abrí la URL HTTPS con un certificado de confianza en todas las PCs. Al crear la sala, marcá **Permitir voz opcional por equipo**. Cada persona decide si pulsa **Aceptar y conectar micrófono** y concede permiso en su navegador. No se solicita acceso durante la práctica ni al entrar a una sala.
+La voz viene apagada. Para usarla iniciá el servidor con TLS y abrí la URL HTTPS con un certificado de confianza en todas las PCs. Quien entra primero marca **Más opciones → Permitir voz opcional por equipo**. Cada persona decide si pulsa **Aceptar y conectar micrófono** y concede permiso en su navegador. No se solicita acceso durante la práctica ni al entrar a la partida.
 
 - Durante la ronda, mantené **Z** para hablar. Podés reasignar la tecla en Controles. El aviso de voz indica quién tiene pulsado el botón. Usá auriculares. El volumen del juego y la voz son independientes.
 - En **Esc → Ver sala** podés silenciar a un compañero, incluidos sus mensajes de radio, o desconectar el micrófono. Soltar la tecla, perder el foco, quedar eliminado y abrir el menú cortan la transmisión. Al cambiar de equipo, perder la conexión o salir, se libera el dispositivo. Volvé a aceptar para reconectar.
@@ -244,12 +259,6 @@ La voz viene apagada. Para usarla iniciá el servidor con TLS y abrí la URL HTT
 Para revisar el funcionamiento del navegador, consultá las referencias de [permiso de micrófono en MDN](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia) y [conexiones entre pares de WebRTC](https://webrtc.org/getting-started/peer-connections).
 
 Para probar sin capturar audio físico, `node test/voice.js` crea un certificado temporal en `.tmp` y usa dos páginas de Chrome con pistas silenciosas. Requiere OpenSSL (se puede indicar la ruta en `OPENSSL`). La confianza de prueba solo se aplica a ese certificado dentro del navegador de prueba. Para Edge, usá `BROWSER=msedge`.
-
-## Consultar una revancha
-
-En **Esc → Ver sala → Historial de la sala**, el anfitrión puede consultar las últimas diez partidas terminadas. Cada entrada incluye mapa, modo, tanteo, tiempo de juego sin pausas y contribuciones por equipo. El historial vive en memoria, se conserva entre revanchas y cambios de mapa y se borra al cerrar la sala. **Vaciar historial** pide confirmación. El resultado de la partida actual sigue visible hasta la revancha.
-
-Para descargar un JSON, activá la exportación local al crear la sala. Por defecto se sustituyen los alias y nombres de equipo por etiquetas genéricas. La descarga es manual y permanece en el equipo incluso si se vacía la sala.
 
 ## Cómo se gana
 
@@ -264,9 +273,9 @@ Gana el primer equipo que sume cuatro rondas. Cada jugador tiene una vida por ro
 
 El menú abre en **Deathmatch** y **Azotea**. La cuenta de 3 a 1 se ve sobre la arena. La música se regula en **Controles**.
 
-Durante los tres segundos de preparación, 1 elige el fusil automático Pulso, 2 el subfusil Rayo de ráfagas con chaleco ligero y 3 la escopeta Trueno con chaleco pesado. El chaleco reduce daño en el torso a cambio de velocidad.
+**El arma se sortea en cada vida.** Al empezar cada ronda y cada vez que reaparecés te toca Rayo (subfusil de ráfagas), Pulso (fusil automático), Trueno (escopeta) o Faro (rifle de precisión), y nunca la misma dos veces seguidas. Bruma, la pistola, va siempre de secundaria: cambiás con Q. Los bots entran en el mismo sorteo. No hay tienda, kits ni chalecos.
 
-Si el anfitrión activa la compra, hay 12 segundos para elegir entre Bruma, Rayo, Pulso, Trueno y Faro con 1 a 5. Bruma es la pistola y Faro es el rifle de precisión. Arrancás con 1200 créditos y sumás 650 por ronda más 100 por victoria, hasta 1800. Podés cambiar de selección durante la preparación. Solo pagás la última compra aceptada.
+**Al morir, el arma que tenías en la mano queda en el piso** con la munición que le quedaba. Con G la cambiás por la tuya. En Deathmatch quedan hasta 16 a la vez.
 
 Con [Faro](capturas/mira.jpg) mantené clic derecho para ampliar la vista. Con Trueno, cada cartucho entra por separado. Podés interrumpir la recarga para disparar si ya hay munición. Cada arma tiene su propia dispersión y recuperación. Agachate o frená antes de apuntar y hacé pausas entre ráfagas.
 
@@ -294,7 +303,7 @@ En Dársena se ven las grúas del puerto, contenedores apilados y luminarias. En
 
 En **Controles** podés elegir perfil diestro o zurdo, reasignar acciones, invertir el eje vertical y calibrar sensibilidad, apuntado, mira y campo visual. Hay ajustes de movimiento, contraste, destello oscuro, subtítulos y volumen por canal. El navegador guarda preferencias si permite almacenamiento local. Para cambiar de perfil gráfico usá **Recargar y aplicar** antes de entrar a la sala.
 
-La radio usa mensajes breves y efectos sin capturar el micrófono. El perfil Oficina viene por defecto. En LAN, el perfil Táctico para adultos requiere habilitación del anfitrión y del jugador. Cada persona decide si activa sangre breve, respiración y lenguaje fuerte en pantalla.
+La radio usa mensajes breves y efectos sin capturar el micrófono. El perfil Oficina viene por defecto. En LAN, el perfil Táctico para adultos requiere que lo habiliten quien creó la partida y el jugador. Cada persona decide si activa sangre breve, respiración y lenguaje fuerte en pantalla.
 
 [Vista de Dársena](capturas/juego-darsena.jpg) · [Vista de Azotea](capturas/juego-azotea.jpg) · [Marcador](capturas/tab.jpg)
 
@@ -330,7 +339,7 @@ Al apuntar con aumento se amplía la distancia de detalle. Ultra intenta supermu
 
 Al abrir el juego por primera vez en cada pestaña, elegí **Iniciar** o **Ir al menú**. La película dura 23 segundos. Mientras corre no hay botones en pantalla: Esc la salta y M silencia. En el misil se leen el logo de Claude y «AI». El jefe pregunta «¿Querés tus tickets?» y grita «¡Tomá plomo!». El desarrollador responde «¡Nooo!» mientras huye. Las voces argentinas y los efectos se reproducen desde el equipo o la LAN, sin globos de texto.
 
-Con **M** alternás el sonido y con **Esc** saltás la escena. El menú aparece sobre el mismo cuadro congelado y conserva **Ver intro** al pie. El acceso LAN directo, las invitaciones y la preferencia de movimiento reducido entran al menú sin reproducirla. En la página del juego, `?intro=1` fuerza la portada y `?intro=0` la omite.
+Con **M** alternás el sonido y con **Esc** saltás la escena. El menú aparece sobre el mismo cuadro congelado y conserva **Ver intro** al pie. El acceso LAN directo (`/LAN.html` o `?lan=1`) y la preferencia de movimiento reducido entran al menú sin reproducirla. En la página del juego, `?intro=1` fuerza la portada y `?intro=0` la omite.
 
 El [video de arranque](capturas/p24/Intro.mp4) se pide por rangos al darle a reproducir. El juego libera el video y usa [el cuadro fijo](assets/cine/fondo.webp) de fondo al terminar, saltear o fallar la reproducción. El vestuario conserva la vista 3D. La música de menú espera al final de la escena.
 
@@ -371,7 +380,7 @@ En la raíz del repo ejecutá `npm ci` y `npm run build`. Para generar el ZIP en
 | `node test/sound-browser.js` | Probar el generador, la autorización, el reproductor y las descargas con Sound simulado, sin consumir cuota |
 | `node test/names-browser.js` | Probar un alias libre con la voz instalada, si está disponible, y el deletreo sin conexión |
 | `node test/announcer-browser.js` | Verificar escucha desde disco, ajustes, rachas, atenuación de la música y fin de partida 5v5 |
-| `npm run smoke` | Probar práctica, invitación y reconexión en Chrome instalado. CHROME_PATH admite otra ruta y CAPTURES elige el destino de capturas |
+| `npm run smoke` | Probar práctica, entrada a la LAN y reconexión en Chrome instalado. CHROME_PATH admite otra ruta y CAPTURES elige el destino de capturas |
 | `node test/bench.js --five` | Medir diez clientes y repetir 3200 vistas de los dos mapas frente a la referencia de P11 |
 | `node test/auto-render.js` | Verificar en WebGL los cambios de escala, sombras y modelos con tiempos de cuadro inyectados |
 | `npm run join` | Medir la entrada 5v5 en ambos mapas e inyectar una pausa de 244 ms en la página |
@@ -379,14 +388,14 @@ En la raíz del repo ejecutá `npm ci` y `npm run build`. Para generar el ZIP en
 | `npm run capacity:render` | Probar marcador y radar de las seis configuraciones a 720p |
 | `npm run pressure` | Medir pausas reproducibles y la escena de diez puestos frente a la referencia 0.5 |
 | `npm run bench` | Medir seis conexiones locales por mapa, ocho segundos de muestra |
-| `npm run soak` | Probar dos salas de 5 contra 5 con 30 minutos simulados y dos minutos de conexiones reales locales |
+| `npm run soak` | Probar dos servidores de 5 contra 5 con 30 minutos simulados y dos minutos de conexiones reales locales |
 | `utilero verificar` | Verificar los recursos locales con el CLI de Dicsys |
 
 ## Comparar dos versiones en la oficina
 
 Abrí [Prueba-LAN.html](scripts/Prueba-LAN.html) desde la carpeta extraída en una pestaña aparte. Usá los datos reales de la referencia 0.2.0 o extraé su [ZIP](dist/Turno-Cero-LAN-0.2.0.zip) en otra carpeta y probalo antes de la candidata. Si partís de un clon, la referencia se puede compilar desde el commit `b4f3677` en una copia separada. Para probar esta compilación seleccioná **0.12.0 P20** y anotá el perfil gráfico. Con Automático registrá también los FPS objetivo. Detené cada servidor antes de iniciar el siguiente en la misma IP y puerto.
 
-Registrá la experiencia de cada lado y los FPS mínimos de la notebook más lenta. Con dos o más PCs físicas, jugá como mínimo diez minutos de la candidata por mapa y anotá el ping cada 30 segundos. Si alcanza el grupo, repetí con dos salas. Usá una ficha nueva para cada configuración. El formulario calcula el percentil 95 de las lecturas manuales y las diferencias entre versiones. Descargá el JSON antes de cerrar la pestaña. La ficha no persiste ni transmite datos. Un borrador o una prueba automática no acreditan una sesión física.
+Registrá la experiencia de cada lado y los FPS mínimos de la notebook más lenta. Con dos o más PCs físicas, jugá como mínimo diez minutos de la candidata por mapa y anotá el ping cada 30 segundos. Usá una ficha nueva para cada configuración. El formulario calcula el percentil 95 de las lecturas manuales y las diferencias entre versiones. Descargá el JSON antes de cerrar la pestaña. La ficha no persiste ni transmite datos. Un borrador o una prueba automática no acreditan una sesión física.
 
 ## P13 · Frecuencia de red y entrada 5v5
 
@@ -588,6 +597,6 @@ Con la referencia ya extraída, ejecutá `node test/join.js --previous` y `npm r
 
 La [vista previa](capturas/p7/Cero-Tickets.mp4) se genera con `node test/showcase.js`, Chrome y FFmpeg locales. Dura 21 segundos, usa poses programadas en el motor y se guarda fuera del ZIP.
 
-[Grupo en Dársena](capturas/p7/grupo-0.webp) · [Grupo en Azotea](capturas/p7/grupo-1.webp) · [Marcador 5v5](capturas/lan-5v5.jpg) · [Historial](capturas/historial.jpg) · [Conexión de equipo](capturas/voz.jpg)
+[Grupo en Dársena](capturas/p7/grupo-0.webp) · [Grupo en Azotea](capturas/p7/grupo-1.webp) · [Marcador 5v5](capturas/lan-5v5.jpg) · [Conexión de equipo](capturas/voz.jpg)
 
 El [informe inicial](INVESTIGACION.md) compara motores y describe la 0.1. El HTML incluye los avisos de Three.js y Barlow. El ZIP conserva la licencia de ws. Escenarios, personajes y armas usan geometría original. Los efectos se prepararon con Sound. [Créditos de recursos locales](assets/CREDITOS.md).

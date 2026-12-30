@@ -3,6 +3,8 @@ import {readFileSync,mkdirSync,mkdtempSync} from 'node:fs'
 import {X509Certificate,createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import {startHost} from './peers.js'
+import {door} from './door.js'
+import {rifles} from './rifles.js'
 import {Game} from '../src/sim.js'
 import assert from 'node:assert/strict'
 
@@ -21,7 +23,7 @@ const advance=Game.prototype.tick
 Game.prototype.tick=function(){game=this;advance.call(this)}
 const host=await startHost({tls,schedule:fn=>{step=fn;return ()=>{}}})
 const origin='https://'+host.base,errors=[]
-const page=async admin=>{
+const page=async()=>{
   const p=await browser.newPage({viewport:{width:1024,height:740}})
   p.setDefaultTimeout(10000)
   p.on('pageerror',e=>errors.push(e.message))
@@ -70,22 +72,16 @@ const page=async admin=>{
       }
     }
   })
-  await p.goto(origin+'/'+(admin?'#host='+host.server.admin:'?lan=1'))
-  await p.click('#play')
-  await p.fill('#playerName',admin?'Sol':'Nube')
+  await p.goto(origin+'/?lan=1')
   return p
 }
 let a,b
 try{
-  a=await page(true)
-  await a.check('#allowVoice')
-  await a.selectOption('#roomMode','rounds');await a.fill('#teamA','Marea');await a.fill('#teamB','Forja');await a.click('#createGame')
-  await a.waitForSelector('#roomCode')
-  const code=await a.innerText('#roomCode')
-  b=await page(false)
-  await b.fill('#code',code)
-  await b.click('#joinGame')
-  await b.waitForSelector('#ready')
+  a=await page()
+  await door(a,'Sol',{allowVoice:true,roomMode:'rounds',size:3})
+  b=await page()
+  await door(b,'Nube')
+  for(const p of [a,b])await p.waitForSelector('#inRoom:not([hidden])')
   for(const p of [a,b]){
     assert.equal(await p.evaluate(()=>calls),0)
     await p.click('#voiceJoin')
@@ -106,10 +102,8 @@ try{
   assert.equal(await a.evaluate(()=>players.at(-1).muted),true)
   await a.locator('#squads button',{hasText:'Oír'}).click()
   assert.equal(await a.evaluate(()=>players.at(-1).muted),false)
-  for(const p of [a,b])await p.click('#ready')
-  await a.click('#startMatch')
-  await a.waitForSelector('#readyLine',{state:'hidden'})
-  for(let i=0;i<16;i++){
+  // Teams on screen for 2.6 s, then the countdown.
+  for(let i=0;i<30;i++){
     for(let j=0;j<12;j++)step(++tick,Date.now())
     await new Promise(resolve=>setTimeout(resolve,10))
   }
@@ -122,7 +116,7 @@ try{
     const other=p===a?b:a
     await other.waitForFunction(()=>document.querySelector('#voiceActive').innerText.includes('VOZ'))
     if(p===b){
-      const shooter=game.players.find(q=>q.name==='Sol')
+      const shooter=rifles(game).players.find(q=>q.name==='Sol')
       game.shoot(shooter,{victim:game.players.find(q=>q.team!==shooter.team&&q.hp),head:true})
       for(let j=0;j<4;j++)step(++tick,Date.now())
       await a.waitForFunction(()=>window.locutor&&locutor.value>0&&locutor.value<.15&&document.querySelector('#commentary').textContent)

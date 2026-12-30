@@ -1,8 +1,10 @@
 import {Game} from '../src/sim.js'
+import {rifles} from './rifles.js'
 import {clear} from '../src/utility.js'
 import {locationMix} from '../src/spatial.js'
 export function scenario(g,draw){
   const a=g.players[0],b=g.players[3]
+  rifles(g)
   for(const p of g.players){p.hp=p.id%3?0:100;p.bot=false}
   const wait=n=>{while(n--)g.tick()}
   wait(182);a.z=12;b.z=4.3

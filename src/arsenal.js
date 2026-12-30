@@ -1,12 +1,12 @@
 // index is a wire identifier. Distances in metres, intervals in seconds.
 export const arms=[
-  ['Bruma','Pistola','semi',12,48,.21,1.1,30,16,.009,.022,1,0],
-  ['Rayo','Subfusil','burst',30,90,.075,1.45,22,12,.016,.031,1,450],
-  ['Pulso','Fusil','auto',24,72,.12,1.55,34,29,.005,.033,1,750],
-  ['Trueno','Escopeta','semi',6,24,.78,2.1,17,7,.079,.12,8,550],
-  ['Faro','Precisión','semi',5,20,1.05,2.45,82,55,.002,.074,1,1100]
-].map(([name,type,mode,mag,stock,interval,reload,power,range,still,run,pellets,price],id)=>
-  ({name,type,mode,mag,stock,interval,reload,power,range,still,run,pellets,price,id}))
+  ['Bruma','Pistola','semi',12,48,.21,1.1,30,16,.009,.022,1],
+  ['Rayo','Subfusil','burst',30,90,.075,1.45,22,12,.016,.031,1],
+  ['Pulso','Fusil','auto',24,72,.12,1.55,34,29,.005,.033,1],
+  ['Trueno','Escopeta','semi',6,24,.78,2.1,17,7,.079,.12,8],
+  ['Faro','Precisión','semi',5,20,1.05,2.45,82,55,.002,.074,1]
+].map(([name,type,mode,mag,stock,interval,reload,power,range,still,run,pellets],id)=>
+  ({name,type,mode,mag,stock,interval,reload,power,range,still,run,pellets,id}))
 // Tuned in radians for this simulation. Heat accumulates with rapid fire.
 const handling=[
   [.27,1.6,.038,.74],[.14,1.1,.025,.73],[.21,.83,.031,.64],
@@ -17,20 +17,26 @@ export function handlingFor(id){
   return {impulse,cooling,rise,zoom}
 }
 export const reloadTime=id=>id===3?.56:arms[id].reload
-export const armor=[
-  {name:'Sin protección',absorb:0,speed:1,price:0},
-  {name:'Chaleco ligero',absorb:.2,speed:.97,price:150},
-  {name:'Chaleco pesado',absorb:.4,speed:.87,price:400}
-]
-export function damage(w,zone,distance,vest=0,multiplier=1){
-  const scale=zone==='head'?3:zone==='legs'?.72:1-armor[vest].absorb
+export function damage(w,zone,distance,multiplier=1){
+  const scale=zone==='head'?3:zone==='legs'?.72:1
   return Math.round(w.power*scale*multiplier*Math.max(.32,1-Math.max(0,distance-w.range)*.045))
 }
 export const supply=id=>({id,ammo:arms[id].mag,reserve:arms[id].stock})
-export const kits=[[2,0],[1,1],[3,2]]
+// Bruma is everyone's sidearm. The other four are drawn on every life, never
+// the same one twice in a row, so all five weapons are always in play.
+export const primaries=[1,2,3,4]
+export function draw(seed,id,deal,previous){
+  let n=seed^Math.imul(id+1,0x9e3779b1)^Math.imul(deal+1,0x85ebca6b)
+  n=Math.imul(n^(n>>>16),0x7feb352d);n=Math.imul(n^(n>>>15),0x846ca68b)
+  const pool=primaries.filter(w=>w!==previous)
+  return pool[((n^(n>>>16))>>>0)%pool.length]
+}
+// Bots hold the trigger and aim loosely. With these intervals each weapon gets
+// between 2 and 3 bot kills a minute, so no draw decides a match.
+export const botInterval=[.47,.24,.47,1.6,1.05]
 
-export function equip(p,id,vest=0){
-  Object.assign(p,{weapon:id,vest,ammo:arms[id].mag,reserve:arms[id].stock,spare:supply(id===0?2:0),reload:0,heat:0,cd:0,swap:0,burst:0,held:false})
+export function equip(p,id){
+  Object.assign(p,{weapon:id,ammo:arms[id].mag,reserve:arms[id].stock,spare:supply(id===0?2:0),reload:0,heat:0,cd:0,swap:0,burst:0,held:false})
 }
 export function spreadFor(p,seed,pellet){
   let n=seed+Math.imul(7919,p.serial+1)+p.id*89+pellet*257
@@ -38,7 +44,7 @@ export function spreadFor(p,seed,pellet){
   const w=arms[p.weapon]
   const moving=Math.min(1,Math.hypot(p.vx||0,p.vz||0)/4)
   const brace=p.crouch&&!p.y?.72:1
-  const radius=p.bot?.125:p.y?.09:(w.still+(w.run-w.still)*moving)*(p.u.aim?.42:1)*brace
+  const radius=p.bot?.125+w.still:p.y?.09:(w.still+(w.run-w.still)*moving)*(p.u.aim?.42:1)*brace
   const lift=p.heat*handlingFor(w.id).rise*brace
   const drift=Math.sin(p.serial*1.71)*lift*.34
   return [rand()*radius+drift,rand()*radius+lift]

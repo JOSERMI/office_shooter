@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Game} from '../src/sim.js'
 function start(){
- const g=new Game(0,1,false,true)
+ const g=new Game(0,1,true)
  for(const p of g.players){p.bot=false;p.hp=p.id%3?0:100;p.x=0;p.z=4}
  g.phase='live';g.left=40
  return g

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Room} from '../src/room.js'
-import {startHost,connect} from './peers.js'
+import {startHost,connect,enter} from './peers.js'
 import {blocked,navigation,visible} from '../src/maps.js'
 import {station} from '../src/beacon.js'
 import {perspective} from '../src/view.js'
@@ -10,34 +10,24 @@ import {call} from '../src/radio.js'
 test('el servidor de oficina ofrece diez plazas y rechaza el undécimo jugador',async t=>{
   const host=await startHost()
   t.after(()=>host.server.close())
-  const a=await connect(host,true)
-  assert.equal(a.welcome.maxTeamSize,5)
-  a.send('create',{size:5})
-  const {code}=await a.next('seat')
-  assert.equal((await a.next('room')).size,5)
-  const clients=[a]
-  for(let i=1;i<=10;i++){
-    const c=await connect(host)
-    c.send('join',{code})
-    if(i<10)await c.next('seat')
-    else assert.match((await c.next('error')).message,/plazas/)
-    clients.push(c)
-  }
-  const full=await a.next('room',r=>r.members.length===10)
-  const [left,right]=full.members
-  clients[1].send('swap',{a:left.uid,b:right.uid})
-  assert.match((await clients[1].next('error')).message,/anfitrión/)
-  a.send('swap',{a:left.uid,b:right.uid})
-  const after=await a.next('room',r=>r.members.find(x=>x.uid===left.uid)?.id===right.id)
-  assert.equal(after.members.find(x=>x.uid===right.uid).id,left.id)
+  const clients=[]
+  for(let i=0;i<10;i++)clients.push(await enter(host,'Plaza '+i,{size:5}))
+  assert.equal(clients[0].welcome.maxTeamSize,5)
+  const full=await clients[0].next('room',r=>r.members.length===10)
+  assert.equal(full.size,5)
+  assert.equal(new Set(full.members.map(m=>m.id)).size,10)
+  const extra=await connect(host)
+  assert.deepEqual([extra.welcome.match.count,extra.welcome.match.capacity],[10,10])
+  extra.send('enter',{name:'Undécimo'})
+  assert.match((await extra.next('error')).message,/completa/)
   assert.equal(new Room('B',{size:6}).size,3)
-  for(const c of clients)c.ws.close()
+  for(const c of [...clients,extra])c.ws.close()
 })
 for(const size of [3,4,5])for(const map of [0,1]){
   test('formación, rutas, equipos y cambio de lado · mapa '+map+' · '+size+'v'+size,()=>{
     const r=new Room('A',{size,map,fill:false,beacon:true})
-    for(let i=0;i<size*2;i++)r.join('Río').ready=true
-    assert.throws(()=>r.join('Otra'),/plazas/)
+    for(let i=0;i<size*2;i++)r.join('Río')
+    assert.throws(()=>r.join('Otra'),/completa/)
     r.start()
     const g=r.game
     for(const side of [0,1]){

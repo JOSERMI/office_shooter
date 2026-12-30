@@ -9,6 +9,7 @@ import assert from 'node:assert/strict'
 import {timing} from './timing.js'
 import {styles} from '../src/skin.js'
 import {connect} from './peers.js'
+import {door} from './door.js'
 import {encode,inputPacket} from '../src/protocol.js'
 
 const previous=process.argv.includes('--previous')
@@ -88,12 +89,6 @@ function instrument(){
   // Preserve the whole observation window. Measure the transition beginning
   // at the actual input separately from the time spent waiting in the lobby.
   sample.transition=[]
-  document.addEventListener('click',e=>{
-    if(e.target.closest('#startMatch')){
-      sample.clicked=performance.now()
-      performance.mark('tc.click')
-    }
-  },true)
   new PerformanceObserver(list=>{
     if(window.mark)for(const f of list.getEntries())sample.long.push([Math.round(f.duration),Math.round(f.blockingDuration),f.scripts.map(s=>[s.sourceFunctionName,Math.round(s.duration)])])
   }).observe({type:'long-animation-frame'})
@@ -144,7 +139,7 @@ async function measure(action){
 }
 let browser
 try{
-  const [{base,origin,server}]=await once(child,'message')
+  const [{base,origin}]=await once(child,'message')
   browser=await chromium.launch({channel,headless:true})
   for(let run=1;run<=rounds;run++)for(const map of (reverse?[1,0]:[0,1]).slice(0,first?1:2)){
     const p=await browser.newPage({viewport:{width:1280,height:720}})
@@ -157,32 +152,18 @@ try{
       await p.addInitScript(observe)
       await p.addInitScript(instrument)
       p.on('worker',w=>w.evaluate(observe).catch(e=>errors.push(e.message)))
-      await p.goto(origin+'/#host='+server.admin)
-      await p.click('#play')
-      await p.fill('#playerName','Local').catch(async err=>{
-        console.error('Apertura',p.workers().length,await p.getAttribute('html','data-transport'),await p.textContent('#error'),await p.textContent('#connectInfo'))
-        throw err
-      })
-      await p.selectOption('#size','5')
-      await p.selectOption('#arena',String(map))
-      await p.selectOption('#roomMode',deathmatch?'dm':'rounds')
-      if(deathmatch)await p.selectOption('#roomMinutes','5')
-      await p.uncheck('#fill')
-      await p.fill('#teamA','Marea');await p.fill('#teamB','Forja');await p.click('#createGame')
-      await p.waitForSelector('#roomCode')
-      const code=await p.innerText('#roomCode')
+      await p.goto(origin+'/?lan=1')
+      const prepStart=performance.now()
+      await door(p,'Local',{size:5,arena:map,roomMode:deathmatch?'dm':'rounds',...(deathmatch?{roomMinutes:5}:{}),fill:false})
+      await p.waitForSelector('#inRoom:not([hidden])')
+      const readyWait=performance.now()-prepStart
       for(let i=1;i<10;i++){
-        const c=await connect({base,origin},false,HELLO)
+        const c=await connect({base,origin},HELLO)
         clients.push(c)
-        c.send('join',{code,name:'P'+i,skin:outfits?styles[outfits[i-1]].kit:undefined})
+        c.send('enter',{name:'P'+i,skin:outfits?styles[outfits[i-1]].kit:undefined})
         await c.next('seat')
-        c.send('ready',{value:true})
         c.ws.on('packet',m=>{if(m.type==='state')c.state=m})
       }
-      const prepStart=performance.now()
-      await p.click('#ready')
-      const readyWait=performance.now()-prepStart
-      await p.waitForSelector('#startMatch:enabled')
       const other=clients[0].ws
       other.on('pong',t=>control.push(performance.now()-Number(t)))
       let n=0
@@ -199,8 +180,9 @@ try{
       await measure('begin')
       loop.enable()
       const finish=trace?await traceEntry(p):null
-      await p.evaluate(()=>{performance.mark('tc.start');window.mark=true})
-      await p.click('#startMatch')
+      // The host lets the clock run. From here on, the match opens by itself.
+      await p.evaluate(()=>{performance.mark('tc.start');window.mark=true;sample.clicked=performance.now()})
+      child.send('release')
       await p.waitForSelector('#hud')
       if(await p.isVisible('#resume'))await p.click('#resume')
       await p.waitForFunction(()=>/^[145]:/.test(document.querySelector('#timer').textContent))

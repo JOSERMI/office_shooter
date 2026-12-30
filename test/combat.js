@@ -3,7 +3,9 @@ import {observeMusic,playingTrack} from './observe-music.js'
 import {chromium} from 'playwright-core'
 import {mkdirSync} from 'node:fs'
 import {startHost} from './peers.js'
+import {door} from './door.js'
 import {Game} from '../src/sim.js'
+import {rifles} from './rifles.js'
 import assert from 'node:assert/strict'
 
 const dir=process.env.CAPTURES||'capturas/p8'
@@ -11,10 +13,13 @@ mkdirSync(dir,{recursive:true})
 const browser=await chromium.launch({channel:process.env.BROWSER||'chrome',headless:true})
 const {server,origin}=await startHost()
 const errors=[]
-let game
+let game,over=false
 const tick=Game.prototype.tick
 Game.prototype.tick=function(){
   game=this
+  // Drawn weapons would change how many hits each scene needs.
+  if(this.phase!=='live')rifles(this)
+  if(over)return Object.assign(this,{phase:'match',winner:1,score:[3,4]})
   this.phase='live';this.step++
   this.left=68;this.score=[3,2]
 }
@@ -36,7 +41,7 @@ try{
     }
   })
   await observeMusic(page)
-  await page.goto(origin+'/#host='+server.admin)
+  await page.goto(origin+'/?lan=1')
   assert.equal(await page.getAttribute('#sound','aria-pressed'),'true')
   await page.click('#controls')
   await page.click('#closeHelp')
@@ -46,13 +51,7 @@ try{
   await page.waitForFunction(()=>cues.some(c=>c.muted))
   await page.click('#sound')
   await page.waitForFunction(()=>cues.filter(c=>c.loop).length===2)
-  await page.click('#play')
-  await page.fill('#playerName','Tano')
-  await page.selectOption('#size','5')
-  await page.check('#fill')
-  await page.selectOption('#roomMode','rounds');await page.fill('#teamA','Marea');await page.fill('#teamB','Forja');await page.click('#createGame')
-  await page.click('#ready')
-  await page.click('#startMatch')
+  await door(page,'Tano',{size:5,roomMode:'rounds'})
   await page.waitForFunction(()=>document.querySelector('#timer').textContent==='1:08')
   const music=await page.evaluate(()=>window.TicketsTracks.length)?await playingTrack(page):null
   const me=game.players.find(p=>p.name==='Tano'),rival=game.players[5]
@@ -80,14 +79,14 @@ try{
   await shot('caida')
   await page.waitForFunction(()=>document.querySelector('#spectate').textContent.includes('Observando'))
   assert.equal(await page.locator('body.fallen').count(),1)
-  game.spawn()
+  game.spawn();rifles(game)
   await page.waitForFunction(()=>!document.body.classList.contains('fallen')&&!document.querySelector('#feed').textContent)
   assert.equal(await page.locator('#game').evaluate(n=>getComputedStyle(n).filter),'none')
   if(music){
     assert.equal(await playingTrack(page),music)
     assert.equal(await page.evaluate(()=>scoreMusic().started),1)
   }
-  game.phase='match';game.winner=1;game.score=[3,4]
+  over=true
   await page.waitForSelector('#summary')
   assert.deepEqual(errors,[])
   console.log('LAN 5v5 · música, silencio, disparo, gritos, primera, doble, impacto, caída, espectador y reaparición OK')

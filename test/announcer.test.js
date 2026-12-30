@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {rifles} from './rifles.js'
 import {Game} from '../src/sim.js'
 import {Announcer,chooseCall} from '../src/announcer.js'
 import {callouts} from '../src/callouts.js'
@@ -29,7 +30,7 @@ test('las veinte frases son alcanzables y distinguen autor, equipo, víctima y e
 })
 
 test('la simulación de diez puestos anuncia la mejor racha sin repetir snapshots',()=>{
-  const g=new Game(0,771,false,false,5),p=g.players[g.join('Tano')],a=new Announcer()
+  const g=rifles(new Game(0,771,false,5)),p=g.players[g.join('Tano')],a=new Announcer()
   g.phase='live';a.read(g,p,0,true)
   const shoot=i=>g.shoot(p,{victim:g.players[i],head:true})
   shoot(5);a.read(g,p,100,true)

@@ -1,17 +1,16 @@
 import {portrait,roomLooks} from './closet.js'
 import {styles} from './skin.js'
-import {validTeams} from './names.js'
+import {normalizeName} from './names.js'
 import {link} from './link.js'
 import {teamVoice} from './voice.js'
-import {sessionPanel} from './session.js'
 import {HELLO,inputPacket} from './protocol.js'
 import {maps} from './maps.js'
 import {Events} from './interpolation.js'
 
 const $=id=>document.getElementById(id)
-export const inviteCode=new URLSearchParams(location.search).get('s')||''
-const secret=new URLSearchParams(location.hash.slice(1)).get('host')||''
-export const invited=!!(inviteCode||secret)
+// Opened from another PC's address: there is a match to join there. The host
+// itself may also come in through localhost and practice alone.
+export const served=location.protocol!=='file:'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
 const text=(tag,value)=>{const e=document.createElement(tag);e.textContent=value;return e}
 function button(label,click){
   const b=text('button',label);b.className='subtle';b.onclick=click;return b
@@ -21,22 +20,18 @@ export function network(handlers){
   const muted=new Set()
   const dialog=$('roomPanel')
   const events=new Events()
-  let skin,socket,admin=false,room,seat,ping,retry,beat,expires=0,showMenu=false
+  let skin,socket,room,seat,ping,retry,beat,expires=0,showMenu=false
+  let open=null,nextAt=0,entering=false
   const send=(type,body={})=>{
     socket?.({type:'send',raw:JSON.stringify(type==='input'?inputPacket(body):{...body,type})})
   }
-  const showLooks=roomLooks(send,(kit,team,apply)=>{
-    send('ready',{value:false})
-    handlers.editLook(kit,team,apply)
-  })
-  const results=sessionPanel(send)
+  const showLooks=roomLooks(send,handlers.editLook)
   const voice=teamVoice(send,muted,handlers.keys)
   const notify=message=>{$('notice').textContent=message}
   const modal=()=>{if(!dialog.open)dialog.showModal()}
   const clean=()=>{
     clearInterval(beat);clearTimeout(retry)
-    voice.stop();muted.clear();results.reset();$('flow').textContent=''
-    $('results').replaceChildren();delete $('results').dataset.key
+    voice.stop();muted.clear();$('flow').textContent=''
     if(socket){socket({type:'close'});socket=null}
   }
   const demo=document.createElement('audio')
@@ -50,33 +45,67 @@ export function network(handlers){
     clean()
     demo.pause();demo.removeAttribute('src')
     handlers.aliases([])
-    seat=room=null;showMenu=false;events.serial=0
+    $('standing').hidden=true
+    seat=room=open=null;showMenu=entering=false;nextAt=events.serial=0
     $('dressing').close()
     dialog.close()
     handlers.home(message)
   }
-  function rooms(list){
-    $('rooms').replaceChildren(...list.map(r=>text('div',r.title+'   /   '+maps[r.map].name+(r.minutes?' · Deathmatch '+r.minutes+' min':' · Rondas')+'   ·   '+r.count+' de '+r.capacity+(r.locked?'   ·   Bloqueada':''))))
-    if(!list.length)$('rooms').textContent='Todavía no hay salas abiertas.'
-  }
+  const describe=r=>maps[r.map].name+'  ·  '+(r.minutes?'Deathmatch '+r.minutes+' min':r.beacon?'Rondas con baliza':'Rondas')+
+    '  ·  '+r.size+' vs '+r.size+(r.fill?'':'  ·  Sin bots')
+  // Load the arena while the name is being typed: entering means playing.
   let preparing,prepared
-  function stage(id,initial){
+  const arena=()=>open?open.map:Number($('arena').value)
+  function stage(){
+    const id=arena()
     if(id===prepared||id===preparing)return
     preparing=id
-    const ready=$('ready')
-    ready.disabled=true
-    ready.textContent='Preparando mapa…'
     let limit
-    Promise.race([handlers.prepare(id,initial,()=>room?.map===id&&seat?{members:room.members,size:room.size,local:seat.id}:null),new Promise(resolve=>{limit=setTimeout(resolve,4500)})])
+    Promise.race([handlers.prepare(id),new Promise(resolve=>{limit=setTimeout(resolve,6000)})])
       .catch(err=>console.warn('Preparación de mapa',err))
       .finally(()=>{
         clearTimeout(limit)
         if(preparing!==id)return
         prepared=id;preparing=undefined
-        ready.disabled=false
-        ready.textContent=ready.getAttribute('aria-pressed')==='true'?'Cancelar listo':'Estoy listo'
+        door()
       })
   }
+  // One form for both cases. The first person also picks how to play.
+  function door(){
+    if(seat)return
+    stage()
+    const full=!!open&&open.count>=open.capacity,button=$('enterMatch')
+    $('settings').hidden=!!open
+    $('connectInfo').textContent=open?describe(open)+'  ·  '+open.count+' de '+open.capacity+' lugares ocupados':
+      'Todavía no hay partida. Sos la primera persona en entrar, así que elegís cómo se juega.'
+    button.disabled=full||entering||preparing!==undefined
+    button.textContent=full?'Partida completa':preparing!==undefined?'Preparando mapa…':entering?'Entrando…':open?'Unirme':'Crear la partida y jugar'
+  }
+  function board(rows,mine){
+    $('ranking').hidden=false
+    const all=mine&&mine.place>rows.length?[...rows,mine]:rows
+    $('rankingRows').replaceChildren(...all.map(p=>{
+      const li=text('li','')
+      li.value=p.place
+      const own=mine?.name===p.name
+      if(own)li.className='own'
+      li.append(text('i',p.place),text('b',p.name),text('span',p.kills+' / '+p.deaths))
+      return li
+    }))
+    if(!rows.length)$('rankingRows').replaceChildren(text('p','Todavía no hay bajas entre personas.'))
+    // The final screen only has room for one line about you.
+    const line=$('standing')
+    line.hidden=!mine
+    if(mine)line.textContent='Ranking histórico · vas '+mine.place+'.º con '+mine.kills+(mine.kills===1?' baja':' bajas')+' y '+mine.deaths+(mine.deaths===1?' muerte':' muertes')
+  }
+  const left=()=>nextAt?Math.max(0,Math.ceil((nextAt-performance.now())/1000)):null
+  function countdown(){
+    const box=$('nextMatch'),wait=left()
+    box.hidden=!room||!['lobby','match'].includes(room.phase)
+    box.textContent=room?.phase==='lobby'?'Esperando a alguien del otro lado. La partida arranca sola.':
+      wait===null?'':wait?'La próxima partida arranca en '+wait+' s':'Arranca la próxima partida…'
+  }
+  setInterval(countdown,250)
   function paint(){
     if(!room)return
     const mine=room.members.find(x=>x.uid===seat.uid)
@@ -84,8 +113,8 @@ export function network(handlers){
     voice.configure(mine.id,room.voice)
     const recorded=['mp3','wav'].includes(mine.nameAudio)
     $('nameStatus').hidden=!mine.nameAudio
-    $('nameMessage').textContent=recorded?'Tu alias ya está grabado.':
-      mine.nameAudio==='pending'?'Preparando tu alias. Ya podés jugar.':'Se usará la voz local o el deletreo.'
+    $('nameMessage').textContent=recorded?'Tu nombre ya está grabado.':
+      mine.nameAudio==='pending'?'Preparando tu nombre. Ya podés jugar.':'Se usará la voz local o el deletreo.'
     $('hearName').hidden=!recorded
     if(recorded){
       const url='/v4/alias/'+mine.uid+'.'+mine.nameAudio
@@ -96,41 +125,11 @@ export function network(handlers){
     const stride=Math.max(3,room.size)
     const waiting=['lobby','match'].includes(room.phase)
     $('joinPanel').hidden=true;$('inRoom').hidden=false
-    $('roomTitle').textContent=room.title
-    $('roomSummary').textContent=maps[room.map].name+'  /  '+room.size+' vs '+room.size+
-      (room.minutes?'  ·  Deathmatch '+room.minutes+' min':'  ·  Rondas'+(room.beacon?' / Baliza':''))+(room.tactical?'  ·  Táctico permitido':'  ·  Oficina')+(room.market?'  ·  Créditos':'  ·  Kits')+(room.fill?'  ·  Con bots':'  ·  Sin bots')+(room.locked?'  ·  Bloqueada':'')+(room.paused?'  ·  En pausa':'')
+    $('roomSummary').textContent=describe(room)
     handlers.briefing(room.map,waiting?room.members:null,stride,mine.id)
-    $('roomCode').textContent=room.code
-    $('inviteUrl').value=location.origin+'/?s='+room.code
-    $('readyLine').hidden=!waiting
+    countdown()
     showLooks(mine,skin,Math.floor(mine.id/stride),waiting,room.standard)
-    if(waiting)stage(room.map,mine.skin)
-    const count=room.members.filter(m=>m.ready&&!m.away).length
-    $('readySummary').textContent=count+' de '+room.members.length+' listos · '+(!room.fill&&room.members.length<room.size*2?'Faltan jugadores':admin?'Vos iniciás la partida':'Inicia el anfitrión')
-    $('ready').textContent=preparing===room.map?'Preparando mapa…':mine.ready?'Cancelar listo':'Estoy listo'
-    $('ready').setAttribute('aria-pressed',String(mine.ready))
-    $('startMatch').hidden=!admin
-    $('startMatch').textContent=room.phase==='match'?'Revancha':'Iniciar'
-    $('startMatch').disabled=!room.members.every(s=>s.ready&&!s.away)||(!room.fill&&room.members.length<room.size*2)
     $('backGame').hidden=waiting
-    $('session').hidden=!admin
-    $('hostBar').hidden=!admin
-    $('trade').hidden=!admin||!waiting||room.members.length!==room.size*2
-    if(!$('trade').hidden){
-      for(const [team,id] of ['tradeA','tradeB'].entries()){
-        const el=$(id),current=el.value
-        const teamPlayers=room.members.filter(m=>Math.floor(m.id/stride)===team&&!m.away)
-        el.replaceChildren(...teamPlayers.map(m=>new Option(m.name,m.uid)))
-        if(teamPlayers.some(p=>p.uid===current))el.value=current
-      }
-    }
-    $('editTeams').hidden=!admin||room.phase!=='lobby'
-    $('lockRoom').textContent=room.locked?'Desbloquear':'Bloquear'
-    $('changeMap').hidden=!waiting
-    $('pauseRoom').hidden=waiting
-    $('pauseRoom').disabled=!['ready','end'].includes(room.phase)
-    $('pauseRoom').textContent=room.paused?'Reanudar':'Pausar'
-    $('results').hidden=true
     $('squads').replaceChildren(...room.teams.map((name,t)=>{
       const card=document.createElement('article')
       const occupied=room.members.filter(m=>Math.floor(m.id/stride)===t).length
@@ -145,8 +144,7 @@ export function network(handlers){
         if(x)who.append(text('em',styles[id].name))
         else row.classList.add('unclaimed')
         row.append(who)
-        const status=text('small',!x?'':x.away?'Reservado':x.late?'Espera':!waiting?'En juego':x.trade?'Pide cambio':x.ready?'Listo':'Sin confirmar')
-        if(x?.ready)status.className='ok'
+        const status=text('small',!x?'':x.away?'Reservado':x.late?'Espera':!waiting?'En juego':x.trade?'Pide cambio':'')
         row.append(status)
         if(x&&x.uid!==seat.uid&&Math.floor(mine.id/stride)===t){
           const mute=button(muted.has(x.uid)?'Oír':'Silenciar',()=>{
@@ -155,13 +153,6 @@ export function network(handlers){
             paint()
           })
           row.append(mute)
-        }
-        if(admin&&x&&x.uid!==seat.uid){
-          if(waiting){
-            const move=button('⇄',()=>send('move',{uid:x.uid,team:1-t}))
-            move.title='Mover al otro equipo';row.append(move)
-          }
-          const kick=button('×',()=>send('kick',{uid:x.uid}));kick.title='Liberar plaza';row.append(kick)
         }
         card.append(row)
       }
@@ -178,36 +169,38 @@ export function network(handlers){
     }))
   }
   function packet(m){
-    if(m.type==='welcome'){
-      admin=m.admin
-      $('namePolicy').hidden=!m.recordNames
-      if(seat){send('resume',{code:seat.code,ticket:seat.ticket});return}
-      $('connectInfo').textContent=admin?'Anfitrión · Creá una sala o ingresá con un código.':'Pedile el código al anfitrión o usá su enlace de invitación.'
-      $('forms').hidden=false;$('createPanel').hidden=!admin
-      rooms(m.rooms)
+    if(m.type==='welcome'||m.type==='status'){
+      open=m.match
+      board(m.ranking)
+      if(m.type==='welcome'){
+        $('namePolicy').hidden=!m.recordNames
+        if(seat){send('resume',{ticket:seat.ticket});return}
+        $('forms').hidden=false
+      }
+      door()
       return
     }
-    if(m.type==='list')rooms(m.rooms)
     if(m.type==='error'){
       if(expires)return quit(m.message)
+      entering=false
+      door()
       notify(m.message)
     }
     if(m.type==='closed')return quit(m.message)
     if(m.type==='seat'){
       dialog.scrollTop=0
-      seat=m;expires=0;notify('');$('inviteUrl').hidden=true
+      seat=m;expires=0;entering=false;notify('')
       handlers.reset()
     }
-    if(m.type==='results'&&seat&&admin)results.show(m)
     if(m.type==='room'&&seat){
-      if(room?.phase!==m.phase)results.reset()
       handlers.aliases(m.members)
+      nextAt=m.nextIn==null?0:performance.now()+1000*m.nextIn
       const entered=$('inRoom').hidden
-      room=m;handlers.ceiling(m.tactical);paint()
+      room=m;handlers.ceiling(m.tactical);paint();board(m.ranking,m.mine)
       if(entered)dialog.scrollTop=0
-      if(room.phase!=='live'||room.paused)voice.playing(false)
+      if(room.phase!=='live')voice.playing(false)
       if(room.phase==='lobby'){showMenu=false;handlers.lobby(room.map);modal()}
-      else if(room.paused||showMenu){modal()}
+      else if(showMenu)modal()
       // Keep the dialog over the menu until the first world state. Avoid
       // presenting an unrelated menu frame while switching to the HUD.
       else if(room.phase!=='match'&&handlers.active())dialog.close()
@@ -216,7 +209,7 @@ export function network(handlers){
     if(m.type==='radio'&&!muted.has(m.uid))handlers.radio(m.text)
     if(m.type==='event'&&events.accept(m.event))handlers.event(m.event)
     if(m.type==='state'&&room&&seat){
-      voice.playing(m.phase==='live'&&!m.observer&&!!m.players[seat.id].hp&&!room.paused)
+      voice.playing(m.phase==='live'&&!m.observer&&!!m.players[seat.id].hp)
       if(m.phase==='match'){
         // Once a player returns to the lobby, periodic final packets must
         // never open the results dialog again.
@@ -225,10 +218,8 @@ export function network(handlers){
         handlers.state(m,seat.id,room.map,ping??'–',room.members)
         return
       }
-      if(showMenu&&!room.paused&&!handlers.active()){
-        showMenu=false;dialog.close()
-      }
-      if(!showMenu&&!room.paused)dialog.close()
+      if(showMenu&&!handlers.active())showMenu=false
+      if(!showMenu)dialog.close()
       handlers.state(m,seat.id,room.map,ping??'–',room.members)
     }
   }
@@ -239,7 +230,7 @@ export function network(handlers){
     const url=(location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/play'
     const current=link(url,e=>{
       if(current!==socket)return
-      if(e.type==='open')send('hello',{...HELLO,host:secret||undefined})
+      if(e.type==='open')send('hello',HELLO)
       if(e.type==='closed')return disconnected(e)
       if(e.type==='stats'){
         const d=e.stats
@@ -258,7 +249,7 @@ export function network(handlers){
     beat=setInterval(()=>current({type:'beat'}),1500)
     function disconnected(e){
       socket=null
-      voice.stop();clearInterval(beat);results.reset()
+      voice.stop();clearInterval(beat)
       if(e.code===4000||e.code===4003||!seat)return quit(e.reason||'Servidor no disponible.')
       if(!expires)expires=Date.now()+30000
       if(Date.now()>=expires)return quit('Venció la reserva de 30 segundos.')
@@ -269,70 +260,47 @@ export function network(handlers){
       retry=setTimeout(connect,700)
     }
   }
-  $('createGame').onclick=()=>{
-    const teams=[$('teamA').value,$('teamB').value]
-    if(!validTeams(teams)){
-      const field=$(teams[0].trim().length<2?'teamA':'teamB')
-      field.focus()
-      field.setCustomValidity('Escribí dos nombres distintos de 2 a 16 caracteres. Usá letras, números, espacios o guiones.')
-      field.reportValidity();field.setCustomValidity('')
-      return
+  $('arena').onchange=door
+  $('forms').onsubmit=e=>{
+    e.preventDefault()
+    if($('enterMatch').disabled)return
+    const field=$('playerName'),name=normalizeName(field.value,'')
+    if(!name){
+      notify('Escribí tu nombre: de 2 a 16 letras o números.')
+      return field.focus()
     }
-    notify('')
-    send('create',{skin,recordName:$('recordName').checked,allowVoice:$('allowVoice').checked,allowExport:$('allowExport').checked,tactical:$('allowTactical').checked,standard:$('standard').checked,name:$('playerName').value,title:$('roomName').value,
-    minutes:$('roomMode').value==='dm'?Number($('roomMinutes').value):0,skill:$('skill').selectedIndex,beacon:$('beacon').checked,market:$('market').checked,size:Number($('size').value),map:Number($('arena').value),fill:$('fill').checked,
-    teams})
+    field.value=name;handlers.named(name)
+    notify('');entering=true;door()
+    // The server ignores these settings when a match already exists.
+    send('enter',{name,skin,recordName:$('recordName').checked,...(open?{}:{settings:{
+      map:Number($('arena').value),size:Number($('size').value),
+      minutes:$('roomMode').value==='dm'?Number($('roomMinutes').value):0,beacon:$('beacon').checked,
+      fill:$('fill').checked,skill:$('skill').selectedIndex,teams:[$('teamA').value,$('teamB').value],
+      standard:$('standard').checked,tactical:$('allowTactical').checked,allowVoice:$('allowVoice').checked}})})
   }
-  $('refresh').onclick=()=>send('list')
-  $('joinGame').onclick=()=>send('join',{skin,recordName:$('recordName').checked,name:$('playerName').value,code:$('code').value})
-  $('inviteBtn').onclick=async()=>{
-    const input=$('inviteUrl')
-    input.hidden=false;input.select()
-    try{await navigator.clipboard.writeText(input.value);notify('Enlace copiado')}
-    catch{notify('Copiá el enlace seleccionado con Ctrl+C.')}
-  }
-  $('ready').onclick=()=>send('ready',{value:!room.members.find(x=>x.uid===seat.uid).ready})
-  $('startMatch').onclick=()=>{showMenu=false;send('start')}
-  $('lockRoom').onclick=()=>send('lock')
-  $('editTeams').ontoggle=()=>{
-    if(!$('editTeams').open||!room)return
-    $('renameA').value=room.teams[0];$('renameB').value=room.teams[1]
-  }
-  $('swapSeats').onclick=()=>{
-    send('swap',{a:$('tradeA').value,b:$('tradeB').value})
-    $('trade').open=false
-  }
-  $('applyNames').onclick=()=>{
-    send('rename',{teams:[$('renameA').value,$('renameB').value]})
-    $('editTeams').open=false
-  }
-  $('endRoom').onclick=()=>send('close')
-  $('changeMap').onclick=()=>send('map',{map:1-room.map})
-  $('pauseRoom').onclick=()=>send('pause')
   $('leaveRoom').onclick=()=>quit()
   $('backGame').onclick=()=>{
-    if(room.paused)return notify('Esperando que el anfitrión reanude la partida.')
     showMenu=false;dialog.close();handlers.resume()
   }
   dialog.oncancel=e=>{e.preventDefault();if(handlers.active())$('backGame').click();else if(!room)quit()}
   return {
     open(map,name,look){
       skin=look
-      clean();notify('');ping=expires=0
+      clean();notify('');ping=expires=0;open=null;entering=false;nextAt=0
       $('playerName').value=name;$('arena').value=map
-      $('code').value=inviteCode.toUpperCase()
       $('joinPanel').hidden=false;$('forms').hidden=$('inRoom').hidden=true
       $('connectInfo').textContent='Conectando…'
       modal();connect()
     },
-    rematch(ready){
+    // Between matches: teams, looks and the countdown. The next one opens by itself.
+    lounge(){
       if(!room||!seat)return
       showMenu=true
       handlers.lobby(room.map)
       paint();modal()
-      if(ready)send('ready',{value:true})
     },
-    get code(){return room?.code},
+    nextIn:left,
+    get id(){return room?.id},
     send,quit,talk:voice.transmit,speaking:voice.speaking,menu(){showMenu=true;paint();modal()}
   }
 }

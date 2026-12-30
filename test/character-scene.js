@@ -12,7 +12,7 @@ const gpu=gl.getParameter(debug?debug.UNMASKED_RENDERER_WEBGL:gl.RENDERER)
 const next=()=>new Promise(requestAnimationFrame)
 window.measure=async map=>{
   await Promise.all([engine.preload(map),faceAtlas(),clothAtlas()])
-  const game=new Game(map,711,false,false,5)
+  const game=new Game(map,711,false,5)
   const [me,...others]=game.players
   const styles=!textiles?[7,9,3,8,6,10,13,4,11]:!cast?Array(9).fill(13)
     :map?[4,12,13,8,1,2,10,11,0]:[3,6,9,0,5,7,8,2,1]

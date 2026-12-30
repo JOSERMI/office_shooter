@@ -1,5 +1,5 @@
-import {startHost,connect} from './peers.js'
-import {Room} from '../src/room.js'
+import {startHost,connect,enter} from './peers.js'
+import {Room,restSeconds} from '../src/room.js'
 import {perspective} from '../src/view.js'
 import {encode,decode} from '../src/protocol.js'
 import {setTimeout as delay} from 'node:timers/promises'
@@ -8,11 +8,11 @@ import assert from 'node:assert/strict'
 import {report} from './report.js'
 
 const duration=Number(process.env.SOAK_SECONDS||120)
-const results={mode:'2 salas 5v5, reloj fijo y sockets en loopback',simulatedSeconds:1800,realSeconds:duration}
+const results={mode:'2 servidores 5v5, reloj fijo y sockets en loopback',simulatedSeconds:1800,realSeconds:duration}
 function fixed(){
   const rooms=[0,1].map(map=>{
     const r=new Room('R'+map,{map,size:5,fill:false})
-    for(let i=0;i<10;i++)r.join(map+'-J'+i).ready=true
+    for(let i=0;i<10;i++)r.join(map+'-J'+i)
     r.start()
     return r
   })
@@ -22,8 +22,7 @@ function fixed(){
     const now=Date.now()
     for(const room of rooms){
       if(room.game.phase==='match'){
-        for(const m of room.members.values())m.ready=true
-        room.start()
+        room.tick(now+restSeconds*1000+1000)
       }
       for(const m of room.members.values()){
         if(tick%3600===0&&m.id===2){
@@ -57,7 +56,7 @@ function fixed(){
   return {matches:rooms.map(r=>r.match),drops,peak,heapAfterGC:memory}
 }
 async function sockets(){
-  const host=await startHost()
+  const hosts=[await startHost({held:true}),await startHost({held:true})]
   const clients=[],counts=[0,0],lag=monitorEventLoopDelay({resolution:10})
   let errors=0,maxQueue=0,resumes=0
   const observe=(c,map)=>{
@@ -71,17 +70,8 @@ async function sockets(){
   }
   try{
     for(const map of [0,1]){
-      let code
-      for(let i=0;i<10;i++){
-        const c=observe(await connect(host,i===0),map)
-        c.send(i===0?'create':'join',{map,code,size:5,name:map+'-J'+i,fill:false})
-        c.seat=await c.next('seat');code=c.seat.code
-        c.send('ready',{value:true})
-        clients.push(c)
-      }
-      const a=clients[map*10]
-      await a.next('room',r=>r.members.length===10&&r.members.every(m=>m.ready))
-      a.send('start')
+      for(let i=0;i<10;i++)clients.push(observe(await enter(hosts[map],map+'-J'+i,{map,size:5,fill:false}),map))
+      hosts[map].release()
     }
     const cpu=process.cpuUsage(),start=performance.now(),memory=[]
     lag.enable()
@@ -96,7 +86,7 @@ async function sockets(){
         const i=resumes%2?19:4,old=clients[i]
         old.ws.terminate()
         await delay(350)
-        const c=observe(await connect(host),Math.floor(i/10))
+        const c=observe(await connect(hosts[Math.floor(i/10)]),Math.floor(i/10))
         c.send('resume',old.seat)
         c.seat=await c.next('seat')
         assert.equal(c.seat.uid,old.seat.uid)
@@ -120,7 +110,7 @@ async function sockets(){
   } finally{
     lag.disable()
     for(const c of clients)c.ws.terminate()
-    await new Promise(resolve=>host.server.close(resolve))
+    await Promise.all(hosts.map(h=>new Promise(resolve=>h.server.close(resolve))))
   }
 }
 results.fixed=fixed()

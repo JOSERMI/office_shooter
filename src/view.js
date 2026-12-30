@@ -1,10 +1,10 @@
 import {bodyPresent} from './life.js'
 import {clear} from './utility.js'
 
-// These three versions never include a player's personal balance or impacts.
+// These three versions never include a player's personal impacts or pickups.
 // Reuse them only within one immutable snapshot. Visibility is per observer.
 function variants(p){
-  const {balance,receipt,spent,impact,pickup,boostUntil,...ally}=p
+  const {impact,pickup,boostUntil,...ally}=p
   const {id,team,name,bot,kills,deaths,assists,points,damage,goals,botKills,ping,off}=p
   const score={id,team,name,bot,kills,deaths,assists,points,damage,goals,botKills,ping,off,deathAt:p.deathAt,alive:!!p.hp}
   const seen={...score,style:p.style,glove:p.glove,paint:p.paint,weapon:p.weapon,x:p.x,y:p.y,z:p.z,yaw:p.yaw,vx:p.vx,vz:p.vz,pitch:p.pitch,aim:p.aim,reload:!!p.reload,moving:p.moving,crouch:p.crouch,flash:p.flash,seen:true}

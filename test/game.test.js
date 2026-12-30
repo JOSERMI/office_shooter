@@ -1,5 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
+import {rifles} from './rifles.js'
 import {once} from 'node:events'
 import {WebSocket} from 'ws'
 import {Game,DT,MAG,move,hitTest,lineupSeconds} from '../src/sim.js'
@@ -42,7 +43,7 @@ test('La primera cobertura y los compañeros bloquean el tiro. El impacto alto s
   v.team=1;v.z=-4;assert.equal(fire(0),null)
 })
 test('Cadencia, recarga y reserva',()=>{
-  const g=new Game(),p=g.players[g.join('A')]
+  const g=rifles(new Game()),p=g.players[g.join('A')]
   g.phase='live';g.left=75;p.u={fire:true}
   for(let i=0;i<6;i++)g.tick()
   assert.equal(p.ammo,MAG-1)
@@ -68,24 +69,14 @@ test('Seis plazas balanceadas y vuelta del bot tras salir',()=>{
   assert.deepEqual(Array.from({length:7},(_,i)=>g.join('P'+i)),[0,3,1,4,2,5,-1])
   g.leave(4);assert.ok(g.players[4].bot);assert.equal(g.join('Ana'),4)
 })
-import {startHost,connect} from './peers.js'
+import {startHost,connect,enter} from './peers.js'
 test('seis clientes mantienen su estado ante controles inválidos',async t=>{
   let step
   const host=await startHost({schedule:fn=>{step=fn;return ()=>{}},sendEvery:60})
   t.after(()=>host.server.close())
-  const a=await connect(host,true),peers=[a]
-  a.send('create')
-  const {code}=await a.next('seat')
-  for(let i=1;i<6;i++){
-    const c=await connect(host)
-    c.send('join',{code})
-    await c.next('seat')
-    peers.push(c)
-  }
-  for(const c of peers)c.send('ready',{value:true})
-  await a.next('room',r=>r.members.length===6&&r.members.every(s=>s.ready))
-  a.send('start')
-  await a.next('room',r=>r.phase==='ready')
+  const peers=[]
+  for(let i=0;i<6;i++)peers.push(await enter(host,'Nro '+i,{size:3}))
+  const [a]=peers
   let tick=0
   async function sample(seconds){
     const target=tick+seconds*60
@@ -106,69 +97,74 @@ test('seis clientes mantienen su estado ante controles inválidos',async t=>{
     assert.equal(s.ack,0)
   }
 })
-test('HTTP y WebSocket · administración, invitación, límite y aislamiento',async t=>{
+test('una sola partida: la arma quien entra primero y el resto se suma sólo con el nombre',async t=>{
   const host=await startHost()
   t.after(()=>host.server.close())
   assert.equal((await fetch(host.origin+'/server.js')).status,404)
   const bad=new WebSocket('ws://'+host.base+'/play',{origin:'http://example.org'})
   await once(bad,'error')
-  const a=await connect(host,true),b=await connect(host),other=await connect(host,true)
-  b.send('create')
-  assert.match((await b.next('error')).message,/anfitrión/)
-  a.send('create',{name:'Beto'})
-  const {code}=await a.next('seat')
-  b.send('join',{name:'Beto',code})
-  const id=await b.next('seat')
-  assert.equal(id.id,3)
-  const room=await b.next('room')
-  assert.equal(room.members[1].name,'Beto 2')
-  b.send('close');await b.next('error')
-  other.send('create')
-  assert.notEqual((await other.next('seat')).code,code)
-  assert.equal((await other.next('room')).members.length,1)
-  other.send('map',{map:1})
-  await other.next('room',r=>r.map===1)
-  other.send('lock')
-  await other.next('room',r=>r.locked)
-  for(let i=0;i<4;i++){
-    const c=await connect(host)
-    c.send('join',{code});await c.next('seat')
+  const waiting=await connect(host)
+  assert.equal(waiting.welcome.match,null)
+  for(const name of ['',' x ','<>','BOT 1',undefined,7]){
+    waiting.send('enter',{name,settings:{size:1}})
+    assert.match((await waiting.next('error')).message,/nombre/)
   }
-  const d=await connect(host)
-  d.send('join',{code})
-  assert.match((await d.next('error')).message,/plazas/)
-  a.send('kick',{uid:id.uid});await b.next('closed')
-  a.ws.close()
-  other.send('close');await other.next('closed')
-})
-
-test('sala vacía expira y no admite la invitación anterior',async t=>{
-  const host=await startHost({emptyMs:50})
-  t.after(()=>host.server.close())
-  const a=await connect(host,true)
-  a.send('create')
-  const {code}=await a.next('seat')
+  const a=await enter(host,'Beto',{map:1,size:2,minutes:7,teams:['Norte','Sur']})
+  // Whoever is still typing sees the match appear without asking.
+  const shown=await waiting.next('status')
+  assert.deepEqual(shown.match,{map:1,minutes:7,beacon:false,size:2,fill:true,count:1,capacity:4})
+  // Someone else's settings never touch a match that already exists.
+  const b=await enter(host,'Ana',{map:0,size:5,minutes:1})
+  assert.equal(b.seat.id,3)
+  const room=await b.next('room')
+  assert.deepEqual([room.map,room.size,room.minutes,...room.teams],[1,2,7,'Norte','Sur'])
+  assert.ok(!('code' in room)&&!('code' in b.seat)&&!('title' in room))
+  waiting.send('enter',{name:'  BETO '})
+  assert.match((await waiting.next('error')).message,/Ya hay alguien/)
+  for(const type of ['create','start','lock','kick','map','close','swap','results']){
+    b.send(type,{uid:a.seat.uid,map:0})
+    assert.match((await b.next('error')).message,/desconocida/)
+  }
+  await enter(host,'Tres');await enter(host,'Cuatro')
+  waiting.send('enter',{name:'Quinto'})
+  assert.match((await waiting.next('error')).message,/completa/)
   a.send('leave');await a.next('left')
-  await new Promise(resolve=>setTimeout(resolve,160))
-  a.send('join',{code})
-  assert.match((await a.next('error')).message,/vencido/)
+  waiting.send('enter',{name:'Quinto'})
+  assert.equal((await waiting.next('seat')).id,a.seat.id)
 })
 
-test('se reanuda una sola vez y se mantiene la misma plaza',async t=>{
+test('al salir la última persona la partida se cierra y la siguiente la configura de nuevo',async t=>{
   const host=await startHost()
   t.after(()=>host.server.close())
-  const a=await connect(host,true),b=await connect(host)
-  a.send('create',{size:1});const {code}=await a.next('seat')
-  b.send('join',{code,name:'Zoe'});const s=await b.next('seat')
-  a.send('ready',{value:true});b.send('ready',{value:true})
-  await a.next('room',r=>r.members.length===2&&r.members.every(m=>m.ready))
-  a.send('start');await a.next('state')
+  const a=await enter(host,'Uno',{map:1,size:1,minutes:5}),b=await enter(host,'Dos')
+  a.send('leave');await a.next('left')
+  assert.equal((await a.next('status')).match.count,1)
+  b.send('leave');await b.next('left')
+  assert.equal((await a.next('status',m=>!m.match)).match,null)
+  a.send('resume',{ticket:b.seat.ticket})
+  assert.match((await a.next('error')).message,/terminó/)
+  a.send('enter',{name:'Uno',settings:{map:0,size:4}})
+  await a.next('seat')
+  const room=await a.next('room',r=>r.size===4)
+  assert.deepEqual([room.map,room.size,room.minutes],[0,4,0])
+})
+
+test('se reanuda una sola vez, y recargar la página con el mismo nombre devuelve la plaza',async t=>{
+  const host=await startHost()
+  t.after(()=>host.server.close())
+  const a=await enter(host,'Sol',{size:1,minutes:5}),b=await enter(host,'Zoe')
+  await a.next('state')
   b.ws.terminate()
   await a.next('room',r=>r.members.some(m=>m.away))
   const c=await connect(host),d=await connect(host)
-  c.send('resume',{code,ticket:s.ticket})
-  assert.equal((await c.next('seat')).uid,s.uid)
-  d.send('resume',{code,ticket:s.ticket})
+  c.send('resume',{ticket:b.seat.ticket})
+  assert.equal((await c.next('seat')).uid,b.seat.uid)
+  d.send('resume',{ticket:b.seat.ticket})
   await d.next('error')
   assert.equal((await c.next('state')).round,1)
+  c.ws.terminate()
+  await a.next('room',r=>r.members.some(m=>m.away))
+  // No ticket this time: only the name. The side is still full.
+  d.send('enter',{name:'zoe'})
+  assert.equal((await d.next('seat')).uid,b.seat.uid)
 })

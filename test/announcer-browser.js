@@ -5,6 +5,8 @@ import {mkdirSync,writeFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import {resolve} from 'node:path'
 import {startHost} from './peers.js'
+import {door} from './door.js'
+import {rifles} from './rifles.js'
 import {Game} from '../src/sim.js'
 import {captions} from '../src/report.js'
 import assert from 'node:assert/strict'
@@ -18,8 +20,11 @@ const {server,origin}=await startHost()
 const errors=[]
 let game
 const tick=Game.prototype.tick
+// The room has to see the match end in its own step to give everyone a break.
+let over
 Game.prototype.tick=function(){
   game=this
+  if(over)return Object.assign(this,over)
   this.phase='live';this.step++;this.time+=1/60
   this.left=68;this.score=[2,1]
   for(const p of this.players)for(const k of ['hit','flash','hurt'])p[k]=Math.max(0,p[k]-1/60)
@@ -97,7 +102,7 @@ try{
   assert.equal(await p.inputValue('#announcer'),'0')
   assert.equal(await p.inputValue('#callAlias'),'Nico 2')
   assert.equal(await p.isChecked('#sayNames'),false)
-  await p.goto(origin+'/#host='+server.admin)
+  await p.goto(origin+'/?lan=1')
   await p.click('#controls')
   await p.evaluate(()=>document.fonts.ready)
   await p.fill('#callAlias','Tano')
@@ -115,13 +120,12 @@ try{
   await p.click('#closeHelp')
   await p.waitForFunction(()=>window.bed)
   await p.click('#play')
+  await p.waitForSelector('#forms:not([hidden])')
   assert.equal(await p.inputValue('#playerName'),'Tano')
-  await p.selectOption('#size','5')
-  await p.check('#fill')
-  await p.selectOption('#roomMode','rounds');await p.fill('#teamA','Marea');await p.fill('#teamB','Forja');await p.click('#createGame')
-  await p.click('#ready')
-  await p.click('#startMatch')
+  await p.click('#leaveRoom')
+  await door(p,'Tano',{size:5,roomMode:'rounds'})
   await p.waitForFunction(()=>document.querySelector('#timer').textContent==='1:08')
+  rifles(game)
   const me=game.players.find(q=>q.name==='Tano')
   await p.waitForTimeout(1500)
   if(demo)await p.evaluate(()=>begin())
@@ -141,7 +145,7 @@ try{
   }
   for(const [i,key] of ['first','double','triple','four','perfect'].entries())await announce(i,key)
   assert.deepEqual(await p.evaluate(()=>log),{lines:5,peak:1,live:0})
-  game.spawn()
+  game.spawn();rifles(game)
   await p.waitForFunction(()=>!document.querySelector('#feed').textContent)
   await announce(0,'firstMate',game.players[1])
   await announce(1,'mashed')
@@ -150,7 +154,7 @@ try{
   await announce(4,'fourMate')
   assert.deepEqual(await p.evaluate(()=>log),{lines:10,peak:1,live:0})
   if(demo)writeFileSync('.tmp/p10-mix.webm',Buffer.from(await p.evaluate(()=>finish()),'base64'))
-  game.spawn()
+  game.spawn();rifles(game)
   await p.waitForFunction(()=>!document.querySelector('#feed').textContent)
   game.shoot(game.players[5],{victim:me,head:true})
   await p.waitForFunction(()=>log.live===1)
@@ -159,10 +163,10 @@ try{
   await p.keyboard.press('m')
   await p.waitForTimeout(400)
   assert.equal(await p.evaluate(()=>log.lines),11)
-  game.spawn()
+  game.spawn();rifles(game)
   await p.waitForFunction(()=>!document.querySelector('#feed').textContent)
   for(let i=5;i<10;i++)game.shoot(me,{victim:game.players[i],head:true})
-  game.phase='match';game.winner=me.team;game.score=[4,2]
+  over={phase:'match',winner:me.team,score:[4,2]}
   await p.waitForFunction(text=>document.querySelector('#commentary').textContent===text,'Tano · '+captions.fiveOffice)
   // The results dialog may not truncate the long five-kill call.
   await p.waitForFunction(()=>log.lines===13&&!log.live)

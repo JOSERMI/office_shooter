@@ -9,17 +9,15 @@ import {teamNames,normalizeName} from './names.js'
 import {InputQueue} from './protocol.js'
 
 export const token=()=>randomBytes(24).toString('base64url')
-export function roomCode(rooms){
-  let code
-  do code=randomBytes(5).toString('hex').slice(0,8).toUpperCase()
-  while(rooms.has(code))
-  return code
-}
+// Time to read the result before the next match starts by itself.
+export const restSeconds=15
 const requireRule=(ok,msg)=>{if(!ok)throw new RuleError(msg)}
 export class RuleError extends Error {}
+// The server runs a single one. Whoever arrives first sets it up, everybody
+// else just takes a seat. Matches follow one another until the last one leaves.
 export class Room {
-  constructor(code,options={}) {
-    this.code=code
+  constructor(id,options={}) {
+    this.id=id
     this.map=[0,1].includes(options.map)?options.map:0
     this.size=[1,2,3,4,5].includes(options.size)?options.size:3
     this.stride=Math.max(3,this.size)
@@ -30,31 +28,30 @@ export class Room {
     requireRule(options.minutes==null||options.minutes===0||durations.includes(options.minutes),'Duración inválida')
     this.minutes=options.minutes??0
     this.beacon=!this.minutes&&options.beacon===true
-    this.market=options.market===true
     this.fill=options.fill!==false
     this.teams=teamNames(options.teams)
-    this.title=normalizeName(options.title,'Sala '+code.slice(0,4))
     this.members=new Map()
     this.match=0
-    this.results=new Results(options.allowExport)
+    this.results=new Results()
     this.events=new Events()
     this.game=null
-    this.paused=false
-    this.locked=false
-    this.lastActive=Date.now()
+    this.now=this.nextAt=0
   }
   get waiting(){return !this.game || this.game.phase==='match'}
   get sides(){return this.game?.sides??[0,1]}
   team(id){return Math.floor(id/this.stride)}
+  // Fill the shorter side first. Ties go to the lowest seat.
   available(team=-1) {
-    return this.seats.find(i=>!this.members.has(i)&&(team===-1||this.team(i)===team))
+    const taken=[0,0]
+    for(const id of this.members.keys())taken[this.team(id)]++
+    const free=this.seats.filter(i=>!this.members.has(i)&&(team===-1||this.team(i)===team))
+    return free.find(i=>taken[this.team(i)]<=taken[1-this.team(i)])??free[0]
   }
   join(raw,team=-1,skin){
-    requireRule(!this.locked,'Sala cerrada a nuevas entradas')
     const id=this.available(team)
-    requireRule(id!==undefined,'Sin plazas disponibles')
+    requireRule(id!==undefined,'La partida está completa. Probá de nuevo en un rato.')
     const name=normalizeName(raw,'P'+(id+1),[...this.members.values()].map(s=>s.name))
-    const m={id,name,skin:outfit(this.standard?null:skin),uid:token().slice(0,12),ready:false,queue:new InputQueue(),late:!this.waiting,ping:0}
+    const m={id,name,skin:outfit(this.standard?null:skin),uid:token().slice(0,12),queue:new InputQueue(),late:!this.waiting,ping:0}
     if(this.minutes&&m.late){
       // A single round has no later preparation window. Inherit the
       // current life (including a pending respawn), but never bot stats.
@@ -66,16 +63,15 @@ export class Room {
       m.late=false;m.since=g.step
     }
     this.members.set(id,m)
-    this.lastActive=Date.now()
     return m
   }
   changeSkin(m,raw){
     requireRule(this.waiting,'Esperá al final de la partida')
-    requireRule(!this.standard,'La sala usa uniformes estándar')
+    requireRule(!this.standard,'La partida usa uniformes estándar')
     const skin=outfit(raw)
     requireRule(raw&&sameLook(raw,skin),'Vestuario inválido')
     if(sameLook(m.skin,skin))return false
-    m.skin=skin;m.ready=false
+    m.skin=skin
     return true
   }
   change(m,team){
@@ -85,7 +81,7 @@ export class Room {
     const id=this.available(team)
     requireRule(id!==undefined,'Equipo completo')
     this.members.delete(m.id)
-    m.voice=null;m.id=id;m.ready=false;m.trade=false
+    m.voice=null;m.id=id;m.trade=false
     this.members.set(id,m)
   }
   trade(m,uid){
@@ -96,7 +92,6 @@ export class Room {
       return this.swap(m.uid,uid)
     }
     m.trade=!m.trade
-    if(m.trade)m.ready=false
   }
   swap(a,b){
     requireRule(this.waiting,'Esperá al final de la partida')
@@ -106,31 +101,41 @@ export class Room {
     const id=x.id
     x.id=y.id;y.id=id
     for(const p of [x,y]){
-      p.ready=p.trade=false;p.voice=null;p.queue.clear()
+      p.trade=false;p.voice=null;p.queue.clear()
       this.members.set(p.id,p)
     }
   }
-  rename(teams){
-    requireRule(!this.game,'Solo antes de iniciar')
-    this.teams=teamNames(teams)
-    for(const m of this.members.values())m.ready=false
+  // What someone needs to know before taking a seat.
+  summary(){
+    return {map:this.map,minutes:this.minutes,beacon:this.beacon,size:this.size,fill:this.fill,
+      count:this.members.size,capacity:this.size*2}
   }
   info(){
-    return {type:'room',minutes:this.minutes,voice:!!this.voice,code:this.code,title:this.title,size:this.size,beacon:this.beacon,market:this.market,map:this.map,fill:this.fill,
-      standard:this.standard,tactical:this.tactical,locked:this.locked,teams:this.teams,paused:this.paused,phase:this.game?.phase||'lobby',match:this.match,
-      members:[...this.members.values()].map(({id,name,uid,skin,ready,late,trade,until,nameAudio})=>
-        ({id,name,uid,skin:{...skin},ready,late,trade:!!trade,away:!!until,...(nameAudio?{nameAudio}:{})}))}
+    return {type:'room',id:this.id,minutes:this.minutes,voice:!!this.voice,size:this.size,beacon:this.beacon,map:this.map,fill:this.fill,
+      standard:this.standard,tactical:this.tactical,teams:this.teams,phase:this.game?.phase||'lobby',match:this.match,
+      nextIn:this.game?.phase==='match'?Math.max(0,(this.nextAt-this.now)/1000):null,
+      members:[...this.members.values()].map(({id,name,uid,skin,late,trade,until,nameAudio})=>
+        ({id,name,uid,skin:{...skin},late,trade:!!trade,away:!!until,...(nameAudio?{nameAudio}:{})}))}
+  }
+  // Bots cover any gap. Without them, wait until both sides have somebody.
+  get playable(){
+    const sides=new Set([...this.members.values()].filter(m=>!m.until).map(m=>this.team(m.id)))
+    return this.fill?sides.size>0:sides.size===2
   }
   start(){
     requireRule(this.waiting,'Ya hay una partida en curso')
-    requireRule(this.members.size && [...this.members.values()].every(m=>m.ready&&!m.until),'Faltan jugadores listos')
-    requireRule(this.fill||this.members.size===this.size*2,'Faltan jugadores o bots')
+    requireRule(this.playable,'Falta alguien del otro lado')
     this.match++
-    this.paused=false
-    this.game=new Game(this.map,randomBytes(4).readUInt32LE(),this.market,this.beacon,this.stride,this.minutes)
+    this.results=new Results()
+    this.game=new Game(this.map,randomBytes(4).readUInt32LE(),this.beacon,this.stride,this.minutes)
     this.game.teams=this.teams
     this.game.skill=this.skill
     this.game.emit=(type,data)=>this.publish?.(this.events.add(type,{match:this.match,...data}))
+    // Only people on both ends, and nobody whose connection just dropped.
+    this.game.tally=(killer,victim)=>{
+      const [a,b]=[killer,victim].map(p=>p.bot?null:this.members.get(p.id))
+      if(a&&b&&!a.until&&!b.until)this.scored?.(a.name,b.name)
+    }
     this.seatPlayers()
   }
   seatPlayers(){
@@ -138,7 +143,7 @@ export class Room {
       const m=this.members.get(p.id)
       const enabled=this.seats.includes(p.id)
       if(m){
-        m.since=0;m.late=m.ready=false
+        m.since=0;m.late=false
         m.queue=new InputQueue()
         if(p.uid!==m.uid&&this.game.round>1)this.results.retire(p)
         if(p.uid!==m.uid)Object.assign(p,{kills:0,deaths:0,assists:0,botKills:0,points:0,damage:0,goals:0})
@@ -155,6 +160,10 @@ export class Room {
   resume(key,now){
     const m=[...this.members.values()].find(x=>x.ticket===key&&x.until>now&&!x.peer)
     requireRule(m&&key,'La reserva venció o ya está en uso')
+    return this.restore(m)
+  }
+  // A reload loses the ticket. The same name takes back its reserved seat.
+  restore(m){
     m.since=this.game?.step||0;m.until=0;m.queue=new InputQueue()
     return m
   }
@@ -169,13 +178,21 @@ export class Room {
     }
   }
   tick(now){
+    this.now=now
     // An expired ticket cannot resume. Release the slot between rounds so
     // a timeout never hands a bot control of a player during a firefight.
     for(const m of this.members.values())if(m.until&&now>=m.until&&(this.minutes||this.game?.phase!=='live')){
       this.disconnect(m);this.broadcast?.()
     }
+    if(this.waiting){
+      if(now<this.nextAt)return
+      if(this.playable)this.start()
+      else if(this.game)this.game=null
+      else return
+      this.broadcast?.()
+      if(!this.game)return
+    }
     const g=this.game
-    if(!g||g.phase==='match'||this.paused)return
     const round=g.round,phase=g.phase
     for(const m of this.members.values()){
       if(m.late)continue
@@ -191,7 +208,7 @@ export class Room {
       p.u=p.hp&&cmd?cmd:{use:!!(p.hp&&p.u.use&&m.gap<=5),gap:true}
     }
     g.tick()
-    if(g.phase==='match')this.results.finish(g,this.match)
+    if(g.phase==='match'){this.results.finish(g);this.nextAt=now+restSeconds*1000}
     if(round!==g.round)this.seatPlayers()
     if(phase!==g.phase||round!==g.round)this.broadcast?.()
   }

@@ -22,7 +22,7 @@ export function teamVoice(send,muted,keys){
     chatBusy=active.length>0
     hud.textContent=active.length?'VOZ  /  '+active.join(' · '):''
     hint.textContent=message||(!available?'Se necesita HTTPS y micrófono. Usá T para la radio.':
-      !allowed?'El anfitrión dejó la voz apagada. Usá T para la radio.':
+      !allowed?'Quien creó la partida dejó la voz apagada. Usá T para la radio.':
       pending?'Esperando permiso del navegador…':
       track?'En ronda mantené '+keyLabel(keys().talk.find(Boolean))+' · '+connected.length+(connected.length===1?' compañero conectado':' compañeros conectados'):
       'Opcional · Audio directo entre compañeros. Sin grabación. Puede compartir tu IP local.')

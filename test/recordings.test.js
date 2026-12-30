@@ -18,7 +18,7 @@ test('142 cortes locales sin colisiones, entre ellos todos los bots y los dígit
   assert.equal(new Set(names.map(r=>r[1])).size,75)
   assert.equal(sayings.length,30)
   assert.equal(alphabet.map(r=>r[1]).join(''),'abcdefghijklmnñopqrstuvwxyz0123456789')
-  for(const p of new Game(0,771,false,false,5).players)assert.ok(names.some(row=>row[1]===p.name))
+  for(const p of new Game(0,771,false,5).players)assert.ok(names.some(row=>row[1]===p.name))
   let total=0
   for(const [bank,rows] of [['names',names],['calls',sayings],['codes',alphabet]]){
     const file=manifest['locutor-'+bank]

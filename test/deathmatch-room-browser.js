@@ -4,9 +4,11 @@ import assert from 'node:assert/strict'
 import {observeMusic,playingTrack} from './observe-music.js'
 import {matchTrack} from '../src/playlist.js'
 import {startHost} from './peers.js'
+import {door} from './door.js'
+import {restSeconds} from '../src/room.js'
 
-let step,tick=0
-const h=await startHost({schedule:fn=>{step=fn;return ()=>{}},idleMs:90000})
+let step,tick=0,ahead=0
+const h=await startHost({schedule:fn=>{step=(n,now,left)=>fn(n,now+ahead,left);return ()=>{}},idleMs:90000})
 const browser=await chromium.launch({channel:process.env.BROWSER||'chrome',headless:true})
 const output=process.env.CAPTURES||'.tmp/p20'
 try{
@@ -15,27 +17,22 @@ try{
   const errors=[]
   page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
   await observeMusic(page)
-  await page.goto(h.origin+'/#host='+h.server.admin)
-  await page.click('#play')
-  await page.fill('#playerName','Tano')
-  await page.selectOption('#size','5')
-  await page.selectOption('#roomMode','dm')
-  await page.selectOption('#roomMinutes','5')
+  await page.goto(h.origin+'/?lan=1')
+  let id
+  page.on('websocket',ws=>ws.on('framereceived',f=>{
+    const m=JSON.parse(f.payload)
+    if(m.type==='room')id=m.id
+  }))
+  await door(page,'Tano',{size:5,roomMode:'dm',roomMinutes:5,teamA:'Los del fondo',teamB:'Los de arriba'})
   assert.ok(await page.isHidden('#beacon'))
-  await page.fill('#teamA','Los del fondo');await page.fill('#teamB','Los de arriba')
-  await page.click('#createGame')
-  await page.waitForSelector('#roomSummary')
+  await page.waitForSelector('#inRoom:not([hidden])')
   assert.match(await page.textContent('#roomSummary'),/Deathmatch 5 min/)
   const tracks=await page.evaluate(()=>window.TicketsTracks)
-  const code=await page.textContent('#roomCode')
   await page.waitForFunction(()=>scoreMusic().menu===1)
   assert.equal(await page.evaluate(()=>scoreMusic().started),0)
-  await page.click('#ready')
   async function start(){
-    await page.click('#startMatch')
-    await page.waitForSelector('#readyLine',{state:'hidden'})
     step(++tick,Date.now())
-    await page.waitForSelector('#hud')
+    await page.waitForSelector('#hud:not([hidden])')
     // The first packet reveals the HUD before the next frame writes the mode.
     await page.waitForFunction(()=>document.getElementById('round').textContent.length>0)
     assert.equal(await page.textContent('#round'),'DM')
@@ -48,7 +45,7 @@ try{
     await page.screenshot({path:output+'/equipos.jpg',quality:93})
   }
   await start()
-  if(tracks.length)assert.equal(await playingTrack(page),matchTrack(tracks,code,1))
+  if(tracks.length)assert.equal(await playingTrack(page),matchTrack(tracks,id,1))
   // The server clock drives the film. Wall time alone cannot start combat.
   function pump(n){
     for(let i=n-1;i>=0;i--)step(++tick,Date.now(),i)
@@ -80,10 +77,12 @@ try{
   assert.equal(await page.evaluate(()=>document.querySelector('#finalStats').scrollWidth<=document.querySelector('#finalStats').clientWidth),true)
   await page.waitForTimeout(500)
   await page.screenshot({path:output+'/stats-lan.jpg',quality:94})
-  await page.click('#again')
-  await page.waitForSelector('#ready[aria-pressed="true"]')
+  assert.ok(await page.isHidden('#again'))
+  assert.match(await page.textContent('#nextRound'),/La próxima partida arranca en \d+ s/)
+  // The next match opens over the result, without a click.
+  ahead=restSeconds*1000
   await start()
-  if(tracks.length)assert.equal(await playingTrack(page),matchTrack(tracks,code,2))
+  if(tracks.length)assert.equal(await playingTrack(page),matchTrack(tracks,id,2))
   else assert.equal(await page.evaluate(()=>scoreMusic().menu),1)
   await page.waitForFunction(()=>document.getElementById('blue').textContent.endsWith('0'))
   assert.ok(!await page.isVisible('#outcome'))

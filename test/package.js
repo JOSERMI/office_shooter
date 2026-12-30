@@ -27,7 +27,7 @@ const origin=(tls?'https://':'http://')+base
 const ca=tls?.cert
 try {
   const request=tls?https:http
-  const req=request(origin+'/?s=TEST',{ca,headers:{'Accept-Encoding':'gzip'}})
+  const req=request(origin+'/?lan=1',{ca,headers:{'Accept-Encoding':'gzip'}})
   const [res]=await once(req,'response')
   assert.equal(res.statusCode,200)
   assert.equal(res.headers['content-encoding'],'gzip')
@@ -44,8 +44,8 @@ try {
   const client=new WebSocket((tls?'wss://':'ws://')+base+'/play',{ca,origin})
   const receive=async()=>JSON.parse((await once(client,'message',{signal:AbortSignal.timeout(4000)}))[0])
   await once(client,'open')
-  client.send(JSON.stringify({...HELLO,host:server.admin}))
-  assert.equal((await receive()).admin,true)
+  client.send(JSON.stringify(HELLO))
+  assert.equal((await receive()).match,null)
   const joined=new Promise((resolve,reject)=>{
     const timer=setTimeout(()=>reject(Error('Sin sala 5v5')),5000)
     client.on('message',raw=>{
@@ -53,12 +53,12 @@ try {
       if(m.type==='room'){clearTimeout(timer);resolve(m)}
     })
   })
-  client.send(JSON.stringify({type:'create',map:1,size:5,teams:['Marea','Forja']}))
+  client.send(JSON.stringify({type:'enter',name:'Prueba',settings:{map:1,size:5}}))
   assert.equal((await receive()).type,'seat')
   assert.equal((await joined).size,5)
   client.close()
   await once(client,'close')
-  console.log('ZIP verificado · HTML gzip, ws local y creación de sala · '+(tls?'HTTPS/WSS':'HTTP/WS'))
+  console.log('ZIP verificado · HTML gzip, ws local y partida creada · '+(tls?'HTTPS/WSS':'HTTP/WS'))
 } finally {
   server.close()
 }

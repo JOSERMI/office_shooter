@@ -10,21 +10,27 @@ tienen nuevos pasos laterales. Al actualizar el servidor, volvé a abrir
 el juego en cada PC para cargar la misma versión de los mapas.
 
 INICIO Y RESULTADO
-Los equipos aparecen antes de cada partida o revancha. Durante la cuenta
-de cine podés elegir kit. Al ver GO! ya podés moverte y disparar.
+Los equipos aparecen antes de cada partida. Durante la cuenta
+ves qué arma te tocó. Al ver GO! ya podés moverte y disparar.
 El locutor anuncia la victoria. La derrota y el empate se muestran sin voz.
 
 MODOS DE JUEGO
-Elegí el modo en Práctica o al crear una sala LAN.
+Elegí el modo en Práctica o al entrar primero en la LAN.
 Rondas mantiene eliminación y baliza. Gana el primer equipo que llega a 4.
 Deathmatch dura 1, 5, 7, 9 o 10 minutos de juego en una sola ronda.
 Gana el equipo con más bajas. Si quedan iguales, hay empate.
-Reaparecés a los cuatro segundos, con vida completa y el kit inicial.
+Reaparecés a los cuatro segundos, con vida completa y otra arma.
 El servidor elige puntos alejados de los demás y prioriza la cobertura.
 Los cuerpos quedan 3,5 segundos. Los consumibles se sortean una vez.
 Al final aparece el resultado. Esperá tres segundos o hacé clic para
 ver las estadísticas. Volver a jugar reinicia la práctica. En la LAN
-te deja listo en la sala y el anfitrión puede iniciar la revancha.
+la próxima partida arranca sola a los 15 segundos.
+
+ARMAS
+En cada vida te toca al azar Rayo, Pulso, Trueno o Faro, nunca la misma dos
+veces seguidas. Bruma, la pistola, va siempre de secundaria. No hay tienda,
+kits ni chalecos. Al morir, el arma que tenías en la mano queda en el piso
+con la munición que le quedaba. Con G la cambiás por la tuya.
 
 CONSUMIBLES POR EQUIPO
 Cada ronda trae una Coca-Cola, un sándwich y una pastilla por equipo.
@@ -59,60 +65,54 @@ No hace falta instalar paquetes npm. Usalo en una LAN privada autorizada.
    En una red aislada de laboratorio podés aceptar el aviso del .cmd o usar
    node server.js --lan --lab --bind IP
    Ese modo sin certificado usa HTTP sin cifrar. Evitá compartir secretos.
-2. La ruta /LAN.html abre directamente el modo LAN en el servidor.
-   Abrí la URL Solo anfitrión. Guardala en privado. En Abrir salas LAN,
-   elegí alias, mapa, equipos y formato. Pulsá Crear partida.
-3. Usá Copiar enlace y pasalo al grupo. Si el navegador impide copiar,
-   pulsá Ctrl+C con la dirección seleccionada. Cada invitado abre ese enlace,
-   pulsa Abrir salas LAN, elige su alias y pulsa Entrar.
-4. Todos pulsan Estoy listo. El anfitrión pulsa Iniciar. Hacé clic dentro
-   del juego para controlar la cámara. Esc > Ver sala muestra las opciones.
-5. Para otra partida, confirmen otra vez y pulsen Revancha. Al terminar,
-   cerrá la sala y usá Ctrl+C en la terminal para detener el servidor.
+2. Pasale a todos la dirección que imprime el servidor. Hay una sola
+   partida. No hay códigos, invitaciones ni lista de salas.
+3. Quien entra primero elige Red LAN, pulsa Entrar a la partida, escribe
+   su nombre y define mapa, formato, modo, tiempo y bots.
+4. El resto entra cuando quiera, sólo con su nombre, hasta completar los
+   lugares. Cada persona reemplaza a un bot del equipo con menos gente.
+   En Rondas mira hasta la próxima. Hacé clic en el juego para controlar
+   la cámara.
+5. La próxima partida arranca sola con los mismos ajustes. Para cambiarlos
+   tienen que salir todos. Usá Ctrl+C en la terminal para detener el servidor.
+
+RANKING HISTÓRICO
+El servidor acumula bajas y muertes por nombre, sólo entre personas. Las de
+bots y las de práctica no cuentan. Se guarda en ranking/ranking.json. Conservá
+esa carpeta al actualizar. Para empezar de cero, detené el servidor y borrá
+el archivo. No hay contraseña: quien use tu nombre suma en tu fila.
 
 Solo se escucha en la interfaz elegida, por defecto en el puerto TCP 8787.
 Si la red aísla los equipos o bloquea el puerto, consultá a TI. No expongas
 el servicio a Internet. Si la conexión se corta, dejá abierta la pestaña.
 El servidor reserva la plaza 30 segundos al detectar la desconexión.
+Si recargaste la página, entrá con el mismo nombre y recuperás tu lugar.
 
 WASD mueve, mouse o flechas orientan, clic o F dispara, clic derecho apunta,
 Shift camina, C o Ctrl izquierdo agacha, espacio salta, R recarga, Tab muestra
 el marcador y M alterna el sonido. Esc abre el menú. La ronda en red sigue.
 
 Q cambia de arma, G recoge, H lanza humo, V destello y B señuelo.
-E activa o detiene la baliza. T abre la radio de equipo. Durante la cuenta
-atrás, 1 a 3 seleccionan kits o 1 a 5 compran con créditos según el modo.
+E activa o detiene la baliza. T abre la radio de equipo.
 El perfil Oficina es el predeterminado. Ajustes y calidad en Controles.
 
 Los avisos de Three.js y Barlow están incluidos en el HTML. El servidor
 incluye node_modules/ws/LICENSE y assets/CREDITOS.md. Música y efectos de Sound.
 
 VOZ OPCIONAL
-Usá HTTPS y permití voz al crear. Para participar, aceptá conectar el
+Usá HTTPS. Quien crea la partida permite la voz en Más opciones. Para participar, aceptá conectar el
 micrófono en la sala y autorizá al navegador. En ronda mantené Z para
 transmitir. Esc > Ver sala permite silenciar compañeros y desconectar
 el micrófono. La voz se conecta entre pares locales y puede revelar
 la IP local a compañeros. Sin permiso o sin conexión usá T para avisos.
 
-HISTORIAL DE SALA
-El anfitrión puede consultar y vaciar las últimas diez partidas. Al crear
-la sala puede habilitar la descarga manual de JSON. Por defecto el archivo
-omite alias y nombres de equipos. Cerrar la sala borra el historial del
-servidor. Las descargas locales se conservan hasta que las borres.
-
 FORMATOS
-Elegí de 1v1 a 5v5. El valor inicial es 3v3. Para diez personas elegí 5v5
-al crear la sala. Se puede completar con bots. Si los equipos están llenos,
-el anfitrión puede intercambiar puestos antes de iniciar. Revisen el equipo
-y la voz tras cambiar de lado. Todos deben usar la misma versión del servidor.
-En P20 el anfitrión escribe dos nombres distintos antes de crear la sala.
-Elegí un retrato o usá Personalizar. Mi conjunto recupera tu vestuario
-guardado. Los cambios de la sala duran esa partida y su revancha.
-En salas con uniforme estándar se usa el mismo conjunto para todos.
-Con plazas libres usá Cambiarme. Si el equipo está lleno, usá Pedir
-intercambio y esperá que alguien del otro lado lo acepte.
-Al cambiar de equipo o vestuario, confirmá otra vez con Estoy listo.
-Solo el anfitrión inicia la partida cuando todos están listos.
+De 1v1 a 5v5. El valor inicial es 5v5, para diez personas. Se puede completar
+con bots. Sin bots, la partida espera a que haya alguien de cada lado.
+Entre partidas, Ver equipos y vestuario permite elegir un retrato, usar
+Personalizar o volver a Mi conjunto, y pasarse de equipo con Cambiarme. Si el
+equipo está lleno, usá Pedir intercambio y esperá que alguien lo acepte.
+Con uniforme estándar todos usan el mismo conjunto.
 En Vestuario, usá Acercar y Girar para inspeccionar las caras y la ropa.
 Con Doctor Doom, Jesús o El Topo también podés elegir Probar capa para
 simular viento. Parar viento devuelve el movimiento normal. Las capas
@@ -127,9 +127,9 @@ En Vestuario, la lista Animación permite ver cómo camina, corre, se mueve
 de costado, se agacha o recarga cada personaje. La animación es de prueba
 y no se guarda con el uniforme. Acercar muestra el detalle de la cara.
 Mantené juntos los archivos de dist, incluidos los retratos y las texturas.
-La sala prepara el render y el radar antes de habilitar Estoy listo.
+El mapa se prepara antes de habilitar el botón para entrar.
 El servidor envía la primera vista en el primer paso de la partida y luego
-apunta a 20 por segundo. Si la PC que aloja la sala se suspende, todos los
+apunta a 20 por segundo. Si la PC que aloja la partida se suspende, todos los
 jugadores pueden sentir un corte. Evitá tareas pesadas en esa PC.
 Al actualizar el servidor, recargá la página en cada PC.
 En el HUD, kB/s mide la bajada del juego sin voz. El p95 mide el tiempo de
@@ -206,7 +206,7 @@ El retroceso se acumula en ráfagas. Dejá recuperar la puntería o agachate.
 Para una notebook lenta elegí Integrado y reducí el movimiento del arma.
 
 RESPUESTA EN 5V5
-Al entrar en la sala, esperá a que «Preparando mapa» cambie a «Estoy listo».
+Al entrar en la LAN, esperá a que «Preparando mapa» habilite el botón.
 El navegador prepara los materiales antes de empezar a jugar. El hilo de red
 sigue procesando los estados mientras se dibuja. Si el navegador bloquea
 workers, la recepción vuelve a la página.

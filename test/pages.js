@@ -54,7 +54,7 @@ try{
   for(const name of [...manifest.shared,...manifest.rigs])assert.equal(requests.filter(p=>p==='/'+name).length,1,name)
   await audio()
   assert.equal(requests.filter(p=>p==='/'+manifest.audio).length,1)
-  await load(origin+'/?s=TEST',true)
+  await load(origin+'/?lan=1',true)
   await load(pathToFileURL(resolve('dist/Cero-Tickets.html')).href+'?intro=0',false)
   await p.waitForFunction(()=>document.documentElement.dataset.faces==='ready')
   await p.keyboard.press('Tab')

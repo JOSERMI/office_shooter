@@ -9,7 +9,7 @@ for(let map=0;map<2;map++){
  g.players[3].x+=.25
  assert.deepEqual(think(g,p),before)
  for(let i=0;i<100;i++){
-   const beacon=!!(i%2),s=new Game(map,17+i,false,beacon)
+   const beacon=!!(i%2),s=new Game(map,17+i,beacon)
    s.skill=i%3
    if(i%4>1){s.score=[2,1];s.spawn()}
    let contact

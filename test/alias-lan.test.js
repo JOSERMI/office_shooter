@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {startHost,connect} from './peers.js'
+import {startHost,enter} from './peers.js'
 import {playReport} from '../src/narration.js'
 import {line} from '../src/report.js'
 import {segments} from '../src/recordings.js'
@@ -15,16 +15,13 @@ test('los alias se resuelven después de entrar y se sirven solo mientras hay un
   }}
   const host=await startHost({aliases})
   t.after(()=>host.server.close())
-  const a=await connect(host,true)
+  const a=await enter(host,'Rogelio',{},{recordName:true})
   assert.ok(a.welcome.recordNames)
-  a.send('create',{name:'Rogelio',recordName:true})
-  const seat=await a.next('seat')
+  const {seat}=a
   await a.next('room',m=>m.members[0].nameAudio==='pending')
   const url=host.origin+'/v4/alias/'+seat.uid
   assert.equal((await fetch(url+'.mp3')).status,404)
-  const b=await connect(host)
-  b.send('join',{code:seat.code,name:'Fentanilo',recordName:false})
-  await b.next('seat')
+  const b=await enter(host,'Fentanilo',{},{recordName:false})
   await b.next('room',m=>m.members[1]?.nameAudio==='local')
   assert.deepEqual(seen,[['Rogelio',true],['Fentanilo',false]])
   finish({ext:'mp3',bytes:Buffer.from('AUDIO')})
@@ -35,8 +32,7 @@ test('los alias se resuelven después de entrar y se sirven solo mientras hay un
   for(const path of [url+'.wav',host.origin+'/v4/alias/Rogelio.mp3',host.origin+'/sound/voices']){
     assert.equal((await fetch(path)).status,404)
   }
-  const c=await connect(host)
-  c.send('join',{code:seat.code,name:'Nico',recordName:true})
+  const c=await enter(host,'Nico',{},{recordName:true})
   await c.next('room',m=>m.members[0].nameAudio==='mp3')
   assert.equal(seen.length,2)
   a.send('leave')

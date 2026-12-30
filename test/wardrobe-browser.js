@@ -1,19 +1,20 @@
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
-import {startHost,connect} from './peers.js'
+import {startHost,enter} from './peers.js'
+import {door} from './door.js'
 import {styles} from '../src/skin.js'
 import {mkdirSync} from 'node:fs'
 import {report} from './report.js'
-const h=await startHost(),channel=process.env.BROWSER||'chrome'
+const h=await startHost({held:true}),channel=process.env.BROWSER||'chrome'
 const browser=await chromium.launch({channel,headless:true})
 const guests=[],errors=[],dir='.tmp/p18-'+channel
 mkdirSync(dir,{recursive:true})
-async function player(admin){
+async function player(){
   const page=await browser.newPage({viewport:{width:1280,height:720}})
   page.setDefaultTimeout(30000)
   page.on('pageerror',err=>{errors.push(err.message);console.error(err.message)})
   page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.error(m.text().slice(0,160))}})
-  await page.goto(h.origin+'/LAN.html'+(admin?'#host='+h.server.admin:''))
+  await page.goto(h.origin+'/LAN.html')
   await page.waitForSelector('#loading',{state:'detached'})
   await page.waitForFunction(()=>document.documentElement.dataset.rigState==='glb')
   await page.waitForFunction(()=>document.documentElement.dataset.faces==='ready')
@@ -26,7 +27,7 @@ async function noOverflow(p,selector){
   assert.ok(await p.locator(selector).evaluate(el=>el.scrollWidth<=el.clientWidth+1),selector+' desborda')
 }
 try{
-  const a=await player(true)
+  const a=await player()
   await a.click('#closet')
   assert.equal(await a.locator('#allLooks button').count(),styles.length)
   for(const {kit} of styles){
@@ -67,30 +68,20 @@ try{
   await a.click('#closet')
   await wait(a,'#skinTitle','El Topo')
   await a.click('#cancelStyle')
-  await a.click('#play')
-  await a.fill('#playerName','Rogelio')
-  await a.selectOption('#size','5')
-  await a.click('#createGame')
-  assert.ok(await a.isVisible('#createPanel'))
-  await a.selectOption('#roomMode','rounds');await a.fill('#teamA','Alberdi');await a.fill('#teamB','alberdi');await a.click('#createGame')
-  assert.ok(await a.isVisible('#createPanel'))
-  await a.fill('#teamB','Las Sierras');await a.click('#createGame')
+  await door(a,'Rogelio',{size:5,roomMode:'rounds',teamA:'Alberdi',teamB:'Las Sierras'})
   await wait(a,'#quickName','El Topo')
   await wait(a,'#quickDesc','Cuero')
   const icons=await a.locator('#quickLooks i').evaluateAll(items=>items.map(i=>getComputedStyle(i).backgroundImage))
   for(const [index,url] of icons.entries())assert.ok(url.includes(index===7?'/doom-':'/iconos-'))
   assert.equal(icons.length,14)
   assert.ok(await a.locator('#squads .unclaimed .portrait').evaluateAll(items=>items.length===9&&items.every(i=>getComputedStyle(i).backgroundImage.includes('/iconos-'))))
-  const code=await a.innerText('#roomCode')
-  const b=await player(false)
-  await b.click('#play');await b.fill('#playerName','Luna');await b.fill('#code',code);await b.click('#joinGame')
+  const b=await player()
+  await door(b,'Luna')
   await wait(a,'#squads','Luna')
   await b.click('#squads .change')
   await wait(a,'#squads article:first-child','Luna')
-  await b.click('#ready')
   await b.click(tile('#quickLooks',4))
   await wait(a,'#squads','Belgrano')
-  await b.waitForSelector('#ready[aria-pressed=false]')
   await b.click('#squads .change')
   await wait(a,'#squads article:last-child','Belgrano')
   await a.click(tile('#quickLooks',6))
@@ -107,10 +98,7 @@ try{
   await wait(b,'#quickDesc','Desgaste')
   // Remote seats use every cape and both unarmored and armored styles.
   for(let i=0;i<8;i++){
-    const guest=await connect(h)
-    guests.push(guest)
-    guest.send('join',{code,name:'Prueba '+i,skin:styles[[7,9,10,13,3,6,12,7][i]].kit})
-    await guest.next('seat')
+    guests.push(await enter(h,'Prueba '+i,undefined,{skin:styles[[7,9,10,13,3,6,12,7][i]].kit}))
   }
   await wait(b,'#squads .change','Pedir intercambio')
   await b.click('#squads .change')
@@ -124,18 +112,14 @@ try{
   await wait(a,'#squads article:last-child','Sistemas')
   await wait(a,'#squads','Doctor Doom')
   await wait(b,'#squads','Gerencia')
-  for(const guest of guests)guest.send('ready',{value:true})
-  await b.click('#ready');await a.click('#ready')
-  await a.waitForSelector('#startMatch:enabled')
-  assert.equal(await b.isVisible('#startMatch'),false)
   await noOverflow(a,'#roomPanel')
   await snap(a,'sala')
   await b.setViewportSize({width:850,height:640})
   await noOverflow(b,'#roomPanel')
   await snap(b,'invitado')
   assert.equal(await a.isVisible('#hud'),false)
-  await a.click('#startMatch')
-  for(const p of [a,b])await p.waitForSelector('#hud')
+  h.release()
+  for(const p of [a,b])await p.waitForSelector('#hud:not([hidden])')
   await wait(a,'#blue','Alberdi');await wait(b,'#red','Las Sierras')
   await snap(a,'juego')
   await a.keyboard.down('ArrowRight')
@@ -143,8 +127,8 @@ try{
   await a.keyboard.up('ArrowRight')
   await snap(a,'flanco')
   assert.deepEqual(errors,[])
-  report('p18-sala-'+channel,{styles:styles.length,capes:3,classicIcons:13,doomIcon:true,zoom:true,players:2,format:'5v5',socketPlayers:8,bots:0,teams:true,tenSeatSwap:true,persistence:true,hostStart:true,errors})
-  console.log(channel,'OK · sala, dos jugadores, 5v5 con ocho pares WebSocket, capas, atuendos, persistencia y arranque manual')
+  report('p18-sala-'+channel,{styles:styles.length,capes:3,classicIcons:13,doomIcon:true,zoom:true,players:2,format:'5v5',socketPlayers:8,bots:0,teams:true,tenSeatSwap:true,persistence:true,errors})
+  console.log(channel,'OK · sala, dos jugadores, 5v5 con ocho pares WebSocket, capas, atuendos, persistencia y arranque solo')
 }catch(e){
   for(const [i,p] of browser.contexts().flatMap(c=>c.pages()).entries())await snap(p,'error'+i).catch(()=>{})
   throw e
