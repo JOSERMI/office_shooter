@@ -71,5 +71,5 @@ export function premiere({lan,prefs,setSound}){
   })
   const reduced=prefs.motion===0||matchMedia('(prefers-reduced-motion: reduce)').matches
   if(choice==='1'||(!lan&&!reduced&&!seen&&choice!=='0'))show()
-  return {get open(){return !panel.hidden}}
+  return {get playing(){return !panel.hidden&&!video.hidden}}
 }

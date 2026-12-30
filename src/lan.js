@@ -280,7 +280,7 @@ export function network(handlers){
     }
     notify('')
     send('create',{skin,recordName:$('recordName').checked,allowVoice:$('allowVoice').checked,allowExport:$('allowExport').checked,tactical:$('allowTactical').checked,standard:$('standard').checked,name:$('playerName').value,title:$('roomName').value,
-    minutes:$('roomMode').value==='dm'?Number($('roomMinutes').value):0,skill:$('skill').selectedIndex,beacon:$('beacon').checked,market:$('market').checked,size:Number($('size').value),map:$('arena').selectedIndex,fill:$('fill').checked,
+    minutes:$('roomMode').value==='dm'?Number($('roomMinutes').value):0,skill:$('skill').selectedIndex,beacon:$('beacon').checked,market:$('market').checked,size:Number($('size').value),map:Number($('arena').value),fill:$('fill').checked,
     teams})
   }
   $('refresh').onclick=()=>send('list')
@@ -319,7 +319,7 @@ export function network(handlers){
     open(map,name,look){
       skin=look
       clean();notify('');ping=expires=0
-      $('playerName').value=name;$('arena').selectedIndex=map
+      $('playerName').value=name;$('arena').value=map
       $('code').value=inviteCode.toUpperCase()
       $('joinPanel').hidden=false;$('forms').hidden=$('inRoom').hidden=true
       $('connectInfo').textContent='Conectando…'

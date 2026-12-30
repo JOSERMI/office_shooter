@@ -28,7 +28,7 @@ export function assign(keys,action,index,code){
 }
 const storageKey='tc.preferences.2'
 export function defaults(){
-  return {keys:preset(),sound:true,sensitivity:12,multiplier:65,vertical:false,toggle:false,tactical:false,blood:false,voice:false,language:false,effects:56,music:34,announcer:75,highlights:false,sayNames:true,nickname:'',cries:62,ambience:24,radio:48,hudSize:100,motion:100,subtitles:true,dark:true,contrast:false,fov:74,color:'#deff94',size:22}
+  return {keys:preset(),sound:true,sensitivity:12,multiplier:65,vertical:false,toggle:false,tactical:false,blood:false,voice:false,language:false,effects:56,music:70,mix:2,announcer:75,highlights:false,sayNames:true,nickname:'',cries:62,ambience:24,radio:48,hudSize:100,motion:100,subtitles:true,dark:true,contrast:false,fov:74,color:'#deff94',size:22}
 }
 export function loadPreferences(){
   const fallback=defaults()
@@ -41,7 +41,9 @@ export function loadPreferences(){
     }
     if(!raw||Object.keys(actions).some(id=>!Array.isArray(raw.keys[id])||raw.keys[id].length!==2||
       raw.keys[id].some(code=>typeof code!=='string'||code==='Escape')))return fallback
-    return {...fallback,...raw}
+    // The former default was barely audible. Keep any level the player chose.
+    if(!raw.mix&&(raw.music===34||raw.music==null))raw.music=fallback.music
+    return {...fallback,...raw,mix:fallback.mix}
   } catch{return fallback}
 }
 export function savePreferences(p){

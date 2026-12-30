@@ -96,7 +96,10 @@ for(const [i,id] of ['gunA','gunB'].entries()){
 }
 $('training').onclick=()=>$('rangeMenu').showModal()
 $('cancelRange').onclick=()=>$('rangeMenu').close()
+// The gallery always runs at the dock. Remember the arena picked in the menu.
+let pickedMap=null
 function train(i){
+  pickedMap??=map
   previous=active&&local?.range?local.summary():''
   $('rangeMenu').close();series=i;mode(false)
   resetNetwork();local=new Range(Number($(i?'gunB':'gunA').value))
@@ -108,7 +111,7 @@ window.addEventListener('keydown',e=>{
   if(e.code==='Enter'||e.code==='BracketLeft'||e.code==='BracketRight')train(e.code==='Enter'?series:+(e.code==='BracketRight'))
 })
 settings($('help'),prefs)
-let map=0,lan=invited||!!document.documentElement.dataset.lan||location.search.includes('lan='),active=false,local,state,myId=0
+let map=1,lan=invited||!!document.documentElement.dataset.lan||location.search.includes('lan='),active=false,local,state,myId=0
 let yaw=0,pitch=0,round=-1,match=-1,locked=false,rtt=0,accum=0,last=performance.now()
 let remote,predictor,alive=false
 import {Life} from './life.js'
@@ -187,11 +190,13 @@ const art=radarArt()
 document.fonts.ready.then(()=>art.reset())
 function select(i) {
   map=i
-  cards.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))
-  $('sceneLabel').textContent='0'+(i+1)+'  /  '+maps[i].name.toUpperCase()
+  cards.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.map)===i)))
+  $('sceneLabel').textContent='0'+(cards.findIndex(b=>Number(b.dataset.map)===i)+1)+'  /  '+maps[i].name.toUpperCase()
   scene.panorama(i)
 }
-cards.forEach((b,i)=>{
+// The cards follow the order on the page. Arena ids never change.
+cards.forEach(b=>{
+  const i=Number(b.dataset.map)
   b.firstElementChild.src=thumbnails[i]
   b.onclick=()=>select(i)
 })
@@ -288,6 +293,7 @@ function resetNetwork() {
   resetLife();soundscape.reset()
 }
 function lobbyScreen(i){
+  if(pickedMap!==null){i=pickedMap;pickedMap=null}
   soundscape.menuMusic()
   opening.reset()
   finalScreen.close()
@@ -515,7 +521,7 @@ function animate(now) {
   const dt=frameSeconds(now-last,lan);last=now
   const playing=running()&&state
   const chat=lan&&connection.speaking()
-  soundscape.music(screening.open?'cine':playing?state.phase:active&&!$('outcome').open?'pause':'menu',chat)
+  soundscape.music(screening.playing?'cine':playing?state.phase:active&&!$('outcome').open?'pause':'menu',chat)
   if(!playing||document.hidden){
     scene.idle(frameTime,prefs.motion/100)
     // Let the final call finish over the result dialog.

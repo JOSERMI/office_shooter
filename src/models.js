@@ -496,7 +496,6 @@ function armPose(team,style,glove,short){
     const patch=group(arms,...shoulder)
     patch.rotation.x=s<0?.78:.48
     contour(patch,coat,[[-.189,.088,.093],[-.118,.104,.108],[-.045,.112,.111],[.037,.103,.094],[.075,.071,.068],[.093,.032,.042]])
-    cyl(patch,a,0,-.145,0,.103,.044,12,.96,false)
     cyl(patch,dark,0,-.193,0,.096,.031,12,1.055)
     if(sport)cyl(patch,0xfaf9f3,0,-.192,0,.1,.01,12)
     box(patch,black,s*.105,-.023,.012,.019,.096,.11)

@@ -260,6 +260,10 @@ Gana el primer equipo que sume cuatro rondas. Cada jugador tiene una vida por ro
 
 ## Elegir equipo y jugar
 
+**Quién es quién.** Cada jugador lleva un contorno de luz y un brazalete en el brazo izquierdo: azul con triángulo o rojo con rombo, con cualquier vestuario. El contorno se dibuja sobre el cuerpo, así que no se ve a través de las paredes, y se apaga al caer. El rombo flotante marca solo a tus compañeros.
+
+El menú abre en **Deathmatch** y **Azotea**. La cuenta de 3 a 1 se ve sobre la arena. La música se regula en **Controles**.
+
 Durante los tres segundos de preparación, 1 elige el fusil automático Pulso, 2 el subfusil Rayo de ráfagas con chaleco ligero y 3 la escopeta Trueno con chaleco pesado. El chaleco reduce daño en el torso a cambio de velocidad.
 
 Si el anfitrión activa la compra, hay 12 segundos para elegir entre Bruma, Rayo, Pulso, Trueno y Faro con 1 a 5. Bruma es la pistola y Faro es el rifle de precisión. Arrancás con 1200 créditos y sumás 650 por ronda más 100 por victoria, hasta 1800. Podés cambiar de selección durante la preparación. Solo pagás la última compra aceptada.

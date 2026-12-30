@@ -14,7 +14,8 @@ try{
   page.on('pageerror',e=>errors.push(e.message))
   await observeMusic(page)
   await page.goto(pathToFileURL(resolve('dist/Cero-Tickets.html')).href+'?intro=0')
-  await page.click('.maps button:nth-child(2)')
+  await page.selectOption('#practiceMode','rounds')
+  await page.click('.maps [data-map="1"]')
   await page.click('#play')
   await page.waitForSelector('#versus')
   assert.equal(await page.textContent('#venue'),'Azotea')
@@ -29,6 +30,8 @@ try{
     await page.waitForFunction(n=>document.querySelector('#count').innerText===String(n),number,{timeout:3500})
     assert.ok(await page.isVisible('#leader'))
     if(number===2){
+      // La cuenta deja ver el partido: sin fondo sólido y con el juego dibujado.
+      assert.deepEqual(await page.evaluate(()=>[getComputedStyle(document.getElementById('leader')).backgroundColor,getComputedStyle(document.getElementById('banner')).visibility]),['rgba(0, 0, 0, 0)','hidden'])
       await page.waitForTimeout(310)
       await page.screenshot({path:output+'/cuenta.jpg',quality:94})
     }

@@ -116,8 +116,9 @@ export function mixer(prefs){
       return
     }
     if(!bed&&!media)startBed()
-    const mix=phase==='live' ? .47 : phase==='pause' ? .33 : 1
-    const gain=.62*mix*prefs.music/100*(call||chat ? .18 : ctx.currentTime<duckUntil ? .32 : 1)
+    // Forward in the menu and the lobby, behind shots and footsteps in play.
+    const mix=phase==='live' ? .38 : phase==='pause' ? .3 : 1
+    const gain=1.15*mix*prefs.music/100*(call||chat ? .18 : ctx.currentTime<duckUntil ? .32 : 1)
     if(gain===level)return
     if(media&&!source)media.volume=gain
     else bedGain.gain.setTargetAtTime(gain,ctx.currentTime,gain<level?.045:.32)
