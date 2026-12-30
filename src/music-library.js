@@ -28,8 +28,8 @@ function interval(header,size){
   return start<=end?[start,end]:null
 }
 
-// Let the browser seek and loop without buffering the album on the host.
-export async function streamMusic(req,res,path){
+// Let the browser seek and loop without buffering the entire file on the host.
+export async function streamMedia(req,res,path,type){
   let file
   try{
     file=await open(path,'r')
@@ -43,7 +43,7 @@ export async function streamMusic(req,res,path){
     }
     const [start,end]=part
     res.writeHead(range?206:200,{
-      'Content-Type':'audio/mpeg','Content-Length':end-start+1,'Accept-Ranges':'bytes',
+      'Content-Type':type,'Content-Length':end-start+1,'Accept-Ranges':'bytes',
       'Cache-Control':'private,max-age=3600','Cross-Origin-Resource-Policy':'same-origin',
       'X-Content-Type-Options':'nosniff',
       ...(range?{'Content-Range':`bytes ${start}-${end}/${size}`}:{})

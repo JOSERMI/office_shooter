@@ -3,6 +3,7 @@ import {lineup} from './lineup.js'
 import {HEAL,SPEED,DAMAGE,DURATION} from './pickups.js'
 import {radarArt,radarScale} from './radar.js'
 import {arms} from './arsenal.js'
+import {premiere} from './cine/estreno.js'
 import {intro} from './intro.js'
 import {outcome} from './outcome.js'
 import {scoreboard} from './board.js'
@@ -161,7 +162,7 @@ function unlockSound(event){
   if(!event.isTrusted||event.ctrlKey||event.metaKey||event.altKey||event.key==='Escape')return
   window.removeEventListener('click',unlockSound,true)
   window.removeEventListener('keydown',unlockSound,true)
-  if(sound&&!$('sound').contains(event.target))startSound()
+  if(sound&&!$('sound').contains(event.target)&&!$('filmSound').contains(event.target))startSound()
 }
 showSound()
 if(sound){
@@ -231,6 +232,7 @@ $('fullscreen').onclick=async()=>{
   catch{$('error').textContent='El navegador bloqueó la pantalla completa. Probá con F11.'}
 }
 select(map);mode(lan);scene.preview(map,0,look)
+const screening=premiere({lan,prefs,setSound})
 $('loading').remove()
 function warm(skin,id=0){
   if(id>=arms.length||!window.requestIdleCallback)return
@@ -513,7 +515,7 @@ function animate(now) {
   const dt=frameSeconds(now-last,lan);last=now
   const playing=running()&&state
   const chat=lan&&connection.speaking()
-  soundscape.music(playing?state.phase:active&&!$('outcome').open?'pause':'menu',chat)
+  soundscape.music(screening.open?'cine':playing?state.phase:active&&!$('outcome').open?'pause':'menu',chat)
   if(!playing||document.hidden){
     scene.idle(frameTime,prefs.motion/100)
     // Let the final call finish over the result dialog.

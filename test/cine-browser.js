@@ -48,7 +48,7 @@ try{
     await p.click('#start')
     await p.waitForFunction(()=>intro.time>1.2)
     assert.equal(await p.getAttribute('html','data-intro'),'en-curso')
-    assert.ok(p.asked.includes('/'+manifest.audio),'el sonido se pide recién al iniciar')
+    assert.ok(!p.asked.includes('/'+manifest.audio),'la intro no requiere el banco de audio del juego')
     await p.keyboard.press('Escape')
     await p.waitForFunction(()=>document.documentElement.dataset.intro==='congelada')
     assert.ok(await p.isVisible('#again')&&await p.isHidden('#skip'))
@@ -84,15 +84,21 @@ try{
     const p=await open(origin+'/Intro.html',{width:1920,height:1080})
     const shoot=async(t,type='image/jpeg')=>Buffer.from((await p.evaluate(([t,type])=>{intro.seek(t);return document.getElementById('film').toDataURL(type,.92)},[t,type])).split(',')[1],'base64')
     if(save){
+      await p.evaluate(()=>intro.encuadrar(.22))
       const list={'01-torre':1.4,'02-misil':4.4,'03-impacto':6.6,'04-caida':8.1,'05-entrada':10.2,'06-tickets':13.2,'07-toma-plomo':15.4,'08-huida':16.9,'09-congelado':21.7}
       for(const [name,t] of Object.entries(list))writeFileSync(dir+'/'+name+'.jpg',await shoot(t))
       await p.evaluate(()=>intro.encuadrar(.22))
       writeFileSync(dir+'/10-fondo-menu.jpg',await shoot(21.7))
-      await p.evaluate(()=>intro.encuadrar(0))
+      writeFileSync('assets/cine/fondo.webp',await shoot(21.7,'image/webp'))
+      writeFileSync('assets/cine/portada.webp',await shoot(0,'image/webp'))
     }
     if(video){
-      const film=spawn('ffmpeg',['-hide_banner','-loglevel','error','-y','-f','image2pipe','-framerate','30','-vcodec','mjpeg','-i','-','-an','-c:v','libx264','-vf','scale=1280:-2','-crf','23','-preset','medium','-pix_fmt','yuv420p','-movflags','+faststart',dir+'/Intro.mp4'],{stdio:['pipe','ignore','inherit']})
-      for(let i=0;i<22.4*30;i++)if(!film.stdin.write(await shoot(i/30)))await once(film.stdin,'drain')
+      await p.evaluate(()=>intro.encuadrar(.22))
+      const film=spawn('ffmpeg',['-hide_banner','-loglevel','error','-y','-f','image2pipe','-framerate','30','-vcodec','mjpeg','-i','-','-i','assets/audio/cine/secuencia.mp3','-c:a','aac','-b:a','160k','-c:v','libx264','-vf','scale=1280:-2','-crf','23','-maxrate','2100k','-bufsize','3800k','-preset','medium','-pix_fmt','yuv420p','-movflags','+faststart',dir+'/Intro.mp4'],{stdio:['pipe','ignore','inherit']})
+      for(let i=0;i<21*30;i++){
+        if(!film.stdin.write(await shoot(i/30)))await once(film.stdin,'drain')
+        if(i%90===0)console.log(i+'/630')
+      }
       film.stdin.end()
       assert.equal((await once(film,'close'))[0],0)
     }

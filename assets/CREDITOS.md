@@ -53,12 +53,15 @@ Generado por `utilero` a partir de `utilero.lock.json`: no se edita a mano. Los 
 | cine-eyebrows-right-inner-up-target | - | - | CC0-1.0 |
 | cine-eyebrows-right-up-target | - | - | CC0-1.0 |
 | cine-female-young-averagemuscle-averageweight-idealproportions-target | - | - | CC0-1.0 |
+| cine-fondo-webp | puesto a mano | - | Original · Turno Cero |
+| cine-grito-mp3 | puesto a mano | - | Original · Sound |
 | cine-jefe-glb | puesto a mano | - | Original · Turno Cero |
 | cine-l-cheek-bones-incr-target | - | - | CC0-1.0 |
 | cine-l-cheek-volume-incr-target | - | - | CC0-1.0 |
 | cine-logo-dicsys-ai-svg | - | - | Marca de Dicsys. Uso interno. |
 | cine-logo-glb | puesto a mano | - | Original · Turno Cero |
 | cine-male-young-averagemuscle-averageweight-idealproportions-target | - | - | CC0-1.0 |
+| cine-misil-mp3 | puesto a mano | - | Original · Sound |
 | cine-mouth-corner-puller-target | - | - | CC0-1.0 |
 | cine-mouth-open-target | - | - | CC0-1.0 |
 | cine-mouth-retraction-target | - | - | CC0-1.0 |
@@ -69,15 +72,20 @@ Generado por `utilero` a partir de `utilero.lock.json`: no se edita a mano. Los 
 | cine-nose-scale-horiz-decr-target | - | - | CC0-1.0 |
 | cine-nose-scale-horiz-incr-target | - | - | CC0-1.0 |
 | cine-nose-volume-incr-target | - | - | CC0-1.0 |
+| cine-plomo-mp3 | puesto a mano | - | Original · Sound |
+| cine-portada-webp | puesto a mano | - | Original · Turno Cero |
 | cine-r-cheek-bones-incr-target | - | - | CC0-1.0 |
 | cine-r-cheek-volume-incr-target | - | - | CC0-1.0 |
 | cine-renata-glb | puesto a mano | - | Original · Turno Cero |
 | cine-rig.game_engine-json | - | - | CC0-1.0 |
+| cine-secuencia-mp3 | puesto a mano | - | Original · Turno Cero y Sound |
 | cine-stomach-pregnant-incr-target | - | - | CC0-1.0 |
+| cine-tickets-mp3 | puesto a mano | - | Original · Sound |
 | cine-universal-female-young-averagemuscle-minweight-target | - | - | CC0-1.0 |
 | cine-universal-male-young-averagemuscle-maxweight-target | - | - | CC0-1.0 |
 | cine-universal-male-young-averagemuscle-minweight-target | - | - | CC0-1.0 |
 | cine-valentina-glb | puesto a mano | - | Original · Turno Cero |
+| cine-vidrio-mp3 | puesto a mano | - | Original · Sound |
 | cine-weights.game_engine-json | - | - | CC0-1.0 |
 | concrete_floor_worn_02-diffuse | - | - | CC0-1.0 |
 | concrete_floor_worn_02-nor_gl | - | - | CC0-1.0 |

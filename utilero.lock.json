@@ -558,6 +558,31 @@
         "autor": "MakeHuman"
       }
     },
+    "cine-fondo-webp": {
+      "archivo": "assets/cine/fondo.webp",
+      "licencia": "Original · Turno Cero",
+      "sha256": "3e52916f2b87e4dd481304083f439cb5a4cd82d8f7bd16690fb2cd2382052829",
+      "bytes": 248488,
+      "tipo": "webp",
+      "manual": true,
+      "datos": {
+        "autor": "Turno Cero",
+        "bytes": "248488",
+        "sha256": "3e52916f2b87e4dd481304083f439cb5a4cd82d8f7bd16690fb2cd2382052829"
+      }
+    },
+    "cine-grito-mp3": {
+      "archivo": "assets/audio/cine/grito.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "e5c9e339de91b24bbdb3699e8100e2a1aa65be4d33c2e1f7effe25e3d1e7d15b",
+      "bytes": 32876,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "32876",
+        "sha256": "e5c9e339de91b24bbdb3699e8100e2a1aa65be4d33c2e1f7effe25e3d1e7d15b"
+      }
+    },
     "cine-jefe-glb": {
       "archivo": "assets/cine/jefe.glb",
       "licencia": "Original · Turno Cero",
@@ -625,6 +650,18 @@
       "bytes": 164124,
       "datos": {
         "autor": "MakeHuman"
+      }
+    },
+    "cine-misil-mp3": {
+      "archivo": "assets/audio/cine/misil.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "bd6fb85da1a43efbe44636d64dad9580249fa20112bacd5799d8868de80b13c6",
+      "bytes": 121220,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "121220",
+        "sha256": "bd6fb85da1a43efbe44636d64dad9580249fa20112bacd5799d8868de80b13c6"
       }
     },
     "cine-mouth-corner-puller-target": {
@@ -739,6 +776,31 @@
         "autor": "MakeHuman"
       }
     },
+    "cine-plomo-mp3": {
+      "archivo": "assets/audio/cine/plomo.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "d04e10bb6da95e6dab1ac915c45283f843d5944b003d416c1e05218d08629c27",
+      "bytes": 23180,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "23180",
+        "sha256": "d04e10bb6da95e6dab1ac915c45283f843d5944b003d416c1e05218d08629c27"
+      }
+    },
+    "cine-portada-webp": {
+      "archivo": "assets/cine/portada.webp",
+      "licencia": "Original · Turno Cero",
+      "sha256": "c478dc0d9d2659029965f89fea986273b3da2fd17de9fc2e5b85daa9eb009d35",
+      "bytes": 201952,
+      "tipo": "webp",
+      "manual": true,
+      "datos": {
+        "autor": "Turno Cero",
+        "bytes": "201952",
+        "sha256": "c478dc0d9d2659029965f89fea986273b3da2fd17de9fc2e5b85daa9eb009d35"
+      }
+    },
     "cine-r-cheek-bones-incr-target": {
       "archivo": "assets/original/cine/formas/r-cheek-bones-incr.target",
       "candidato": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/cheek/r-cheek-bones-incr.target",
@@ -784,6 +846,18 @@
         "autor": "MPFB · MakeHuman"
       }
     },
+    "cine-secuencia-mp3": {
+      "archivo": "assets/audio/cine/secuencia.mp3",
+      "licencia": "Original · Turno Cero y Sound",
+      "sha256": "0aeb9585c5577a10579394bdf268ef41d059b877a10571de8d453acd73cd887e",
+      "bytes": 327140,
+      "manual": true,
+      "datos": {
+        "autor": "Turno Cero y Sound",
+        "bytes": "327140",
+        "sha256": "0aeb9585c5577a10579394bdf268ef41d059b877a10571de8d453acd73cd887e"
+      }
+    },
     "cine-stomach-pregnant-incr-target": {
       "archivo": "assets/original/cine/formas/stomach-pregnant-incr.target",
       "candidato": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/stomach/stomach-pregnant-incr.target",
@@ -793,6 +867,18 @@
       "bytes": 12939,
       "datos": {
         "autor": "MakeHuman"
+      }
+    },
+    "cine-tickets-mp3": {
+      "archivo": "assets/audio/cine/tickets.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "96251a364aeffffd13cd66af615f9b3e786bb6351240fc5475a7311bd1baa8e9",
+      "bytes": 25508,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "25508",
+        "sha256": "96251a364aeffffd13cd66af615f9b3e786bb6351240fc5475a7311bd1baa8e9"
       }
     },
     "cine-universal-female-young-averagemuscle-minweight-target": {
@@ -838,6 +924,18 @@
         "autor": "Turno Cero",
         "bytes": "1773760",
         "sha256": "6d4673752cf3800f6892d5b99d3fc0cf95bdf1000080a2e954ac739233147356"
+      }
+    },
+    "cine-vidrio-mp3": {
+      "archivo": "assets/audio/cine/vidrio.mp3",
+      "licencia": "Original · Sound",
+      "sha256": "1269eb9a17b19b2d88d110e05836b32adbad9b99f5351f134726911bd348d45b",
+      "bytes": 47492,
+      "manual": true,
+      "datos": {
+        "autor": "Sound",
+        "bytes": "47492",
+        "sha256": "1269eb9a17b19b2d88d110e05836b32adbad9b99f5351f134726911bd348d45b"
       }
     },
     "cine-weights.game_engine-json": {

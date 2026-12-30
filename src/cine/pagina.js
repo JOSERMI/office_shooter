@@ -1,6 +1,6 @@
 import {cinematic} from './cine.js'
 
-// Página de prueba de la intro. El juego va a usar el mismo cinematic().
+// Vista 3D interactiva. El menú usa el video exportado desde esta misma escena.
 const $=id=>document.getElementById(id),query=new URLSearchParams(location.search)
 const canvas=$('film')
 let film,frame=query.has('menu')?.22:0
@@ -11,11 +11,11 @@ function ended(){
   $('skip').hidden=true
   for(const id of ['again','shift','save'])$(id).hidden=false
 }
-function play(sound){
+function play(){
   document.documentElement.dataset.intro='en-curso'
   $('start').hidden=true;$('skip').hidden=false
   for(const id of ['again','shift','save'])$(id).hidden=true
-  if(sound)film.sound().catch(()=>{})
+  film.sound().catch(()=>{})
   film.play()
 }
 try{
@@ -33,8 +33,8 @@ try{
   document.documentElement.dataset.intro='error'
   $('state').textContent='No se pudo cargar la intro. Revisá la aceleración gráfica del navegador.'
 }
-$('start').onclick=()=>play(true)
-$('again').onclick=()=>play(false)
+$('start').onclick=play
+$('again').onclick=play
 $('skip').onclick=()=>film.skip()
 $('shift').onclick=()=>{
   frame=frame?0:.22
@@ -44,6 +44,6 @@ $('shift').onclick=()=>{
 $('save').onclick=()=>{
   const a=document.createElement('a')
   a.href=film.still();a.download='turno-cero-fondo.webp';a.click()
-  film.play(film.duration)
 }
+addEventListener('resize',()=>{if(film?.frozen)film.seek(film.duration+film.settle)})
 addEventListener('keydown',e=>{if(e.key==='Escape'&&film&&!film.frozen)film.skip()})

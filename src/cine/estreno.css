@@ -1,0 +1,26 @@
+/* El último cuadro y el video comparten encuadre y recorte. */
+#premiere{position:fixed;inset:0;isolation:isolate;background:#07101a url(portada.webp) center/cover;display:flex;align-items:flex-end}
+#premiere:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(0deg,#02070fe6 0%,transparent 78%),linear-gradient(90deg,#080a17a8,transparent 63%)}
+#movie{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+#premiereCopy{padding:0 var(--pad) 12vh}
+#premiereCopy h2{font-size:clamp(62px,min(12vw,19vh),176px);margin:3.5vh 0 4.5vh;letter-spacing:-.035em}
+#premiereCopy .brand{display:flex}
+#premiere button,#watchFilm{font:700 clamp(13px,1.1vw,18px) Barlow,Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em;min-height:44px;border-radius:4px}
+#premiere button:focus:not(:focus-visible){outline:none}
+#premiere #startFilm{padding:0 1.3em;height:clamp(46px,7vh,72px);font-size:clamp(15px,1.5vw,23px);background:var(--sun);color:#0c1420}
+#startFilm svg,#watchFilm svg{fill:currentColor;stroke:none}
+#startFilm span{border-left:1px solid #141b2259;margin-left:.9em;padding-left:1.4em;font-size:.8em;letter-spacing:0;text-transform:lowercase}
+#premiere #startFilm:hover{background:#ffe17a}
+#filmTools{position:absolute;bottom:5vh;right:var(--pad);display:flex;gap:.7em}
+#filmTools button,#watchFilm{padding:0 1.1em;background:#091424ba;color:#fff;border:1px solid #ffffff50}
+#filmTools button:hover,#watchFilm:hover{border-color:var(--sun);color:var(--sun)}
+#filmStatus{position:absolute;left:var(--pad);top:6vh;text-shadow:0 1px 6px #000}
+#watchFilm{margin-left:auto;margin-right:1.5em;font-size:clamp(11px,1vw,15px);min-height:36px}
+@media (max-width:760px),(max-height:550px){
+ #filmTools{bottom:auto;top:4vh}
+ #filmTools button{padding:0 .8em;min-height:38px}
+ #sceneLabel{display:none}
+ #watchFilm{margin-right:0}
+ #filmStatus{top:auto;bottom:4vh}
+}
+@media(max-height:535px){#menu footer{display:flex;left:auto;bottom:1.5vh}#menu footer span{display:none}}

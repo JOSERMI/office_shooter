@@ -71,7 +71,7 @@ try{
   p.on('request',r=>{if(!r.url().startsWith(origin)&&!r.url().startsWith('file:'))errors.push('Acceso externo')})
   await p.addInitScript(observe,demo)
   const shot=name=>p.screenshot({path:dir+'/'+name+'.jpg',quality:92})
-  await p.goto(pathToFileURL(resolve('dist/Turno-Cero.html')).href)
+  await p.goto(pathToFileURL(resolve('dist/Turno-Cero.html')).href+'?intro=0')
   await p.click('#controls')
   assert.equal(await p.locator('#callSample option').count(),Object.keys(captions).length)
   assert.equal(await p.locator('#recordedNames option').count(),75)
