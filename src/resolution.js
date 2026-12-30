@@ -46,6 +46,13 @@ export class AutoResolution {
   level=3
   headroom=0
   cooldown=0
+  // Every reduction is a trial. When the next window is no faster, pixels are
+  // not the bottleneck (a capped browser, a busy CPU), so give them back and
+  // wait before asking again: 30 s at first, then twice as long each time.
+  trial=null
+  limit=0
+  rest=0
+  patience=20
   constructor(target,refresh){
     this.target=fpsTarget(target)
     this.refresh=refresh
@@ -71,10 +78,27 @@ export class AutoResolution {
     if(steady<1.5)return false
     const fps=(this.count-skip)/steady,old=this.level
     this.resetWindow()
+    const {trial}=this
+    this.trial=null
+    if(trial){
+      if(fps<this.goal*.9&&fps<trial.fps*1.08){
+        this.level=trial.from
+        this.limit=Math.max(fps,trial.fps)
+        this.rest=this.patience
+        this.patience=Math.min(160,this.patience*2)
+        this.headroom=this.cooldown=0
+        return old!==this.level
+      }
+      this.patience=20
+    }
     if(fps<this.goal*.9){
-      this.level=Math.max(0,old-(fps<this.goal*.65?2:1))
       this.headroom=0
+      // Known limit. A clearly heavier load deserves a new trial at once.
+      if(this.rest>0&&fps>=this.limit*.8){this.rest--;return false}
+      this.rest=0
+      this.level=Math.max(0,old-(fps<this.goal*.65?2:1))
       this.cooldown=2
+      if(this.level!==old)this.trial={from:old,fps}
     }else if(this.cooldown){
       this.cooldown--
     }else{
