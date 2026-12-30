@@ -1338,7 +1338,7 @@
       "datos": {
         "autor": "Cero Tickets",
         "bytes": "248488",
-        "sha256": "3e52916f2b87e4dd481304083f439cb5a4cd82d8f7bd16690fb2cd2382052829"
+        "sha256": "4a1ebd29c2a021645690a3f890be8c6cecb52bc4fdda1f807002d2a7528c7521"
       }
     },
     "cine-portada-webp": {
@@ -1350,6 +1350,13 @@
         "bytes": "201952",
         "sha256": "c478dc0d9d2659029965f89fea986273b3da2fd17de9fc2e5b85daa9eb009d35"
       }
+    },
+    "cine-claude": {
+      "candidatos": [
+        "simple-icons:claude"
+      ],
+      "destino": "original/cine/claude.svg",
+      "color": "marca"
     }
   }
 }

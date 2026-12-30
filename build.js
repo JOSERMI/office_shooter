@@ -19,7 +19,7 @@ function asset(base,ext,bytes){
 // Only the motor contains Three and its addons. Do not embed it per screen.
 async function bundle(entry,base,options={}){
   const result=await build({entryPoints:['src/'+entry+'.js'],bundle:true,write:false,
-    loader:{'.mp3':'dataurl','.webp':'dataurl'},minify:true,format:'iife',
+    loader:{'.mp3':'dataurl','.webp':'dataurl','.svg':'dataurl'},minify:true,format:'iife',
     target:'es2022',legalComments:'inline',...options})
   if(result.warnings.length)throw Error(result.warnings[0].text)
   return asset(base,'js',result.outputFiles[0].contents)

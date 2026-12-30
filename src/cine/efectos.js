@@ -3,6 +3,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {S,shotsFired,clamp,smooth} from './guion.js'
 import {Obra,random,CARTEL,FRENTE} from './ciudad.js'
 import {canvas} from './planta.js'
+import claude from '../../assets/original/cine/claude.svg'
 
 // Más pesados que en la realidad: caen al ritmo de la cámara.
 const PESO=26
@@ -96,7 +97,7 @@ export function debris(){
 
 export function missile(){
   const root=new T.Group(),o=new Obra()
-  const body=new T.MeshStandardMaterial({color:0xe9ecef,roughness:.35,metalness:.35}),red=new T.MeshStandardMaterial({color:0xd4231a,roughness:.4}),dark=new T.MeshStandardMaterial({color:0x22262c,roughness:.5,metalness:.6})
+  const body=new T.MeshStandardMaterial({color:0xdfe3e8,roughness:.58,metalness:.15}),red=new T.MeshStandardMaterial({color:0xd4231a,roughness:.4}),dark=new T.MeshStandardMaterial({color:0x22262c,roughness:.5,metalness:.6})
   const turn=(m,pts)=>o.add(m,new T.LatheGeometry(pts.map(([x,y])=>new T.Vector2(x,y)),24),0,0,0,0,Math.PI/2)
   turn(red,[[0,4.1],[.12,3.95],[.32,3.5],[.47,2.9],[.55,2.3]])
   turn(body,[[.55,2.3],[.55,-2.6],[.47,-3]]);turn(dark,[[.47,-3],[.52,-3.5],[.3,-3.45],[.2,-3]])
@@ -110,6 +111,34 @@ export function missile(){
   }
   o.build(root)
   return root
+}
+// Rótulo pintado sobre el fuselaje, repetido en las dos caras. Se lee desde
+// la punta hacia la cola.
+export async function livery(rocket){
+  const icon=new Image()
+  icon.src=claude
+  await icon.decode()
+  await document.fonts?.load('italic 900 40px "Barlow Condensed"','AI').catch(()=>{})
+  const map=canvas(1280,560,(g,w,h)=>{
+    g.drawImage(icon,70,60,440,440)
+    g.fillStyle='#1b1d22';g.textBaseline='alphabetic'
+    g.font='italic 900 560px "Barlow Condensed","Arial Narrow",Arial'
+    g.fillText('AI',620,478)
+  })
+  const long=2.62,start=1.62,arc=2.08,r=.5585,steps=28,pos=[],nor=[],uv=[],index=[]
+  for(const side of [0,Math.PI])for(let i=0;i<=1;i++)for(let j=0;j<=steps;j++){
+    const a=side+arc*(j/steps-.5)
+    pos.push(r*Math.cos(a),r*Math.sin(a),start-long*i);nor.push(Math.cos(a),Math.sin(a),0);uv.push(i,j/steps)
+    if(i&&j){const n=pos.length/3-1,b=n-steps-1;index.push(b-1,n-1,b,b,n-1,n)}
+  }
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+  g.setAttribute('normal',new T.Float32BufferAttribute(nor,3))
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  g.setIndex(index)
+  const paint=new T.Mesh(g,new T.MeshStandardMaterial({map,color:0xd8cfca,transparent:true,depthWrite:false,roughness:.85,metalness:0,side:T.DoubleSide}))
+  paint.renderOrder=1
+  rocket.add(paint)
 }
 export const from=new T.Vector3(52,56,38).normalize()
 export const speed=52

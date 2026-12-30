@@ -425,6 +425,17 @@
         "autor": "MakeHuman"
       }
     },
+    "cine-claude": {
+      "archivo": "assets/original/cine/claude.svg",
+      "fuente": "simple-icons",
+      "version": "16.36.0",
+      "candidato": "simple-icons:claude",
+      "url": "https://cdn.jsdelivr.net/npm/simple-icons@16.36.0/icons/claude.svg",
+      "licencia": "CC0-1.0",
+      "sha256": "5119ef950a0d648b3fd62865791e73f07f32e18ddab84e4f21160f8c641c0f5f",
+      "bytes": 1936,
+      "tipo": "svg"
+    },
     "cine-dev-glb": {
       "archivo": "assets/cine/dev.glb",
       "licencia": "Original · Cero Tickets",
@@ -561,14 +572,14 @@
     "cine-fondo-webp": {
       "archivo": "assets/cine/fondo.webp",
       "licencia": "Original · Cero Tickets",
-      "sha256": "3e52916f2b87e4dd481304083f439cb5a4cd82d8f7bd16690fb2cd2382052829",
+      "sha256": "4a1ebd29c2a021645690a3f890be8c6cecb52bc4fdda1f807002d2a7528c7521",
       "bytes": 248488,
       "tipo": "webp",
       "manual": true,
       "datos": {
         "autor": "Cero Tickets",
         "bytes": "248488",
-        "sha256": "3e52916f2b87e4dd481304083f439cb5a4cd82d8f7bd16690fb2cd2382052829"
+        "sha256": "4a1ebd29c2a021645690a3f890be8c6cecb52bc4fdda1f807002d2a7528c7521"
       }
     },
     "cine-grito-mp3": {
@@ -849,8 +860,8 @@
     "cine-secuencia-mp3": {
       "archivo": "assets/audio/cine/secuencia.mp3",
       "licencia": "Original · Cero Tickets y Sound",
-      "sha256": "0aeb9585c5577a10579394bdf268ef41d059b877a10571de8d453acd73cd887e",
-      "bytes": 327140,
+      "sha256": "8456cc5be64a95eb209d3be20ced0a54cdb8b4c522c069629e483ab6aa79a571",
+      "bytes": 354236,
       "manual": true,
       "datos": {
         "autor": "Cero Tickets y Sound",

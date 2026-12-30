@@ -59,7 +59,7 @@ try{
     await p.waitForFunction(()=>intro.time>.3&&intro.time<4)
     await p.evaluate(()=>intro.pause())
     const frames=[]
-    for(const t of [1,4.5,6.4,8.4,13,16.4,19.3]){
+    for(const t of [1,4.4,6.2,8.4,10.4,15,18.4,21.3]){
       await p.evaluate(t=>intro.seek(t),t)
       const pixels=await sample(p)
       assert.ok(spread(pixels)>12,'cuadro vacío en '+t)
@@ -85,19 +85,19 @@ try{
     const shoot=async(t,type='image/jpeg')=>Buffer.from((await p.evaluate(([t,type])=>{intro.seek(t);return document.getElementById('film').toDataURL(type,.92)},[t,type])).split(',')[1],'base64')
     if(save){
       await p.evaluate(()=>intro.encuadrar(.22))
-      const list={'01-torre':1.4,'02-misil':4.4,'03-impacto':6.6,'04-caida':8.1,'05-entrada':10.2,'06-tickets':13.2,'07-toma-plomo':15.4,'08-huida':16.9,'09-congelado':21.7}
+      const list={'01-torre':1.4,'02-misil':4.4,'03-impacto':8.6,'04-caida':10.1,'05-entrada':12.2,'06-tickets':15.2,'07-toma-plomo':17.4,'08-huida':18.9,'09-congelado':23.7}
       for(const [name,t] of Object.entries(list))writeFileSync(dir+'/'+name+'.jpg',await shoot(t))
       await p.evaluate(()=>intro.encuadrar(.22))
-      writeFileSync(dir+'/10-fondo-menu.jpg',await shoot(21.7))
-      writeFileSync('assets/cine/fondo.webp',await shoot(21.7,'image/webp'))
+      writeFileSync(dir+'/10-fondo-menu.jpg',await shoot(23.7))
+      writeFileSync('assets/cine/fondo.webp',await shoot(23.7,'image/webp'))
       writeFileSync('assets/cine/portada.webp',await shoot(0,'image/webp'))
     }
     if(video){
       await p.evaluate(()=>intro.encuadrar(.22))
       const film=spawn('ffmpeg',['-hide_banner','-loglevel','error','-y','-f','image2pipe','-framerate','30','-vcodec','mjpeg','-i','-','-i','assets/audio/cine/secuencia.mp3','-c:a','aac','-b:a','160k','-c:v','libx264','-vf','scale=1280:-2','-crf','23','-maxrate','2100k','-bufsize','3800k','-preset','medium','-pix_fmt','yuv420p','-movflags','+faststart',dir+'/Intro.mp4'],{stdio:['pipe','ignore','inherit']})
-      for(let i=0;i<21*30;i++){
+      for(let i=0;i<23*30;i++){
         if(!film.stdin.write(await shoot(i/30)))await once(film.stdin,'drain')
-        if(i%90===0)console.log(i+'/630')
+        if(i%90===0)console.log(i+'/690')
       }
       film.stdin.end()
       assert.equal((await once(film,'close'))[0],0)

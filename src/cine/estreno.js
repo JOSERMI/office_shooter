@@ -18,8 +18,7 @@ export function premiere({lan,prefs,setSound}){
   function show(){
     menu.inert=true
     panel.hidden=false
-    $('premiereCopy').hidden=false
-    skip.textContent='Ir al menú'
+    $('premiereCopy').hidden=$('filmTools').hidden=false
     volume()
     start.focus({preventScroll:true})
   }
@@ -49,9 +48,9 @@ export function premiere({lan,prefs,setSound}){
   }
   function play(){
     const id=++run
-    $('premiereCopy').hidden=true
-    skip.textContent='Saltar'
-    skip.focus({preventScroll:true})
+    // Pantalla limpia durante la película. Siguen Esc para saltar y M para el sonido.
+    $('premiereCopy').hidden=$('filmTools').hidden=true
+    panel.focus({preventScroll:true})
     video.hidden=false
     video.src=video.dataset.src
     loading()
