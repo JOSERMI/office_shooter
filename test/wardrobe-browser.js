@@ -1,11 +1,11 @@
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 import {startHost,enter} from './peers.js'
-import {door} from './door.js'
+import {door,rules} from './door.js'
 import {styles} from '../src/skin.js'
 import {mkdirSync} from 'node:fs'
 import {report} from './report.js'
-const h=await startHost({held:true}),channel=process.env.BROWSER||'chrome'
+const h=await startHost(),channel=process.env.BROWSER||'chrome'
 const browser=await chromium.launch({channel,headless:true})
 const guests=[],errors=[],dir='.tmp/p18-'+channel
 mkdirSync(dir,{recursive:true})
@@ -68,7 +68,8 @@ try{
   await a.click('#closet')
   await wait(a,'#skinTitle','El Topo')
   await a.click('#cancelStyle')
-  await door(a,'Rogelio',{size:5,roomMode:'rounds',teamA:'Alberdi',teamB:'Las Sierras'})
+  await door(a,'Rogelio')
+  await rules(a,{roomMode:'rounds',teamA:'Alberdi',teamB:'Las Sierras'})
   await wait(a,'#quickName','El Topo')
   await wait(a,'#quickDesc','Cuero')
   const icons=await a.locator('#quickLooks i').evaluateAll(items=>items.map(i=>getComputedStyle(i).backgroundImage))
@@ -118,7 +119,8 @@ try{
   await noOverflow(b,'#roomPanel')
   await snap(b,'invitado')
   assert.equal(await a.isVisible('#hud'),false)
-  h.release()
+  await a.waitForSelector('#launch:enabled')
+  await a.click('#launch')
   for(const p of [a,b])await p.waitForSelector('#hud:not([hidden])')
   await wait(a,'#blue','Alberdi');await wait(b,'#red','Las Sierras')
   await snap(a,'juego')
@@ -128,7 +130,7 @@ try{
   await snap(a,'flanco')
   assert.deepEqual(errors,[])
   report('p18-sala-'+channel,{styles:styles.length,capes:3,classicIcons:13,doomIcon:true,zoom:true,players:2,format:'5v5',socketPlayers:8,bots:0,teams:true,tenSeatSwap:true,persistence:true,errors})
-  console.log(channel,'OK · sala, dos jugadores, 5v5 con ocho pares WebSocket, capas, atuendos, persistencia y arranque solo')
+  console.log(channel,'OK · sala, dos jugadores, 5v5 con ocho pares WebSocket, capas, atuendos, persistencia y lanzamiento')
 }catch(e){
   for(const [i,p] of browser.contexts().flatMap(c=>c.pages()).entries())await snap(p,'error'+i).catch(()=>{})
   throw e

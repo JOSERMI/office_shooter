@@ -11,7 +11,7 @@ async function reference(){
   const base='127.0.0.1:'+server.address().port
   return {server,base,origin:'http://'+base}
 }
-const {server,base,origin,release}=await (process.argv.includes('--previous')?reference():startHost({held:true}))
+const {server,base,origin}=await (process.argv.includes('--previous')?reference():startHost())
 // Only in the separate test process. Observe the first seat at ws.send,
 // before any buffering or scheduling on the receiving computer.
 let timeline,seat
@@ -33,8 +33,7 @@ function sample(){
   peak.rss=Math.max(peak.rss,rss)
 }
 process.on('message',message=>{
-  if(message==='release')release()
-  else if(message==='begin'){
+  if(message==='begin'){
     if(process.argv.includes('--timeline')){timeline=[];seat=null}
     stall=undefined
     trace=tracePauses()

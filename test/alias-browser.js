@@ -36,21 +36,12 @@ try{
     await p.click('#play')
     await p.waitForSelector('#enterMatch:enabled')
     assert.ok(await p.isChecked('#recordName'))
-    // Without bots the first one waits in the room, where the notice shows.
-    if(first){await p.selectOption('#roomMode','rounds');await p.uncheck('#fill')}
-    else await p.uncheck('#recordName')
+    if(!first)await p.uncheck('#recordName')
     await p.fill('#playerName',first?'Rogelio':'Fentanilo')
     await p.click('#enterMatch')
-    await p.waitForSelector(first?'#inRoom:not([hidden])':'#hud:not([hidden])')
+    await p.waitForSelector('#inRoom:not([hidden])')
   }
   const [a,b]=players
-  // The match is running. The room keeps the details one key away.
-  for(const p of players){
-    await p.waitForSelector('#hud:not([hidden])')
-    await p.keyboard.press('Escape')
-    if(!await p.isVisible('#roomMenu'))await p.keyboard.press('Escape')
-    await p.click('#roomMenu')
-  }
   assert.match(await a.innerText('#nameMessage'),/Preparando/)
   await b.waitForFunction(()=>document.querySelector('#nameMessage').innerText.includes('local'))
   assert.deepEqual(seen,[['Rogelio',true],['Fentanilo',false]])

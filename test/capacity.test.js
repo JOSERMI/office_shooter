@@ -11,7 +11,7 @@ test('el servidor de oficina ofrece diez plazas y rechaza el undécimo jugador',
   const host=await startHost()
   t.after(()=>host.server.close())
   const clients=[]
-  for(let i=0;i<10;i++)clients.push(await enter(host,'Plaza '+i,{size:5}))
+  for(let i=0;i<10;i++)clients.push(await enter(host,'Plaza '+i))
   assert.equal(clients[0].welcome.maxTeamSize,5)
   const full=await clients[0].next('room',r=>r.members.length===10)
   assert.equal(full.size,5)

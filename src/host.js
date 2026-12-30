@@ -146,7 +146,7 @@ export function start(factory) {
   server.listen(options.port,options.address,()=>{
     const base=(options.tls?'https://':'http://')+options.address+':'+options.port+'/'
     console.log('Cero Tickets · Pasale esta dirección a todos  '+base)
-    console.log('Hay una sola partida. La configura quien entra primero.')
+    console.log('Hay una sola sala. Quien entra primero la crea, elige cómo se juega y lanza la partida.')
     console.log('Ctrl+C para detener')
   })
   for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>server.close())

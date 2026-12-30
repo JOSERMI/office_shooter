@@ -1,5 +1,5 @@
 import {startHost,connect,enter} from './peers.js'
-import {Room,restSeconds} from '../src/room.js'
+import {Room,closingSeconds} from '../src/room.js'
 import {perspective} from '../src/view.js'
 import {encode,decode} from '../src/protocol.js'
 import {setTimeout as delay} from 'node:timers/promises'
@@ -22,7 +22,8 @@ function fixed(){
     const now=Date.now()
     for(const room of rooms){
       if(room.game.phase==='match'){
-        room.tick(now+restSeconds*1000+1000)
+        room.tick(now+closingSeconds*1000+1000)
+        room.start()
       }
       for(const m of room.members.values()){
         if(tick%3600===0&&m.id===2){
@@ -56,7 +57,7 @@ function fixed(){
   return {matches:rooms.map(r=>r.match),drops,peak,heapAfterGC:memory}
 }
 async function sockets(){
-  const hosts=[await startHost({held:true}),await startHost({held:true})]
+  const hosts=[await startHost(),await startHost()]
   const clients=[],counts=[0,0],lag=monitorEventLoopDelay({resolution:10})
   let errors=0,maxQueue=0,resumes=0
   const observe=(c,map)=>{
@@ -70,8 +71,8 @@ async function sockets(){
   }
   try{
     for(const map of [0,1]){
-      for(let i=0;i<10;i++)clients.push(observe(await enter(hosts[map],map+'-J'+i,{map,size:5,fill:false}),map))
-      hosts[map].release()
+      for(let i=0;i<10;i++)clients.push(observe(await enter(hosts[map],map+'-J'+i,i?undefined:{map,fill:false,minutes:0}),map))
+      clients[map*10].send('launch')
     }
     const cpu=process.cpuUsage(),start=performance.now(),memory=[]
     lag.enable()

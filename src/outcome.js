@@ -6,13 +6,12 @@ export function verdict(g,id){
   return g.players[id].team===g.winner?'Victoria':'Derrota'
 }
 
-// next() tells how long until a LAN match follows by itself. Practice has none.
-export function outcome(onOpen,replay,exit,next=()=>undefined){
+export function outcome(onOpen,replay,exit){
   const $=id=>document.getElementById(id)
   const dialog=$('outcome')
-  let timer,ticker,pending=false
+  let timer,pending=false
   function close(){
-    clearTimeout(timer);clearInterval(ticker);pending=false
+    clearTimeout(timer);pending=false
     dialog.close()
   }
   function stats(){
@@ -20,12 +19,7 @@ export function outcome(onOpen,replay,exit,next=()=>undefined){
     $('verdict').hidden=true
     $('summary').hidden=false
     dialog.setAttribute('aria-labelledby','resultName')
-    $($('again').hidden?'backAfter':'again').focus({preventScroll:true})
-  }
-  function countdown(){
-    const wait=next(),label=$('nextRound')
-    label.hidden=wait===undefined
-    label.textContent=wait==null?'':wait?'La próxima partida arranca en '+wait+' s':'Arranca la próxima partida…'
+    $('again').focus({preventScroll:true})
   }
   $('verdict').onclick=stats
   dialog.oncancel=e=>{
@@ -53,10 +47,7 @@ export function outcome(onOpen,replay,exit,next=()=>undefined){
       $('resultMode').textContent=$('finalMode').textContent=mode
       const [a,total,b]=$('finalScore').children
       a.textContent=g.teams[0];b.textContent=g.teams[1];total.textContent=score
-      $('backAfter').textContent=lan?'Equipos, vestuario y ranking':'Menú principal'
-      $('again').hidden=lan
-      countdown()
-      if(lan)ticker=setInterval(countdown,250)
+      $('backAfter').textContent=lan?'Salir de la sala':'Menú principal'
       scoreboard($('finalStats'),g,id)
       dialog.showModal()
       timer=setTimeout(stats,2900)

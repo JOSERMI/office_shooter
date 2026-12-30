@@ -8,7 +8,7 @@ test('cada plaza conserva su atuendo al cambiar de equipo y ya no cambia en comb
   let step
   const host=await startHost({schedule:fn=>{step=fn;return ()=>{}}})
   t.after(()=>host.server.close())
-  const a=await enter(host,'Ana',{teams:['Córdoba','Rosario'],size:5}),b=await enter(host,'Beto')
+  const a=await enter(host,'Ana',{teams:['Córdoba','Rosario']}),b=await enter(host,'Beto')
   const {uid}=b.seat
   b.send('skin',{skin:styles.at(-1).kit,uid:'ajeno'})
   const changed=await a.next('room',r=>r.members.some(m=>m.skin.style===13))
@@ -19,6 +19,8 @@ test('cada plaza conserva su atuendo al cambiar de equipo y ya no cambia en comb
   b.send('team',{team:0})
   const moved=await b.next('room',r=>member(r)?.id===1)
   assert.equal(member(moved).skin.style,13)
+  a.send('launch')
+  await a.next('room',r=>r.phase==='ready')
   const state=a.next('state')
   step(1,Date.now())
   assert.equal((await state).players[1].style,13)

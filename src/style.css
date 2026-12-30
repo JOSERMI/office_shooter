@@ -523,25 +523,38 @@ main .subtitle{margin-bottom:1.6vh}
 #go:not(.still){animation:takeoff .52s ease-out both}
 @keyframes takeoff{0%{transform:scale(.8)}22%,66%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-10px)}}
 
-/* Entrada a la única partida LAN: nombre y, si no hay ninguna, los ajustes. */
-#settings{border:0;padding:0;margin:14px 0 0;min-width:0}
+/* La única sala LAN: se entra con el nombre y quien la creó elige y lanza. */
+#settings{border:1px solid #38526b;border-radius:5px;padding:8px 12px 10px;margin:8px 0;min-width:0;background:#0a1725a6}
+.settingsRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:4px 14px;align-items:end}
+#roomPanel .settingsRow label{margin:0;font-size:14px;gap:4px}
+#roomPanel .settingsRow label[hidden],#roomPanel .checks label[hidden]{display:none}
+#roomPanel .settingsRow select,#roomPanel .settingsRow input:not([type=checkbox]){height:36px}
+#roomPanel .settingsRow .check{height:36px;align-items:center}
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+#roomPanel .checks .check{font-size:14px}
+#launchBar{display:flex;align-items:center;justify-content:space-between;gap:16px;position:sticky;bottom:-16px;z-index:2;margin-top:8px;padding:10px 0;background:#0e1c2a}
+#launchBar[hidden]{display:none}
+#launchBar span{color:var(--sun);font-size:17px}
+#roomPanel #launch{height:50px;font-size:18px;width:auto;min-width:270px;padding:0 28px}
+#roomPanel #launch[hidden]{display:none}
+#roomPanel #launch:disabled{opacity:.62;cursor:default}
+.teamRow small.ok{color:#9ee0a8}
+#voiceBar[hidden]{display:none}
 #settings[hidden]{display:none}
-#settings .ruleSelect{align-items:flex-end}
-#moreSettings{margin-top:12px;border:1px solid #38526b;padding:10px 14px;border-radius:5px}
-#moreSettings summary{cursor:pointer;color:var(--sun)}
+#moreSettings{margin-top:8px}
+#moreSettings summary{cursor:pointer;color:var(--sun);font-size:15px}
+#moreSettings[open] summary{margin-bottom:6px}
 #roomPanel #playerName{height:50px;font-size:20px}
 #roomPanel #enterMatch{margin-top:18px;height:52px;font-size:17px}
 #roomPanel #enterMatch:disabled{opacity:.62;cursor:default}
 #roomPanel #connectInfo{color:#c9dcec}
-#nextMatch:not([hidden]),#nextRound:not([hidden]){margin:10px 0;color:var(--sun);font-size:17px}
 main .maps[hidden],main>.row[hidden]{display:none}
-#after{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:baseline;margin:1.2vh 0 0}
-#after p{margin:0}
-#after #nextRound{margin:0 0 0 auto}
-#standing{color:#cfe1ef;font-size:17px}
+#standing{color:#cfe1ef;font-size:17px;margin:1.2vh 0 0}
 #ranking{margin-top:12px;border-top:1px solid #ffffff24;padding-top:8px}
 #inRoom:not([hidden])~#ranking #rankingRows{columns:3}
-#joinPanel:not([hidden]):has(#settings:not([hidden]))~#ranking li:nth-child(n+7){display:none}
+#inRoom:has(#launchBar:not([hidden]))~#ranking li:nth-child(n+7):not(.own){display:none}
+#inRoom:has(#settings:not([hidden]))~#ranking #rankingRows{columns:4}
+#inRoom:has(#settings:not([hidden]))~#ranking li:nth-child(n+4):not(.own){display:none}
 #ranking .rankHead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 #roomPanel #ranking h3{margin:0;color:var(--sun)}
 #ranking small{color:#a9c0d2;font-size:13px}

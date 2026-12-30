@@ -18,19 +18,19 @@ El [anuncio de victoria](assets/audio/locutor/victory.mp3) usa la voz argentina 
 
 ## Rondas y Deathmatch por equipos · P20
 
-Elegí el modo en [Práctica](capturas/p20/modo.jpg) o al entrar primero en la LAN. **Deathmatch** es la opción inicial. En **Rondas** gana quien llegue a cuatro rondas de eliminación o baliza.
+Elegí el modo en [Práctica](capturas/p20/modo.jpg) o en la sala de espera de la LAN. **Deathmatch** es la opción inicial. En **Rondas** gana quien llegue a cuatro rondas de eliminación o baliza.
 
 En **Deathmatch**, elegí **1, 5, 7, 9 o 10 minutos**. El reloj de juego empieza al terminar la preparación. Hay una sola ronda y gana el equipo con más bajas. Si quedan iguales, se declara empate. Las bajas cuentan aunque el jugador se vaya.
 
 - Al morir, el cuerpo permanece en el suelo 3,5 segundos. En Deathmatch volvés a los cuatro segundos con vida completa y otra arma sorteada. Se conservan las estadísticas. El servidor sortea puntos alejados de los jugadores vivos y prioriza los que tienen cobertura.
 - La baliza se desactiva en Deathmatch. Los consumibles se reparten una sola vez. Un jugador que entra con la partida en curso puede reemplazar a un bot sin quedarse con sus puntos.
-- Al terminar aparece [Victoria](capturas/p23/victoria.jpg), [Derrota](capturas/p23/derrota.jpg) o Empate. Esperá tres segundos o hacé clic para abrir las [estadísticas de ambos equipos](capturas/p20/stats-lan.jpg). **Volver a jugar** reinicia la práctica. En LAN la próxima partida arranca sola a los 15 segundos.
+- Al terminar aparece [Victoria](capturas/p23/victoria.jpg), [Derrota](capturas/p23/derrota.jpg) o Empate. Esperá tres segundos o hacé clic para abrir las [estadísticas de ambos equipos](capturas/p20/stats-lan.jpg). **Volver a jugar** reinicia la práctica. En LAN te devuelve a la sala de espera.
 
 ### Pruebas de P20
 
 La [medición local de Deathmatch 5v5](reports/0.12.0-p20-join-chrome.json) en Chrome usó un navegador a 1280 × 720 con perfil Automático y nueve clientes WebSocket. Ambos mapas promediaron 60 FPS durante 1.520 cuadros de juego normal. El máximo fue de 19,2 ms en Dársena y 19,6 ms en Azotea. Al entrar a Dársena hubo un cuadro de 116,1 ms. La separación máxima entre estados fue de 67,5 ms. La pausa artificial de 244 ms figura por separado. En la [prueba de práctica del ZIP](reports/0.12.0-p20-chrome.json) el cuadro más largo en Azotea fue de 49,9 ms. La LAN física requiere una prueba con equipos distintos.
 
-Tras compilar con `npm run build`, ejecutá `node test/deathmatch-browser.js` para revisar la [caída](capturas/p20/suelo.jpg) y el resultado en práctica. Usá `node test/deathmatch-room-browser.js` para acelerar una partida de cinco minutos con bots y probar que la siguiente arranca sola. Para medir el juego en tiempo real ejecutá `node test/join.js --p20 --check`.
+Tras compilar con `npm run build`, ejecutá `node test/deathmatch-browser.js` para revisar la [caída](capturas/p20/suelo.jpg) y el resultado en práctica. Usá `node test/deathmatch-room-browser.js` para acelerar una partida de cinco minutos con bots y probar la vuelta a la sala y una segunda partida. Para medir el juego en tiempo real ejecutá `node test/join.js --p20 --check`.
 
 ## Consumibles por equipo · P19
 
@@ -135,7 +135,7 @@ La vista de cuerpo entero permite revisar [el agarre y las botas de perfil](capt
 
 En partida, el torso acompaña los giros y las frenadas. El modelo con esqueleto combina el paso frontal y lateral en diagonal y suaviza la transición de caminata a carrera. A corta distancia se ven los [rasgos de la cara](capturas/p18/rostro.jpg), el parpadeo en los ojos descubiertos, los mechones de pelo y las mangas que se doblan con el codo. A distancia se simplifican las mallas de la cabeza y la ropa.
 
-Entrás a la LAN con tu conjunto guardado. Entre partidas, un clic en un retrato aplica una combinación completa. **Personalizar** abre los mismos ajustes y **Mi conjunto** recupera lo que guardaste. Con **Uniformes estándar obligatorios**, todos usan la misma apariencia. Los cambios de ropa son cosméticos.
+Entrás a la LAN con tu conjunto guardado. En la sala de espera, un clic en un retrato aplica una combinación completa. **Personalizar** abre los mismos ajustes y **Mi conjunto** recupera lo que guardaste. Con **Uniformes estándar obligatorios**, todos usan la misma apariencia. Los cambios de ropa son cosméticos.
 
 Los 14 retratos incluyen Chaqueta, Faena, Táctico, Argentina, Belgrano, Sin remera, El Oso, Doctor Doom, Sistemas, Gerencia, Jesús, Zombi, Fentanilo y El Topo. Las camisetas toman los colores de [Argentina](https://www.adidas.com.ar/camiseta-titular-seleccion-argentina-26-messi/KA8118.html) y [Belgrano de Córdoba](https://belgrano.com.ar/2025/08/20/umbrocab2025/) y prescinden de escudos y patrocinadores. [Doctor Doom](capturas/p18/doom.jpg) lleva una máscara de metal, capucha verde y broches con cadena según la imagen aportada. [Gerencia](capturas/p18/gerencia.jpg) usa corsé bordó y gargantilla. [El Topo](capturas/p18/topo.jpg) es un lobo disfrazado de cordero.
 
@@ -209,23 +209,28 @@ Para jugar con **P20** usá el servidor del ZIP de prueba y recargá las pestañ
 
 1. Extraé el [ZIP del anfitrión](dist/Cero-Tickets-LAN.zip) completo en una PC con Node.js. El ZIP incluye la dependencia del servidor. Los invitados solo necesitan su navegador.
 2. Ejecutá `Iniciar-LAN.cmd` y verificá la dirección de red que imprime. Si hay varias redes, copiá `host.example.json` a `host.json` y guardá la IPv4 de la oficina en `BIND`. El lanzador lee ese archivo y verifica los hashes al iniciar. También podés ejecutar `node diagnose.js --check` en la carpeta extraída.
-3. Pasale a todo el grupo la dirección que imprime el servidor. No hay códigos, invitaciones ni lista de salas: **hay una sola partida** y se entra con el nombre.
-4. **Quien entra primero la configura.** Elige **Red LAN → Entrar a la partida**, escribe su nombre y define mapa, formato, modo, tiempo y si los lugares libres se completan con bots. En **Más opciones** están la dificultad, la baliza, los nombres de los equipos, los uniformes, el perfil Táctico y la voz. Todo viene con un valor puesto: con escribir el nombre alcanza.
-5. **El resto se suma sólo con su nombre**, en cualquier momento, hasta completar los lugares (diez en 5 vs 5). Cada persona va al equipo con menos gente y reemplaza a un bot. En Deathmatch entra al instante; en Rondas mira hasta la próxima. No puede haber dos personas con el mismo nombre a la vez.
-6. Hacé clic en el juego para capturar el mouse. Al terminar se ven el resultado y una cuenta de 15 segundos, y **la próxima partida arranca sola** con los mismos ajustes. En ese descanso, **Ver equipos y vestuario** permite cambiar de atuendo y pasarse de equipo con **Cambiarme** o **Pedir intercambio**. Durante la partida, **Esc → Ver sala** muestra los equipos, la voz y el silencio de compañeros.
-7. Para cambiar los ajustes tienen que salir todos: la partida se cierra con la última persona y la próxima que entra la configura de nuevo. Ctrl+C en la consola detiene el servidor.
+3. Pasale a todo el grupo la dirección que imprime el servidor. No hay códigos, invitaciones ni lista: **hay una sola sala** y se entra con el nombre.
+4. Cada persona elige **Red LAN → Crear o unirse a la sala** y escribe su nombre. **Si todavía no hay sala, se crea en ese momento** y esa persona queda a cargo.
+5. **En la sala de espera** se ve quién entró. Cada uno elige su personaje, y se pasa de equipo con **Cambiarme** o, si el otro lado está lleno, con **Pedir intercambio**.
+6. **Quien creó la sala elige cómo se juega:** mapa, modo, tiempo, formato y si los lugares libres se completan con bots. En **Más opciones** están la dificultad, los nombres de los equipos, la baliza, los uniformes, el perfil Táctico y la voz. El resto ve cada cambio al instante. Achicar el formato no deja a nadie afuera: si no entran todos, avisa.
+7. Cuando están todos, quien creó la sala pulsa **Lanzar partida** y empieza para todo el grupo. Hacé clic en el juego para capturar el mouse. **Esc → Ver sala** muestra los equipos, la voz y el silencio de compañeros.
+8. Al terminar, **Volver a jugar** te lleva a la sala de espera. Cada uno vuelve cuando quiere: nadie le cierra las estadísticas a otro. Si se lanza la siguiente mientras alguien sigue mirando el resultado, entra igual.
 
-Sin bots, la partida espera a que haya al menos una persona de cada lado. Si nadie elige completar con bots y quedan lugares libres, se juega con los que haya.
+- **Quien llega con la partida en marcha** juega enseguida en lugar de un bot, en el equipo con menos gente. En Rondas mira hasta la próxima ronda.
+- **Si se va quien creó la sala,** sigue a cargo la persona que lleva más tiempo. Un corte de red o una recarga no le quitan el rol mientras dure la reserva de 30 segundos.
+- **Con bots se puede lanzar en soledad.** Sin bots hace falta al menos una persona de cada lado, y se juega con los que haya.
+- La sala se cierra cuando sale la última persona. Ctrl+C en la consola detiene el servidor.
 
-| Quien entra primero | El resto |
+| Quien creó la sala | El resto |
 | --- | --- |
-| ![Nombre y ajustes de la partida](capturas/p31/entrada.jpg) | ![Sólo el nombre](capturas/p31/unirse.jpg) |
+| ![Ajustes, equipos y botón para lanzar](capturas/p32/sala.jpg) | ![Personaje, equipo y espera](capturas/p32/espera.jpg) |
+| ![Entrar sin nadie en la sala](capturas/p32/entrada.jpg) | ![Unirse a una sala que ya existe](capturas/p32/unirse.jpg) |
 
-![Entre partidas: equipos, vestuario, ranking y cuenta regresiva](capturas/p31/espera.jpg)
+Si se corta la conexión, mantené esa pestaña abierta. El cliente reintenta y el servidor reserva la plaza por 30 segundos desde la detección del corte. Si recargaste la página, entrá con el mismo nombre antes de que venza la reserva y recuperás tu lugar con tus puntos. No puede haber dos personas con el mismo nombre a la vez. Salir voluntariamente libera la plaza. El mapa se prepara durante la espera, y el botón para lanzar se habilita cuando está listo.
 
 ### Ranking histórico
 
-El servidor acumula las bajas y las muertes de cada nombre, partida tras partida. Se ve antes de entrar, en **Esc → Ver sala** y entre partidas; el [resultado](capturas/p31/final.jpg) dice en qué puesto quedaste. Ordena por bajas y, si empatan, por menos muertes.
+El servidor acumula las bajas y las muertes de cada nombre, partida tras partida. Se ve antes de entrar, en la sala de espera y en **Esc → Ver sala**; el [resultado](capturas/p32/final.jpg) dice en qué puesto quedaste. Ordena por bajas y, si empatan, por menos muertes.
 
 - **Suman sólo las bajas entre personas.** Las de bots no cuentan, ni las que recibe alguien que perdió la conexión. Las partidas de práctica tampoco.
 - **El nombre es la única identidad.** «Tano» y «TANO» son la misma persona. No hay contraseña: quien use tu nombre suma en tu fila.
@@ -250,7 +255,7 @@ Usá una red privada autorizada. Evitá publicar el puerto en Internet. Cualquie
 
 ## Hablar con el equipo
 
-La voz viene apagada. Para usarla iniciá el servidor con TLS y abrí la URL HTTPS con un certificado de confianza en todas las PCs. Quien entra primero marca **Más opciones → Permitir voz opcional por equipo**. Cada persona decide si pulsa **Aceptar y conectar micrófono** y concede permiso en su navegador. No se solicita acceso durante la práctica ni al entrar a la partida.
+La voz viene apagada. Para usarla iniciá el servidor con TLS y abrí la URL HTTPS con un certificado de confianza en todas las PCs. Quien creó la sala marca **Más opciones → Permitir voz opcional por equipo**. Cada persona decide si pulsa **Aceptar y conectar micrófono** y concede permiso en su navegador. No se solicita acceso durante la práctica ni al entrar a la partida.
 
 - Durante la ronda, mantené **Z** para hablar. Podés reasignar la tecla en Controles. El aviso de voz indica quién tiene pulsado el botón. Usá auriculares. El volumen del juego y la voz son independientes.
 - En **Esc → Ver sala** podés silenciar a un compañero, incluidos sus mensajes de radio, o desconectar el micrófono. Soltar la tecla, perder el foco, quedar eliminado y abrir el menú cortan la transmisión. Al cambiar de equipo, perder la conexión o salir, se libera el dispositivo. Volvé a aceptar para reconectar.
@@ -303,7 +308,7 @@ En Dársena se ven las grúas del puerto, contenedores apilados y luminarias. En
 
 En **Controles** podés elegir perfil diestro o zurdo, reasignar acciones, invertir el eje vertical y calibrar sensibilidad, apuntado, mira y campo visual. Hay ajustes de movimiento, contraste, destello oscuro, subtítulos y volumen por canal. El navegador guarda preferencias si permite almacenamiento local. Para cambiar de perfil gráfico usá **Recargar y aplicar** antes de entrar a la sala.
 
-La radio usa mensajes breves y efectos sin capturar el micrófono. El perfil Oficina viene por defecto. En LAN, el perfil Táctico para adultos requiere que lo habiliten quien creó la partida y el jugador. Cada persona decide si activa sangre breve, respiración y lenguaje fuerte en pantalla.
+La radio usa mensajes breves y efectos sin capturar el micrófono. El perfil Oficina viene por defecto. En LAN, el perfil Táctico para adultos requiere que lo habiliten quien creó la sala y el jugador. Cada persona decide si activa sangre breve, respiración y lenguaje fuerte en pantalla.
 
 [Vista de Dársena](capturas/juego-darsena.jpg) · [Vista de Azotea](capturas/juego-azotea.jpg) · [Marcador](capturas/tab.jpg)
 

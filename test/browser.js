@@ -12,7 +12,7 @@ const report=(test,data)=>record(process.argv.includes('--p22')?'p22-'+channel:p
 const root=process.env.ZIP_ROOT
 const {lobby}=await import(root?pathToFileURL(root+'/server.js'):'../server.js')
 import {enter} from './peers.js'
-import {door} from './door.js'
+import {door,rules,launch} from './door.js'
 
 const output=process.env.CAPTURES || '.tmp'
 mkdirSync(output,{recursive:true})
@@ -113,27 +113,31 @@ try {
   a.setDefaultTimeout(12000)
   assert.match(await a.textContent('.subtitle'),/Hasta 10 personas/)
   await a.click('#play')
-  await a.waitForSelector('#settings:not([hidden])')
-  assert.equal(await a.locator('#size option').last().innerText(),'5 vs 5')
-  assert.deepEqual(await a.evaluate(()=>[...document.querySelectorAll('[id]')].map(e=>e.id).filter((x,i,a)=>a.indexOf(x)!==i)),[])
+  await a.waitForSelector('#enterMatch:enabled')
+  assert.match(await a.innerText('#connectInfo'),/Todavía no hay nadie/)
+  assert.match(await a.innerText('#enterMatch'),/crear la sala/i)
   assert.equal(await a.getAttribute('html','data-transport'),'worker')
   assert.match(await a.innerText('#rankingRows'),/Todavía no hay bajas entre personas/)
   await a.screenshot({path:output+'/entrada.jpg',quality:90})
   await a.click('#leaveRoom')
-  await door(a,'José',{roomMode:'rounds',beacon:true,size:1,fill:false,teamA:'Faro',teamB:'Cumbre'})
-  // Without bots it waits for a rival. There is nothing to confirm or start.
-  await a.waitForSelector('#nextMatch:not([hidden])')
-  assert.match(await a.innerText('#roomSummary'),/1 vs 1.*Sin bots/)
-  assert.match(await a.innerText('#nextMatch'),/arranca sola/)
-  for(const gone of ['code','roomCode','inviteUrl','rooms','ready','startMatch','hostBar'])
+  await door(a,'José')
+  await a.waitForSelector('#launch:enabled')
+  assert.equal(await a.locator('#size option').last().innerText(),'5 vs 5')
+  assert.deepEqual(await a.evaluate(()=>[...document.querySelectorAll('[id]')].map(e=>e.id).filter((x,i,a)=>a.indexOf(x)!==i)),[])
+  assert.match(await a.innerText('#roomSummary'),/Azotea.*Deathmatch 5 min.*5 vs 5.*1 de 10 personas/)
+  await rules(a,{roomMode:'rounds',beacon:true,size:1,fill:false,teamA:'Faro',teamB:'Cumbre'})
+  // Without bots there is nobody to play against yet.
+  await a.waitForSelector('#launch:disabled')
+  await a.waitForFunction(()=>/una persona de cada lado/.test(document.querySelector('#waitText').textContent))
+  assert.match(await a.innerText('#roomSummary'),/Rondas con baliza.*1 vs 1.*Sin bots/)
+  for(const gone of ['code','roomCode','inviteUrl','rooms','ready','startMatch','hostBar','nextMatch','nextRound'])
     assert.equal(await a.locator('#'+gone).count(),0,gone)
-  await a.screenshot({path:output+'/sala.jpg',quality:90})
   const b=await page(origin+'/?lan=1')
   b.setDefaultTimeout(12000)
   await b.click('#play')
   await b.waitForSelector('#enterMatch:enabled')
-  assert.ok(await b.isHidden('#settings'))
-  assert.match(await b.innerText('#connectInfo'),/1 de 2 lugares ocupados/)
+  assert.match(await b.innerText('#connectInfo'),/Sala de espera.*1 de 2 personas/)
+  assert.match(await b.innerText('#enterMatch'),/unirme a la sala/i)
   await b.screenshot({path:output+'/unirse.jpg',quality:90})
   await b.click('#enterMatch')
   assert.match(await b.innerText('#notice'),/Escribí tu nombre/)
@@ -142,6 +146,13 @@ try {
   await b.waitForFunction(()=>document.querySelector('#notice').textContent.includes('Ya hay alguien'))
   await b.fill('#playerName','Pepe')
   await b.press('#playerName','Enter')
+  await b.waitForSelector('#launchBar:not([hidden])')
+  assert.match(await b.innerText('#waitText'),/Esperando a que José lance la partida/)
+  assert.ok(await b.isHidden('#launch')&&await b.isHidden('#settings'))
+  assert.equal(await a.isVisible('#hud'),false)
+  await a.waitForSelector('#launch:enabled')
+  await a.screenshot({path:output+'/sala.jpg',quality:90})
+  await launch(a)
   for(const client of [a,b]){
     await client.waitForSelector('#hud')
     if(await client.isVisible('#resume'))await client.click('#resume')
@@ -193,10 +204,12 @@ try {
   // at the target resolution without allocating six WebGL contexts.
   const longName='WWWWWWWWWWWWWWWW'
   await a.setViewportSize({width:1920,height:1080})
-  await door(a,longName,{size:3,fill:true,standard:true,roomMode:'dm'})
-  await a.waitForSelector('#hud:not([hidden])')
+  await door(a,longName)
+  await rules(a,{size:3,standard:true})
+  await a.waitForFunction(()=>/3 vs 3/.test(document.querySelector('#roomSummary').textContent))
   const peers=[]
   for(let i=0;i<5;i++)peers.push(await enter({base:new URL(origin).host,origin},'WWWWWWWWWWWWWWW'+i))
+  await launch(a)
   await a.waitForFunction(()=>/^Te tocó  (Rayo|Pulso|Trueno|Faro)  ·  /.test(document.querySelector('#supply').textContent))
   await a.keyboard.down('Tab')
   await a.waitForSelector('#board table')

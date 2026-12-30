@@ -93,8 +93,10 @@ import {startHost,enter} from './peers.js'
 test('seis pasos juntos publican una sola vista actual y conservan el siguiente delta',async t=>{
   let step
   const h=await startHost({schedule:fn=>{step=fn;return ()=>{}}})
-  const a=await enter(h,'Tano',{map:0,size:5,fill:true})
+  const a=await enter(h,'Tano',{map:0,minutes:0})
   t.after(()=>{a.ws.terminate();h.server.close()})
+  a.send('launch')
+  await a.next('room',r=>r.phase==='ready')
   const seen=[]
   a.ws.on('packet',m=>{if(m.type==='state')seen.push(m.tick)})
   const ready=a.next('state',m=>m.tick===9)
@@ -115,8 +117,10 @@ test('seis pasos juntos publican una sola vista actual y conservan el siguiente 
 test('la vista inicial sale al primer paso y la siguiente respeta la cadencia',async t=>{
   let step
   const h=await startHost({schedule:fn=>{step=fn;return ()=>{}}})
-  const a=await enter(h,'Tano',{map:0,size:5,fill:true})
+  const a=await enter(h,'Tano',{map:0,minutes:0})
   t.after(()=>{a.ws.terminate();h.server.close()})
+  a.send('launch')
+  await a.next('room',r=>r.phase==='ready')
   const seen=[]
   a.ws.on('packet',m=>{if(m.type==='state')seen.push(m.tick)})
   const next=a.next('state',m=>m.tick===6)

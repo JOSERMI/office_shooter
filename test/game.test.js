@@ -75,8 +75,10 @@ test('seis clientes mantienen su estado ante controles inválidos',async t=>{
   const host=await startHost({schedule:fn=>{step=fn;return ()=>{}},sendEvery:60})
   t.after(()=>host.server.close())
   const peers=[]
-  for(let i=0;i<6;i++)peers.push(await enter(host,'Nro '+i,{size:3}))
+  for(let i=0;i<6;i++)peers.push(await enter(host,'Nro '+i,i?undefined:{size:3,minutes:0}))
   const [a]=peers
+  a.send('launch')
+  await a.next('room',r=>r.phase==='ready')
   let tick=0
   async function sample(seconds){
     const target=tick+seconds*60
@@ -97,7 +99,7 @@ test('seis clientes mantienen su estado ante controles inválidos',async t=>{
     assert.equal(s.ack,0)
   }
 })
-test('una sola partida: la arma quien entra primero y el resto se suma sólo con el nombre',async t=>{
+test('una sola sala: la crea quien entra primero, y sólo esa persona la ajusta y la lanza',async t=>{
   const host=await startHost()
   t.after(()=>host.server.close())
   assert.equal((await fetch(host.origin+'/server.js')).status,404)
@@ -106,54 +108,75 @@ test('una sola partida: la arma quien entra primero y el resto se suma sólo con
   const waiting=await connect(host)
   assert.equal(waiting.welcome.match,null)
   for(const name of ['',' x ','<>','BOT 1',undefined,7]){
-    waiting.send('enter',{name,settings:{size:1}})
+    waiting.send('enter',{name})
     assert.match((await waiting.next('error')).message,/nombre/)
   }
-  const a=await enter(host,'Beto',{map:1,size:2,minutes:7,teams:['Norte','Sur']})
-  // Whoever is still typing sees the match appear without asking.
+  const a=await enter(host,'Beto')
+  // Whoever is still typing sees the room appear without asking.
   const shown=await waiting.next('status')
-  assert.deepEqual(shown.match,{map:1,minutes:7,beacon:false,size:2,fill:true,count:1,capacity:4})
-  // Someone else's settings never touch a match that already exists.
-  const b=await enter(host,'Ana',{map:0,size:5,minutes:1})
-  assert.equal(b.seat.id,3)
-  const room=await b.next('room')
-  assert.deepEqual([room.map,room.size,room.minutes,...room.teams],[1,2,7,'Norte','Sur'])
-  assert.ok(!('code' in room)&&!('code' in b.seat)&&!('title' in room))
+  assert.deepEqual(shown.match,{map:1,minutes:5,beacon:false,size:5,fill:true,playing:false,count:1,capacity:10})
+  const first=await a.next('room')
+  assert.deepEqual([first.phase,first.owner,first.playable],['lobby',a.seat.uid,true])
+  assert.ok(!('code' in first)&&!('code' in a.seat)&&!('title' in first))
+  const b=await enter(host,'Ana')
+  assert.equal(b.seat.id,5)
+  for(const [type,body] of [['settings',{settings:{map:0}}],['launch',{}]]){
+    b.send(type,body)
+    assert.match((await b.next('error')).message,/quien creó/)
+  }
+  for(const type of ['create','start','lock','kick','map','close','swap','results','ready']){
+    a.send(type,{uid:b.seat.uid,map:0})
+    assert.match((await a.next('error')).message,/desconocida/)
+  }
+  // Everybody follows the settings live.
+  a.send('settings',{settings:{map:0,size:2,minutes:7,teams:['Norte','Sur']}})
+  const room=await b.next('room',r=>r.size===2)
+  assert.deepEqual([room.map,room.minutes,...room.teams],[0,7,'Norte','Sur'])
+  assert.equal(room.members.find(m=>m.uid===b.seat.uid).id,3)
+  assert.equal((await waiting.next('status',s=>s.match.size===2)).match.capacity,4)
+  for(const settings of [{minutes:6},{minutes:'5'}]){
+    a.send('settings',{settings})
+    assert.match((await a.next('error')).message,/Duración/)
+  }
+  a.send('settings',{settings:null});a.send('settings')
   waiting.send('enter',{name:'  BETO '})
   assert.match((await waiting.next('error')).message,/Ya hay alguien/)
-  for(const type of ['create','start','lock','kick','map','close','swap','results']){
-    b.send(type,{uid:a.seat.uid,map:0})
-    assert.match((await b.next('error')).message,/desconocida/)
-  }
   await enter(host,'Tres');await enter(host,'Cuatro')
   waiting.send('enter',{name:'Quinto'})
   assert.match((await waiting.next('error')).message,/completa/)
+  a.send('launch')
+  await b.next('state')
+  assert.ok((await waiting.next('status',s=>s.match.playing)).match.playing)
+  // The owner leaves: the match goes on and the role passes on.
   a.send('leave');await a.next('left')
+  assert.equal((await b.next('room',r=>r.owner!==a.seat.uid)).owner,b.seat.uid)
+  // Arriving with the match running means playing right away.
   waiting.send('enter',{name:'Quinto'})
   assert.equal((await waiting.next('seat')).id,a.seat.id)
+  assert.equal((await waiting.next('state')).phase,'ready')
 })
 
-test('al salir la última persona la partida se cierra y la siguiente la configura de nuevo',async t=>{
+test('al salir la última persona la sala se cierra y la siguiente crea otra desde cero',async t=>{
   const host=await startHost()
   t.after(()=>host.server.close())
-  const a=await enter(host,'Uno',{map:1,size:1,minutes:5}),b=await enter(host,'Dos')
+  const a=await enter(host,'Uno',{map:0,size:1}),b=await enter(host,'Dos')
   a.send('leave');await a.next('left')
   assert.equal((await a.next('status')).match.count,1)
   b.send('leave');await b.next('left')
   assert.equal((await a.next('status',m=>!m.match)).match,null)
   a.send('resume',{ticket:b.seat.ticket})
-  assert.match((await a.next('error')).message,/terminó/)
-  a.send('enter',{name:'Uno',settings:{map:0,size:4}})
-  await a.next('seat')
-  const room=await a.next('room',r=>r.size===4)
-  assert.deepEqual([room.map,room.size,room.minutes],[0,4,0])
+  assert.match((await a.next('error')).message,/se cerró/)
+  a.send('enter',{name:'Uno'})
+  const {uid}=await a.next('seat')
+  const room=await a.next('room',r=>r.owner===uid)
+  assert.deepEqual([room.map,room.size,room.minutes],[1,5,5])
 })
 
-test('se reanuda una sola vez, y recargar la página con el mismo nombre devuelve la plaza',async t=>{
+test('se reanuda una sola vez, y recargar la página con el mismo nombre devuelve la plaza y el rol',async t=>{
   const host=await startHost()
   t.after(()=>host.server.close())
-  const a=await enter(host,'Sol',{size:1,minutes:5}),b=await enter(host,'Zoe')
-  await a.next('state')
+  const a=await enter(host,'Sol',{size:1}),b=await enter(host,'Zoe')
+  a.send('launch');await a.next('state')
   b.ws.terminate()
   await a.next('room',r=>r.members.some(m=>m.away))
   const c=await connect(host),d=await connect(host)
@@ -162,9 +185,10 @@ test('se reanuda una sola vez, y recargar la página con el mismo nombre devuelv
   d.send('resume',{ticket:b.seat.ticket})
   await d.next('error')
   assert.equal((await c.next('state')).round,1)
-  c.ws.terminate()
-  await a.next('room',r=>r.members.some(m=>m.away))
+  a.ws.terminate()
+  await c.next('room',r=>r.members.some(m=>m.away))
   // No ticket this time: only the name. The side is still full.
-  d.send('enter',{name:'zoe'})
-  assert.equal((await d.next('seat')).uid,b.seat.uid)
+  d.send('enter',{name:'sol'})
+  assert.equal((await d.next('seat')).uid,a.seat.uid)
+  assert.equal((await d.next('room')).owner,a.seat.uid)
 })

@@ -4,8 +4,8 @@ import assert from 'node:assert/strict'
 import {observeMusic,playingTrack} from './observe-music.js'
 import {matchTrack} from '../src/playlist.js'
 import {startHost} from './peers.js'
-import {door} from './door.js'
-import {restSeconds} from '../src/room.js'
+import {door,rules} from './door.js'
+import {closingSeconds} from '../src/room.js'
 
 let step,tick=0,ahead=0
 const h=await startHost({schedule:fn=>{step=(n,now,left)=>fn(n,now+ahead,left);return ()=>{}},idleMs:90000})
@@ -23,14 +23,18 @@ try{
     const m=JSON.parse(f.payload)
     if(m.type==='room')id=m.id
   }))
-  await door(page,'Tano',{size:5,roomMode:'dm',roomMinutes:5,teamA:'Los del fondo',teamB:'Los de arriba'})
+  await door(page,'Tano')
+  await rules(page,{teamA:'Los del fondo',teamB:'Los de arriba'})
   assert.ok(await page.isHidden('#beacon'))
-  await page.waitForSelector('#inRoom:not([hidden])')
+  await page.waitForFunction(()=>document.querySelector('#squads').textContent.includes('Los de arriba'))
   assert.match(await page.textContent('#roomSummary'),/Deathmatch 5 min/)
   const tracks=await page.evaluate(()=>window.TicketsTracks)
   await page.waitForFunction(()=>scoreMusic().menu===1)
   assert.equal(await page.evaluate(()=>scoreMusic().started),0)
   async function start(){
+    await page.waitForSelector('#launch:enabled',{timeout:20000})
+    await page.click('#launch')
+    await page.waitForSelector('#launchBar',{state:'hidden'})
     step(++tick,Date.now())
     await page.waitForSelector('#hud:not([hidden])')
     // The first packet reveals the HUD before the next frame writes the mode.
@@ -77,10 +81,14 @@ try{
   assert.equal(await page.evaluate(()=>document.querySelector('#finalStats').scrollWidth<=document.querySelector('#finalStats').clientWidth),true)
   await page.waitForTimeout(500)
   await page.screenshot({path:output+'/stats-lan.jpg',quality:94})
-  assert.ok(await page.isHidden('#again'))
-  assert.match(await page.textContent('#nextRound'),/La próxima partida arranca en \d+ s/)
-  // The next match opens over the result, without a click.
-  ahead=restSeconds*1000
+  // The server leaves the match behind. The result stays until asked.
+  ahead=closingSeconds*1000
+  step(++tick,Date.now())
+  await page.waitForTimeout(400)
+  assert.ok(await page.isVisible('#summary'))
+  await page.click('#again')
+  await page.waitForSelector('#launchBar:not([hidden])')
+  assert.equal(await page.textContent('#roomHeading'),'Sala de espera')
   await start()
   if(tracks.length)assert.equal(await playingTrack(page),matchTrack(tracks,id,2))
   else assert.equal(await page.evaluate(()=>scoreMusic().menu),1)

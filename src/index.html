@@ -162,39 +162,41 @@
 <dialog id="roomPanel">
   <div class="roomTop"><div class="brand"><b class="logo"></b>RED LAN</div><button class="subtle" id="leaveRoom">Salir</button></div>
   <section id="joinPanel">
-    <h2>Partida LAN</h2>
+    <h2>Sala LAN</h2>
     <p id="connectInfo">Conectando al servidor…</p>
     <form id="forms" hidden novalidate>
       <label>Tu nombre<input id="playerName" list="recordedNames" maxlength="16" placeholder="De 2 a 16 letras" autocomplete="off"></label>
       <label class="check" id="namePolicy" hidden><input type="checkbox" id="recordName" checked>
         <span>Locutor argentino · Si mi nombre es nuevo, enviarlo a Sound y guardar su audio en el servidor.</span></label>
-      <fieldset id="settings" hidden>
-        <div class="line">
-          <label>Mapa<select id="arena"><option value="1">Azotea</option><option value="0">Dársena</option></select></label>
-          <label>Formato<select id="size"><option value="1">1 vs 1</option><option value="2">2 vs 2</option><option value="3">3 vs 3</option><option value="4">4 vs 4</option><option value="5" selected>5 vs 5</option></select></label>
-        </div>
-        <div class="ruleSelect" id="roomRules">
-          <label>Modo <select id="roomMode"><option value="dm">Deathmatch</option><option value="rounds">Rondas</option></select></label>
-          <label hidden>Tiempo <select id="roomMinutes"></select></label>
-        </div>
-        <label class="check"><input type="checkbox" id="beacon"> Baliza · ataque y defensa</label>
-        <label class="check"><input type="checkbox" id="fill" checked> Completar los lugares libres con bots</label>
-        <details id="moreSettings">
-          <summary>Más opciones</summary>
-          <label>Dificultad de bots<select id="skill"><option>Inicial</option><option selected>Normal</option><option>Experto</option></select></label>
-          <div class="line"><label>▲ Equipo azul<input id="teamA" placeholder="Marea" maxlength="16" autocomplete="off"></label><label>◆ Equipo rojo<input id="teamB" placeholder="Forja" maxlength="16" autocomplete="off"></label></div>
-          <label class="check"><input type="checkbox" id="standard"> Uniformes estándar obligatorios</label>
-          <label class="check"><input type="checkbox" id="allowTactical"> Permitir perfil Táctico · adultos</label>
-          <label class="check"><input type="checkbox" id="allowVoice"><span id="voicePolicy">Permitir voz opcional por equipo</span></label>
-        </details>
-      </fieldset>
-      <button id="enterMatch">Unirme</button>
+      <button id="enterMatch">Unirme a la sala</button>
     </form>
   </section>
   <section id="inRoom" hidden>
-    <h2>Partida LAN</h2><p id="roomSummary"></p>
+    <h2 id="roomHeading">Sala de espera</h2><p id="roomSummary"></p>
     <div id="nameStatus" hidden><span id="nameMessage" role="status"></span><button id="hearName" class="subtle" hidden>Escuchar mi alias</button></div>
-    <p id="nextMatch" role="status" hidden></p>
+    <fieldset id="settings" aria-label="Cómo se juega" hidden>
+      <div class="settingsRow">
+        <label>Mapa<select id="arena"><option value="1">Azotea</option><option value="0">Dársena</option></select></label>
+        <label>Modo<select id="roomMode"><option value="dm">Deathmatch</option><option value="rounds">Rondas</option></select></label>
+        <label hidden>Tiempo<select id="roomMinutes"></select></label>
+        <label>Formato<select id="size"><option value="1">1 vs 1</option><option value="2">2 vs 2</option><option value="3">3 vs 3</option><option value="4">4 vs 4</option><option value="5" selected>5 vs 5</option></select></label>
+        <label class="check"><input type="checkbox" id="fill" checked> Completar con bots</label>
+      </div>
+      <details id="moreSettings">
+        <summary>Más opciones</summary>
+        <div class="settingsRow">
+          <label>Dificultad de bots<select id="skill"><option>Inicial</option><option selected>Normal</option><option>Experto</option></select></label>
+          <label>▲ Equipo azul<input id="teamA" maxlength="16" autocomplete="off"></label>
+          <label>◆ Equipo rojo<input id="teamB" maxlength="16" autocomplete="off"></label>
+        </div>
+        <div class="checks">
+          <label class="check"><input type="checkbox" id="beacon"> Baliza · ataque y defensa</label>
+          <label class="check"><input type="checkbox" id="standard"> Uniformes estándar obligatorios</label>
+          <label class="check"><input type="checkbox" id="allowTactical"> Permitir perfil Táctico · adultos</label>
+          <label class="check"><input type="checkbox" id="allowVoice"><span id="voicePolicy">Permitir voz opcional por equipo</span></label>
+        </div>
+      </details>
+    </fieldset>
     <div id="brief"><img alt=""><div><b></b><small>Q Cambiar · G Recoger · E Baliza · H Humo · T Radio</small></div></div>
     <div id="formation">
       <div id="squads"></div>
@@ -215,6 +217,7 @@
       <div><b>Voz de equipo</b><small id="voiceHint" role="status"></small></div>
       <button id="voiceJoin" class="subtle" hidden>Aceptar y conectar micrófono</button>
     </div>
+    <div id="launchBar"><span id="waitText" role="status"></span><button id="launch">Lanzar partida</button></div>
     <button id="backGame" hidden>Volver a la partida</button>
   </section>
   <section id="ranking" aria-label="Ranking histórico" hidden>
@@ -245,7 +248,7 @@
   <section id="summary" hidden>
     <div class="resultHead"><h2 id="resultName"></h2><strong id="resultScore"></strong><span id="resultMode"></span></div>
     <div id="finalStats"></div>
-    <div id="after"><p id="standing" hidden></p><p id="nextRound" role="status" hidden></p></div>
+    <p id="standing" hidden></p>
     <div class="finalActions"><button id="backAfter">Menú principal</button><button id="again">Volver a jugar</button></div>
   </section>
 </dialog>

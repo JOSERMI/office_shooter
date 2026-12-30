@@ -209,7 +209,7 @@ function configureRules(prefix,beacon){
     duration.parentElement.hidden=!timed
     $(beacon).disabled=timed
     $(beacon).parentElement.hidden=timed
-    if(prefix==='practice')document.querySelector('.subtitle').textContent=lan?'Una sola partida   /   Hasta 10 personas':timed?
+    if(prefix==='practice')document.querySelector('.subtitle').textContent=lan?'Una sola sala   /   Hasta 10 personas':timed?
       'Una sola ronda   /   Gana el equipo con más bajas':'Eliminación y baliza   /   Gana quien llegue a 4'
   }
   choice.onchange=update
@@ -225,7 +225,7 @@ function mode(isLan) {
   $('network').setAttribute('aria-pressed',String(lan))
   $('practice').setAttribute('aria-pressed',String(!lan))
   $('modeInfo').textContent='1 jugador + 5 bots'
-  play.firstElementChild.textContent=lan?'Entrar a la partida':'Jugar ahora'
+  play.firstElementChild.textContent=lan?'Crear o unirse a la sala':'Jugar ahora'
   $('error').textContent=lan && location.protocol==='file:'?'Para la LAN, abrí el enlace del servidor. El archivo local permite practicar sin red.':''
   play.disabled=lan && location.protocol==='file:'
 }
@@ -283,7 +283,7 @@ const finalScreen=outcome(label=>{
   for(const id of ['pause','help','wheel','roomPanel'])$(id).close()
   hud.hidden=true
   resetLife()
-},()=>startPractice(),()=>lan?connection.lounge():lobbyScreen(map),()=>lan?connection.nextIn():undefined)
+},()=>lan?connection.lounge():startPractice(),()=>lan?connection.quit():lobbyScreen(map))
 function resetNetwork() {
   opening.reset()
   finalScreen.close()
@@ -316,7 +316,7 @@ function receive(g,id,arena,ping,members){
   }
   myId=id;rtt=ping
   const p=g.players[id]
-  // The next LAN match opens over the previous result, without a click.
+  // Launching the next LAN match takes along whoever is still reading results.
   if(match!==g.match&&g.phase!=='match'&&finalScreen.showing){
     finalScreen.close();hud.hidden=false;soundscape.matchMusic(connection.id,g.match);lock()
   }
@@ -357,7 +357,7 @@ const connection=network({
     $('brief').querySelector('b').textContent=sectors[id].join('   /   ')
   },
   aliases:members=>soundscape.roster(members),
-  radio:announce,ceiling(value){allowed=value===true},reset:resetNetwork,lobby:lobbyScreen,resume,active:()=>active,state:receive,
+  radio:announce,ceiling(value){allowed=value===true},reset:resetNetwork,lobby:lobbyScreen,resume,active:()=>active,reviewing:()=>finalScreen.showing,state:receive,
   named(name){prefs.nickname=$('callAlias').value=name;savePreferences(prefs)},
   home(message){stageLooks(null);lobbyScreen(map);mode(true);$('error').textContent=message},
   event(e){if(e.type==='result')buttons.reset()}
@@ -392,7 +392,7 @@ document.onpointerlockchange=()=>{
   } else if(locked)stop()
 }
 play.onclick=()=>{
-  if(lan){connection.open(map,normalizeName(prefs.nickname,''),look);return}
+  if(lan){connection.open(normalizeName(prefs.nickname,''),look);return}
   startPractice()
 }
 // Practice gets the same rehearsal as a LAN room. It starts in the menu, so
