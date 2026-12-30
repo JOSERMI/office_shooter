@@ -20,7 +20,7 @@ El [anuncio de victoria](assets/audio/locutor/victory.mp3) usa la voz argentina 
 
 Elegí el modo en [Práctica](capturas/p20/modo.jpg) o al crear la sala. **Rondas** sigue siendo la opción inicial. Gana quien llegue a cuatro rondas de eliminación o baliza.
 
-En **Deathmatch**, elegí **5, 7, 9 o 10 minutos**. El reloj de juego empieza al terminar la preparación. Hay una sola ronda y gana el equipo con más bajas. Si quedan iguales, se declara empate. Las bajas cuentan aunque el jugador deje la sala.
+En **Deathmatch**, elegí **1, 5, 7, 9 o 10 minutos**. El reloj de juego empieza al terminar la preparación. Hay una sola ronda y gana el equipo con más bajas. Si quedan iguales, se declara empate. Las bajas cuentan aunque el jugador deje la sala.
 
 - Al morir, el cuerpo permanece en el suelo 3,5 segundos. En Deathmatch volvés a los cuatro segundos con vida completa y el kit inicial. Se conservan las estadísticas. El servidor sortea puntos alejados de los jugadores vivos y prioriza los que tienen cobertura.
 - La baliza se desactiva en Deathmatch. Los consumibles se reparten una sola vez. Un jugador que entra con la partida en curso puede reemplazar a un bot sin quedarse con sus puntos.

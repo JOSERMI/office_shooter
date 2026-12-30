@@ -41,6 +41,8 @@ try{
   await page.waitForFunction(()=>document.documentElement.dataset.rigState==='glb')
   const shot=name=>page.screenshot({path:output+'/'+name+'.jpg',quality:92})
   await page.selectOption('#practiceMode','dm')
+  assert.deepEqual(await page.locator('#practiceMinutes option').allTextContents(),['1 min','5 min','7 min','9 min','10 min'])
+  assert.equal(await page.inputValue('#practiceMinutes'),'5')
   await page.selectOption('#practiceMinutes','7')
   await shot('modo')
   await page.click('#play')

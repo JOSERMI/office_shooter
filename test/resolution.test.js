@@ -43,6 +43,16 @@ test('Automático reacciona a caídas sostenidas, con límites y recuperación g
     assert.deepEqual([r.scale,r.near,r.hz],[1,11,15])
   }
 })
+test('unas pocas pausas de compilación no bajan la resolución, una carga real sí',()=>{
+  const r=new AutoResolution(60)
+  for(let window=0;window<4;window++){
+    for(const stall of [.09,.3,.2,.13])r.update(stall)
+    sample(r,60,2)
+  }
+  assert.ok(r.scale>=.875,String(r.scale))
+  sample(r,40,4)
+  assert.ok(r.scale<.875)
+})
 test('un objetivo alto respeta el refresco observado y se recalcula en el menú',()=>{
   const display=new RefreshRate(),r=new AutoResolution(144,display)
   for(let n=0;n<30;n++)display.sample(1/60)
