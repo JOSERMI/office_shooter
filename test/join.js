@@ -9,7 +9,7 @@ import assert from 'node:assert/strict'
 import {timing} from './timing.js'
 import {styles} from '../src/skin.js'
 import {connect} from './peers.js'
-import {door} from './door.js'
+import {door,rules} from './door.js'
 import {encode,inputPacket} from '../src/protocol.js'
 
 const previous=process.argv.includes('--previous')
@@ -154,8 +154,8 @@ try{
       p.on('worker',w=>w.evaluate(observe).catch(e=>errors.push(e.message)))
       await p.goto(origin+'/?lan=1')
       const prepStart=performance.now()
-      await door(p,'Local',{size:5,arena:map,roomMode:deathmatch?'dm':'rounds',...(deathmatch?{roomMinutes:5}:{}),fill:false})
-      await p.waitForSelector('#inRoom:not([hidden])')
+      await door(p,'Local')
+      await rules(p,{arena:map,roomMode:deathmatch?'dm':'rounds',fill:false})
       const readyWait=performance.now()-prepStart
       for(let i=1;i<10;i++){
         const c=await connect({base,origin},HELLO)
@@ -180,9 +180,9 @@ try{
       await measure('begin')
       loop.enable()
       const finish=trace?await traceEntry(p):null
-      // The host lets the clock run. From here on, the match opens by itself.
+      await p.waitForSelector('#launch:enabled')
       await p.evaluate(()=>{performance.mark('tc.start');window.mark=true;sample.clicked=performance.now()})
-      child.send('release')
+      await p.click('#launch')
       await p.waitForSelector('#hud')
       if(await p.isVisible('#resume'))await p.click('#resume')
       await p.waitForFunction(()=>/^[145]:/.test(document.querySelector('#timer').textContent))

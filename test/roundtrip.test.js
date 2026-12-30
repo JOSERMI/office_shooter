@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {startHost,connect,enter} from './peers.js'
 import {encode,decode} from '../src/protocol.js'
-import {restSeconds} from '../src/room.js'
+import {closingSeconds} from '../src/room.js'
 import {Game} from '../src/sim.js'
 import {equip} from '../src/arsenal.js'
 
@@ -14,16 +14,18 @@ for(const [map,size] of [[0,1],[1,2],[0,3],[1,4],[0,5],[1,5]])test('partida comp
   const clients=[]
   t.after(()=>{for(const c of clients)c.ws.terminate();host.server.close()})
   let local,layout,ahead=0
-  for(let i=0;i<size*2;i++)clients.push(await enter(host,'Luna '+i,{map,size,fill:false}))
+  for(let i=0;i<size*2;i++)clients.push(await enter(host,'Luna '+i,i?undefined:{map,size,fill:false,minutes:0}))
   const a=clients[0]
   function seatLocal(){
     for(const p of local.players)if(p.bot)p.hp=0
   }
-  // The server opens each match on its own: the first step, then the break.
-  function start(){
+  // The owner launches each match from the waiting room.
+  async function start(match){
     local=new Game(map,771,false,Math.max(3,size))
     for(const [i,c] of clients.entries())assert.equal(local.join('Luna '+i),c.seat.id)
     seatLocal()
+    a.send('launch')
+    await a.next('room',r=>r.phase==='ready'&&r.match===match)
   }
   let pulse=performance.now()
   async function advance(n,id,frames){
@@ -95,7 +97,7 @@ for(const [map,size] of [[0,1],[1,2],[0,3],[1,4],[0,5],[1,5]])test('partida comp
     throw Error('No se llegó a '+phase)
   }
   for(const match of [1,2]){
-    start()
+    await start(match)
     for(const g of await sample()){
       assert.equal(g.match,match)
       assert.deepEqual(g.score,[0,0])
@@ -146,7 +148,9 @@ for(const [map,size] of [[0,1],[1,2],[0,3],[1,4],[0,5],[1,5]])test('partida comp
       }
       if(expected[team]===4){
         assert.equal(states[0].phase,'match')
-        ahead=restSeconds*1000+1000
+        ahead=closingSeconds*1000+1000
+        await advance(1)
+        await a.next('room',r=>r.phase==='lobby'&&r.match===match)
         break
       }
       await until('ready')

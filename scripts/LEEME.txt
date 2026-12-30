@@ -15,7 +15,7 @@ ves qué arma te tocó. Al ver GO! ya podés moverte y disparar.
 El locutor anuncia la victoria. La derrota y el empate se muestran sin voz.
 
 MODOS DE JUEGO
-Elegí el modo en Práctica o al entrar primero en la LAN.
+Elegí el modo en Práctica o en la sala de espera de la LAN.
 Rondas mantiene eliminación y baliza. Gana el primer equipo que llega a 4.
 Deathmatch dura 1, 5, 7, 9 o 10 minutos de juego en una sola ronda.
 Gana el equipo con más bajas. Si quedan iguales, hay empate.
@@ -24,7 +24,7 @@ El servidor elige puntos alejados de los demás y prioriza la cobertura.
 Los cuerpos quedan 3,5 segundos. Los consumibles se sortean una vez.
 Al final aparece el resultado. Esperá tres segundos o hacé clic para
 ver las estadísticas. Volver a jugar reinicia la práctica. En la LAN
-la próxima partida arranca sola a los 15 segundos.
+te devuelve a la sala de espera.
 
 ARMAS
 En cada vida te toca al azar Rayo, Pulso, Trueno o Faro, nunca la misma dos
@@ -66,15 +66,17 @@ No hace falta instalar paquetes npm. Usalo en una LAN privada autorizada.
    node server.js --lan --lab --bind IP
    Ese modo sin certificado usa HTTP sin cifrar. Evitá compartir secretos.
 2. Pasale a todos la dirección que imprime el servidor. Hay una sola
-   partida. No hay códigos, invitaciones ni lista de salas.
-3. Quien entra primero elige Red LAN, pulsa Entrar a la partida, escribe
-   su nombre y define mapa, formato, modo, tiempo y bots.
-4. El resto entra cuando quiera, sólo con su nombre, hasta completar los
-   lugares. Cada persona reemplaza a un bot del equipo con menos gente.
-   En Rondas mira hasta la próxima. Hacé clic en el juego para controlar
-   la cámara.
-5. La próxima partida arranca sola con los mismos ajustes. Para cambiarlos
-   tienen que salir todos. Usá Ctrl+C en la terminal para detener el servidor.
+   sala. No hay códigos, invitaciones ni lista.
+3. Cada persona elige Red LAN, pulsa Crear o unirse a la sala y escribe su
+   nombre. Si todavía no hay sala, se crea en ese momento.
+4. En la sala de espera cada uno elige su personaje y su equipo. Quien la
+   creó elige mapa, modo, tiempo, formato y bots. El resto lo ve en vivo.
+5. Cuando están todos, quien la creó pulsa Lanzar partida. Hacé clic en el
+   juego para controlar la cámara. Quien llega tarde reemplaza a un bot. En
+   Rondas mira hasta la próxima.
+6. Al terminar, Volver a jugar te lleva a la sala de espera para otra. Si se
+   va quien la creó, sigue a cargo quien lleva más tiempo. Usá Ctrl+C en la
+   terminal para detener el servidor.
 
 RANKING HISTÓRICO
 El servidor acumula bajas y muertes por nombre, sólo entre personas. Las de
@@ -100,7 +102,7 @@ Los avisos de Three.js y Barlow están incluidos en el HTML. El servidor
 incluye node_modules/ws/LICENSE y assets/CREDITOS.md. Música y efectos de Sound.
 
 VOZ OPCIONAL
-Usá HTTPS. Quien crea la partida permite la voz en Más opciones. Para participar, aceptá conectar el
+Usá HTTPS. Quien creó la sala permite la voz en Más opciones. Para participar, aceptá conectar el
 micrófono en la sala y autorizá al navegador. En ronda mantené Z para
 transmitir. Esc > Ver sala permite silenciar compañeros y desconectar
 el micrófono. La voz se conecta entre pares locales y puede revelar
@@ -108,8 +110,8 @@ la IP local a compañeros. Sin permiso o sin conexión usá T para avisos.
 
 FORMATOS
 De 1v1 a 5v5. El valor inicial es 5v5, para diez personas. Se puede completar
-con bots. Sin bots, la partida espera a que haya alguien de cada lado.
-Entre partidas, Ver equipos y vestuario permite elegir un retrato, usar
+con bots. Sin bots hace falta al menos una persona de cada lado.
+En la sala de espera podés elegir un retrato, usar
 Personalizar o volver a Mi conjunto, y pasarse de equipo con Cambiarme. Si el
 equipo está lleno, usá Pedir intercambio y esperá que alguien lo acepte.
 Con uniforme estándar todos usan el mismo conjunto.

@@ -9,6 +9,7 @@ import {transport} from './src/transport.js'
 import {normalizeName,sameName} from './src/names.js'
 import {Room,RuleError,token} from './src/room.js'
 import {serialize} from './src/sim.js'
+import {usualMinutes} from './src/deathmatch.js'
 import {ranking} from './src/ranking.js'
 
 const check=(condition,message)=>{if(!condition)throw new RuleError(message)}
@@ -17,7 +18,7 @@ function send(ws,packet) {
 }
 
 export function lobby(options={}) {
-  // One match for the whole office. It exists while somebody holds a seat.
+  // One room for the whole office. It exists while somebody holds a seat.
   let room=null
   const peers=new Set(),record=ranking(options.ranking)
   const aliases=options.aliases??(options.nameLimit==null?null:aliasCache({limit:options.nameLimit}))
@@ -36,7 +37,7 @@ export function lobby(options={}) {
     })
   }
   const status=()=>({match:room?.summary()??null,ranking:record.top(10)})
-  // Whoever is still typing a name sees the match appear, fill up or end.
+  // Whoever is still typing a name sees the room appear, fill up or start playing.
   let shown=JSON.stringify(status())
   function announce(){
     const now=status(),key=JSON.stringify(now)
@@ -44,9 +45,9 @@ export function lobby(options={}) {
     shown=key
     for(const peer of peers)if(!peer.member)send(peer.ws,{type:'status',...now})
   }
-  function open(settings){
-    room=new Room(token().slice(0,8),settings)
-    if(options.tls&&settings?.allowVoice===true)room.voice=voiceRoom(room,send)
+  function open(){
+    // Azotea, five minutes and ten seats, until its owner says otherwise.
+    room=new Room(token().slice(0,8),{map:1,size:5,minutes:usualMinutes})
     const mine=room
     mine.broadcast=()=>{
       const phase=mine.game?.phase
@@ -95,10 +96,8 @@ export function lobby(options={}) {
       check(name,'Escribí tu nombre: de 2 a 16 letras o números.')
       const same=room&&[...room.members.values()].find(x=>sameName(x.name,name))
       if(same?.until)return attach(room.restore(same))
-      check(!same,'Ya hay alguien jugando con ese nombre. Elegí otro.')
-      // Two people can fill in the settings at once. The first one wins and
-      // the second simply joins.
-      if(!room)open(m.settings??{})
+      check(!same,'Ya hay alguien con ese nombre en la sala. Elegí otro.')
+      if(!room)open()
       attach(room.join(name,-1,m.skin),m.recordName===true)
     }
     function handle(m){
@@ -111,10 +110,10 @@ export function lobby(options={}) {
       if(m.type==='leave'){leave();return send(ws,{type:'left'})}
       if(!s){
         if(m.type==='resume'){
-          check(room,'La partida terminó mientras estabas desconectado')
+          check(room,'La sala se cerró mientras estabas desconectado')
           return attach(room.resume(m.ticket,Date.now()))
         }
-        check(m.type==='enter','Primero entrá a la partida')
+        check(m.type==='enter','Primero entrá a la sala')
         return enter(m)
       }
       if(m.type==='voiceSignal'||m.type==='voiceJoin')return r.voice?.receive(s,m)
@@ -134,7 +133,16 @@ export function lobby(options={}) {
       }
       if(m.type==='skin'){
         if(!r.changeSkin(s,m.skin))return
-      }else if(m.type==='team')r.change(s,m.team)
+      }else if(m.type==='settings'){
+        r.setup(s,m.settings)
+        const allowed=options.tls&&m.settings?.allowVoice
+        if(allowed===true)r.voice??=voiceRoom(r,send)
+        else if(allowed===false){
+          r.voice=null
+          for(const x of r.members.values())x.voice=null
+        }
+      }else if(m.type==='launch')r.launch(s)
+      else if(m.type==='team')r.change(s,m.team)
       else if(m.type==='trade')r.trade(s,m.uid)
       else throw new RuleError('Acción desconocida')
       r.broadcast()
@@ -168,7 +176,7 @@ export function lobby(options={}) {
     let viewFor,prefix
     for(const p of r.members.values()){
       const ws=p.peer?.ws
-      if(ws?.readyState!==1||ws.bufferedAmount>=8192||idle&&tick<p.nextIdle)continue
+      if(ws?.readyState!==1||ws.bufferedAmount>=8192||idle&&tick<p.nextIdle||p.missed===r.match)continue
       p.nextIdle=idle?tick+60:0
       if(!viewFor){
         const snapshot=r.game.snapshot()

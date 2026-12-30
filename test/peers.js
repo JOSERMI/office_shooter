@@ -2,17 +2,12 @@ import {stateReader} from '../src/wire.js'
 import {WebSocket} from 'ws'
 import {once} from 'node:events'
 import {HELLO} from '../src/protocol.js'
-import {clock} from '../src/host.js'
 import {lobby} from '../server.js'
-// A match opens as soon as someone enters. Hold the clock when a scenario
-// needs every seat taken before the first step.
-export async function startHost({held=false,...options}={}){
-  let running=!held
-  if(held)options.schedule=fn=>clock((...step)=>{if(running)fn(...step)})
+export async function startHost(options={}){
   const server=lobby(options).listen(0,'127.0.0.1')
   await once(server,'listening')
   const base='127.0.0.1:'+server.address().port
-  return {server,base,origin:'http://'+base,release(){running=true}}
+  return {server,base,origin:'http://'+base}
 }
 export async function connect(host,hello=HELLO) {
   const ws=new WebSocket('ws://'+host.base+'/play',{origin:host.origin})
@@ -40,10 +35,16 @@ export async function connect(host,hello=HELLO) {
   const welcome=await next('welcome')
   return {ws,send,next,welcome}
 }
-// The first one in brings the settings. For the rest they are ignored.
+// The first one in creates the room. With settings, it is ready to launch
+// under those rules when this resolves.
 export async function enter(host,name,settings,extra={}){
   const c=await connect(host)
-  c.send('enter',{name,settings,...extra})
+  c.send('enter',{name,...extra})
   c.seat=await c.next('seat')
+  if(settings){
+    c.send('settings',{settings})
+    c.room=await c.next('room',r=>Object.entries(settings).every(([key,value])=>
+      ['allowVoice','beacon'].includes(key)||JSON.stringify(r[key])===JSON.stringify(value)))
+  }
   return c
 }

@@ -5,7 +5,7 @@ import {mkdirSync,writeFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import {resolve} from 'node:path'
 import {startHost} from './peers.js'
-import {door} from './door.js'
+import {door,rules,launch} from './door.js'
 import {rifles} from './rifles.js'
 import {Game} from '../src/sim.js'
 import {captions} from '../src/report.js'
@@ -123,7 +123,9 @@ try{
   await p.waitForSelector('#forms:not([hidden])')
   assert.equal(await p.inputValue('#playerName'),'Tano')
   await p.click('#leaveRoom')
-  await door(p,'Tano',{size:5,roomMode:'rounds'})
+  await door(p,'Tano')
+  await rules(p,{roomMode:'rounds'})
+  await launch(p)
   await p.waitForFunction(()=>document.querySelector('#timer').textContent==='1:08')
   rifles(game)
   const me=game.players.find(q=>q.name==='Tano')

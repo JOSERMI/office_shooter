@@ -24,7 +24,7 @@ for(const map of [0,1])for(const previous of (Boolean(map)!==delayed?[false,true
   try{
     let active=false
     for(let i=0;i<10;i++){
-      const c=await enter(h,'P'+i,{map,size:5,fill:false})
+      const c=await enter(h,'P'+i,i?undefined:{map,fill:false,minutes:0})
       peers.push(c)
       c.frames=[]
       let last,waiting
@@ -51,7 +51,9 @@ for(const map of [0,1])for(const previous of (Boolean(map)!==delayed?[false,true
     }
     const owner=peers[0]
     await owner.next('room',r=>r.members.length===10)
-    child.send('release')
+    owner.send('launch')
+    // Teams on screen for 2.6 s and the countdown, before anyone can move.
+    await delay(3000)
     await owner.next('state',m=>m.phase==='live')
     const measure=async message=>{
       const reply=once(child,'message')

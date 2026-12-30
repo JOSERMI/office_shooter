@@ -53,7 +53,7 @@ try {
       if(m.type==='room'){clearTimeout(timer);resolve(m)}
     })
   })
-  client.send(JSON.stringify({type:'enter',name:'Prueba',settings:{map:1,size:5}}))
+  client.send(JSON.stringify({type:'enter',name:'Prueba'}))
   assert.equal((await receive()).type,'seat')
   assert.equal((await joined).size,5)
   client.close()

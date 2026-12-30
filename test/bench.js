@@ -65,7 +65,7 @@ try{
     const clients=[],gaps=[],pings=[],recovery=[]
     let rx=0,tx=0,ticks=0,measuring=false
     for(let i=0;i<count;i++){
-      const c=await enter(host,'Player'+i,{map,size:count/2,fill:false})
+      const c=await enter(host,'Player'+i,i?undefined:{map,size:count/2,fill:false,minutes:0})
       let last=0
       c.arrivals=[]
       c.ws.on('message',d=>{
@@ -85,7 +85,9 @@ try{
     }
     const owner=clients[0]
     await owner.next('room',r=>r.members.length===count)
-    child.send('release')
+    owner.send('launch')
+    // Teams on screen for 2.6 s and the countdown, before anyone can move.
+    await delay(3000)
     const first=await owner.next('state',m=>m.phase==='live')
     assert.equal(first.players.length,count)
     await measure('begin')
@@ -130,7 +132,9 @@ try{
     maps.push({map,server,recovery:freeze?recovery:undefined,clientLoopP95MS:loop.percentile(95)/1e6,clientLoopMaxMS:loop.max/1e6,rttMS:distribution(pings),betweenMS:distribution(gaps),seconds:s,players:count,
       snapshotsPerSecond:ticks/count/s,bytesPerSnapshot:rx/ticks,
       downstreamKBpsPlayer:rx/(count*1000)/s,upstreamKBpsPlayer:tx/(count*1000)/s,serverOutboundMbps:rx*8/1e6/s})
-    owner.send('close');await owner.next('closed')
+    // The room closes with its last player. The next map starts a new one.
+    for(const c of clients)c.send('leave')
+    await Promise.all(clients.map(c=>c.next('left')))
     for(const c of clients)c.ws.close()
   }
   console.table(maps)

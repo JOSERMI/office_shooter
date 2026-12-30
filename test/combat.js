@@ -3,7 +3,7 @@ import {observeMusic,playingTrack} from './observe-music.js'
 import {chromium} from 'playwright-core'
 import {mkdirSync} from 'node:fs'
 import {startHost} from './peers.js'
-import {door} from './door.js'
+import {door,rules,launch} from './door.js'
 import {Game} from '../src/sim.js'
 import {rifles} from './rifles.js'
 import assert from 'node:assert/strict'
@@ -51,7 +51,9 @@ try{
   await page.waitForFunction(()=>cues.some(c=>c.muted))
   await page.click('#sound')
   await page.waitForFunction(()=>cues.filter(c=>c.loop).length===2)
-  await door(page,'Tano',{size:5,roomMode:'rounds'})
+  await door(page,'Tano')
+  await rules(page,{roomMode:'rounds'})
+  await launch(page)
   await page.waitForFunction(()=>document.querySelector('#timer').textContent==='1:08')
   const music=await page.evaluate(()=>window.TicketsTracks.length)?await playingTrack(page):null
   const me=game.players.find(p=>p.name==='Tano'),rival=game.players[5]

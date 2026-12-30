@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {Room,RuleError,restSeconds} from '../src/room.js'
+import {Room,RuleError,closingSeconds} from '../src/room.js'
 import {lineupSeconds} from '../src/sim.js'
 import {startHost,enter} from './peers.js'
 
@@ -30,7 +30,7 @@ test('en Deathmatch una plaza libre puede incorporarse sin revivir ni llevarse l
   assert.equal(p.bot,true)
 })
 
-test('partida LAN de cinco minutos, puntaje final empatado y revancha con todos los contadores a cero',async t=>{
+test('partida LAN de cinco minutos, puntaje final empatado y otra lanzada con todos los contadores a cero',async t=>{
   let pump
   const h=await startHost({schedule:fn=>{pump=fn;return ()=>{}},sendEvery:60})
   const a=await enter(h,'Ana',{minutes:5,size:1,fill:false}),b=await enter(h,'Beto')
@@ -43,6 +43,8 @@ test('partida LAN de cinco minutos, puntaje final empatado y revancha con todos 
     }
   }
   for(const match of [1,2]){
+    a.send('launch')
+    await a.next('room',r=>r.phase==='ready'&&r.match===match)
     const state=b.next('state',s=>s.match===match&&s.phase==='live')
     await until(tick+lineupSeconds*60+240)
     const g=await state
@@ -50,13 +52,14 @@ test('partida LAN de cinco minutos, puntaje final empatado y revancha con todos 
     assert.deepEqual(g.score,[0,0])
     if(match===1){
       const result=a.next('state',s=>s.phase==='match')
-      const rest=a.next('room',r=>r.phase==='match')
       await until(18300+lineupSeconds*60)
       const final=await result
       assert.equal(final.winner,-1);assert.equal(final.minutes,5)
-      assert.ok((await rest).nextIn<=restSeconds)
-      // Nobody presses anything: the next one opens when the break ends.
-      ahead=restSeconds*1000
+      // The room opens again and waits for its owner.
+      ahead=closingSeconds*1000
+      const back=a.next('room',r=>r.phase==='lobby'&&r.match===1)
+      await until(tick+1)
+      assert.ok((await back).playable)
     }
   }
 })

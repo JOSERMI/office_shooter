@@ -1,7 +1,7 @@
 import {styles} from '../src/skin.js'
 import {chromium} from 'playwright-core'
 import {startHost,enter} from './peers.js'
-import {door} from './door.js'
+import {door,rules,launch} from './door.js'
 import {sampleFrames,report} from './report.js'
 import assert from 'node:assert/strict'
 
@@ -15,19 +15,18 @@ try{
   a.on('pageerror',e=>errors.push(e.message))
   a.setDefaultTimeout(12000)
   for(const size of textiles?[5]:[3,4,5])for(const map of [0,1]){
-    // Every seat has to be taken before the clock starts.
-    host=await startHost({held:true})
+    host=await startHost()
     await a.goto(host.origin+'/?lan=1')
-    await door(a,'Agente',{size,arena:map,fill:false,roomMode:'rounds'})
-    await a.waitForSelector('#inRoom:not([hidden])')
+    await door(a,'Agente')
+    await rules(a,{size,arena:map,fill:false,roomMode:'rounds'})
+    await a.waitForFunction(size=>document.querySelector('#roomSummary').textContent.includes(size+' vs '+size),size)
     const peers=[]
     const names=['Vega','Cobre','Alba','Eco','Norte','Prisma','Río','Faro','Sur']
     for(let i=1;i<size*2;i++){
       const skin=textiles?styles[(13+(map?6:0)+i-1)%styles.length].kit:undefined
       peers.push(await enter(host,size===5&&map===0?names[i-1]:'WWWWWWWWWWWWWWW'+i,undefined,{skin}))
     }
-    host.release()
-    await a.waitForSelector('#hud:not([hidden])')
+    await launch(a)
     if(await a.isVisible('#resume'))await a.click('#resume')
     await a.waitForFunction(()=>document.querySelector('#timer').textContent.startsWith('1:'))
     await a.keyboard.down('Tab')

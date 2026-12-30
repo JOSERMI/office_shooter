@@ -8,7 +8,7 @@ import {maps} from './maps.js'
 import {Events} from './interpolation.js'
 
 const $=id=>document.getElementById(id)
-// Opened from another PC's address: there is a match to join there. The host
+// Opened from another PC's address: there is a room to join there. The host
 // itself may also come in through localhost and practice alone.
 export const served=location.protocol!=='file:'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
 const text=(tag,value)=>{const e=document.createElement(tag);e.textContent=value;return e}
@@ -21,7 +21,7 @@ export function network(handlers){
   const dialog=$('roomPanel')
   const events=new Events()
   let skin,socket,room,seat,ping,retry,beat,expires=0,showMenu=false
-  let open=null,nextAt=0,entering=false
+  let open=null,entering=false
   const send=(type,body={})=>{
     socket?.({type:'send',raw:JSON.stringify(type==='input'?inputPacket(body):{...body,type})})
   }
@@ -46,18 +46,18 @@ export function network(handlers){
     demo.pause();demo.removeAttribute('src')
     handlers.aliases([])
     $('standing').hidden=true
-    seat=room=open=null;showMenu=entering=false;nextAt=events.serial=0
+    seat=room=open=null;showMenu=entering=false;events.serial=0
     $('dressing').close()
     dialog.close()
     handlers.home(message)
   }
   const describe=r=>maps[r.map].name+'  ·  '+(r.minutes?'Deathmatch '+r.minutes+' min':r.beacon?'Rondas con baliza':'Rondas')+
     '  ·  '+r.size+' vs '+r.size+(r.fill?'':'  ·  Sin bots')
-  // Load the arena while the name is being typed: entering means playing.
+  // Load the arena while people wait: once launched, everybody is playing.
+  // The room starts at Azotea, so that one is ready before it even exists.
   let preparing,prepared
-  const arena=()=>open?open.map:Number($('arena').value)
   function stage(){
-    const id=arena()
+    const id=room?.map??open?.map??1
     if(id===prepared||id===preparing)return
     preparing=id
     let limit
@@ -67,19 +67,58 @@ export function network(handlers){
         clearTimeout(limit)
         if(preparing!==id)return
         prepared=id;preparing=undefined
-        door()
+        door();bar()
       })
   }
-  // One form for both cases. The first person also picks how to play.
+  // Only a name to get in. The first one creates the room by entering.
   function door(){
     if(seat)return
     stage()
     const full=!!open&&open.count>=open.capacity,button=$('enterMatch')
-    $('settings').hidden=!!open
-    $('connectInfo').textContent=open?describe(open)+'  ·  '+open.count+' de '+open.capacity+' lugares ocupados':
-      'Todavía no hay partida. Sos la primera persona en entrar, así que elegís cómo se juega.'
+    $('connectInfo').textContent=open?(open.playing?'Partida en curso':'Sala de espera')+'  ·  '+describe(open)+'  ·  '+people(open.count,open.capacity):
+      'Todavía no hay nadie. Al entrar se crea la sala y vos elegís cómo se juega.'
     button.disabled=full||entering||preparing!==undefined
-    button.textContent=full?'Partida completa':preparing!==undefined?'Preparando mapa…':entering?'Entrando…':open?'Unirme':'Crear la partida y jugar'
+    button.textContent=full?'Sala completa':preparing!==undefined?'Preparando mapa…':entering?'Entrando…':
+      !open?'Crear la sala':open.playing?'Unirme a la partida':'Unirme a la sala'
+  }
+  const people=(count,capacity)=>count+' de '+capacity+' personas'
+  // Settings belong to the owner. Send only what changed: the room keeps the
+  // rest and answers with the whole set for everybody.
+  const minutes=()=>({minutes:$('roomMode').value==='dm'?Number($('roomMinutes').value):0})
+  const names=()=>({teams:[$('teamA').value,$('teamB').value]})
+  const fields={
+    arena:()=>({map:Number($('arena').value)}),size:()=>({size:Number($('size').value)}),
+    roomMode:minutes,roomMinutes:minutes,teamA:names,teamB:names,skill:()=>({skill:$('skill').selectedIndex}),
+    ...Object.fromEntries(Object.entries({fill:'fill',beacon:'beacon',standard:'standard',allowTactical:'tactical',allowVoice:'allowVoice'})
+      .map(([id,key])=>[id,()=>({[key]:$(id).checked})]))
+  }
+  $('settings').addEventListener('change',e=>{
+    const read=fields[e.target.id]
+    if(read&&room?.phase==='lobby')send('settings',{settings:read()})
+  })
+  function settings(){
+    const box=$('settings')
+    box.hidden=room.owner!==seat.uid||room.phase!=='lobby'
+    if(box.hidden)return
+    const values={arena:room.map,size:room.size,roomMode:room.minutes?'dm':'rounds',teamA:room.teams[0],teamB:room.teams[1]}
+    if(room.minutes)values.roomMinutes=room.minutes
+    for(const [id,value] of Object.entries(values))if(document.activeElement!==$(id)||$(id).tagName==='SELECT')$(id).value=String(value)
+    $('skill').selectedIndex=room.skill
+    for(const [id,on] of Object.entries({fill:room.fill,beacon:room.beacon,standard:room.standard,allowTactical:room.tactical,allowVoice:room.voice}))$(id).checked=on
+    // Show the fields that belong to the chosen mode.
+    $('roomMode').onchange()
+  }
+  function bar(){
+    if(!room||!seat)return
+    const lobby=room.phase==='lobby',boss=room.owner===seat.uid,button=$('launch')
+    $('launchBar').hidden=!['lobby','match'].includes(room.phase)
+    button.hidden=!boss
+    button.disabled=!lobby||!room.playable||preparing!==undefined
+    button.textContent=preparing!==undefined?'Preparando mapa…':'Lanzar partida'
+    const owner=room.members.find(x=>x.uid===room.owner)
+    const missing='Sin bots hace falta al menos una persona de cada lado.'
+    $('waitText').textContent=!boss?(room.playable?'':missing+' ')+'Esperando a que '+(owner?.name??'alguien')+' lance la partida.':
+      !room.playable?missing:room.members.length<2?'Podés esperar a que entre más gente o lanzar ahora con bots.':'Cuando estén todos, lanzá la partida.'
   }
   function board(rows,mine){
     $('ranking').hidden=false
@@ -98,14 +137,6 @@ export function network(handlers){
     line.hidden=!mine
     if(mine)line.textContent='Ranking histórico · vas '+mine.place+'.º con '+mine.kills+(mine.kills===1?' baja':' bajas')+' y '+mine.deaths+(mine.deaths===1?' muerte':' muertes')
   }
-  const left=()=>nextAt?Math.max(0,Math.ceil((nextAt-performance.now())/1000)):null
-  function countdown(){
-    const box=$('nextMatch'),wait=left()
-    box.hidden=!room||!['lobby','match'].includes(room.phase)
-    box.textContent=room?.phase==='lobby'?'Esperando a alguien del otro lado. La partida arranca sola.':
-      wait===null?'':wait?'La próxima partida arranca en '+wait+' s':'Arranca la próxima partida…'
-  }
-  setInterval(countdown,250)
   function paint(){
     if(!room)return
     const mine=room.members.find(x=>x.uid===seat.uid)
@@ -125,9 +156,11 @@ export function network(handlers){
     const stride=Math.max(3,room.size)
     const waiting=['lobby','match'].includes(room.phase)
     $('joinPanel').hidden=true;$('inRoom').hidden=false
-    $('roomSummary').textContent=describe(room)
+    $('roomHeading').textContent=waiting?'Sala de espera':'Partida en curso'
+    $('roomSummary').textContent=describe(room)+'  ·  '+people(room.members.length,2*room.size)
+    $('voiceBar').hidden=!room.voice
+    settings();bar()
     handlers.briefing(room.map,waiting?room.members:null,stride,mine.id)
-    countdown()
     showLooks(mine,skin,Math.floor(mine.id/stride),waiting,room.standard)
     $('backGame').hidden=waiting
     $('squads').replaceChildren(...room.teams.map((name,t)=>{
@@ -144,7 +177,8 @@ export function network(handlers){
         if(x)who.append(text('em',styles[id].name))
         else row.classList.add('unclaimed')
         row.append(who)
-        const status=text('small',!x?'':x.away?'Reservado':x.late?'Espera':!waiting?'En juego':x.trade?'Pide cambio':'')
+        const status=text('small',!x?'':x.away?'Reservado':x.late?'Espera':!waiting?'En juego':x.trade?'Pide cambio':x.uid===room.owner?'Creó la sala':'')
+        if(x?.uid===room.owner)status.className='ok'
         row.append(status)
         if(x&&x.uid!==seat.uid&&Math.floor(mine.id/stride)===t){
           const mute=button(muted.has(x.uid)?'Oír':'Silenciar',()=>{
@@ -168,6 +202,11 @@ export function network(handlers){
       return card
     }))
   }
+  function wait(){
+    showMenu=false
+    stage();bar()
+    handlers.lobby(room.map);modal()
+  }
   function packet(m){
     if(m.type==='welcome'||m.type==='status'){
       open=m.match
@@ -184,6 +223,8 @@ export function network(handlers){
       if(expires)return quit(m.message)
       entering=false
       door()
+      // A rejected setting goes back to what the room really has.
+      if(room&&seat)settings()
       notify(m.message)
     }
     if(m.type==='closed')return quit(m.message)
@@ -194,12 +235,13 @@ export function network(handlers){
     }
     if(m.type==='room'&&seat){
       handlers.aliases(m.members)
-      nextAt=m.nextIn==null?0:performance.now()+1000*m.nextIn
       const entered=$('inRoom').hidden
       room=m;handlers.ceiling(m.tactical);paint();board(m.ranking,m.mine)
       if(entered)dialog.scrollTop=0
       if(room.phase!=='live')voice.playing(false)
-      if(room.phase==='lobby'){showMenu=false;handlers.lobby(room.map);modal()}
+      // Everyone goes back to the waiting room at their own pace: whoever is
+      // reading the result stays there until they ask to play again.
+      if(room.phase==='lobby'){if(!handlers.reviewing())wait()}
       else if(showMenu)modal()
       // Keep the dialog over the menu until the first world state. Avoid
       // presenting an unrelated menu frame while switching to the HUD.
@@ -260,7 +302,6 @@ export function network(handlers){
       retry=setTimeout(connect,700)
     }
   }
-  $('arena').onchange=door
   $('forms').onsubmit=e=>{
     e.preventDefault()
     if($('enterMatch').disabled)return
@@ -271,35 +312,30 @@ export function network(handlers){
     }
     field.value=name;handlers.named(name)
     notify('');entering=true;door()
-    // The server ignores these settings when a match already exists.
-    send('enter',{name,skin,recordName:$('recordName').checked,...(open?{}:{settings:{
-      map:Number($('arena').value),size:Number($('size').value),
-      minutes:$('roomMode').value==='dm'?Number($('roomMinutes').value):0,beacon:$('beacon').checked,
-      fill:$('fill').checked,skill:$('skill').selectedIndex,teams:[$('teamA').value,$('teamB').value],
-      standard:$('standard').checked,tactical:$('allowTactical').checked,allowVoice:$('allowVoice').checked}})})
+    send('enter',{name,skin,recordName:$('recordName').checked})
   }
+  $('launch').onclick=()=>{notify('');send('launch')}
   $('leaveRoom').onclick=()=>quit()
   $('backGame').onclick=()=>{
     showMenu=false;dialog.close();handlers.resume()
   }
   dialog.oncancel=e=>{e.preventDefault();if(handlers.active())$('backGame').click();else if(!room)quit()}
   return {
-    open(map,name,look){
+    open(name,look){
       skin=look
-      clean();notify('');ping=expires=0;open=null;entering=false;nextAt=0
-      $('playerName').value=name;$('arena').value=map
+      clean();notify('');ping=expires=0;open=null;entering=false
+      $('playerName').value=name
       $('joinPanel').hidden=false;$('forms').hidden=$('inRoom').hidden=true
       $('connectInfo').textContent='Conectando…'
       modal();connect()
     },
-    // Between matches: teams, looks and the countdown. The next one opens by itself.
+    // From the result back to the waiting room.
     lounge(){
       if(!room||!seat)return
-      showMenu=true
-      handlers.lobby(room.map)
-      paint();modal()
+      if(room.phase==='lobby')wait()
+      else{showMenu=true;handlers.lobby(room.map);modal()}
+      paint()
     },
-    nextIn:left,
     get id(){return room?.id},
     send,quit,talk:voice.transmit,speaking:voice.speaking,menu(){showMenu=true;paint();modal()}
   }

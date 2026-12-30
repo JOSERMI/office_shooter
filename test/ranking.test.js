@@ -106,6 +106,7 @@ test('el servidor muestra el ranking antes de entrar, en la sala y tras reinicia
   open.push(h)
   const a=await enter(h,'Ana',{size:1,minutes:1}),b=await enter(h,'Beto')
   assert.deepEqual(a.welcome.ranking,[])
+  a.send('launch');await a.next('room',m=>m.phase==='ready')
   step(1,Date.now())
   game.phase='live';game.left=60
   game.players[3].hp=1
@@ -119,7 +120,9 @@ test('el servidor muestra el ranking antes de entrar, en la sala y tras reinicia
   assert.equal(end.mine.place,2)
   assert.equal(JSON.parse(readFileSync(file,'utf8')).players.length,2,'se guarda al terminar la partida')
   // Ctrl+C in the middle of the next match keeps what was already scored.
-  step(3,Date.now()+60000)
+  step(3,Date.now()+4000)
+  a.send('launch');await a.next('room',m=>m.phase==='ready'&&m.match===2)
+  step(4,Date.now())
   game.phase='live';game.players[0].hp=1
   game.applyHit(game.players[3],{victim:game.players[0],range:1})
   h.server.close();open.pop()

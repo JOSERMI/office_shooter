@@ -3,7 +3,7 @@ import {readFileSync,mkdirSync,mkdtempSync} from 'node:fs'
 import {X509Certificate,createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import {startHost} from './peers.js'
-import {door} from './door.js'
+import {door,rules} from './door.js'
 import {rifles} from './rifles.js'
 import {Game} from '../src/sim.js'
 import assert from 'node:assert/strict'
@@ -78,7 +78,8 @@ const page=async()=>{
 let a,b
 try{
   a=await page()
-  await door(a,'Sol',{allowVoice:true,roomMode:'rounds',size:3})
+  await door(a,'Sol')
+  await rules(a,{allowVoice:true,roomMode:'rounds',size:3})
   b=await page()
   await door(b,'Nube')
   for(const p of [a,b])await p.waitForSelector('#inRoom:not([hidden])')
@@ -102,6 +103,9 @@ try{
   assert.equal(await a.evaluate(()=>players.at(-1).muted),true)
   await a.locator('#squads button',{hasText:'Oír'}).click()
   assert.equal(await a.evaluate(()=>players.at(-1).muted),false)
+  await a.waitForSelector('#launch:enabled',{timeout:20000})
+  await a.click('#launch')
+  await a.waitForSelector('#launchBar',{state:'hidden'})
   // Teams on screen for 2.6 s, then the countdown.
   for(let i=0;i<30;i++){
     for(let j=0;j<12;j++)step(++tick,Date.now())
