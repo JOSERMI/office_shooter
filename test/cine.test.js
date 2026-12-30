@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {S,story,when,duration,camera,shots,shotsFired,lastShot,dialogue,curve} from '../src/cine/guion.js'
+import {S,story,when,duration,camera,shots,shotsFired,lastShot,dialogue,curve,montage,approach,closeup,EXTRA} from '../src/cine/guion.js'
 import {neutral,mix,timeline,Actor} from '../src/cine/actor.js'
 import {boss,friend,dev,places,release} from '../src/cine/elenco.js'
 
-const steps=Array.from({length:387},(_,i)=>i*.05)
+const steps=Array.from({length:427},(_,i)=>i*.05)
 test('la historia avanza sin retroceder y queda congelada al final',()=>{
   for(let i=1;i<steps.length;i++)assert.ok(story(steps[i])>=story(steps[i-1])-1e-9,'t='+steps[i])
   assert.equal(story(duration),S.congela)
@@ -29,7 +29,19 @@ test('la cámara no pega saltos y no atraviesa el piso',()=>{
     assert.ok(now.at[1]>.5&&now.fov>25&&now.fov<75)
     last=now
   }
-  assert.equal(shots.at(-1).t,duration)
+  assert.equal(shots.at(-1).t,duration-EXTRA)
+})
+test('la toma del misil se inserta sin alterar el resto del montaje',()=>{
+  for(const t of [0,1,closeup.from])assert.equal(montage(t),t)
+  for(const t of [closeup.back,9,duration])assert.ok(Math.abs(montage(t)-(t-EXTRA))<1e-9)
+  for(let t=.01;t<=duration;t+=.01)assert.ok(montage(t)>montage(t-.01),'retrocede en '+t.toFixed(2))
+  // El rótulo se ve más de un segundo, con la caída en cámara lenta.
+  assert.ok(closeup.hold-closeup.near>1.2)
+  for(const t of [closeup.near,4.4,closeup.hold])assert.deepEqual(approach(t),{look:1,move:1})
+  assert.ok(story(closeup.hold)-story(closeup.near)<.5)
+  // La cámara vuelve antes del impacto.
+  assert.deepEqual(approach(when(S.impacto)-.8),{look:0,move:0})
+  assert.ok(story(closeup.near)>S.misil&&story(closeup.hold)<S.impacto)
 })
 test('los diálogos entran al preguntar, apuntar y huir sin pisarse',()=>{
   assert.ok(dialogue.tickets+1.4<dialogue.plomo)

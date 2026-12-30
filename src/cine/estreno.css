@@ -6,10 +6,9 @@
 #premiereCopy h2{font-size:clamp(62px,min(12vw,19vh),176px);margin:3.5vh 0 4.5vh;letter-spacing:-.035em}
 #premiereCopy .brand{display:flex}
 #premiere button,#watchFilm{font:700 clamp(13px,1.1vw,18px) Barlow,Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em;min-height:44px;border-radius:4px}
-#premiere button:focus:not(:focus-visible){outline:none}
+#premiere:focus,#premiere button:focus:not(:focus-visible){outline:none}
 #premiere #startFilm{padding:0 1.3em;height:clamp(46px,7vh,72px);font-size:clamp(15px,1.5vw,23px);background:var(--sun);color:#0c1420}
 #startFilm svg,#watchFilm svg{fill:currentColor;stroke:none}
-#startFilm span{border-left:1px solid #141b2259;margin-left:.9em;padding-left:1.4em;font-size:.8em;letter-spacing:0;text-transform:lowercase}
 #premiere #startFilm:hover{background:#ffe17a}
 #filmTools{position:absolute;bottom:5vh;right:var(--pad);display:flex;gap:.7em}
 #filmTools button,#watchFilm{padding:0 1.1em;background:#091424ba;color:#fff;border:1px solid #ffffff50}

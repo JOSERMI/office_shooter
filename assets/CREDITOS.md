@@ -41,6 +41,7 @@ Generado por `utilero` a partir de `utilero.lock.json`: no se edita a mano. Los 
 | cine-chin-bones-decr-target | - | - | CC0-1.0 |
 | cine-chin-prominent-incr-target | - | - | CC0-1.0 |
 | cine-chin-width-incr-target | - | - | CC0-1.0 |
+| cine-claude | simple-icons | 16.36.0 | CC0-1.0 |
 | cine-dev-glb | puesto a mano | - | Original · Cero Tickets |
 | cine-eye-left-closure-target | - | - | CC0-1.0 |
 | cine-eye-left-opened-up-target | - | - | CC0-1.0 |

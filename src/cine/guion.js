@@ -7,7 +7,21 @@ export const S={
 // Tiempo de sala → tiempo de la historia. Hay cámara lenta en el impacto y
 // la historia se detiene al final, con un breve reencuadre de cámara.
 const pace=[[0,0],[5.2,5.2],[6.5,5.75],[7.6,6.5],[10.4,9.3],[15.4,14.3],[16.3,15.2],[18.4,16.12],[19.3,S.congela]]
-export const duration=19.3
+// Toma agregada: la cámara se acerca al misil, la caída se frena para que se
+// lea el rótulo y la cámara vuelve. Lo demás conserva su montaje original.
+export const EXTRA=2
+export const closeup={from:2.9,near:3.7,hold:5.1,back:7.2}
+export function montage(t){
+  const {from,near,hold,back}=closeup
+  if(t<=from)return t
+  if(t>=back)return t-EXTRA
+  const knots=[[from,from,1],[near,3.32,.24],[hold,3.62,.24],[back,back-EXTRA,1]]
+  let i=0
+  while(t>knots[i+1][0])i++
+  const [a,y0,m0]=knots[i],[b,y1,m1]=knots[i+1],h=b-a,u=(t-a)/h,u2=u*u,u3=u2*u
+  return (2*u3-3*u2+1)*y0+(u3-2*u2+u)*h*m0+(3*u2-2*u3)*y1+(u3-u2)*h*m1
+}
+export const duration=19.3+EXTRA
 export const settle=1.1
 
 export const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x))
@@ -28,7 +42,13 @@ export function curve(keys){
     return (2*u3-3*u2+1)*y[i]+(u3-2*u2+u)*h*m[i]+(3*u2-2*u3)*y[i+1]+(u3-u2)*h*m[i+1]
   }
 }
-export const story=curve(pace)
+const told=curve(pace)
+export const story=t=>told(montage(t))
+// Cuánto pesa la toma del misil: la mirada llega antes que la cámara.
+export const approach=t=>({
+  look:smooth(closeup.from-.1,closeup.from+.45,t)*(1-smooth(closeup.hold+.1,closeup.hold+.95,t)),
+  move:smooth(closeup.from,closeup.near,t)*(1-smooth(closeup.hold,closeup.hold+.85,t))
+})
 // Instante de sala en el que ocurre un momento de la historia.
 export function when(s){
   let a=0,b=duration
@@ -37,7 +57,7 @@ export function when(s){
 }
 
 // Cámara: posición, punto de mira, campo visual e inclinación.
-// Las claves van en tiempo de sala. «corte» evita interpolar con la anterior.
+// Las claves van en el tiempo del montaje original, sin la toma del misil.
 export const shots=[
   {t:0,at:[-47,7,58],to:[-2,52,0],fov:46,roll:-.05},
   {t:2.3,at:[-35,30,62],to:[6,82,3],fov:50,roll:-.03},
@@ -64,8 +84,8 @@ function hermite(p0,p1,p2,p3,t0,t1,t2,t3,t){
   const u2=u*u,u3=u2*u
   return (2*u3-3*u2+1)*p1+(u3-2*u2+u)*m1+(3*u2-2*u3)*p2+(u3-u2)*m2
 }
-export function camera(t){
-  const n=shots.length
+export function camera(room){
+  const t=montage(room),n=shots.length
   let i=0
   while(i<n-2&&t>shots[i+1].t)i++
   const b=shots[i],c=shots[i+1],a=shots[Math.max(0,i-1)],d=shots[Math.min(n-1,i+2)]

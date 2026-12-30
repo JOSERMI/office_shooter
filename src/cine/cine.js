@@ -6,12 +6,12 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js'
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js'
 import {Reflector} from 'three/addons/objects/Reflector.js'
 import {collection} from '../rig-library.js'
-import {S,story,duration,settle,camera as shot,smooth,clamp,lastShot,shotsFired} from './guion.js'
+import {S,story,duration,settle,montage,approach,closeup,mixn,camera as shot,smooth,clamp,lastShot,shotsFired} from './guion.js'
 import {Actor} from './actor.js'
 import {places,boss,friend,dev,aimed,release} from './elenco.js'
 import {tower,city,sky,CARTEL,FRENTE} from './ciudad.js'
 import {lobby,notebook,LARGO,ANCHO} from './planta.js'
-import {shards,debris,missile,route,particles,puff,blast,trail,dust,papers,gunfire,flare,hit} from './efectos.js'
+import {shards,debris,missile,livery,route,particles,puff,blast,trail,dust,papers,gunfire,flare,hit} from './efectos.js'
 import {soundtrack} from './banda.js'
 
 export const models=['jefe','dev','valentina','camila','renata','logo']
@@ -84,6 +84,7 @@ export async function cinematic(canvas,{level='alto',encuadre=0,sound=.8,reduced
   pmrem.dispose()
   scene.environmentIntensity=.75
   const sign=shards(gltfs.logo),rubble=debris(),rocket=missile(),smoke=puff()
+  await livery(rocket)
   const fire=particles(blast(),smoke),wake=particles(trail(),smoke),cloud=particles(dust(),smoke)
   const wound=new T.Mesh(new T.CircleGeometry(1,40),new T.MeshStandardMaterial({color:0x07080a,roughness:1}))
   const jag=wound.geometry.attributes.position
@@ -215,8 +216,10 @@ export async function cinematic(canvas,{level='alto',encuadre=0,sound=.8,reduced
   const landing=new T.Vector3(.1,1.72,-4.75),landQ=new T.Quaternion().setFromEuler(new T.Euler(.62,-.42,-.38,'YXZ'))
 
   let shadowKey=''
+  const calm=story((closeup.near+closeup.hold)/2)
+  const heading=new T.Vector3(),beside=new T.Vector3(),target=new T.Vector3(),axis=new T.Vector3()
   function update(t){
-    const s=story(t),out=s<S.puerta+.35,within=s>S.bajada+1.5
+    const cut=montage(t),s=story(t),out=s<S.puerta+.35,within=s>S.bajada+1.5
     outside.visible=true
     building.visible=town.visible=s<S.planta+.4||true
     inside.visible=s>S.impacto+1;stage.visible=within;if(mirror)mirror.visible=within
@@ -225,13 +228,24 @@ export async function cinematic(canvas,{level='alto',encuadre=0,sound=.8,reduced
     const view=shot(t),freeze=smooth(S.congela-.25,S.congela,s)
     const fired=lastShot(s),age=fired<0?9:s-shotsFired[fired]
     const quake=reduced?0:(s>S.impacto?1.5*Math.exp(-(s-S.impacto)*2.3):0)+.022*Math.exp(-age*16)*(1-freeze)+.09*smooth(8.35,8.5,s)*Math.exp(-Math.max(0,s-8.5)*4)
-    const z=s>S.bajada?smooth(9.0,9.9,t):0
+    const z=s>S.bajada?smooth(9.0,9.9,cut):0
     cam.position.set(view.at[0]+quake*Math.sin(t*61),view.at[1]+quake*Math.sin(t*73+1),view.at[2]+ENTRADA*z)
     cam.up.set(0,1,0)
-    cam.lookAt(view.to[0],view.to[1]+quake*.5*Math.sin(t*57+2),view.to[2]+ENTRADA*z)
-    cam.rotateZ(view.roll);cam.fov=view.fov
+    target.set(view.to[0],view.to[1]+quake*.5*Math.sin(t*57+2),view.to[2]+ENTRADA*z)
+    // Acercamiento al misil: la cámara vuela a su lado y se inclina con él.
+    const near=approach(t)
+    route(s,rocket.position)
+    heading.copy(rocket.position).sub(route(s-.02,tmp)).normalize()
+    beside.set(heading.z,0,-heading.x).normalize()
+    if(beside.x>0)beside.negate()
+    if(near.look>0){
+      cam.position.lerp(tmp.copy(rocket.position).addScaledVector(beside,mixn(9.3,7.7,smooth(closeup.near-.2,closeup.hold,t))).addScaledVector(heading,mixn(1.1,-.3,smooth(closeup.near-.2,closeup.hold,t))),near.move)
+      target.lerp(tmp.copy(rocket.position).addScaledVector(heading,.5),near.look)
+    }
+    cam.lookAt(target)
+    cam.rotateZ(view.roll+.46*near.move);cam.fov=mixn(view.fov,40,near.move)
     // En pantallas angostas se abre el campo para no perder los costados.
-    if(cam.aspect<1.5)cam.fov=Math.min(82,2*Math.atan(Math.tan(view.fov*Math.PI/360)*1.5/cam.aspect)*180/Math.PI)
+    if(cam.aspect<1.5)cam.fov=Math.min(82,2*Math.atan(Math.tan(cam.fov*Math.PI/360)*1.5/cam.aspect)*180/Math.PI)
     const slide=encuadre*smooth(duration-1.2,duration+.9,t)
     if(slide&&cam.aspect>1)cam.setViewOffset(width,height,-slide*width,0,width,height)
     else cam.clearViewOffset()
@@ -240,11 +254,16 @@ export async function cinematic(canvas,{level='alto',encuadre=0,sound=.8,reduced
 
     // ----- exterior
     building.beacon.visible=Math.sin(s*4)>-.2
-    route(s,rocket.position)
     rocket.visible=s>S.misil-.7&&s<S.impacto
-    if(rocket.visible){rocket.lookAt(route(s-.02,tmp).multiplyScalar(-1).add(rocket.position).add(rocket.position));rocket.rotateZ(s*2.4);rocket.scale.setScalar(1.7)}
+    if(rocket.visible){
+      rocket.lookAt(tmp.copy(rocket.position).add(heading))
+      // Gira despacio, con el rótulo hacia la cámara en mitad de la toma.
+      const facing=Math.atan2(axis.set(0,1,0).applyQuaternion(rocket.quaternion).dot(beside),axis.set(1,0,0).applyQuaternion(rocket.quaternion).dot(beside))
+      rocket.rotateZ(facing+(s-calm)*1.5)
+      rocket.scale.setScalar(1.7)
+    }
     flame.visible=rocket.visible
-    if(flame.visible){flame.position.copy(route(s-.095,tmp));flame.scale.setScalar(7+1.4*Math.sin(s*83))}
+    if(flame.visible){flame.position.copy(route(s-.095,tmp));flame.scale.setScalar((7+1.4*Math.sin(s*83))*(1-.6*near.move))}
     wound.visible=s>S.impacto+.06
     sign.at(s);rubble.at(s);rubble.visible=s>S.impacto
     // El cartel está encendido y se apaga con el golpe.
@@ -259,7 +278,7 @@ export async function cinematic(canvas,{level='alto',encuadre=0,sound=.8,reduced
     bomb.intensity=boom<0?0:2600*Math.exp(-boom*3)+(out?260*(1+.35*Math.sin(s*23)*Math.sin(s*13.7)):0)
 
     // ----- planta baja
-    const mood=smooth(8.7,9.7,t)
+    const mood=smooth(8.7,9.7,cut)
     sun.intensity=3.3*(1-.86*mood);fill.intensity=.7+.15*mood
     scene.environmentIntensity=.75-.28*mood
     scene.fog.density=.0021*(1-mood)+.004*mood
@@ -366,7 +385,7 @@ export async function cinematic(canvas,{level='alto',encuadre=0,sound=.8,reduced
   resize()
   // Compila los programas y sube texturas antes de arrancar: recorre los
   // momentos con materiales distintos para que nada se trabe en vivo.
-  for(const t of [0,4.6,6.4,9.2,duration]){update(t);render();await new Promise(requestAnimationFrame)}
+  for(const t of [0,4.4,6.6,8.4,11.2,duration]){update(t);render();await new Promise(requestAnimationFrame)}
   update(0)
   return api
 }

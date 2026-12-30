@@ -324,7 +324,7 @@ Al apuntar con aumento se amplía la distancia de detalle. Ultra intenta supermu
 
 ## Intro 3D · P24
 
-Al abrir el juego por primera vez en cada pestaña, elegí **Ver intro** o **Ir al menú**. La película dura 21 segundos. El jefe pregunta «¿Querés tus tickets?» y grita «¡Tomá plomo!». El desarrollador responde «¡Nooo!» mientras huye. Las voces argentinas y los efectos se reproducen desde el equipo o la LAN, sin globos de texto.
+Al abrir el juego por primera vez en cada pestaña, elegí **Iniciar** o **Ir al menú**. La película dura 23 segundos. Mientras corre no hay botones en pantalla: Esc la salta y M silencia. En el misil se leen el logo de Claude y «AI». El jefe pregunta «¿Querés tus tickets?» y grita «¡Tomá plomo!». El desarrollador responde «¡Nooo!» mientras huye. Las voces argentinas y los efectos se reproducen desde el equipo o la LAN, sin globos de texto.
 
 Con **M** alternás el sonido y con **Esc** saltás la escena. El menú aparece sobre el mismo cuadro congelado y conserva **Ver intro** al pie. El acceso LAN directo, las invitaciones y la preferencia de movimiento reducido entran al menú sin reproducirla. En la página del juego, `?intro=1` fuerza la portada y `?intro=0` la omite.
 
