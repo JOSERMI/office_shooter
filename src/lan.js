@@ -45,6 +45,7 @@ export function network(handlers){
     clean()
     demo.pause();demo.removeAttribute('src')
     handlers.aliases([])
+    $('standing').hidden=true
     seat=room=open=null;showMenu=entering=false;nextAt=events.serial=0
     $('dressing').close()
     dialog.close()
@@ -79,6 +80,23 @@ export function network(handlers){
       'Todavía no hay partida. Sos la primera persona en entrar, así que elegís cómo se juega.'
     button.disabled=full||entering||preparing!==undefined
     button.textContent=full?'Partida completa':preparing!==undefined?'Preparando mapa…':entering?'Entrando…':open?'Unirme':'Crear la partida y jugar'
+  }
+  function board(rows,mine){
+    $('ranking').hidden=false
+    const all=mine&&mine.place>rows.length?[...rows,mine]:rows
+    $('rankingRows').replaceChildren(...all.map(p=>{
+      const li=text('li','')
+      li.value=p.place
+      const own=mine?.name===p.name
+      if(own)li.className='own'
+      li.append(text('i',p.place),text('b',p.name),text('span',p.kills+' / '+p.deaths))
+      return li
+    }))
+    if(!rows.length)$('rankingRows').replaceChildren(text('p','Todavía no hay bajas entre personas.'))
+    // The final screen only has room for one line about you.
+    const line=$('standing')
+    line.hidden=!mine
+    if(mine)line.textContent='Ranking histórico · vas '+mine.place+'.º con '+mine.kills+(mine.kills===1?' baja':' bajas')+' y '+mine.deaths+(mine.deaths===1?' muerte':' muertes')
   }
   const left=()=>nextAt?Math.max(0,Math.ceil((nextAt-performance.now())/1000)):null
   function countdown(){
@@ -153,6 +171,7 @@ export function network(handlers){
   function packet(m){
     if(m.type==='welcome'||m.type==='status'){
       open=m.match
+      board(m.ranking)
       if(m.type==='welcome'){
         $('namePolicy').hidden=!m.recordNames
         if(seat){send('resume',{ticket:seat.ticket});return}
@@ -177,7 +196,7 @@ export function network(handlers){
       handlers.aliases(m.members)
       nextAt=m.nextIn==null?0:performance.now()+1000*m.nextIn
       const entered=$('inRoom').hidden
-      room=m;handlers.ceiling(m.tactical);paint()
+      room=m;handlers.ceiling(m.tactical);paint();board(m.ranking,m.mine)
       if(entered)dialog.scrollTop=0
       if(room.phase!=='live')voice.playing(false)
       if(room.phase==='lobby'){showMenu=false;handlers.lobby(room.map);modal()}

@@ -3,6 +3,7 @@ import {createServer as https} from 'node:https'
 import {readFileSync} from 'node:fs'
 import {readFile} from 'node:fs/promises'
 import {gzipSync} from 'node:zlib'
+import {fileURLToPath} from 'node:url'
 import {musicLibrary,streamMedia} from './music-library.js'
 import {networkInterfaces} from 'node:os'
 
@@ -134,6 +135,8 @@ export function start(factory) {
   options.nameLimit=Number(process.env.TC_NOMBRES??20)
   if(!Number.isInteger(options.nameLimit)||options.nameLimit<0||options.nameLimit>100)throw Error('TC_NOMBRES debe estar entre 0 y 100')
   console.log(options.nameLimit?'Locutor · Sound para alias nuevos, hasta '+options.nameLimit+' tomas por día en esta PC.':'Locutor · Solo audios locales.')
+  // Next to server.js, so it survives an update of dist or assets.
+  options.ranking=process.env.TC_RANKING||fileURLToPath(new URL('../ranking/ranking.json',import.meta.url))
   const server=factory(options)
   server.on('error',e=>{
     console.error(e.code==='EADDRINUSE'?'Puerto ocupado. Elegí otro PORT o cerrá el otro host.':e.message)

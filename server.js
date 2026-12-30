@@ -9,6 +9,7 @@ import {transport} from './src/transport.js'
 import {normalizeName,sameName} from './src/names.js'
 import {Room,RuleError,token} from './src/room.js'
 import {serialize} from './src/sim.js'
+import {ranking} from './src/ranking.js'
 
 const check=(condition,message)=>{if(!condition)throw new RuleError(message)}
 function send(ws,packet) {
@@ -18,7 +19,7 @@ function send(ws,packet) {
 export function lobby(options={}) {
   // One match for the whole office. It exists while somebody holds a seat.
   let room=null
-  const peers=new Set()
+  const peers=new Set(),record=ranking(options.ranking)
   const aliases=options.aliases??(options.nameLimit==null?null:aliasCache({limit:options.nameLimit}))
   const server=web({...options,memberAudio(uid){
     return room&&[...room.members.values()].find(m=>m.uid===uid)?.clip
@@ -34,7 +35,7 @@ export function lobby(options={}) {
       home.broadcast()
     })
   }
-  const status=()=>({match:room?.summary()??null})
+  const status=()=>({match:room?.summary()??null,ranking:record.top(10)})
   // Whoever is still typing a name sees the match appear, fill up or end.
   let shown=JSON.stringify(status())
   function announce(){
@@ -48,11 +49,15 @@ export function lobby(options={}) {
     if(options.tls&&settings?.allowVoice===true)room.voice=voiceRoom(room,send)
     const mine=room
     mine.broadcast=()=>{
-      const packet=mine.info()
-      for(const x of mine.members.values())send(x.peer?.ws,packet)
+      const phase=mine.game?.phase
+      if(phase==='match'&&phase!==mine.lastPhase)record.save()
+      mine.lastPhase=phase
+      const packet={...mine.info(),ranking:record.top(10)}
+      for(const x of mine.members.values())send(x.peer?.ws,{...packet,mine:record.of(x.name)})
       mine.voice?.sync()
       announce()
     }
+    mine.scored=record.count
     mine.publish=event=>{
       for(const m of mine.members.values())send(m.peer?.ws,{type:'event',event})
     }
@@ -60,6 +65,7 @@ export function lobby(options={}) {
   function closeEmpty(){
     if(!room||room.members.size)return
     room=null
+    record.save()
     announce()
   }
   function connect(ws){
@@ -141,6 +147,9 @@ export function lobby(options={}) {
     }
   }
   transport(server,options,connect)
+  // Save on the way out, without waiting for the last socket to hang up.
+  const close=server.close.bind(server)
+  server.close=done=>{record.save();return close(done)}
   const interval=options.sendEvery??3
   const deadlines=new WeakMap()
   const stop=(options.schedule??clock)((tick,now,remaining=0)=>{

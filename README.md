@@ -221,7 +221,16 @@ Sin bots, la partida espera a que haya al menos una persona de cada lado. Si nad
 | --- | --- |
 | ![Nombre y ajustes de la partida](capturas/p31/entrada.jpg) | ![Sólo el nombre](capturas/p31/unirse.jpg) |
 
-![Entre partidas: equipos, vestuario y cuenta regresiva](capturas/p31/espera.jpg)
+![Entre partidas: equipos, vestuario, ranking y cuenta regresiva](capturas/p31/espera.jpg)
+
+### Ranking histórico
+
+El servidor acumula las bajas y las muertes de cada nombre, partida tras partida. Se ve antes de entrar, en **Esc → Ver sala** y entre partidas; el [resultado](capturas/p31/final.jpg) dice en qué puesto quedaste. Ordena por bajas y, si empatan, por menos muertes.
+
+- **Suman sólo las bajas entre personas.** Las de bots no cuentan, ni las que recibe alguien que perdió la conexión. Las partidas de práctica tampoco.
+- **El nombre es la única identidad.** «Tano» y «TANO» son la misma persona. No hay contraseña: quien use tu nombre suma en tu fila.
+- Se guarda en `ranking/ranking.json`, junto a `server.js`, al terminar cada partida y cada 15 segundos si hubo bajas. Conservá esa carpeta al actualizar el servidor. Queda fuera de Git y del ZIP. `TC_RANKING` cambia la ruta.
+- Para empezar de cero, detené el servidor y borrá el archivo. Si se daña, el servidor lo aparta con la terminación `.ilegible` y arranca uno nuevo.
 
 Si se corta la conexión, mantené esa pestaña abierta. El cliente reintenta y el servidor reserva la plaza por 30 segundos desde la detección del corte. Si recargaste la página, entrá con el mismo nombre antes de que venza la reserva y recuperás tu lugar con tus puntos. Salir voluntariamente libera la plaza. Mientras alguien escribe su nombre, la pantalla muestra en vivo si la partida se creó, se llenó o terminó. Quien entra con el mapa sin preparar espera unos segundos en el botón y no en combate.
 

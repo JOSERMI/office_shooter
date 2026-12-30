@@ -117,6 +117,7 @@ try {
   assert.equal(await a.locator('#size option').last().innerText(),'5 vs 5')
   assert.deepEqual(await a.evaluate(()=>[...document.querySelectorAll('[id]')].map(e=>e.id).filter((x,i,a)=>a.indexOf(x)!==i)),[])
   assert.equal(await a.getAttribute('html','data-transport'),'worker')
+  assert.match(await a.innerText('#rankingRows'),/Todavía no hay bajas entre personas/)
   await a.screenshot({path:output+'/entrada.jpg',quality:90})
   await a.click('#leaveRoom')
   await door(a,'José',{roomMode:'rounds',beacon:true,size:1,fill:false,teamA:'Faro',teamB:'Cumbre'})

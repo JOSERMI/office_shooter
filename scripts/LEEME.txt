@@ -76,6 +76,12 @@ No hace falta instalar paquetes npm. Usalo en una LAN privada autorizada.
 5. La próxima partida arranca sola con los mismos ajustes. Para cambiarlos
    tienen que salir todos. Usá Ctrl+C en la terminal para detener el servidor.
 
+RANKING HISTÓRICO
+El servidor acumula bajas y muertes por nombre, sólo entre personas. Las de
+bots y las de práctica no cuentan. Se guarda en ranking/ranking.json. Conservá
+esa carpeta al actualizar. Para empezar de cero, detené el servidor y borrá
+el archivo. No hay contraseña: quien use tu nombre suma en tu fila.
+
 Solo se escucha en la interfaz elegida, por defecto en el puerto TCP 8787.
 Si la red aísla los equipos o bloquea el puerto, consultá a TI. No expongas
 el servicio a Internet. Si la conexión se corta, dejá abierta la pestaña.

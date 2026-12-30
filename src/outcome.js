@@ -53,7 +53,7 @@ export function outcome(onOpen,replay,exit,next=()=>undefined){
       $('resultMode').textContent=$('finalMode').textContent=mode
       const [a,total,b]=$('finalScore').children
       a.textContent=g.teams[0];b.textContent=g.teams[1];total.textContent=score
-      $('backAfter').textContent=lan?'Ver equipos y vestuario':'Menú principal'
+      $('backAfter').textContent=lan?'Equipos, vestuario y ranking':'Menú principal'
       $('again').hidden=lan
       countdown()
       if(lan)ticker=setInterval(countdown,250)

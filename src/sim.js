@@ -181,6 +181,7 @@ export class Game {
       }
       this.drops.push({id:v.weapon,ammo:v.ammo,reserve:v.reserve,x:v.x,z:v.z})
       p.kills++;p.points+=100;v.deaths++
+      this.tally?.(p,v)
       if(v.bot)p.botKills++
       for(const q of this.players)if(q!==p&&q.team===p.team&&(ledger.get(q.uid||q.id)||0)>=25){
         q.assists++;q.points+=40

@@ -534,5 +534,23 @@ main .subtitle{margin-bottom:1.6vh}
 #roomPanel #enterMatch:disabled{opacity:.62;cursor:default}
 #roomPanel #connectInfo{color:#c9dcec}
 #nextMatch:not([hidden]),#nextRound:not([hidden]){margin:10px 0;color:var(--sun);font-size:17px}
-#nextRound:not([hidden]){margin:1.4vh 0 0;text-align:right}
 main .maps[hidden],main>.row[hidden]{display:none}
+#after{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:baseline;margin:1.2vh 0 0}
+#after p{margin:0}
+#after #nextRound{margin:0 0 0 auto}
+#standing{color:#cfe1ef;font-size:17px}
+#ranking{margin-top:12px;border-top:1px solid #ffffff24;padding-top:8px}
+#inRoom:not([hidden])~#ranking #rankingRows{columns:3}
+#joinPanel:not([hidden]):has(#settings:not([hidden]))~#ranking li:nth-child(n+7){display:none}
+#ranking .rankHead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+#roomPanel #ranking h3{margin:0;color:var(--sun)}
+#ranking small{color:#a9c0d2;font-size:13px}
+#rankingRows{list-style:none;margin:5px 0 0;padding:0;columns:2;column-gap:26px}
+#rankingRows li{display:flex;align-items:center;gap:10px;padding:2px 8px;break-inside:avoid;font-size:16px;border-bottom:1px solid #ffffff14}
+#rankingRows li i{font:normal 18px Titular;color:#8fa9bd;min-width:1.5em;text-align:right}
+#rankingRows li b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rankingRows li span{font-variant-numeric:tabular-nums;color:#dfeaf3}
+#rankingRows li:first-child i{color:var(--sun)}
+#rankingRows li.own{background:#ffd32524;border-radius:4px}
+#roomPanel #rankingRows p{margin:0;color:#b8cbda;font-size:15px}
+@media(max-width:560px){#rankingRows{columns:1}}

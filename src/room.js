@@ -131,6 +131,11 @@ export class Room {
     this.game.teams=this.teams
     this.game.skill=this.skill
     this.game.emit=(type,data)=>this.publish?.(this.events.add(type,{match:this.match,...data}))
+    // Only people on both ends, and nobody whose connection just dropped.
+    this.game.tally=(killer,victim)=>{
+      const [a,b]=[killer,victim].map(p=>p.bot?null:this.members.get(p.id))
+      if(a&&b&&!a.until&&!b.until)this.scored?.(a.name,b.name)
+    }
     this.seatPlayers()
   }
   seatPlayers(){

@@ -217,6 +217,10 @@
     </div>
     <button id="backGame" hidden>Volver a la partida</button>
   </section>
+  <section id="ranking" aria-label="Ranking histórico" hidden>
+    <div class="rankHead"><h3>Ranking histórico</h3><small>Bajas / muertes entre personas</small></div>
+    <ol id="rankingRows"></ol>
+  </section>
   <div id="notice" role="status"></div>
 </dialog>
 <dialog id="outcome" aria-labelledby="outcomeTitle">
@@ -241,7 +245,7 @@
   <section id="summary" hidden>
     <div class="resultHead"><h2 id="resultName"></h2><strong id="resultScore"></strong><span id="resultMode"></span></div>
     <div id="finalStats"></div>
-    <p id="nextRound" role="status" hidden></p>
+    <div id="after"><p id="standing" hidden></p><p id="nextRound" role="status" hidden></p></div>
     <div class="finalActions"><button id="backAfter">Menú principal</button><button id="again">Volver a jugar</button></div>
   </section>
 </dialog>
