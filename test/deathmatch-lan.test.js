@@ -7,7 +7,7 @@ import {startHost,connect} from './peers.js'
 test('rondas por defecto y duración validada por el anfitrión',()=>{
   assert.equal(new Room('X').minutes,0)
   for(const minutes of [-1,6,8,12,'5',true])assert.throws(()=>new Room('X',{minutes}),RuleError)
-  for(const minutes of [5,7,9,10]){
+  for(const minutes of [1,5,7,9,10]){
     const room=new Room('X',{minutes,beacon:true})
     assert.equal(room.info().minutes,minutes)
     assert.equal(room.info().beacon,false)

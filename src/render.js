@@ -7,6 +7,8 @@ import {actorMarks} from './actor-marks.js'
 import {identify} from './team-marks.js'
 import {quality,profiles,density} from './graphics.js'
 import {collection} from './rig-library.js'
+import {arms} from './arsenal.js'
+import {styles} from './skin.js'
 import {reflections} from './outfitting.js'
 import {Resolution,AutoResolution,RefreshRate,distant} from './resolution.js'
 import {effects} from './effects.js'
@@ -60,7 +62,7 @@ export function renderer(canvas,profile='equilibrado') {
   profile=quality(profile)
   const config=profiles[profile],low=!config.shadow,high=!!config.hz
   const automatic=profile==='automatico',refresh=new RefreshRate()
-  const gl=new T.WebGLRenderer({canvas,antialias:!low,alpha:false})
+  const gl=new T.WebGLRenderer({canvas,antialias:!low,alpha:false,powerPreference:'high-performance'})
   gl.autoClear=false
   gl.shadowMap.enabled=!low
   gl.shadowMap.type=T.PCFShadowMap
@@ -127,7 +129,10 @@ export function renderer(canvas,profile='equilibrado') {
   const actors=[]
   const baked=new Set()
   let elapsed=0,previousMap=-1
+  // A staged frame poses everything but leaves the drawing to its caller.
+  let staging=false
   function draw(map,top,still=false) {
+    if(staging)return
     const hz=resolution.hz??config.hz
     if(!baked.has(map)||(!still&&high&&(!playing||previousMap!==map||elapsed>=1/hz))){
       gl.shadowMap.needsUpdate=true
@@ -261,18 +266,23 @@ export function renderer(canvas,profile='equilibrado') {
   // Keep rehearsal poses off screen and restore the menu before presenting.
   const prepared=new Map()
   function prepare(id,skin,roster){
-    if(!prepared.has(id))prepared.set(id,prime(id,skin,roster))
+    if(!prepared.has(id)){
+      // A match that starts first cuts the rehearsal short. Allow another try.
+      const work=prime(id,skin,roster).then(done=>{if(!done)prepared.delete(id)})
+      prepared.set(id,work)
+      work.catch(()=>prepared.delete(id))
+    }
     return prepared.get(id)
   }
   async function prime(id,skin,roster){
     await preload(id)
-    if(playing)return
+    if(playing)return false
     const stage=scenes[id]
     const next=()=>new Promise(requestAnimationFrame)
     const samples=new T.Group()
     for(const team of [0,1]){
       await next()
-      if(playing)return
+      if(playing)return false
       const basic=identify(operator(team),team)
       basic.equip(2);basic.detail(true)
       samples.add(basic)
@@ -298,14 +308,15 @@ export function renderer(canvas,profile='equilibrado') {
         if(mesh.material[key])textures.add(mesh.material[key])
     })
     for(const tex of textures){
-      if(playing)return
+      if(playing)return false
       gl.initTexture(tex)
       if(tex.image?.width>=512)await next()
     }
     await Promise.all([gl.compileAsync(stage,sampleCam),gl.compileAsync(samples,sampleCam,stage),
       gl.compileAsync(first,front,view)])
     await next()
-    if(playing)return
+    if(playing)return false
+    if(!await company(id,skin,next))return false
     // Run the very same first-person and remote-actor path once with a
     // local disposable formation. No connection, tick or input is involved.
     const rehearsal=new Game(id,711,false,false,5)
@@ -344,7 +355,7 @@ export function renderer(canvas,profile='equilibrado') {
     // Give the GPU a bounded head start without holding up the UI thread.
     if(high&&!playing){
       const ctx=gl.getContext(),fence=ctx.fenceSync(ctx.SYNC_GPU_COMMANDS_COMPLETE,0)
-      if(!fence)return
+      if(!fence)return true
       try{
         ctx.flush()
         const limit=performance.now()+700
@@ -360,6 +371,62 @@ export function renderer(canvas,profile='equilibrado') {
       smooth=now>prior&&now-prior<34?smooth+1:0
       prior=now
     }
+    return true
+  }
+  // Everything that may turn up mid-match: each kind of outfit, near and far,
+  // the five weapons, the fallen, shots, impacts, smoke and supplies. A shader
+  // compiled on first sight freezes the game, so link them all beforehand and
+  // off the main thread where the browser allows it.
+  async function company(id,skin,next){
+    const looks=[skin.style,...styles.map((_,style)=>style).filter(style=>style!==skin.style)]
+    for(const [i,style] of looks.entries()){
+      if(playing)return false
+      for(const near of [true,false])warmLook(i%2,{style,glove:i%3,paint:i%3},near)
+      await next()
+    }
+    const cast=[0,1].map(shift=>{
+      const game=new Game(id,712+shift,false,false,5)
+      game.round=-2-shift
+      const [me,...others]=game.players
+      Object.assign(me,skin,maps[id].spawns[0],{weapon:2,serial:0,flash:0})
+      for(const [i,q] of others.entries())Object.assign(q,{
+        x:(i%3-1)*1.3,z:me.z-3-(i%2)*13-Math.floor(i/3),yaw:Math.PI,seen:true,
+        style:looks[(i+shift*9)%looks.length],glove:i%3,paint:i%3,weapon:(i+shift)%arms.length,flash:.1,hp:100
+      })
+      // One casualty per side shows the outfit without its team light.
+      for(const q of [others[1],others[6]])Object.assign(q,{hp:0,deathAt:game.step})
+      game.clouds=[{x:0,z:me.z-6,r:2.6,end:99}]
+      return game
+    })
+    const act=game=>{
+      const me=game.players[0]
+      Object.assign(me,{serial:0,flash:0,impact:null})
+      frame(id,game,0,0,0,false,.016)
+      Object.assign(me,{serial:1,flash:.1,impact:[me.x,1.2,me.z-4,0,0,1,0]})
+      frame(id,game,0,0,0,false,.016)
+    }
+    for(const game of cast){
+      if(playing)return false
+      staging=true
+      try{act(game)}finally{staging=playing=false}
+      await Promise.all([gl.compileAsync(scenes[id],camera),gl.compileAsync(view,front)])
+      if(playing)return false
+      // Upload buffers and shadows with a real pass through a tiny window.
+      try{
+        gl.setScissor(0,0,2,2);gl.setScissorTest(true)
+        if(high)gl.shadowMap.needsUpdate=true
+        act(game)
+      }finally{
+        gl.setScissorTest(false)
+        playing=false;previous=-1
+        for(const slot of actors){slot.body=null;slot.round=null;slot.far=undefined;slot.actor.visible=false}
+        for(const s of smoke)s.visible=false
+        fx.reset()
+      }
+      if(activeMenu!=null)panorama(activeMenu)
+      await next()
+    }
+    return !playing
   }
   function frame(map,state,who,yaw,pitch,aim,dt,fov=74,motion=1,fall=null,frameTime=dt) {
     playing=true

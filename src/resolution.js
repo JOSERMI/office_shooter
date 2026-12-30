@@ -55,16 +55,21 @@ export class AutoResolution {
   get scale(){return levels[this.level].scale}
   get near(){return levels[this.level].near}
   get hz(){return levels[this.level].hz}
-  resetWindow(){this.elapsed=this.count=this.worst=0}
+  resetWindow(){this.elapsed=this.count=this.worst=0;this.frames=[]}
   update(dt){
     if(!(dt>0)||!Number.isFinite(dt))return false
-    // Discount the single worst frame, including a shader compile or UI hitch.
+    // Discount the slowest frames, at most one in twenty. A handful of shader
+    // or UI hitches is not a load that fewer pixels could relieve.
     dt=Math.min(dt,.5)
     this.count++
     this.worst=Math.max(this.worst,dt)
     this.elapsed+=dt
+    this.frames.push(dt)
     if(this.elapsed-this.worst<1.5)return false
-    const fps=(this.count-1)/(this.elapsed-this.worst),old=this.level
+    const skip=Math.max(1,Math.floor(this.count*.05))
+    const steady=this.elapsed-this.frames.sort((a,b)=>b-a).slice(0,skip).reduce((sum,x)=>sum+x,0)
+    if(steady<1.5)return false
+    const fps=(this.count-skip)/steady,old=this.level
     this.resetWindow()
     if(fps<this.goal*.9){
       this.level=Math.max(0,old-(fps<this.goal*.65?2:1))

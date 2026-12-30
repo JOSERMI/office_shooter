@@ -169,7 +169,7 @@ try {
   await b.waitForFunction(()=>document.querySelector('#notice').textContent.includes('Recuperando'))
   await b.keyboard.up('f')
   await b.waitForSelector('#hud')
-  await b.waitForFunction(()=>document.querySelector('#status').textContent.includes('LAN'))
+  await b.waitForFunction(()=>document.querySelector('#status').dataset.play==='lan')
   assert.equal(links.length,3)
   assert.equal(await b.innerText('#round'),priorRound)
   assert.equal(await b.isVisible('#hostBar'),false)

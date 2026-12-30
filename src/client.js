@@ -1,4 +1,4 @@
-import {durations,respawnSeconds} from './deathmatch.js'
+import {durations,usualMinutes,respawnSeconds} from './deathmatch.js'
 import {lineup} from './lineup.js'
 import {HEAL,SPEED,DAMAGE,DURATION} from './pickups.js'
 import {radarArt,radarScale} from './radar.js'
@@ -8,7 +8,7 @@ import {intro} from './intro.js'
 import {outcome} from './outcome.js'
 import {scoreboard} from './board.js'
 import {renderer} from './render.js'
-import {maps,sectors,sector} from './maps.js'
+import {maps,sectors} from './maps.js'
 import {Game,DT,clamp,angle} from './sim.js'
 import {mixer} from './sound.js'
 import {Announcer} from './announcer.js'
@@ -198,11 +198,11 @@ function select(i) {
 cards.forEach(b=>{
   const i=Number(b.dataset.map)
   b.firstElementChild.src=thumbnails[i]
-  b.onclick=()=>select(i)
+  b.onclick=()=>{select(i);rehearse()}
 })
 function configureRules(prefix,beacon){
   const choice=$(prefix+'Mode'),duration=$(prefix+'Minutes')
-  for(const n of durations)duration.add(new Option(n+' min',n))
+  for(const n of durations)duration.add(new Option(n+' min',n,n===usualMinutes,n===usualMinutes))
   const update=()=>{
     const timed=choice.value==='dm'
     duration.parentElement.hidden=!timed
@@ -239,6 +239,7 @@ $('fullscreen').onclick=async()=>{
 select(map);mode(lan);scene.preview(map,0,look)
 const screening=premiere({lan,prefs,setSound})
 $('loading').remove()
+if(!lan)(window.requestIdleCallback??setTimeout)(()=>rehearse())
 function warm(skin,id=0){
   if(id>=arms.length||!window.requestIdleCallback)return
   requestIdleCallback(deadline=>{
@@ -388,7 +389,22 @@ play.onclick=()=>{
   if(lan){connection.open(map,normalizeName(prefs.nickname,''),look);return}
   startPractice()
 }
-function startPractice(){
+// Practice gets the same rehearsal as a LAN room. It starts in the menu, so
+// the wait after the click only exists for someone who plays right away.
+function rehearse(){
+  return scene.ready.then(()=>scene.prepare(map,look)).catch(err=>console.warn('Preparación de mapa',err))
+}
+let entering=false
+async function startPractice(){
+  if(entering)return
+  entering=true
+  const busy=active
+  const label=play.firstElementChild,title=label.textContent
+  const notice=setTimeout(()=>{label.textContent='Preparando…'},120)
+  await Promise.race([rehearse(),new Promise(resolve=>setTimeout(resolve,6000))])
+  clearTimeout(notice);label.textContent=title;entering=false
+  // Someone may have opened the gallery or a LAN room while waiting.
+  if(lan||active&&!busy)return
   active=false
   resetNetwork()
   local=new Game(map,Math.floor(Math.random()*2**32),false,$('practiceBeacon').checked,3,
@@ -472,7 +488,8 @@ function renderHud(g,p,me,dir) {
       b.replaceChildren(small,String(g.score[i]))
     }
   }
-  set('status',sectors[map][sector(p.x)]+' · '+g.teams[me.team]+'  /  '+(lan?'LAN · '+rtt+' ms':'PRÁCTICA')+' · '+(fps||'–')+' FPS'+(auto?' · AUTO '+prefs.fpsTarget:''))
+  set('status',(fps||'–')+' FPS')
+  $('status').dataset.play=lan?'lan':'practica'
   $('status').style.color=colors[me.team]
   set('banner',g.phase==='match'?'':ready?'Equipo '+g.teams[me.team]+'  ·  '+seconds:g.phase==='live'?'':g.winner<0?'Empate':
     (me.team===g.winner?'Ganaste':'Perdiste')+' la ronda'+' · '+g.reason)
