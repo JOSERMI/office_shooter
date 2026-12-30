@@ -48,7 +48,10 @@ const portraits=asset('retratos','webp',faces)
 const fabric=readFileSync('assets/tejidos-p16.webp')
 const cloth=asset('tejidos','webp',fabric)
 const localFaces=asset('rostros','js','window.TurnoFaces='+JSON.stringify([faces,fabric].map(bytes=>'data:image/webp;base64,'+bytes.toString('base64'))))
-const style=(await transform(read('src/style.css'),{loader:'css',minify:true})).code
+const posters=['portada','fondo'].map(name=>asset(name,'webp',readFileSync('assets/cine/'+name+'.webp')))
+const movie=asset('apertura','mp4',readFileSync('capturas/p24/Intro.mp4'))
+const style=(await transform(read('src/style.css')+'\n'+read('src/cine/estreno.css'),{loader:'css',minify:true})).code
+  .replaceAll('portada.webp',posters[0]).replaceAll('fondo.webp',posters[1])
   .replaceAll('retratos-p14.webp',icons)
   .replaceAll('doom-p16.png',doom)
   .replace(/url\((\w+\.woff2)\)/g,(_,name)=>
@@ -75,6 +78,7 @@ const offline=asset('offline','js','window.TurnoGLB='+JSON.stringify(local))
 // file:// has no catalog endpoint. The LAN host builds its own list on startup.
 writeFileSync('dist/musica.js',musicLibrary().script)
 const page=read('src/index.html')
+  .replace('{{movie}}',movie)
   .replace('{{version}}',JSON.parse(read('package.json')).version)
   .replace('<style>/* styles */</style>','<link rel="stylesheet" href="'+css+'">')
   .replace('<script>/* client */</script>','<script src="'+motor+'"></script>\n<script src="musica.js"></script>\n<script src="'+game+'"></script>')
@@ -83,7 +87,7 @@ const page=read('src/index.html')
 const pages=['Turno-Cero.html','LAN.html']
 writeFileSync('dist/'+pages[0],page)
 writeFileSync('dist/'+pages[1],page.replace('<html ','<html data-lan="1" ').replace('FPS táctico</title>','LAN</title>'))
-// La intro se abre sola en Intro.html mientras no se una al inicio.
+// La vista 3D independiente permite exportar la misma escena sin cargarla en la partida.
 const introStyle=(await transform(read('src/cine/intro.css'),{loader:'css',minify:true})).code
   .replace(/url\((\w+\.woff2)\)/g,(_,name)=>'url(data:font/woff2;base64,'+readFileSync('assets/'+name).toString('base64')+')')
 pages.push('Intro.html')
@@ -104,6 +108,6 @@ const lab=read('src/voces.html')
   .replace('</body>',()=>'<!-- Barlow · '+read('assets/OFL.txt')+' -->\n</body>')
 pages.push('Voces.html')
 writeFileSync('dist/Voces.html',lab)
-const manifest={pages,shared:[motor,game,css,portraits,cloth,icons,doom,textiles],audio,notices,rigs,offline,localFaces,worker,cine:Object.values(cast),cineLocal}
+const manifest={pages,shared:[motor,game,css,portraits,cloth,icons,doom,textiles],audio,notices,rigs,offline,localFaces,worker,posters,movie,cine:Object.values(cast),cineLocal}
 writeFileSync('dist/manifest.json',JSON.stringify(manifest,null,2)+'\n')
 for(const file of Object.values(manifest).flat())console.log(file,readFileSync('dist/'+file).length,'bytes')

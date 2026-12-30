@@ -3,7 +3,7 @@ import {createServer as https} from 'node:https'
 import {readFileSync} from 'node:fs'
 import {readFile} from 'node:fs/promises'
 import {gzipSync} from 'node:zlib'
-import {musicLibrary,streamMusic} from './music-library.js'
+import {musicLibrary,streamMedia} from './music-library.js'
 import {networkInterfaces} from 'node:os'
 
 export function interfaces() {
@@ -32,12 +32,13 @@ export function web(options={}) {
   const mime={png:'image/png',webp:'image/webp',glb:'model/gltf-binary',html:'text/html',js:'text/javascript',css:'text/css',txt:'text/plain'}
   // Only serve generated files listed in this build. Never expose ZIPs,
   // server config or an arbitrary path under dist.
-  for(const file of [...manifest.pages,...manifest.shared,...manifest.rigs,...manifest.cine??[],manifest.worker,manifest.audio,manifest.notices]){
+  for(const file of [...manifest.pages,...manifest.shared,...manifest.rigs,...manifest.cine??[],...manifest.posters??[],manifest.worker,manifest.audio,manifest.notices]){
     if(!/^[\w-]+\.(html|js|css|txt|glb|webp|png)$/.test(file))throw Error('Archivo no válido en manifest')
     const data=readFileSync(new URL('../dist/'+file,import.meta.url))
     const type=file.split('.').at(-1)
     routes.set('/'+file,{data,gzip:gzipSync(data,{level:9}),type:mime[type],page:type==='html'})
   }
+  const movie=/^apertura-[a-f0-9]{16}\.mp4$/.test(manifest.movie)?'/'+manifest.movie:null
   const music=musicLibrary(options.musicDir)
   const list=Buffer.from(music.script)
   routes.set('/musica.js',{data:list,gzip:gzipSync(list),type:mime.js,page:true})
@@ -47,7 +48,10 @@ export function web(options={}) {
   const files=new Map()
   const serve=async(req,res)=>{
     const path=req.url.split('?')[0]
-    if(music.paths.has(path)&&['GET','HEAD'].includes(req.method))return streamMusic(req,res,music.paths.get(path))
+    if(['GET','HEAD'].includes(req.method)){
+      if(path===movie)return streamMedia(req,res,new URL('../dist'+movie,import.meta.url),'video/mp4')
+      if(music.paths.has(path))return streamMedia(req,res,music.paths.get(path),'audio/mpeg')
+    }
     // Only an opaque seat identifier can address audio. The cache directory,
     // archive of takes and Sound API are never served over this port.
     const alias=/^\/v4\/alias\/([\w-]{12})\.(wav|mp3)$/.exec(path)

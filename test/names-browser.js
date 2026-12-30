@@ -29,7 +29,7 @@ try{
       return start.apply(this,args)
     }
   })
-  await page.goto(pathToFileURL(resolve('dist/Turno-Cero.html')).href)
+  await page.goto(pathToFileURL(resolve('dist/Turno-Cero.html')).href+'?intro=0')
   await page.click('#controls')
   const voices=await page.evaluate(async()=>{
     speechSynthesis.getVoices()

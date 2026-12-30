@@ -5,10 +5,10 @@ export const S={
   tickets:11.3,saca:13.5,plomo:14.15,fuego:14.7,huida:14.5,congela:16.3
 }
 // Tiempo de sala → tiempo de la historia. Hay cámara lenta en el impacto y
-// la historia se detiene al final, pero la cámara sigue viva.
+// la historia se detiene al final, con un breve reencuadre de cámara.
 const pace=[[0,0],[5.2,5.2],[6.5,5.75],[7.6,6.5],[10.4,9.3],[15.4,14.3],[16.3,15.2],[18.4,16.12],[19.3,S.congela]]
 export const duration=19.3
-export const settle=2.4
+export const settle=1.1
 
 export const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x))
 export const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)}
@@ -84,20 +84,9 @@ export function lastShot(s){
   return last
 }
 
-// Globos y onomatopeyas, en tiempo de la historia.
-export const words=[
-  {id:'silbido',text:'¡FIUUUU!',from:3.1,to:5.05,kind:'filo',color:'#ffffff',ink:'#0c2c5e',tilt:-.2},
-  {id:'boom',text:'¡KA-BOOOM!',from:S.impacto+.03,to:S.bajada+.35,kind:'estrella',color:'#ffd21f',ink:'#d3200f',tilt:-.09},
-  {id:'crash',text:'¡CRASH!',from:8.55,to:9.35,kind:'estrella',color:'#ffffff',ink:'#0075be',tilt:.12},
-  {id:'tickets',text:['¿¿QUERÉS','TUS TICKETS???'],from:S.tickets,to:S.saca+.25,kind:'globo',color:'#ffffff',ink:'#15171c',tilt:-.02},
-  {id:'plomo',text:['¡¡TOMÁ','PLOMO!!'],from:S.plomo,to:99,kind:'grito',color:'#ffe23d',ink:'#b3100f',tilt:-.05},
-  {id:'ratata',text:'¡RATATATÁ!',from:S.fuego+.05,to:99,kind:'estrella',color:'#ff8a1f',ink:'#4a0b06',tilt:.1},
-  {id:'nooo',text:'¡¡NOOO!!',from:S.huida+.75,to:99,kind:'filo',color:'#7fe0ff',ink:'#0a2348',tilt:.14}
-]
-// Aparición con rebote y salida rápida.
-export function pop(word,s){
-  if(s<word.from||s>word.to)return 0
-  const a=(s-word.from)/.26,b=(word.to-s)/.14
-  const rise=a>=1?1:1+2.7*(a-1)**3+1.7*(a-1)**2
-  return Math.max(0,Math.min(rise,b<1?b:9))
+// Las entradas de diálogo siguen el reloj de la sala, incluida la cámara lenta.
+export const dialogue={
+  tickets:when(S.tickets),
+  plomo:when(S.plomo)-.38,
+  huida:when(S.huida+.75)
 }

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {S,story,when,duration,camera,shots,shotsFired,lastShot,words,pop,curve} from '../src/cine/guion.js'
+import {S,story,when,duration,camera,shots,shotsFired,lastShot,dialogue,curve} from '../src/cine/guion.js'
 import {neutral,mix,timeline,Actor} from '../src/cine/actor.js'
 import {boss,friend,dev,places,release} from '../src/cine/elenco.js'
 
@@ -31,13 +31,13 @@ test('la cámara no pega saltos y no atraviesa el piso',()=>{
   }
   assert.equal(shots.at(-1).t,duration)
 })
-test('los diálogos usan el texto pedido y quedan en el cuadro final',()=>{
-  const by=id=>words.find(w=>w.id===id)
-  assert.equal([by('tickets').text].flat().join(' '),'¿¿QUERÉS TUS TICKETS???')
-  assert.equal([by('plomo').text].flat().join(' '),'¡¡TOMÁ PLOMO!!')
-  assert.equal(pop(by('tickets'),S.tickets+.6),1)
-  assert.equal(pop(by('tickets'),S.congela),0)
-  for(const id of ['plomo','ratata','nooo'])assert.equal(pop(by(id),S.congela),1,id)
+test('los diálogos entran al preguntar, apuntar y huir sin pisarse',()=>{
+  assert.ok(dialogue.tickets+1.4<dialogue.plomo)
+  assert.ok(dialogue.plomo<when(S.fuego))
+  assert.ok(dialogue.plomo+1.25<dialogue.huida)
+  assert.ok(dialogue.huida+1.85<duration)
+  assert.ok(boss(story(dialogue.tickets+.24)).pose.face.grito>.85)
+  assert.ok(boss(story(dialogue.plomo+.64)).pose.face.grito>.85)
 })
 test('las poses se mezclan sin perder campos ni producir valores inválidos',()=>{
   const line=timeline([[0,neutral],[1,{...neutral,hip:[1,0,0],face:{grito:1}},.5]])

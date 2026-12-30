@@ -12,7 +12,6 @@ import {places,boss,friend,dev,aimed,release} from './elenco.js'
 import {tower,city,sky,CARTEL,FRENTE} from './ciudad.js'
 import {lobby,notebook,LARGO,ANCHO} from './planta.js'
 import {shards,debris,missile,route,particles,puff,blast,trail,dust,papers,gunfire,flare,hit} from './efectos.js'
-import {captions} from './historieta.js'
 import {soundtrack} from './banda.js'
 
 export const models=['jefe','dev','valentina','camila','renata','logo']
@@ -54,7 +53,7 @@ const levels={
 //   menú (0 = centrada, .2 = un quinto del ancho).
 export async function cinematic(canvas,{level='alto',encuadre=0,sound=.8,reduced=false,onfreeze=()=>{},onprogress=()=>{}}={}){
   const config=levels[level]??levels.alto
-  const gl=new T.WebGLRenderer({canvas,antialias:!config.bloom,powerPreference:'high-performance',preserveDrawingBuffer:false})
+  const gl=new T.WebGLRenderer({canvas,antialias:!config.bloom,powerPreference:'high-performance',preserveDrawingBuffer:true})
   gl.toneMapping=T.ACESFilmicToneMapping
   gl.toneMappingExposure=1.02
   gl.shadowMap.enabled=true
@@ -183,13 +182,13 @@ export async function cinematic(canvas,{level='alto',encuadre=0,sound=.8,reduced
     bloom=new UnrealBloomPass(new T.Vector2(16,16),.34,.5,1.15)
     composer.addPass(new RenderPass(scene,cam));composer.addPass(bloom);composer.addPass(new OutputPass())
   }
-  const comics=await captions()
+  const overlay=new T.Scene()
   // Viñeta y destello del congelado, por encima de la imagen final.
   const veil=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{destello:{value:0},borde:{value:.55}},
     vertexShader:'varying vec2 p;void main(){p=position.xy;gl_Position=vec4(position.xy,0.,1.);}',
     fragmentShader:'varying vec2 p;uniform float destello,borde;void main(){float v=borde*smoothstep(.55,1.75,length(p));gl_FragColor=vec4(vec3(step(.002,destello)),max(v*(1.-destello)*step(destello,.002),destello));}'}))
   veil.frustumCulled=false;veil.renderOrder=1
-  comics.add(veil)
+  overlay.add(veil)
   const audio=soundtrack(sound)
 
   let width=0,height=0
@@ -204,8 +203,6 @@ export async function cinematic(canvas,{level='alto',encuadre=0,sound=.8,reduced
   }
   const tip=new T.Vector3(),tmp=new T.Vector3(),q=new T.Quaternion(),grip=new T.Vector3(),up=new T.Vector3()
   const throwFrom=new T.Vector3(),throwQ=new T.Quaternion()
-  const anchor={at:new T.Vector3(),size:1},anchors={}
-  for(const id of ['silbido','boom','crash','tickets','plomo','ratata','nooo'])anchors[id]={at:new T.Vector3(),size:1}
   function handheld(s,point,turn){
     // La notebook apoya en el antebrazo izquierdo, abierta hacia el jefe.
     const d=dev(s)
@@ -217,12 +214,6 @@ export async function cinematic(canvas,{level='alto',encuadre=0,sound=.8,reduced
   handheld(release,throwFrom,throwQ)
   const landing=new T.Vector3(.1,1.72,-4.75),landQ=new T.Quaternion().setFromEuler(new T.Euler(.62,-.42,-.38,'YXZ'))
 
-  // Letras fijas al encuadre: x e y de -1 a 1, alto como fracción del cuadro.
-  function pin(id,x,y,depth,part){
-    const a=anchors[id],k=Math.tan(cam.fov*Math.PI/360)*depth
-    a.at.set(x*k*cam.aspect,y*k,-depth).applyMatrix4(cam.matrixWorld)
-    a.size=part*2*k
-  }
   let shadowKey=''
   function update(t){
     const s=story(t),out=s<S.puerta+.35,within=s>S.bajada+1.5
@@ -231,17 +222,13 @@ export async function cinematic(canvas,{level='alto',encuadre=0,sound=.8,reduced
     inside.visible=s>S.impacto+1;stage.visible=within;if(mirror)mirror.visible=within
     town.visible=s<S.planta+.6
     // Cámara, con sacudida en el impacto y en cada tiro.
-    const view=shot(t),freeze=smooth(S.congela-.25,S.congela,s),idle=Math.max(0,t-duration)
+    const view=shot(t),freeze=smooth(S.congela-.25,S.congela,s)
     const fired=lastShot(s),age=fired<0?9:s-shotsFired[fired]
     const quake=reduced?0:(s>S.impacto?1.5*Math.exp(-(s-S.impacto)*2.3):0)+.022*Math.exp(-age*16)*(1-freeze)+.09*smooth(8.35,8.5,s)*Math.exp(-Math.max(0,s-8.5)*4)
     const z=s>S.bajada?smooth(9.0,9.9,t):0
     cam.position.set(view.at[0]+quake*Math.sin(t*61),view.at[1]+quake*Math.sin(t*73+1),view.at[2]+ENTRADA*z)
     cam.up.set(0,1,0)
     cam.lookAt(view.to[0],view.to[1]+quake*.5*Math.sin(t*57+2),view.to[2]+ENTRADA*z)
-    // Congelado: vaivén mínimo, para que el fondo del menú respire.
-    if(idle){
-      cam.translateX(.045*Math.sin(idle*.31)*Math.min(1,idle/3));cam.translateY(.022*Math.sin(idle*.23+.8)*Math.min(1,idle/3)-.022*Math.sin(.8)*Math.min(1,idle/3))
-    }
     cam.rotateZ(view.roll);cam.fov=view.fov
     // En pantallas angostas se abre el campo para no perder los costados.
     if(cam.aspect<1.5)cam.fov=Math.min(82,2*Math.atan(Math.tan(view.fov*Math.PI/360)*1.5/cam.aspect)*180/Math.PI)
@@ -318,18 +305,6 @@ export async function cinematic(canvas,{level='alto',encuadre=0,sound=.8,reduced
     if(shadow!==shadowKey){gl.shadowMap.needsUpdate=true;shadowKey=shadow}
     sun.shadow.autoUpdate=s<S.puerta;key.shadow.autoUpdate=within
 
-    // ----- letras
-    const place=(id,x,y,z,size)=>{const a=anchors[id];a.at.set(x,y,z);a.size=size}
-    pin('silbido',.16,.62,20,.13)
-    pin('boom',-.1,.38,20,.42)
-    pin('crash',.42,-.3,8,.27)
-    const seated=freeze
-    place('tickets',-.22,2.4,-8.8+ENTRADA,.86)
-    place('plomo',1.28,2.36-.02*seated,-8.3+ENTRADA,.82)
-    place('ratata',1.2,.6,-7.2+ENTRADA,.5)
-    const at=cast.dev.holder.position
-    place('nooo',at.x-.62,2.0,at.z+ENTRADA,.33)
-    comics.at(s,t,cam,anchors,{})
     veil.material.uniforms.destello.value=reduced?0:.9*Math.exp(-Math.max(0,boom)*26)*(boom>=0)+.5*smooth(S.congela-.05,S.congela-.004,s)*Math.exp(-Math.max(0,t-duration+.25)*5)
     return s
   }
@@ -343,20 +318,24 @@ export async function cinematic(canvas,{level='alto',encuadre=0,sound=.8,reduced
     gl.toneMapping=T.NoToneMapping
     gl.autoClear=false
     gl.setRenderTarget(null)
-    gl.render(comics,cam)
+    gl.render(overlay,cam)
   }
 
   let clock=0,frame=0,last=0,frozen=false,running=false
-  const freeze=()=>{if(!frozen){frozen=true;onfreeze()}}
+  const freeze=()=>{
+    api.pause()
+    api.seek(duration+settle)
+    if(!frozen){frozen=true;onfreeze()}
+  }
   function tick(now){
     if(!running)return
     frame=requestAnimationFrame(tick)
     const dt=Math.min(.05,(now-last)/1000)
     last=now
-    clock+=dt
-    audio.at(update(clock))
+    clock=audio.time??clock+dt
+    if(clock>=duration+settle)return freeze()
+    update(clock)
     render()
-    if(clock>=duration)freeze()
   }
   const api={
     duration,settle,moments:S,
@@ -366,21 +345,21 @@ export async function cinematic(canvas,{level='alto',encuadre=0,sound=.8,reduced
       clock=from;frozen=false;last=performance.now()
       if(!running){running=true;frame=requestAnimationFrame(tick)}
     },
-    // Salta al cuadro congelado, que queda vivo como fondo.
-    skip(){clock=Math.max(clock,duration);if(!running)api.play(clock);freeze()},
-    pause(){running=false;cancelAnimationFrame(frame)},
+    skip:freeze,
+    pause(){running=false;cancelAnimationFrame(frame);audio.stop()},
     seek(t){resize();clock=t;const s=update(t);render();return s},
     still(){api.seek(duration+settle);return canvas.toDataURL('image/webp',.9)},
-    encuadrar(x){encuadre=x},
+    encuadrar(x){encuadre=x;if(frozen)api.seek(duration+settle)},
     sound:()=>audio.start(),
     mute:()=>audio.stop(),
     stats:()=>({triangles:gl.info.render.triangles,calls:gl.info.render.calls,width:canvas.width,height:canvas.height}),
     dispose(){
-      api.pause();audio.stop()
+      api.pause()
       scene.traverse(o=>{
         o.geometry?.dispose()
         for(const m of [o.material].flat())if(m){for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose()}
       })
+      veil.geometry.dispose();veil.material.dispose()
       composer?.dispose();bloom?.dispose();mirror?.dispose();scene.environment?.dispose();gl.dispose()
     }
   }

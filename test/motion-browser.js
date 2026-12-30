@@ -14,7 +14,7 @@ mkdirSync(dir,{recursive:true})
 try{
   const time=new Date('2026-12-27T12:00:00Z')
   await p.clock.install({time})
-  await p.goto(h.origin)
+  await p.goto(h.origin+'/?intro=0')
   await p.waitForFunction(()=>document.documentElement.dataset.rigState==='glb'&&document.documentElement.dataset.faces==='ready')
   await p.click('#closet')
   await p.clock.pauseAt(new Date(time.getTime()+120000))

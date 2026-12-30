@@ -13,7 +13,7 @@ try{
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   await observeMusic(page)
-  await page.goto(pathToFileURL(resolve('dist/Turno-Cero.html')).href)
+  await page.goto(pathToFileURL(resolve('dist/Turno-Cero.html')).href+'?intro=0')
   await page.click('.maps button:nth-child(2)')
   await page.click('#play')
   await page.waitForSelector('#versus')

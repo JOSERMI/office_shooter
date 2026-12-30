@@ -1,0 +1,2 @@
+# Los recursos de origen conservan los bytes que verifica Utilero.
+assets/original/cine/** -text -diff

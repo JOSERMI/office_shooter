@@ -324,9 +324,15 @@ Al apuntar con aumento se amplía la distancia de detalle. Ultra intenta supermu
 
 ## Intro 3D · P24
 
-`Intro.html` muestra la intro en vivo, con el motor del juego: un misil destruye el logo de la torre, la cámara baja con los restos hasta la planta baja, el jefe responde a los tickets a los tiros y la escena se congela mientras el desarrollador huye. Dura 19 segundos. La torre, el salón y los cinco personajes son originales. Las armas y los guardias son los del juego.
+Al abrir el juego por primera vez en cada pestaña, elegí **Ver intro** o **Ir al menú**. La película dura 21 segundos. El jefe pregunta «¿Querés tus tickets?» y grita «¡Tomá plomo!». El desarrollador responde «¡Nooo!» mientras huye. Las voces argentinas y los efectos se reproducen desde el equipo o la LAN, sin globos de texto.
 
-Todavía no está unida al inicio. Para verla, `npm run build` y abrir `dist/Intro.html`, o `npm start` y entrar a `/Intro.html`.
+Con **M** alternás el sonido y con **Esc** saltás la escena. El menú aparece sobre el mismo cuadro congelado y conserva **Ver intro** al pie. El acceso LAN directo, las invitaciones y la preferencia de movimiento reducido entran al menú sin reproducirla. En la página del juego, `?intro=1` fuerza la portada y `?intro=0` la omite.
+
+El [video de arranque](capturas/p24/Intro.mp4) se pide por rangos al darle a reproducir. El juego libera el video y usa [el cuadro fijo](assets/cine/fondo.webp) de fondo al terminar, saltear o fallar la reproducción. El vestuario conserva la vista 3D. La música de menú espera al final de la escena.
+
+### Vista 3D independiente
+
+Para trabajar en la animación, ejecutá `npm run build` y abrí `dist/Intro.html` o `/Intro.html` en el servidor.
 
 | Parámetro | Qué hace |
 | --- | --- |
@@ -334,17 +340,7 @@ Todavía no está unida al inicio. Para verla, `npm run build` y abrir `dist/Int
 | `?menu` | Corre la escena a la derecha, con lugar para el menú |
 | `?nivel=bajo`, `medio` o `alto` | Resolución, brillos y reflejo del piso. Por defecto, `alto` |
 
-Para unirla al juego alcanza con esto:
-
-```js
-import {cinematic} from './cine/cine.js'
-const film=await cinematic(canvas,{level:'medio',encuadre:.22,onfreeze:mostrarMenu})
-film.play()              // film.skip() salta al final
-const fondo=film.still() // WebP del cuadro congelado
-film.dispose()           // libera la GPU antes de la partida
-```
-
-El sonido se activa con `film.sound()`, después de un gesto de la persona. Los tiempos, la cámara y los diálogos están en `src/cine/guion.js`, y las poses en `src/cine/elenco.js`. Con movimiento reducido se muestra solo el cuadro final.
+Para volver a exportar la escena, usá `node scripts/cine/mezcla.js` con FFmpeg, `npm run build`, `npm run intro -- --capturas --video` y una última compilación. Los tiempos de los diálogos, los efectos y la cámara están en `src/cine/guion.js`. La mezcla utiliza los efectos del juego y las tomas de Sound de `assets/audio/cine`. Las voces ficticias son Comando seco para el jefe y Relator de fútbol para el desarrollador. El montaje en video y la vista WebGL usan la misma pista. Ejecutá `node test/estreno-browser.js` para verificar la transición sobre el cuadro congelado.
 
 Los modelos se regeneran con Blender 5.3 como módulo de Python (`bpy`), en el entorno o en `.tmp/blender`:
 

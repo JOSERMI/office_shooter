@@ -45,7 +45,7 @@
     <button id="training"><svg><use href="#rifle"/></svg>Galería de tiro <span>5 armas ↗</span></button>
     <p id="error" role="status"></p>
   </main>
-  <footer><span>PREVIEW &nbsp; / &nbsp; V{{version}}</span><span id="sceneLabel">01 &nbsp; / &nbsp; DÁRSENA</span></footer>
+  <footer><span>PREVIEW &nbsp; / &nbsp; V{{version}}</span><button id="watchFilm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 4 12 8-12 8Z"/></svg>Ver intro</button><span id="sceneLabel">01 &nbsp; / &nbsp; DÁRSENA</span></footer>
 </section>
 <dialog id="dressing" aria-labelledby="closetTitle">
   <div class="closetTop"><h2 id="closetTitle">Vestuario</h2><button id="fanModel" type="button" aria-pressed="false" hidden>Probar capa</button><button id="zoomModel" type="button" aria-pressed="false">Acercar</button><button id="cancelStyle" aria-label="Cerrar sin guardar">×</button></div>
@@ -290,6 +290,19 @@
     <div class="finalActions"><button id="backAfter">Menú principal</button><button id="again">Volver a jugar</button></div>
   </section>
 </dialog>
+<section id="premiere" hidden aria-label="Introducción de Turno Cero">
+  <video id="movie" data-src="{{movie}}" preload="none" playsinline hidden></video>
+  <div id="premiereCopy">
+    <div class="brand"><b class="logo"></b> FPS TÁCTICO <i></i> LAN</div>
+    <h2>TURNO <em>CERO</em></h2>
+    <button id="startFilm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 4 12 8-12 8Z"/></svg>Ver intro <span>21 s</span></button>
+  </div>
+  <div id="filmTools">
+    <button id="filmSound" aria-pressed="true">Silenciar</button>
+    <button id="skipFilm">Ir al menú</button>
+  </div>
+  <span id="filmStatus" role="status"></span>
+</section>
 <div id="loading">TURNO CERO   /   Preparando escenarios…</div>
 <noscript>Activá JavaScript para jugar.</noscript>
 <!-- licenses -->

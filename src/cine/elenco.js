@@ -1,4 +1,4 @@
-import {S,clamp,smooth,curve,lastShot,shotsFired} from './guion.js'
+import {S,clamp,smooth,curve,lastShot,shotsFired,dialogue,story} from './guion.js'
 import {pose,timeline,mix} from './actor.js'
 
 // Posición y rumbo de cada personaje en la planta baja (rumbo 0 mira a cámara).
@@ -34,10 +34,14 @@ const bossLine=timeline([
   [0,abre],[S.planta+.5,abre],[S.tickets-.05,dedo,.42],[S.tickets+.45,sacude,.2],[S.tickets+.75,dedo,.22],
   [S.tickets+1.1,sacude,.2],[S.tickets+1.5,dedo,.25],[S.saca,busca,.42],[S.plomo+.12,apunta,.4]
 ])
+// Apertura de mandíbula en las vocales de cada toma, en tiempo de pantalla.
+const syllables=[[0,0],[.08,.55],[.24,1],[.4,.25],[.52,.6],[.64,.1],[.77,.83],[.93,.3],[1.06,.72],[1.31,0]]
+const question=curve(syllables.map(([t,a])=>[story(dialogue.tickets+t),a]))
+const shout=curve([[0,0],[.13,.6],[.28,.25],[.4,.92],[.51,.12],[.64,1],[.85,.26],[.98,1],[1.22,0]].map(([t,a])=>[story(dialogue.plomo+t),a]))
 export function boss(s){
   let p=bossLine(s)
-  const talk=s>S.tickets&&s<S.saca-.1||s>S.plomo-.15&&s<S.fuego?.5+.5*Math.sin(s*21)*Math.sin(s*8.3+1):0
-  if(talk)p={...p,face:{...p.face,grito:.35+.65*talk,boca:0}}
+  const talk=Math.max(question(s),shout(s))
+  if(s>S.tickets-.1)p={...p,face:{...p.face,grito:.12+.88*talk,boca:0}}
   // Retroceso: cada tiro empuja el arma, los hombros y la cadera.
   const i=lastShot(s),age=i<0?9:s-shotsFired[i]
   const kick=Math.exp(-age*26)*Math.min(1,age*80+.4)*(i>=0)

@@ -29,8 +29,8 @@ try{
     await page.screenshot({path:output+'/objetos-'+id+'.jpg',quality:94})
   }
   await page.route('**/juego-*.js',r=>r.fulfill({contentType:'application/javascript',body:practice.outputFiles[0].text}))
-  await page.route('**/practica.html',r=>r.fulfill({contentType:'text/html',body:readFileSync('dist/Turno-Cero.html','utf8')}))
-  await page.goto(h.origin+'/practica.html')
+  await page.route('**/practica.html*',r=>r.fulfill({contentType:'text/html',body:readFileSync('dist/Turno-Cero.html','utf8')}))
+  await page.goto(h.origin+'/practica.html?intro=0')
   await page.waitForFunction(()=>document.documentElement.dataset.rigState==='glb')
   await page.click('#play')
   await page.waitForFunction(()=>document.querySelector('#guide').textContent.includes('+20'))

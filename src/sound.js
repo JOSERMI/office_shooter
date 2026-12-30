@@ -111,7 +111,7 @@ export function mixer(prefs){
       say({parts:['victory'],text:'¡Victoria!'})
     }
     balance(chat)
-    if(!enabled||!bank.music||document.hidden||!prefs.music){
+    if(phase==='cine'||!enabled||!bank.music||document.hidden||!prefs.music){
       if(bed||media)stopBed()
       return
     }
