@@ -35,8 +35,8 @@ async function files(){
     script.onload=()=>{script.remove();ok()};script.onerror=fail
     document.head.append(script)
   })
-  const packed=window.TurnoCine
-  delete window.TurnoCine
+  const packed=window.TicketsCine
+  delete window.TicketsCine
   return async name=>{
     const bytes=Uint8Array.from(atob(packed[name]),c=>c.charCodeAt(0))
     return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()

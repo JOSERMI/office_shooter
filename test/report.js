@@ -6,7 +6,7 @@ export function distribution(values) {
 }
 export function report(test,data) {
   mkdirSync('reports',{recursive:true})
-  const html=readFileSync('dist/Turno-Cero.html')
+  const html=readFileSync('dist/Cero-Tickets.html')
   const version=JSON.parse(readFileSync('package.json')).version
   const summary={version,node:process.version,test,bytes:html.length,gzip:gzipSync(html,{level:9}).length,
     scope:'Local. Medir RTT y GPU reales en las PCs de la oficina.',...data}

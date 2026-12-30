@@ -43,7 +43,7 @@ $('shift').onclick=()=>{
 }
 $('save').onclick=()=>{
   const a=document.createElement('a')
-  a.href=film.still();a.download='turno-cero-fondo.webp';a.click()
+  a.href=film.still();a.download='cero-tickets-fondo.webp';a.click()
 }
 addEventListener('resize',()=>{if(film?.frozen)film.seek(film.duration+film.settle)})
 addEventListener('keydown',e=>{if(e.key==='Escape'&&film&&!film.frozen)film.skip()})

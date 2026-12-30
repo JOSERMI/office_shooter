@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
-<title>Turno Cero · Prueba en oficina</title>
+<title>Cero Tickets · Prueba en oficina</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#edf4fa;background:#0b131e;font:16px/1.5 "Segoe UI",sans-serif}
@@ -34,7 +34,7 @@ button:hover{background:#ffce7f}
 </head>
 <body>
 <main>
-<header><strong>TURNO CERO &nbsp; / &nbsp; LAN</strong>
+<header><strong>CERO TICKETS &nbsp; / &nbsp; LAN</strong>
 <h1>Prueba en oficina</h1>
 <p>Compará la referencia 0.2.0 y la versión que probaste. Registrá una sala por ficha y usá las mismas PCs, conexión y resolución. La ficha se completa a mano. No se conecta al servidor ni guarda datos al cerrar.</p></header>
 <details open><summary>Cómo medir</summary>
@@ -155,7 +155,7 @@ document.querySelector('form').onsubmit=e=>e.preventDefault()
 document.querySelector('button').onclick=()=>{
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([JSON.stringify(calculate(),null,2)],{type:'application/json'}))
- a.download='Turno-Cero-campo.json'
+ a.download='Cero-Tickets-campo.json'
  a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }

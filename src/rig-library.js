@@ -14,8 +14,8 @@ async function offline(){
   await new Promise((ok,fail)=>{
     script.onload=ok;script.onerror=fail;document.head.append(script)
   })
-  const files=window.TurnoGLB
-  delete window.TurnoGLB
+  const files=window.TicketsGLB
+  delete window.TicketsGLB
   script.remove()
   return async name=>{
     const data=Uint8Array.from(atob(files[name]),c=>c.charCodeAt(0))

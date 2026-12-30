@@ -1,10 +1,10 @@
-# Turno Cero · 0.12.0
+# Cero Tickets · 0.12.0
 
 FPS táctico de oficina para partidas de 1 contra 1 hasta 5 contra 5 en Dársena y Azotea. Cada jugador necesita Chrome o Edge de escritorio con WebGL 2. Solo la PC que aloja la partida necesita Node.js 22 o posterior.
 
 Dársena mide 41,6 × 46,8 m y Azotea, 44,2 × 39 m. Podés cruzar por ambos laterales, detrás de los edificios. Los contenedores de Dársena y los equipos de ventilación de Azotea cubren las salidas. Los puntos de aparición, el radar, la navegación de bots y el reparto de objetos usan los nuevos límites. Al actualizar el servidor, volvé a abrir el juego en todas las PC de la sala para que usen los mismos mapas.
 
-[Escuchar la jugada](capturas/p10/locutor.mp3) · [Ver los controles](capturas/p11/controles.png) · [Ver el impacto](capturas/p8/impacto.jpg) · [Ver la caída](capturas/p8/caida.jpg) · [Descargar la candidata P20](dist/Turno-Cero-LAN-P20.zip)
+[Escuchar la jugada](capturas/p10/locutor.mp3) · [Ver los controles](capturas/p11/controles.png) · [Ver el impacto](capturas/p8/impacto.jpg) · [Ver la caída](capturas/p8/caida.jpg) · [Descargar la candidata P20](dist/Cero-Tickets-LAN.zip)
 
 ![Tano hizo puré a Delta en Dársena](capturas/p10/baja.jpg)
 
@@ -52,7 +52,7 @@ En [Chrome 5v5](reports/0.12.0-p19-join-chrome.json), con un navegador a 1280 ×
 
 ## Nombres del locutor en LAN
 
-Para preparar el [ZIP de prueba con nombres automáticos](dist/Turno-Cero-LAN-preview.zip), ejecutá `npm run build` y `./scripts/pack.ps1 -Preview` en PowerShell. El anfitrión puede usar `npm start`, `npm run lan` o el lanzador del paquete actualizado. Sound necesita Internet, el comando `codex` y la cuenta que tiene guardado el locutor original. La LAN funciona sin esos requisitos. El proceso de la partida se conecta directamente al complemento y no necesita que el probador esté abierto.
+Para preparar el [ZIP de prueba con nombres automáticos](dist/Cero-Tickets-LAN-preview.zip), ejecutá `npm run build` y `./scripts/pack.ps1 -Preview` en PowerShell. El anfitrión puede usar `npm start`, `npm run lan` o el lanzador del paquete actualizado. Sound necesita Internet, el comando `codex` y la cuenta que tiene guardado el locutor original. La LAN funciona sin esos requisitos. El proceso de la partida se conecta directamente al complemento y no necesita que el probador esté abierto.
 
 - El cupo por servidor es de 20 alias nuevos por día UTC. Cambiá `TC_NOMBRES` entre 0 y 100 en el entorno o en `host.json` del lanzador. Con 0 solo se reproducen grabaciones disponibles. Las solicitudes usan la cuota de Sound. Cada nombre se pide en una toma de 30 segundos con repeticiones y se recorta una sola lectura para jugar.
 - Al entrar se usa el nombre definitivo de la sala, incluidos los sufijos de duplicados. Se unifican mayúsculas y separadores de palabras. Los nombres y dígitos que ya se pueden armar con las grabaciones incluidas se resuelven en el navegador.
@@ -106,7 +106,7 @@ Abrí **Controles → Locutor**, escribí tu alias y el de un rival de prueba, e
 
 ## Sonido y avisos de combate
 
-**Música opcional de partida.** En la PC anfitriona poné tus MP3 locales en `assets/audio/musica/ut/` y reiniciá el servidor. Usá nombres como `02-pista.mp3`, con dos cifras del 02 al 99, letras minúsculas sin tildes, números y guiones. La pista 01 queda excluida. Para jugar por doble clic en `dist/Turno-Cero.html`, ejecutá `npm run build` tras cambiar los archivos.
+**Música opcional de partida.** En la PC anfitriona poné tus MP3 locales en `assets/audio/musica/ut/` y reiniciá el servidor. Usá nombres como `02-pista.mp3`, con dos cifras del 02 al 99, letras minúsculas sin tildes, números y guiones. La pista 01 queda excluida. Para jugar por doble clic en `dist/Cero-Tickets.html`, ejecutá `npm run build` tras cambiar los archivos.
 
 Cada sala recorre la lista en orden aleatorio. Todos sus jugadores oyen el mismo tema, que se repite hasta el final de la partida y cambia en la revancha. No se reinicia al pasar de ronda, morir o abrir la pausa. La práctica tiene su propia rotación. Los MP3 se leen a demanda y quedan fuera de Git y del ZIP. Sin biblioteca o si falla una pista, sigue disponible la música original del juego.
 
@@ -121,7 +121,7 @@ La prueba `node test/combat.js` reproduce esos eventos en una sala local 5v5 con
 
 ## Practicar en esta PC
 
-Abrí [Turno-Cero.html](dist/Turno-Cero.html), elegí **Práctica**, mapa y **Jugar ahora**. En **Controles** podés ajustar la dificultad de los cinco bots y activar la baliza. **Mantené juntos los archivos de la carpeta `dist`** para que funcione sin conexión. Si copiás únicamente el HTML, faltarán el motor, los estilos y el juego. En modo local, el archivo offline de la misma carpeta contiene los modelos comprimidos del operador y las armas. Las texturas detalladas de los mapas y el modelo de baliza se cargan desde el servidor cuando jugás por HTTP o HTTPS. La práctica usa geometría y materiales locales de reemplazo si faltan esos recursos.
+Abrí [Cero-Tickets.html](dist/Cero-Tickets.html), elegí **Práctica**, mapa y **Jugar ahora**. En **Controles** podés ajustar la dificultad de los cinco bots y activar la baliza. **Mantené juntos los archivos de la carpeta `dist`** para que funcione sin conexión. Si copiás únicamente el HTML, faltarán el motor, los estilos y el juego. En modo local, el archivo offline de la misma carpeta contiene los modelos comprimidos del operador y las armas. Las texturas detalladas de los mapas y el modelo de baliza se cargan desde el servidor cuando jugás por HTTP o HTTPS. La práctica usa geometría y materiales locales de reemplazo si faltan esos recursos.
 
 En la [galería de tiro](capturas/galeria.jpg) elegí dos armas y alterná las series con las dos teclas físicas a la derecha de P. Enter repite la serie. El [vestuario](capturas/p18/topo.jpg) permite ver cada facción, elegir uniforme, guantes y acabado. El equipo puede imponer una apariencia estándar. Ninguna variante cambia la zona de impacto.
 
@@ -207,7 +207,7 @@ Para repetir las mediciones, compilá con `npm run build` y ejecutá `node test/
 
 Para jugar con **P20** usá el servidor del ZIP de prueba y recargá las pestañas desde ese mismo servidor. El protocolo `dm1` exige que todos tengan la nueva versión para sincronizar el movimiento.
 
-1. Extraé el [ZIP del anfitrión](dist/Turno-Cero-LAN-P20.zip) completo en una PC con Node.js. El ZIP incluye la dependencia del servidor. Los invitados solo necesitan su navegador.
+1. Extraé el [ZIP del anfitrión](dist/Cero-Tickets-LAN.zip) completo en una PC con Node.js. El ZIP incluye la dependencia del servidor. Los invitados solo necesitan su navegador.
 2. Ejecutá `Iniciar-LAN.cmd` y verificá la dirección de red que imprime. Si hay varias redes, copiá `host.example.json` a `host.json` y guardá la IPv4 de la oficina en `BIND`. El lanzador lee ese archivo y verifica los hashes al iniciar. También podés ejecutar `node diagnose.js --check` en la carpeta extraída.
 3. Abrí la URL **Solo anfitrión**. Mantenela privada porque el fragmento `#host` da acceso a la administración. En **Abrir salas LAN** completá tu alias, nombre de sala, mapa, formato y dos nombres de equipo distintos de 2 a 16 caracteres. Para diez personas elegí **5 vs 5** en lugar del valor inicial de tres por lado. Elegí si querés completar con bots y pulsá **Crear partida**.
 4. Pasá al grupo la URL de **Copiar enlace**. La invitación lleva solo el código de ocho caracteres. Si el navegador bloquea el portapapeles, pulsá Ctrl+C con la dirección seleccionada. También podés abrir `/LAN.html` en el servidor y escribir el código. La raíz `/` mantiene las invitaciones anteriores y la entrada del anfitrión.
@@ -582,7 +582,7 @@ Ejecutá `npm run capacity`, `node test/views.js perfiles` y `npm run budget` en
 
 Con la referencia ya extraída, ejecutá `node test/join.js --previous` y `npm run join` por separado. En PowerShell elegí Chrome con `$env:BROWSER="chrome"` y repetí ambos comandos para Edge con `$env:BROWSER="msedge"`. En la candidata se exige un worker activo, RTT máximo inferior a 100 ms en ambos tramos y separación entre estados inferior a 150 ms en el tramo con pausa.
 
-La [vista previa](capturas/p7/Turno-Cero.mp4) se genera con `node test/showcase.js`, Chrome y FFmpeg locales. Dura 21 segundos, usa poses programadas en el motor y se guarda fuera del ZIP.
+La [vista previa](capturas/p7/Cero-Tickets.mp4) se genera con `node test/showcase.js`, Chrome y FFmpeg locales. Dura 21 segundos, usa poses programadas en el motor y se guarda fuera del ZIP.
 
 [Grupo en Dársena](capturas/p7/grupo-0.webp) · [Grupo en Azotea](capturas/p7/grupo-1.webp) · [Marcador 5v5](capturas/lan-5v5.jpg) · [Historial](capturas/historial.jpg) · [Conexión de equipo](capturas/voz.jpg)
 

@@ -15,10 +15,10 @@ async function source(){
     await new Promise((ok,fail)=>{
       script.onload=ok;script.onerror=fail;document.head.append(script)
     })
-    return window.TurnoFaces
+    return window.TicketsFaces
   }finally{
     script.remove()
-    delete window.TurnoFaces
+    delete window.TicketsFaces
   }
 }
 function load(index){

@@ -5,7 +5,7 @@ function samples(){
   return audio??=new Promise((resolve,reject)=>{
     const script=document.createElement('script')
     script.src=document.documentElement.dataset.audio
-    script.onload=()=>resolve(window.TurnoAudio.samples)
+    script.onload=()=>resolve(window.TicketsAudio.samples)
     script.onerror=()=>{audio=null;script.remove();reject(Error('No se pudo cargar el banco de audio local'))}
     document.head.append(script)
   })
@@ -76,7 +76,7 @@ export function mixer(prefs){
     track=file
   }
   function matchMusic(room,match){
-    selectTrack(matchTrack(window.TurnoTracks||[],room||practice,room?match:++practiceMatch))
+    selectTrack(matchTrack(window.TicketsTracks||[],room||practice,room?match:++practiceMatch))
   }
   function menuMusic(){selectTrack('')}
   function startBed(){

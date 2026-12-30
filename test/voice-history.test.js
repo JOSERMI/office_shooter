@@ -19,7 +19,7 @@ async function open(t,options,connect,save){
   t.after(close)
   const url='http://127.0.0.1:'+server.address().port
   const post=(path,body={},origin=url)=>fetch(url+'/sound/'+path,{
-    method:'POST',headers:{origin,'content-type':'application/json','x-turno-cero':'sound'},body:JSON.stringify(body)})
+    method:'POST',headers:{origin,'content-type':'application/json','x-cero-tickets':'sound'},body:JSON.stringify(body)})
   const get=(path,extra={})=>fetch(url+path,{headers:{'sec-fetch-site':'same-origin',...extra}})
   return {post,get,close}
 }

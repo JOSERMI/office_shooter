@@ -14,8 +14,9 @@ const info=async path=>{
 
 export function snapshot(body,voice){
   const description=voice.description
-  const label=/^Voz original ficticia de locutor deportivo argentino/i.test(description)?'Locutor argentino · Turno Cero':
-    ['Comando seco · Turno Cero','Relator de fútbol · Turno Cero'].find(s=>description.startsWith(s))||description.slice(0,65)
+  const label=/^Voz original ficticia de locutor deportivo argentino/i.test(description)?'Locutor argentino · Cero Tickets':
+    // Library voices keep the former name of the game in their description.
+    ['Comando seco','Relator de fútbol'].filter(s=>description.startsWith(s+' · ')).map(s=>s+' · Cero Tickets')[0]||description.slice(0,65)
   return {text:body.text.trim(),settings:{
     voice:body.voice,label,description,style:body.style,interpretation:styles[body.style],
     seconds:body.seconds,automatic:typeof body.automatic==='boolean'?body.automatic:null,note:body.note?.trim()||''

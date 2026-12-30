@@ -19,14 +19,14 @@ try{
   page.on('pageerror',e=>{errors.push(e.message);console.log(e.message)})
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,200))})
   await page.route('**/juego-*.js',r=>r.fulfill({contentType:'application/javascript',body:practice.outputFiles[0].text}))
-  await page.route('**/practica.html*',r=>r.fulfill({contentType:'text/html',body:readFileSync('dist/Turno-Cero.html','utf8')}))
+  await page.route('**/practica.html*',r=>r.fulfill({contentType:'text/html',body:readFileSync('dist/Cero-Tickets.html','utf8')}))
   // Recognize the actual victory buffer at decode and count playback, not UI calls.
   await page.addInitScript(()=>{
     window.wins=0
     const decode=AudioContext.prototype.decodeAudioData,start=AudioBufferSourceNode.prototype.start
     let win
     AudioContext.prototype.decodeAudioData=async function(bytes){
-      const sample=window.TurnoAudio?.samples.victory
+      const sample=window.TicketsAudio?.samples.victory
       const victory=sample&&bytes.byteLength===atob(sample.split(',')[1]).length
       const clip=await decode.call(this,bytes)
       if(victory)win=clip

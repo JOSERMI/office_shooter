@@ -1,4 +1,4 @@
-# Turno Cero | Elección de tecnología para un FPS de oficina
+# Cero Tickets | Elección de tecnología para un FPS de oficina
 
 > Este informe corresponde al prototipo 0.1. Consultá la [guía de la edición 0.2](README.md) para el arranque del servidor, las invitaciones por sala y las mediciones actuales.
 
@@ -6,7 +6,7 @@
 
 Supuse teclado y mouse, PCs de escritorio o notebooks con WebGL 2, una red privada con acceso entre equipos y partidas breves entre personas de confianza. Los resultados locales se obtuvieron en Windows con Node 24.12.0. El tamaño de descarga, el trabajo de la GPU y el retardo de los controles son tres problemas distintos.
 
-[Guía y controles](README.md) · [Práctica sin conexión](dist/Turno-Cero.html) · [Paquete para el anfitrión](dist/Turno-Cero-LAN.zip)
+[Guía y controles](README.md) · [Práctica sin conexión](dist/Cero-Tickets.html) · [Paquete para el anfitrión](dist/Cero-Tickets-LAN.zip)
 
 ## Evidencia del prototipo
 

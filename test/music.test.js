@@ -29,7 +29,7 @@ test('el host solo publica pistas de partida y atiende rangos sin exponer otras 
   t.after(()=>server.close())
   const catalog=await fetch(origin+'/musica.js')
   assert.equal(catalog.headers.get('cache-control'),'no-store')
-  assert.equal(await catalog.text(),'window.TurnoTracks=["02-a.mp3","03-b.mp3"];\n')
+  assert.equal(await catalog.text(),'window.TicketsTracks=["02-a.mp3","03-b.mp3"];\n')
   const folder=origin+'/assets/audio/musica/ut/'
   const url=folder+'02-a.mp3'
   const info=await fetch(url,{method:'HEAD'})

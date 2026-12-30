@@ -16,7 +16,7 @@ test('Host local por defecto, administra el puerto sin escuchar fuera de loopbac
     const other=web().listen(port,'127.0.0.1')
     assert.equal((await once(other,'error'))[0].code,'EADDRINUSE')
     const r=await fetch('http://127.0.0.1:'+port+'/',{headers:{Connection:'close'}})
-    assert.match(await r.text(),/Turno Cero/)
+    assert.match(await r.text(),/Cero Tickets/)
     } finally {
     host.close()
     await once(host,'close')

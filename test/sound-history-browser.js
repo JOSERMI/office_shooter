@@ -50,7 +50,7 @@ await session(true,async p=>{
   assert.ok(await p.isHidden('#reuseSettings'))
   assert.ok(await p.isVisible('#wav'))
   await p.evaluate(({key,description})=>{
-    sessionStorage.setItem('turno-cero.voces.tomas.v1',JSON.stringify({index:'1',entries:[{
+    sessionStorage.setItem('cero-tickets.voces.tomas.v1',JSON.stringify({index:'1',entries:[{
       text:'Guion anterior',urls:{wav:'/sound/take/'+key+'.wav'},settings:{
         description,style:'seco',seconds:3.3,note:'Firme',automatic:false
       }
@@ -60,7 +60,7 @@ await session(true,async p=>{
   await p.waitForSelector('#generate:enabled')
   assert.equal(await p.innerText('#takeText'),'Guion anterior')
   assert.equal(await p.innerText('#takeNote'),'Firme')
-  assert.equal(await p.evaluate(()=>sessionStorage.getItem('turno-cero.voces.tomas.v1')),null)
+  assert.equal(await p.evaluate(()=>sessionStorage.getItem('cero-tickets.voces.tomas.v1')),null)
   await p.fill('#text','Una toma nueva.')
   await p.selectOption('#style','humor')
   await p.fill('#note','Con entusiasmo.')

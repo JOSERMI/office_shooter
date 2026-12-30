@@ -51,7 +51,7 @@ test('el estudio solo acepta su propio origen y nunca publica datos privados de 
   await once(server,'listening')
   t.after(()=>server.close())
   const url='http://127.0.0.1:'+server.address().port
-  const post=(name,body,origin=url)=>fetch(url+'/sound/'+name,{method:'POST',headers:{origin,'content-type':'application/json','x-turno-cero':'sound'},body:JSON.stringify(body)})
+  const post=(name,body,origin=url)=>fetch(url+'/sound/'+name,{method:'POST',headers:{origin,'content-type':'application/json','x-cero-tickets':'sound'},body:JSON.stringify(body)})
   assert.equal((await post('voices',{},'null')).status,403)
   assert.equal((await post('render',input,'https://example.org')).status,403)
   assert.equal((await post('other',{})).status,404)

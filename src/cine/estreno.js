@@ -4,7 +4,7 @@ export function premiere({lan,prefs,setSound}){
   const $=id=>document.getElementById(id)
   const panel=$('premiere'),video=$('movie'),menu=$('menu')
   const start=$('startFilm'),skip=$('skipFilm'),sound=$('filmSound')
-  const key='turno-cero:intro-v1'
+  const key='cero-tickets:intro-v1'
   const choice=new URLSearchParams(location.search).get('intro')
   let seen=false,run=0,timer
   try{seen=sessionStorage.getItem(key)==='1'}catch{}

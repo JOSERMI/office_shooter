@@ -12,7 +12,7 @@ foreach ($name in $files) {
     Copy-Item -LiteralPath (Join-Path $root "dist/$name") -Destination (Join-Path $stage "dist/$name")
 }
 # No se distribuye la biblioteca privada. El servidor busca los MP3 del anfitrión al iniciar.
-Set-Content -LiteralPath (Join-Path $stage 'dist/musica.js') -Value 'window.TurnoTracks=[];' -Encoding ASCII
+Set-Content -LiteralPath (Join-Path $stage 'dist/musica.js') -Value 'window.TicketsTracks=[];' -Encoding ASCII
 $runtime = @(
     "package.json", "server.js",
     "src/report.js", "src/recordings.js", "src/callouts.js",
@@ -40,7 +40,7 @@ foreach($file in Get-ChildItem -LiteralPath $stage -File -Recurse){
     $hashes[$relative]=(Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
 }
 $hashes | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $stage 'hashes.json') -Encoding UTF8
-$archive = if ($Preview) { Join-Path $root "dist/Turno-Cero-LAN-preview.zip" } else { Join-Path $root "dist/Turno-Cero-LAN.zip" }
+$archive = if ($Preview) { Join-Path $root "dist/Cero-Tickets-LAN-preview.zip" } else { Join-Path $root "dist/Cero-Tickets-LAN.zip" }
 Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $archive -Force
 $check = Join-Path $root (".tmp/check-" + [Guid]::NewGuid().ToString("N"))
 Expand-Archive -LiteralPath $archive -DestinationPath $check
@@ -51,6 +51,6 @@ foreach ($boot in 1,2) {
     if ($LASTEXITCODE -ne 0) { throw "Falló el arranque del ZIP extraído" }
 }
 if (!$Preview) {
-    Copy-Item -LiteralPath $archive -Destination (Join-Path $root "dist/Turno-Cero-LAN-$version.zip") -Force
+    Copy-Item -LiteralPath $archive -Destination (Join-Path $root "dist/Cero-Tickets-LAN-$version.zip") -Force
 }
 Get-Item -LiteralPath $archive | Select-Object Name,Length

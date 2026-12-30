@@ -44,7 +44,7 @@ export function web(options={}) {
   routes.set('/musica.js',{data:list,gzip:gzipSync(list),type:mime.js,page:true})
   const catalog=Buffer.from(JSON.stringify(Object.fromEntries(manifest.rigs.map(f=>[f.split('-')[0],f]))))
   routes.set('/v4/catalog.json',{data:catalog,gzip:gzipSync(catalog),type:'application/json',page:true})
-  routes.set('/',routes.get('/Turno-Cero.html'))
+  routes.set('/',routes.get('/Cero-Tickets.html'))
   const files=new Map()
   const serve=async(req,res)=>{
     const path=req.url.split('?')[0]
@@ -143,7 +143,7 @@ export function start(factory) {
   })
   server.listen(options.port,options.address,()=>{
     const base=(options.tls?'https://':'http://')+options.address+':'+options.port+'/'
-    console.log('Turno Cero · Jugadores  '+base)
+    console.log('Cero Tickets · Jugadores  '+base)
     if(server.admin) console.log('Solo anfitrión · No compartir  '+base+'#host='+server.admin)
     console.log('Ctrl+C para detener')
   })

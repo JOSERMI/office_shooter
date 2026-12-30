@@ -54,7 +54,7 @@ try{
   await page.click('#ready')
   await page.click('#startMatch')
   await page.waitForFunction(()=>document.querySelector('#timer').textContent==='1:08')
-  const music=await page.evaluate(()=>window.TurnoTracks.length)?await playingTrack(page):null
+  const music=await page.evaluate(()=>window.TicketsTracks.length)?await playingTrack(page):null
   const me=game.players.find(p=>p.name==='Tano'),rival=game.players[5]
   const hit=(p,v,head=true)=>game.shoot(p,{victim:v,head})
   await page.waitForTimeout(1700)

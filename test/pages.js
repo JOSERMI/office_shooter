@@ -26,7 +26,7 @@ try{
   }
   const audio=async()=>{
     assert.equal(await p.getAttribute('#sound','aria-pressed'),'true')
-    await p.waitForFunction(()=>['music','gun0','gun1','gun2','gun3','gun4','cry0','cry1','cry2','cry3','impact','metal0','wind'].every(key=>window.TurnoAudio?.samples[key]))
+    await p.waitForFunction(()=>['music','gun0','gun1','gun2','gun3','gun4','cry0','cry1','cry2','cry3','impact','metal0','wind'].every(key=>window.TicketsAudio?.samples[key]))
     await p.waitForTimeout(200)
   }
   await load(origin+'/?intro=0',false)
@@ -55,7 +55,7 @@ try{
   await audio()
   assert.equal(requests.filter(p=>p==='/'+manifest.audio).length,1)
   await load(origin+'/?s=TEST',true)
-  await load(pathToFileURL(resolve('dist/Turno-Cero.html')).href+'?intro=0',false)
+  await load(pathToFileURL(resolve('dist/Cero-Tickets.html')).href+'?intro=0',false)
   await p.waitForFunction(()=>document.documentElement.dataset.faces==='ready')
   await p.keyboard.press('Tab')
   await audio()
@@ -71,7 +71,7 @@ try{
   assert.equal(await lite.locator('script[src$="'+manifest.audio+'"]').count(),0)
   await lite.click('#closeHelp')
   await lite.click('#sound')
-  await lite.waitForFunction(()=>window.TurnoAudio?.samples.music)
+  await lite.waitForFunction(()=>window.TicketsAudio?.samples.music)
   await lite.reload()
   assert.equal(await lite.getAttribute('#sound','aria-pressed'),'true')
   await lite.click('#controls')
@@ -129,7 +129,7 @@ try{
   await missing.click('#play')
   await missing.waitForSelector('#hud')
   await missing.close()
-  for(const path of ['/manifest.json','/Turno-Cero-LAN.zip','/juego-0.js','/src/engine.js']){
+  for(const path of ['/manifest.json','/Cero-Tickets-LAN.zip','/juego-0.js','/src/engine.js']){
     assert.equal((await fetch(origin+path)).status,404)
   }
   console.log(requests)

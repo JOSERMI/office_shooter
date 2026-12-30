@@ -10,22 +10,22 @@
     "tejidos-p16": {
       "manual": true,
       "destino": "tejidos-p16.webp",
-      "licencia": "Atlas de tejidos original creado con ImageGen para Turno Cero. Uso interno."
+      "licencia": "Atlas de tejidos original creado con ImageGen para Cero Tickets. Uso interno."
     },
     "retratos-p15": {
       "manual": true,
       "destino": "retratos-p15.webp",
-      "licencia": "Atlas creado con ImageGen para Turno Cero a partir de P14 y la referencia de Doctor Doom aportada por el usuario. Uso interno. Derechos del personaje de sus titulares."
+      "licencia": "Atlas creado con ImageGen para Cero Tickets a partir de P14 y la referencia de Doctor Doom aportada por el usuario. Uso interno. Derechos del personaje de sus titulares."
     },
     "retratos-p14": {
       "manual": true,
       "destino": "retratos-p14.webp",
-      "licencia": "Arte original de Turno Cero generado con ImageGen. Retratos de juego P14."
+      "licencia": "Arte original de Cero Tickets generado con ImageGen. Retratos de juego P14."
     },
     "pulso": {
       "manual": true,
       "destino": "pulso.mp3",
-      "licencia": "Efecto original generado con Sound para Turno Cero"
+      "licencia": "Efecto original generado con Sound para Cero Tickets"
     },
     "barlow-titulos": {
       "url": "https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5.3.1/files/barlow-condensed-latin-900-italic.woff2",
@@ -154,9 +154,9 @@
     "models-baliza0-glb": {
       "destino": "models/baliza0.glb",
       "manual": true,
-      "licencia": "Original · Turno Cero",
+      "licencia": "Original · Cero Tickets",
       "datos": {
-        "autor": "Turno Cero",
+        "autor": "Cero Tickets",
         "bytes": "124244",
         "sha256": "f3d3a578752e547939f6ffbe6ee7d1fb8e5a22aed43dadec65160c84dfa95e9a"
       }
@@ -164,9 +164,9 @@
     "models-baliza1-glb": {
       "destino": "models/baliza1.glb",
       "manual": true,
-      "licencia": "Original · Turno Cero",
+      "licencia": "Original · Cero Tickets",
       "datos": {
-        "autor": "Turno Cero",
+        "autor": "Cero Tickets",
         "bytes": "124244",
         "sha256": "5e71a5dcacca4485468f4f0611f539b0e8bacd8765fefd2f66021f3653ace370"
       }
@@ -404,9 +404,9 @@
     "maps-arena0-webp": {
       "destino": "maps/arena0.webp",
       "manual": true,
-      "licencia": "Original · Turno Cero",
+      "licencia": "Original · Cero Tickets",
       "datos": {
-        "autor": "Turno Cero",
+        "autor": "Cero Tickets",
         "bytes": "12670",
         "sha256": "2acd9f40302c5ec80ff5e014e806e742dddfd55361d52cdfa43c0b5954e26747"
       }
@@ -414,9 +414,9 @@
     "maps-arena1-webp": {
       "destino": "maps/arena1.webp",
       "manual": true,
-      "licencia": "Original · Turno Cero",
+      "licencia": "Original · Cero Tickets",
       "datos": {
-        "autor": "Turno Cero",
+        "autor": "Cero Tickets",
         "bytes": "13628",
         "sha256": "f5812af5af0bc81ca8c29e868188667881b13e69edbcbf85cf34a1f6625b05c5"
       }
@@ -1214,9 +1214,9 @@
     "cine-camila-glb": {
       "destino": "cine/camila.glb",
       "manual": true,
-      "licencia": "Original · Turno Cero",
+      "licencia": "Original · Cero Tickets",
       "datos": {
-        "autor": "Turno Cero",
+        "autor": "Cero Tickets",
         "bytes": "1896480",
         "sha256": "d59296a10288b7012bf172da6f75de6ec6d78eba9a61b6f0cab352b2c869973e"
       }
@@ -1224,9 +1224,9 @@
     "cine-dev-glb": {
       "destino": "cine/dev.glb",
       "manual": true,
-      "licencia": "Original · Turno Cero",
+      "licencia": "Original · Cero Tickets",
       "datos": {
-        "autor": "Turno Cero",
+        "autor": "Cero Tickets",
         "bytes": "1421428",
         "sha256": "ff47e2e8d71c0ce6cc805d6ee78877386bec941f01652bf9db92c8f88d6389f2"
       }
@@ -1234,9 +1234,9 @@
     "cine-jefe-glb": {
       "destino": "cine/jefe.glb",
       "manual": true,
-      "licencia": "Original · Turno Cero",
+      "licencia": "Original · Cero Tickets",
       "datos": {
-        "autor": "Turno Cero",
+        "autor": "Cero Tickets",
         "bytes": "1408216",
         "sha256": "c8986a8c1675ae3aeb82b9a50bf59a9cfca2e147d3e398a99cbd7ee6759fa5ff"
       }
@@ -1244,9 +1244,9 @@
     "cine-logo-glb": {
       "destino": "cine/logo.glb",
       "manual": true,
-      "licencia": "Original · Turno Cero",
+      "licencia": "Original · Cero Tickets",
       "datos": {
-        "autor": "Turno Cero",
+        "autor": "Cero Tickets",
         "bytes": "562428",
         "sha256": "685adbb95bb16352de13b0fb9ff0df2281291c4a854db4c9a8e24a8b17e57006"
       }
@@ -1254,9 +1254,9 @@
     "cine-renata-glb": {
       "destino": "cine/renata.glb",
       "manual": true,
-      "licencia": "Original · Turno Cero",
+      "licencia": "Original · Cero Tickets",
       "datos": {
-        "autor": "Turno Cero",
+        "autor": "Cero Tickets",
         "bytes": "1681448",
         "sha256": "8569cf1eb2b925a6fc11d77508725d356d54f23af4fce9527a3071fa269f9936"
       }
@@ -1264,9 +1264,9 @@
     "cine-valentina-glb": {
       "destino": "cine/valentina.glb",
       "manual": true,
-      "licencia": "Original · Turno Cero",
+      "licencia": "Original · Cero Tickets",
       "datos": {
-        "autor": "Turno Cero",
+        "autor": "Cero Tickets",
         "bytes": "1773760",
         "sha256": "6d4673752cf3800f6892d5b99d3fc0cf95bdf1000080a2e954ac739233147356"
       }
@@ -1324,9 +1324,9 @@
     "cine-secuencia-mp3": {
       "destino": "audio/cine/secuencia.mp3",
       "manual": true,
-      "licencia": "Original · Turno Cero y Sound",
+      "licencia": "Original · Cero Tickets y Sound",
       "datos": {
-        "autor": "Turno Cero y Sound",
+        "autor": "Cero Tickets y Sound",
         "bytes": "327140",
         "sha256": "0aeb9585c5577a10579394bdf268ef41d059b877a10571de8d453acd73cd887e"
       }
@@ -1334,9 +1334,9 @@
     "cine-fondo-webp": {
       "destino": "cine/fondo.webp",
       "manual": true,
-      "licencia": "Original · Turno Cero",
+      "licencia": "Original · Cero Tickets",
       "datos": {
-        "autor": "Turno Cero",
+        "autor": "Cero Tickets",
         "bytes": "248488",
         "sha256": "3e52916f2b87e4dd481304083f439cb5a4cd82d8f7bd16690fb2cd2382052829"
       }
@@ -1344,9 +1344,9 @@
     "cine-portada-webp": {
       "destino": "cine/portada.webp",
       "manual": true,
-      "licencia": "Original · Turno Cero",
+      "licencia": "Original · Cero Tickets",
       "datos": {
-        "autor": "Turno Cero",
+        "autor": "Cero Tickets",
         "bytes": "201952",
         "sha256": "c478dc0d9d2659029965f89fea986273b3da2fd17de9fc2e5b85daa9eb009d35"
       }

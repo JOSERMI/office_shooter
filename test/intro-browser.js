@@ -13,7 +13,7 @@ try{
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   await observeMusic(page)
-  await page.goto(pathToFileURL(resolve('dist/Turno-Cero.html')).href+'?intro=0')
+  await page.goto(pathToFileURL(resolve('dist/Cero-Tickets.html')).href+'?intro=0')
   await page.click('.maps button:nth-child(2)')
   await page.click('#play')
   await page.waitForSelector('#versus')
@@ -36,7 +36,7 @@ try{
   await page.waitForSelector('#go',{timeout:3000})
   assert.ok(await page.isHidden('#leader'))
   await page.waitForSelector('#go',{state:'hidden',timeout:2000})
-  const tracks=await page.evaluate(()=>window.TurnoTracks)
+  const tracks=await page.evaluate(()=>window.TicketsTracks)
   if(tracks.length){
     const title=await playingTrack(page)
     assert.ok(tracks.includes(title))
