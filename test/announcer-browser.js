@@ -71,7 +71,7 @@ try{
   p.on('request',r=>{if(!r.url().startsWith(origin)&&!r.url().startsWith('file:'))errors.push('Acceso externo')})
   await p.addInitScript(observe,demo)
   const shot=name=>p.screenshot({path:dir+'/'+name+'.jpg',quality:92})
-  await p.goto(pathToFileURL(resolve('dist/Turno-Cero.html')).href+'?intro=0')
+  await p.goto(pathToFileURL(resolve('dist/Cero-Tickets.html')).href+'?intro=0')
   await p.click('#controls')
   assert.equal(await p.locator('#callSample option').count(),Object.keys(captions).length)
   assert.equal(await p.locator('#recordedNames option').count(),75)
@@ -171,7 +171,7 @@ try{
   assert.equal(final.completed.length,13)
   for(const {played,expected} of final.completed.slice(-2))assert.ok(played>=expected-.08)
   const victoryDuration=await p.evaluate(async()=>{
-    const bytes=Uint8Array.from(atob(window.TurnoAudio.samples.victory.split(',')[1]),c=>c.charCodeAt(0))
+    const bytes=Uint8Array.from(atob(window.TicketsAudio.samples.victory.split(',')[1]),c=>c.charCodeAt(0))
     const ctx=new OfflineAudioContext(1,1,44100)
     return (await ctx.decodeAudioData(bytes.buffer)).duration
   })

@@ -26,7 +26,7 @@ try{
   await page.click('#createGame')
   await page.waitForSelector('#roomSummary')
   assert.match(await page.textContent('#roomSummary'),/Deathmatch 5 min/)
-  const tracks=await page.evaluate(()=>window.TurnoTracks)
+  const tracks=await page.evaluate(()=>window.TicketsTracks)
   const code=await page.textContent('#roomCode')
   await page.waitForFunction(()=>scoreMusic().menu===1)
   assert.equal(await page.evaluate(()=>scoreMusic().started),0)

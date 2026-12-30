@@ -33,7 +33,7 @@ try {
   assert.equal(res.headers['content-encoding'],'gzip')
   const chunks=[]
   for await(const block of res)chunks.push(block)
-  assert.ok(gunzipSync(Buffer.concat(chunks)).equals(readFileSync(new URL('../dist/Turno-Cero.html',import.meta.url))))
+  assert.ok(gunzipSync(Buffer.concat(chunks)).equals(readFileSync(new URL('../dist/Cero-Tickets.html',import.meta.url))))
   if(!tls){
     for(const file of ['baliza0.glb','baliza1.glb','rusty_metal_06_diff_1k.webp']){
       const result=await fetch(origin+'/v3/'+file)

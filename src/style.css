@@ -30,7 +30,7 @@ footer{bottom:4.5vh;color:#b2c1d0;font: bold clamp(10px,.9vw,15px) Consolas,mono
 #sceneLabel{color:#fff;border-right:4px solid var(--sun);padding:.23em 1em .23em 0}
 main{width:clamp(325px,32vw,595px);position:relative;margin-top:-1vh}
 h1,h2{font:normal 1em/.92 Titular,Impact,sans-serif;margin:0;white-space:nowrap;letter-spacing:-.025em}
-h1{font-size:clamp(69px,7.35vw,137px);margin-left:-.035em;word-spacing:-.028em}
+h1{font-size:clamp(64px,6.78vw,126px);margin-left:-.035em;word-spacing:-.028em}
 em{font-style:normal;color:var(--sun)}
 .subtitle{color:#e1e8ee;gap:.8em;font-size:clamp(14px,1.17vw,21px);margin:1.6vh 0 5vh}
 .subtitle span{color:var(--sun)}

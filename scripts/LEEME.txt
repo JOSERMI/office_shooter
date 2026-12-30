@@ -1,7 +1,7 @@
-TURNO CERO    /    CANDIDATA 0.12.0 P23
+CERO TICKETS    /    CANDIDATA 0.12.0 P23
 
 PRÁCTICA SIN RED
-Abrí dist/Turno-Cero.html en Chrome o Edge de escritorio con WebGL 2.
+Abrí dist/Cero-Tickets.html en Chrome o Edge de escritorio con WebGL 2.
 Mantené los archivos de dist juntos al copiar. El HTML usa los estilos y
 scripts locales de esa carpeta. El sonido arranca con el primer clic o tecla.
 Elegí Práctica, elegí Dársena o Azotea y tocá Jugar ahora.

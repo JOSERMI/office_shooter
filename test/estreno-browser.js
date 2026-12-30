@@ -66,7 +66,7 @@ try{
   await page.close()
   const offline=await browser.newPage({viewport:{width:1024,height:640}})
   offline.on('pageerror',e=>errors.push(e.message))
-  await offline.goto(pathToFileURL(resolve('dist/Turno-Cero.html')).href)
+  await offline.goto(pathToFileURL(resolve('dist/Cero-Tickets.html')).href)
   await offline.click('#startFilm')
   await offline.waitForFunction(()=>document.querySelector('#movie').currentTime>.25)
   await offline.click('#skipFilm')

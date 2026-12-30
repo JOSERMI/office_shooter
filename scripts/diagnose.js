@@ -14,7 +14,7 @@ const settings=existsSync('host.json')?read('host.json'):{}
 for(const key of ['PORT','ROOMS','TC_CERT','TC_KEY'])if(settings[key])process.env[key]=String(settings[key])
 if(settings.TC_NOMBRES!=null)process.env.TC_NOMBRES=String(settings.TC_NOMBRES)
 if(settings.BIND)process.argv.push('--bind',String(settings.BIND))
-console.log('Turno Cero '+read('package.json').version+' · Node '+process.versions.node+' · Archivos verificados')
+console.log('Cero Tickets '+read('package.json').version+' · Node '+process.versions.node+' · Archivos verificados')
 console.log('Interfaces locales',interfaces().join(', '))
 if(process.argv.includes('--check'))config([],process.env)
 else start(lobby)

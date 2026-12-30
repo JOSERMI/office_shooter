@@ -9,11 +9,11 @@
   let available=[],busy=false,online=false,chosen=''
   const demos=[...document.querySelectorAll('#demos button')]
   const demoUrl=audio.getAttribute('src')
-  const labels={original:'Locutor argentino · Turno Cero',seco:'Comando seco · Turno Cero',futbol:'Relator de fútbol · Turno Cero'}
+  const labels={original:'Locutor argentino · Cero Tickets',seco:'Comando seco · Cero Tickets',futbol:'Relator de fútbol · Cero Tickets'}
   function cast(v){
     if(v.original)return 'original'
-    if(v.description.startsWith(labels.seco))return 'seco'
-    if(v.description.startsWith(labels.futbol))return 'futbol'
+    if(v.description.startsWith('Comando seco · '))return 'seco'
+    if(v.description.startsWith('Relator de fútbol · '))return 'futbol'
     return ''
   }
   function chooseDemo(){
@@ -66,22 +66,22 @@
     if(settings){
       const data={toma:index,guion:text,voz:s.label,descripcion:s.description,
         interpretacion:s.interpretation,segundos:s.seconds,duracion:durationMode,direccion:s.note}
-      file.download='Turno-Cero-toma-'+index+'.json'
+      file.download='Cero-Tickets-toma-'+index+'.json'
       file.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(data,null,2))
     }
   }
   function addTake(take){
     const index=takes.push(take)-1
     const {settings:s}=take
-    const title=s?s.label.replace(/ · Turno Cero$/,'')+' · '+s.interpretation:'Audio anterior'
+    const title=s?s.label.replace(/ · (?:Turno Cero|Cero Tickets)$/,'')+' · '+s.interpretation:'Audio anterior'
     const label='Toma '+index+' · '+title+' · '+stamp(take)
     $('history').add(new Option(label,index),$('history').options[1]||null)
     $('historyLabel').hidden=false
     return index
   }
   const stamp=take=>new Date(take.createdAt).toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short'})
-  const historyKey='turno-cero.voces.tomas.v1'
-  const selectedKey='turno-cero.voces.seleccion'
+  const historyKey='cero-tickets.voces.tomas.v1'
+  const selectedKey='cero-tickets.voces.seleccion'
   function remember(){
     // Only the last selection belongs to this tab. The studio owns the files
     // and settings, even if browser storage is disabled.
@@ -167,7 +167,7 @@
     audio.src=urls.wav||urls.mp3
     for(const ext of ['wav','mp3']){
       const a=$(ext)
-      a.download='Turno-Cero-'+(index?'toma-'+index:chosen||'original')+'.'+ext
+      a.download='Cero-Tickets-'+(index?'toma-'+index:chosen||'original')+'.'+ext
       a.hidden=!urls[ext]
       if(urls[ext])a.href=urls[ext]
       else a.removeAttribute('href')
@@ -201,7 +201,7 @@
   async function request(op,body={}){
     if(!allowed)throw Error('Abrí la página desde el generador local.')
     const response=await fetch('/sound/'+op,{method:'POST',redirect:'error',
-      headers:{'Content-Type':'application/json','X-Turno-Cero':'sound'},body:JSON.stringify(body)})
+      headers:{'Content-Type':'application/json','X-Cero-Tickets':'sound'},body:JSON.stringify(body)})
     if(response.status===404||!response.headers.get('content-type')?.includes('application/json'))throw Error('Este servidor solo ofrece las pruebas del navegador.')
     const data=await response.json()
     if(!response.ok)throw Error(data.error||'No se pudo completar la operación.')

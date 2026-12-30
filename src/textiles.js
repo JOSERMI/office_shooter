@@ -83,7 +83,7 @@ export async function textiles(){
     await new Promise((ok,fail)=>{
       script.onload=ok;script.onerror=fail;document.head.append(script)
     })
-    const {patterns,maps}=window.TurnoTextiles
+    const {patterns,maps}=window.TicketsTextiles
     const loader=new TextureLoader()
     const apply=tailor(patterns,await Promise.all(maps.map(src=>loader.loadAsync(src))))
     document.documentElement.dataset.uniform='ready'
@@ -92,6 +92,6 @@ export async function textiles(){
     document.documentElement.dataset.uniform='fallback'
   }finally{
     script.remove()
-    delete window.TurnoTextiles
+    delete window.TicketsTextiles
   }
 }

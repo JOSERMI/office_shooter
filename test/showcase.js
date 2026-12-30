@@ -75,7 +75,7 @@ try{
   const still=process.argv.includes('--still')
   if(!still){
     film=spawn('ffmpeg',['-hide_banner','-loglevel','error','-y','-f','image2pipe','-framerate','30','-vcodec','mjpeg','-i','-',
-      '-an','-c:v','libx264','-crf','18','-threads','3','-pix_fmt','yuv420p','-movflags','+faststart',dir+'/Turno-Cero.mp4'],{stdio:['pipe','ignore','inherit']})
+      '-an','-c:v','libx264','-crf','18','-threads','3','-pix_fmt','yuv420p','-movflags','+faststart',dir+'/Cero-Tickets.mp4'],{stdio:['pipe','ignore','inherit']})
   }
   for(let frame=0;frame<samples;frame++){
     if(still&&![31,98,251,303,382,494,558,582,621].includes(frame))continue

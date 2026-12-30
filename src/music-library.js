@@ -16,7 +16,7 @@ export function musicLibrary(root=fileURLToPath(new URL('../assets/audio/musica/
     if(error.code!=='ENOENT')throw error
   }
   const paths=new Map(names.map(name=>['/assets/audio/musica/ut/'+name,join(root,name)]))
-  return {paths,script:'window.TurnoTracks='+JSON.stringify(names)+';\n'}
+  return {paths,script:'window.TicketsTracks='+JSON.stringify(names)+';\n'}
 }
 
 function interval(header,size){

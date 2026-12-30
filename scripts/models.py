@@ -1,4 +1,4 @@
-"""Turno Cero. Escala métrica, eje vertical Z en Blender e Y en glTF."""
+"""Cero Tickets. Escala métrica, eje vertical Z en Blender e Y en glTF."""
 import sys, pathlib
 root=pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root/'.tmp/blender'))

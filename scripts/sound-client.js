@@ -52,7 +52,7 @@ export async function connectSound(){
     })
   }
   try{
-    await rpc('initialize',{clientInfo:{name:'turno_cero_voces',version:'1.0.0',title:'Turno Cero · Voces'}})
+    await rpc('initialize',{clientInfo:{name:'cero_tickets_voces',version:'1.0.0',title:'Cero Tickets · Voces'}})
     send({method:'initialized'})
     const {thread}=await rpc('thread/start',{cwd:process.cwd(),sandbox:'read-only',ephemeral:true})
     const {data}=await rpc('mcpServerStatus/list',{threadId:thread.id,serverName:server,

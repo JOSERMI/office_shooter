@@ -26,7 +26,7 @@ export function sessionPanel(send){
     if(!matches.length||$('exportResults').hidden)return
     const rows=exportMatches(matches,$('exportNames').checked)
     const a=document.createElement('a')
-    a.download='Turno-Cero-sesion.json'
+    a.download='Cero-Tickets-sesion.json'
     a.href=URL.createObjectURL(new Blob([JSON.stringify(rows,null,2)],{type:'application/json'}))
     a.click()
     setTimeout(()=>URL.revokeObjectURL(a.href),2000)

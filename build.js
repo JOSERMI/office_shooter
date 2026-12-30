@@ -24,15 +24,15 @@ async function bundle(entry,base,options={}){
   if(result.warnings.length)throw Error(result.warnings[0].text)
   return asset(base,'js',result.outputFiles[0].contents)
 }
-const motor=await bundle('engine','motor',{globalName:'TurnoMotor'})
+const motor=await bundle('engine','motor',{globalName:'TicketsMotor'})
 const worker=await bundle('worker','red')
-const audio=await bundle('samples','audio',{globalName:'TurnoAudio'})
+const audio=await bundle('samples','audio',{globalName:'TicketsAudio'})
 const shared={plugins:[{
   name:'motor-compartido',
   setup(b){
     b.onResolve({filter:/^three(\/|$)/},()=>({path:'motor',namespace:'local'}))
     b.onLoad({filter:/.*/,namespace:'local'},()=>({
-      contents:'export const {'+Object.keys(engine).join(',')+'}=TurnoMotor'
+      contents:'export const {'+Object.keys(engine).join(',')+'}=TicketsMotor'
     }))
   }
 }]}
@@ -47,7 +47,7 @@ const faces=readFileSync('assets/retratos-p15.webp')
 const portraits=asset('retratos','webp',faces)
 const fabric=readFileSync('assets/tejidos-p16.webp')
 const cloth=asset('tejidos','webp',fabric)
-const localFaces=asset('rostros','js','window.TurnoFaces='+JSON.stringify([faces,fabric].map(bytes=>'data:image/webp;base64,'+bytes.toString('base64'))))
+const localFaces=asset('rostros','js','window.TicketsFaces='+JSON.stringify([faces,fabric].map(bytes=>'data:image/webp;base64,'+bytes.toString('base64'))))
 const posters=['portada','fondo'].map(name=>asset(name,'webp',readFileSync('assets/cine/'+name+'.webp')))
 const movie=asset('apertura','mp4',readFileSync('capturas/p24/Intro.mp4'))
 const style=(await transform(read('src/style.css')+'\n'+read('src/cine/estreno.css'),{loader:'css',minify:true})).code
@@ -72,9 +72,9 @@ for(const name of ['jefe','dev','valentina','camila','renata','logo']){
   cast[name]=asset(name,'glb',bytes)
   packed[name]=gzipSync(bytes,{level:9}).toString('base64')
 }
-const cineLocal=asset('intro-local','js','window.TurnoCine='+JSON.stringify(packed))
-const textiles=asset('uniformes','js','window.TurnoTextiles='+JSON.stringify(await weave()))
-const offline=asset('offline','js','window.TurnoGLB='+JSON.stringify(local))
+const cineLocal=asset('intro-local','js','window.TicketsCine='+JSON.stringify(packed))
+const textiles=asset('uniformes','js','window.TicketsTextiles='+JSON.stringify(await weave()))
+const offline=asset('offline','js','window.TicketsGLB='+JSON.stringify(local))
 // file:// has no catalog endpoint. The LAN host builds its own list on startup.
 writeFileSync('dist/musica.js',musicLibrary().script)
 const page=read('src/index.html')
@@ -84,7 +84,7 @@ const page=read('src/index.html')
   .replace('<script>/* client */</script>','<script src="'+motor+'"></script>\n<script src="musica.js"></script>\n<script src="'+game+'"></script>')
   .replace('<!-- licenses -->','<a hidden href="'+notices+'">Licencias</a>')
   .replace('<html lang="es">','<html lang="es" data-textiles="'+textiles+'" data-net-script="'+worker+'" data-cloth="'+cloth+'" data-portraits="'+portraits+'" data-local-faces="'+localFaces+'" data-local-models="'+offline+'" data-audio="'+audio+'">')
-const pages=['Turno-Cero.html','LAN.html']
+const pages=['Cero-Tickets.html','LAN.html']
 writeFileSync('dist/'+pages[0],page)
 writeFileSync('dist/'+pages[1],page.replace('<html ','<html data-lan="1" ').replace('FPS táctico</title>','LAN</title>'))
 // La vista 3D independiente permite exportar la misma escena sin cargarla en la partida.

@@ -13,6 +13,7 @@ export function studio(connect=connectSound,save=saveTake,options={}){
   function register(v){
     if(!v.voice_id||!v.description)return
     // A stable opaque reference also disambiguates voices with identical descriptions.
+    // The salt keeps the former name so that archived takes still match.
     const key=createHash('sha256').update('turno-cero/voz/'+v.voice_id).digest('hex')
     voices.set(key,v)
     return key
@@ -103,7 +104,7 @@ export function studio(connect=connectSound,save=saveTake,options={}){
         return send(200,data,type)
       }
       if(req.method!=='POST'||!['/sound/voices','/sound/create','/sound/render','/sound/history','/sound/recover'].includes(req.url))return send(404,{})
-      if(req.headers.origin!==origin||req.headers['content-type']!=='application/json'||req.headers['x-turno-cero']!=='sound'){
+      if(req.headers.origin!==origin||req.headers['content-type']!=='application/json'||req.headers['x-cero-tickets']!=='sound'){
         return send(403,{})
       }
       const chunks=[]
@@ -137,5 +138,5 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const port=Number(process.env.VOCES_PORT||8792)
   const server=studio()
   server.on('error',e=>{console.error(e.code==='EADDRINUSE'?'El puerto de voces está ocupado.':e.message);process.exitCode=1})
-  server.listen(port,'127.0.0.1',()=>console.log('Turno Cero · http://127.0.0.1:'+port+'/Voces.html#sound'))
+  server.listen(port,'127.0.0.1',()=>console.log('Cero Tickets · http://127.0.0.1:'+port+'/Voces.html#sound'))
 }
