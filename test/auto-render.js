@@ -24,7 +24,8 @@ const script=(await build({stdin:{resolveDir:process.cwd(),contents:`
     const start=scene.stats()
     draw(.244)
     const hitch=scene.stats()
-    for(let n=0;n<24;n++)draw(.2)
+    // Smaller frames get faster, so every reduction is worth keeping.
+    for(let n=0;n<40;n++)draw(.1+.35*scene.stats().scale**2)
     const low=scene.stats()
     scene.adapt(true,30)
     draw(1/30)
