@@ -4,9 +4,9 @@ import {once} from 'node:events'
 import {config,web} from '../src/host.js'
 
 test('Host local por defecto, administra el puerto sin escuchar fuera de loopback',async()=>{
-  assert.deepEqual(config([],{}),{address:'127.0.0.1',port:8787,limit:4})
+  assert.deepEqual(config([],{}),{address:'127.0.0.1',port:8787})
   assert.throws(()=>config(['--lan','--bind','example.org'],{}))
-  assert.throws(()=>config([],{ROOMS:0.25}))
+  assert.throws(()=>config([],{PORT:0.25}))
   let port=0
   for(let run=0;run<2;run++) {
     const host=web().listen(port,'127.0.0.1')

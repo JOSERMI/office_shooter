@@ -13,7 +13,7 @@ test('métricas de bajada UTF-8, latencia y variación',()=>{
 })
 test('la vista compartida no pierde el impacto del dueño ni lo muestra al aliado',()=>{
   const r=new Room('T')
-  r.join('Río').ready=true;r.start()
+  r.join('Río');r.start()
   const g=r.game
   g.players[0].impact=[1,2,3]
   const s=g.snapshot()
@@ -22,7 +22,7 @@ test('la vista compartida no pierde el impacto del dueño ni lo muestra al aliad
 })
 test('una entrada demorada evalúa el tiro en el presente sin ampliar el historial',()=>{
   const r=new Room('R',{size:1,fill:false}),a=r.join('Mar')
-  a.ready=true;r.join('Sol').ready=true;r.start()
+  r.join('Sol');r.start()
   const g=r.game,[p,,,q]=g.players
   g.phase='live';g.left=60;g.step=160
   p.z=7;q.z=4

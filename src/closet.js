@@ -37,7 +37,7 @@ export function roomLooks(send,edit){
     local=saved;team=side;own=outfit(mine.skin)
     const entry=styles[own.style]
     $('quickName').textContent=entry.name
-    $('quickDesc').textContent=standard?'Uniforme fijado por el anfitrión':
+    $('quickDesc').textContent=standard?'Uniforme fijo en esta partida':
       $('glove').options[own.glove].text+' · '+$('paint').options[own.paint].text
     $('quickFace').replaceChildren(portrait(own.style))
     $('quickLooks').hidden=$('quickActions').hidden=standard
@@ -80,8 +80,8 @@ export function closet(scene,getMap,getLook,save){
     sample.value=''
     rotation=0;confirm=apply;zoom(false);fan(false)
     $('previewTeam').selectedIndex=team;$('exampleWeapon').selectedIndex=2
-    $('saveStyle').textContent=apply?'Usar en esta sala':'Guardar vestuario'
-    $('previewHint').textContent=apply?'Solo para esta sala. Tu vestuario guardado se conserva.':'La facción y el arma son solo para la vista previa.'
+    $('saveStyle').textContent=apply?'Usar en esta partida':'Guardar vestuario'
+    $('previewHint').textContent=apply?'Solo para esta partida. Tu vestuario guardado se conserva.':'La facción y el arma son solo para la vista previa.'
     dialog.showModal();dialog.scrollTop=0;set(kit)
   }
   $('closet').onclick=()=>open(getLook(),0)

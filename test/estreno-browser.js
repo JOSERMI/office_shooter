@@ -75,7 +75,7 @@ try{
   await offline.waitForFunction(()=>document.querySelector('#movie').currentTime>.25)
   await offline.keyboard.press('Escape')
   await offline.waitForSelector('#premiere',{state:'hidden'})
-  await offline.goto(origin+'/?s=TEST')
+  await offline.goto(origin+'/?lan=1')
   assert.ok(await offline.isHidden('#premiere'))
   await offline.emulateMedia({reducedMotion:'reduce'})
   await offline.goto(origin+'/')

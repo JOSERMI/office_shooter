@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Room} from '../src/room.js'
 import {voiceRoom} from '../src/voice-relay.js'
 import {localCandidate,audioDescription} from '../src/voice-signal.js'
-import {startHost,connect} from './peers.js'
+import {startHost,enter} from './peers.js'
 import {assign,preset} from '../src/bindings.js'
 
 const ice=addr=>'candidate:1 1 udp 123 '+addr+' 54231 typ host'
@@ -22,7 +22,7 @@ test('el servidor solo señaliza entre compañeros que aceptaron y siguen en jue
   const packets=[],v=voiceRoom(r,(ws,m)=>packets.push([ws,m]))
   const [a,b,c,d]=['Uno','Dos','Tres','Cuatro'].map(name=>r.join(name))
   for(const m of [a,b,c,d]){
-    m.peer={ws:m.name};m.ready=true
+    m.peer={ws:m.name}
     v.receive(m,{type:'voiceJoin',enabled:true,seat:m.id})
   }
   const send=(x,y)=>v.receive(x,{type:'voiceSignal',self:x.voice,to:y.voice,kind:'offer',value:sdp})
@@ -45,8 +45,7 @@ test('el servidor solo señaliza entre compañeros que aceptaron y siguen en jue
 test('HTTP mantiene radio y no permite voz aunque la pida el cliente',async t=>{
   const host=await startHost()
   t.after(()=>host.server.close())
-  const c=await connect(host,true)
-  c.send('create',{allowVoice:true,name:'Sol'})
+  const c=await enter(host,'Sol',{allowVoice:true})
   const r=await c.next('room')
   assert.equal(r.voice,false)
   c.send('voiceJoin',{enabled:true,seat:0})

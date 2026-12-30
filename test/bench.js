@@ -1,4 +1,4 @@
-import {connect} from './peers.js'
+import {enter} from './peers.js'
 import {monitorEventLoopDelay} from 'node:perf_hooks'
 import {fork} from 'node:child_process'
 import {readFileSync} from 'node:fs'
@@ -21,7 +21,6 @@ function replay(map){
   const links=Array.from({length:10},(_,i)=>{
     const seat=room.join('Player'+i)
     seat.uid=String(i).padStart(12,'0')
-    seat.ready=true
     return {seat,write:stateWriter(seat.id),read:stateReader(),cache:{}}
   })
   room.start()
@@ -64,12 +63,9 @@ const maps=[],errors=[]
 try{
   for(const count of (five?[10]:capacity?[6,8,10]:[6]))for(const map of [0,1]){
     const clients=[],gaps=[],pings=[],recovery=[]
-    let rx=0,tx=0,ticks=0,code,measuring=false
+    let rx=0,tx=0,ticks=0,measuring=false
     for(let i=0;i<count;i++){
-      const c=await connect(host,i===0)
-      c.send(i?'join':'create',{code,map,size:count/2,fill:false,name:'Player'+i})
-      code=(await c.next('seat')).code
-      c.send('ready',{value:true})
+      const c=await enter(host,'Player'+i,{map,size:count/2,fill:false})
       let last=0
       c.arrivals=[]
       c.ws.on('message',d=>{
@@ -88,8 +84,8 @@ try{
       clients.push(c)
     }
     const owner=clients[0]
-    await owner.next('room',r=>r.members.length===count&&r.members.every(m=>m.ready))
-    owner.send('start')
+    await owner.next('room',r=>r.members.length===count)
+    child.send('release')
     const first=await owner.next('state',m=>m.phase==='live')
     assert.equal(first.players.length,count)
     await measure('begin')

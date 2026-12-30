@@ -11,7 +11,6 @@ test('diez perspectivas independientes y equivalentes en dos mapas',()=>{
     const room=new Room('AC',{size:5,map,beacon:true})
     const links=Array.from({length:10},()=>{
       const m=room.join('Río')
-      m.ready=true
       return {m,encode:stateWriter(),read:stateReader()}
     })
     room.start()

@@ -17,7 +17,7 @@ const aliases={enabled:true,close(){},async obtain(name,allowed){
 const host=await startHost({aliases})
 try{
   const players=[]
-  for(const admin of [true,false]){
+  for(const first of [true,false]){
     const p=await browser.newPage({viewport:{width:1200,height:800}})
     players.push(p)
     p.setDefaultTimeout(17000)
@@ -32,19 +32,25 @@ try{
         return clip
       }
     })
-    await p.goto(host.origin+'/'+(admin?'#host='+host.server.admin:'?lan=1'))
+    await p.goto(host.origin+'/?lan=1')
     await p.click('#play')
-    await p.fill('#playerName',admin?'Rogelio':'Fentanilo')
+    await p.waitForSelector('#enterMatch:enabled')
     assert.ok(await p.isChecked('#recordName'))
-    if(admin){await p.selectOption('#roomMode','rounds');await p.fill('#teamA','Marea');await p.fill('#teamB','Forja');await p.click('#createGame')}
-    else{
-      await p.uncheck('#recordName')
-      await p.fill('#code',await players[0].innerText('#roomCode'))
-      await p.click('#joinGame')
-    }
-    await p.waitForSelector('#ready')
+    // Without bots the first one waits in the room, where the notice shows.
+    if(first){await p.selectOption('#roomMode','rounds');await p.uncheck('#fill')}
+    else await p.uncheck('#recordName')
+    await p.fill('#playerName',first?'Rogelio':'Fentanilo')
+    await p.click('#enterMatch')
+    await p.waitForSelector(first?'#inRoom:not([hidden])':'#hud:not([hidden])')
   }
   const [a,b]=players
+  // The match is running. The room keeps the details one key away.
+  for(const p of players){
+    await p.waitForSelector('#hud:not([hidden])')
+    await p.keyboard.press('Escape')
+    if(!await p.isVisible('#roomMenu'))await p.keyboard.press('Escape')
+    await p.click('#roomMenu')
+  }
   assert.match(await a.innerText('#nameMessage'),/Preparando/)
   await b.waitForFunction(()=>document.querySelector('#nameMessage').innerText.includes('local'))
   assert.deepEqual(seen,[['Rogelio',true],['Fentanilo',false]])

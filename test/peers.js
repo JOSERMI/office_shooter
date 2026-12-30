@@ -2,14 +2,19 @@ import {stateReader} from '../src/wire.js'
 import {WebSocket} from 'ws'
 import {once} from 'node:events'
 import {HELLO} from '../src/protocol.js'
+import {clock} from '../src/host.js'
 import {lobby} from '../server.js'
-export async function startHost(options={}){
+// A match opens as soon as someone enters. Hold the clock when a scenario
+// needs every seat taken before the first step.
+export async function startHost({held=false,...options}={}){
+  let running=!held
+  if(held)options.schedule=fn=>clock((...step)=>{if(running)fn(...step)})
   const server=lobby(options).listen(0,'127.0.0.1')
   await once(server,'listening')
   const base='127.0.0.1:'+server.address().port
-  return {server,base,origin:'http://'+base}
+  return {server,base,origin:'http://'+base,release(){running=true}}
 }
-export async function connect(host,admin=false,hello=HELLO) {
+export async function connect(host,hello=HELLO) {
   const ws=new WebSocket('ws://'+host.base+'/play',{origin:host.origin})
   const queue=[],pending=[],read=stateReader()
   ws.on('message',raw=>{
@@ -29,9 +34,16 @@ export async function connect(host,admin=false,hello=HELLO) {
       pending.push({check,ok:m=>{clearTimeout(timeout);resolve(m)}})
     })
   }
-  const send=(type,args={})=>ws.send(JSON.stringify({...(type==='create'?{teams:['Marea','Forja']}:{}),...args,type}))
+  const send=(type,args={})=>ws.send(JSON.stringify({...args,type}))
   await once(ws,'open')
-  send('hello',{...hello,host:admin?host.server.admin:undefined})
+  send('hello',hello)
   const welcome=await next('welcome')
   return {ws,send,next,welcome}
+}
+// The first one in brings the settings. For the rest they are ignored.
+export async function enter(host,name,settings,extra={}){
+  const c=await connect(host)
+  c.send('enter',{name,settings,...extra})
+  c.seat=await c.next('seat')
+  return c
 }

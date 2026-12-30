@@ -162,48 +162,44 @@
 <dialog id="roomPanel">
   <div class="roomTop"><div class="brand"><b class="logo"></b>RED LAN</div><button class="subtle" id="leaveRoom">Salir</button></div>
   <section id="joinPanel">
-    <h2>Partidas locales</h2>
+    <h2>Partida LAN</h2>
     <p id="connectInfo">Conectando al servidor…</p>
-    <div id="forms" hidden>
-      <label>Tu alias<input id="playerName" list="recordedNames" maxlength="16" placeholder="Jugador" autocomplete="off"></label>
+    <form id="forms" hidden novalidate>
+      <label>Tu nombre<input id="playerName" list="recordedNames" maxlength="16" placeholder="De 2 a 16 letras" autocomplete="off"></label>
       <label class="check" id="namePolicy" hidden><input type="checkbox" id="recordName" checked>
-        <span>Locutor argentino · Si mi alias es nuevo, enviarlo a Sound y guardar su audio en el servidor.</span></label>
-      <div class="line"><label>Código de invitación<input id="code" maxlength="8" autocomplete="off" placeholder="8 caracteres"></label><button id="joinGame">Entrar</button></div>
-      <div id="rooms"></div>
-      <button class="subtle" id="refresh">Actualizar lista</button>
-      <section id="createPanel" hidden>
-        <h3>Crear una sala</h3>
+        <span>Locutor argentino · Si mi nombre es nuevo, enviarlo a Sound y guardar su audio en el servidor.</span></label>
+      <fieldset id="settings" hidden>
         <div class="line">
-          <label>Nombre<input id="roomName" maxlength="16" value="Turno libre"></label>
           <label>Mapa<select id="arena"><option value="1">Azotea</option><option value="0">Dársena</option></select></label>
-          <label>Formato<select id="size"><option value="1">1 vs 1</option><option value="2">2 vs 2</option><option value="3" selected>3 vs 3</option><option value="4">4 vs 4</option><option value="5">5 vs 5</option></select></label>
+          <label>Formato<select id="size"><option value="1">1 vs 1</option><option value="2">2 vs 2</option><option value="3">3 vs 3</option><option value="4">4 vs 4</option><option value="5" selected>5 vs 5</option></select></label>
         </div>
-        <div class="line"><label>▲ Equipo azul · obligatorio<input id="teamA" required placeholder="Ej. Marea" maxlength="16"></label><label>◆ Equipo rojo · obligatorio<input id="teamB" required placeholder="Ej. Forja" maxlength="16"></label></div>
         <div class="ruleSelect" id="roomRules">
           <label>Modo <select id="roomMode"><option value="dm">Deathmatch</option><option value="rounds">Rondas</option></select></label>
           <label hidden>Tiempo <select id="roomMinutes"></select></label>
         </div>
-        <label class="check"><input type="checkbox" id="fill" checked> Completar plazas con bots</label>
         <label class="check"><input type="checkbox" id="beacon"> Baliza · ataque y defensa</label>
-        <label>Dificultad de bots<select id="skill"><option>Inicial</option><option selected>Normal</option><option>Experto</option></select></label>
-        <label class="check"><input type="checkbox" id="standard"> Uniformes estándar obligatorios</label>
-        <label class="check"><input type="checkbox" id="allowTactical"> Permitir perfil Táctico · adultos</label>
-        <label class="check"><input type="checkbox" id="allowExport"> Habilitar exportación local de resultados</label>
-        <label class="check"><input type="checkbox" id="allowVoice"><span id="voicePolicy">Permitir voz opcional por equipo</span></label>
-        <button id="createGame">Crear partida</button>
-      </section>
-    </div>
+        <label class="check"><input type="checkbox" id="fill" checked> Completar los lugares libres con bots</label>
+        <details id="moreSettings">
+          <summary>Más opciones</summary>
+          <label>Dificultad de bots<select id="skill"><option>Inicial</option><option selected>Normal</option><option>Experto</option></select></label>
+          <div class="line"><label>▲ Equipo azul<input id="teamA" placeholder="Marea" maxlength="16" autocomplete="off"></label><label>◆ Equipo rojo<input id="teamB" placeholder="Forja" maxlength="16" autocomplete="off"></label></div>
+          <label class="check"><input type="checkbox" id="standard"> Uniformes estándar obligatorios</label>
+          <label class="check"><input type="checkbox" id="allowTactical"> Permitir perfil Táctico · adultos</label>
+          <label class="check"><input type="checkbox" id="allowVoice"><span id="voicePolicy">Permitir voz opcional por equipo</span></label>
+        </details>
+      </fieldset>
+      <button id="enterMatch">Unirme</button>
+    </form>
   </section>
   <section id="inRoom" hidden>
-    <h2 id="roomTitle"></h2><p id="roomSummary"></p>
+    <h2>Partida LAN</h2><p id="roomSummary"></p>
     <div id="nameStatus" hidden><span id="nameMessage" role="status"></span><button id="hearName" class="subtle" hidden>Escuchar mi alias</button></div>
-    <div class="invite"><span>Código <b id="roomCode"></b></span><button class="subtle" id="inviteBtn">Copiar enlace</button></div>
-    <input readonly id="inviteUrl" aria-label="Enlace para invitados" hidden>
+    <p id="nextMatch" role="status" hidden></p>
     <div id="brief"><img alt=""><div><b></b><small>Q Cambiar · G Recoger · E Baliza · H Humo · T Radio</small></div></div>
     <div id="formation">
       <div id="squads"></div>
       <section id="roomLooks" aria-label="Selección de apariencia" hidden>
-        <div class="closetTop"><h3>Tu vestuario</h3><small>Solo esta sala</small></div>
+        <div class="closetTop"><h3>Tu vestuario</h3><small>Solo esta partida</small></div>
         <div class="selectedLook">
           <div id="quickFace"></div>
           <div><strong id="quickName"></strong><small id="quickDesc"></small></div>
@@ -219,45 +215,7 @@
       <div><b>Voz de equipo</b><small id="voiceHint" role="status"></small></div>
       <button id="voiceJoin" class="subtle" hidden>Aceptar y conectar micrófono</button>
     </div>
-    <details id="trade" hidden>
-      <summary>Intercambiar jugadores</summary>
-      <div class="line">
-        <label>▲ Azul<select id="tradeA"></select></label>
-        <label>◆ Rojo<select id="tradeB"></select></label>
-        <button id="swapSeats" class="subtle">Intercambiar</button>
-      </div>
-    </details>
-    <details id="editTeams" hidden>
-      <summary>Editar nombres de equipos</summary>
-      <div class="line">
-        <label>▲ Azul<input id="renameA" maxlength="16"></label>
-        <label>◆ Rojo<input id="renameB" maxlength="16"></label>
-        <button id="applyNames" class="subtle">Guardar</button>
-      </div>
-    </details>
-    <div id="results" hidden></div>
-    <div class="line" id="readyLine"><span id="readySummary"></span><button id="ready">Estoy listo</button><button id="startMatch">Iniciar</button></div>
     <button id="backGame" hidden>Volver a la partida</button>
-    <details id="session" hidden>
-      <summary>Historial de la sala</summary>
-      <p>Últimas 10 partidas · Se borra al cerrar la sala.</p>
-      <div id="matchList"></div>
-      <div id="exportResults" class="line" hidden>
-        <label class="check"><input type="checkbox" id="exportNames"> Incluir alias y nombres de equipo</label>
-        <button id="saveResults" class="subtle">Descargar JSON</button>
-      </div>
-      <button id="clearResults" class="subtle" disabled>Vaciar historial</button>
-      <div class="line" id="confirmClear" hidden>
-        <span>¿Borrar todos los resultados anteriores?</span>
-        <button class="subtle" id="cancelClear">Cancelar</button><button id="doClear">Vaciar</button>
-      </div>
-    </details>
-    <div id="hostBar" hidden>
-      <button id="lockRoom">Bloquear</button>
-      <button id="changeMap">Cambiar mapa</button>
-      <button id="pauseRoom">Pausar</button>
-      <button id="endRoom">Cerrar sala</button>
-    </div>
   </section>
   <div id="notice" role="status"></div>
 </dialog>
@@ -283,6 +241,7 @@
   <section id="summary" hidden>
     <div class="resultHead"><h2 id="resultName"></h2><strong id="resultScore"></strong><span id="resultMode"></span></div>
     <div id="finalStats"></div>
+    <p id="nextRound" role="status" hidden></p>
     <div class="finalActions"><button id="backAfter">Menú principal</button><button id="again">Volver a jugar</button></div>
   </section>
 </dialog>

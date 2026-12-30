@@ -11,7 +11,7 @@ test('un humano con el mismo alias que el bot se distingue en el aviso de baja',
 
 test('Marea sigue arriba 2 a 1 al cambiar de lado, aun con otros nombres',()=>{
   const r=new Room('X',{teams:['Sur','Norte']})
-  r.join('Jugador').ready=true;r.start()
+  r.join('Jugador');r.start()
   const g=r.game,p=g.players[0]
   const z=p.z
   p.kills=3;g.score=[2,1];g.spawn()

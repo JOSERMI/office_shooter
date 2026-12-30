@@ -78,7 +78,7 @@ import {settings,turn} from './aim.js'
 import {listen} from './inputs.js'
 import {RemoteFrames} from './interpolation.js'
 import {Predictor,frameSeconds} from './prediction.js'
-import {network,invited} from './lan.js'
+import {network,served} from './lan.js'
 
 import {Range} from './range.js'
 import {outfit,styles} from './skin.js'
@@ -110,7 +110,9 @@ window.addEventListener('keydown',e=>{
   if(e.code==='Enter'||e.code==='BracketLeft'||e.code==='BracketRight')train(e.code==='Enter'?series:+(e.code==='BracketRight'))
 })
 settings($('help'),prefs)
-let map=1,lan=invited||!!document.documentElement.dataset.lan||location.search.includes('lan='),active=false,local,state,myId=0
+// The LAN page skips the cover. Any other address of the host only preselects it.
+const direct=!!document.documentElement.dataset.lan||location.search.includes('lan=')
+let map=1,lan=direct||served,active=false,local,state,myId=0
 let yaw=0,pitch=0,round=-1,match=-1,locked=false,rtt=0,accum=0,last=performance.now()
 let remote,predictor,alive=false,drawnUntil=0
 import {Life} from './life.js'
@@ -207,7 +209,7 @@ function configureRules(prefix,beacon){
     duration.parentElement.hidden=!timed
     $(beacon).disabled=timed
     $(beacon).parentElement.hidden=timed
-    if(prefix==='practice')document.querySelector('.subtitle').textContent=lan?'Elegí una sala o creá la tuya':timed?
+    if(prefix==='practice')document.querySelector('.subtitle').textContent=lan?'Una sola partida   /   Hasta 10 personas':timed?
       'Una sola ronda   /   Gana el equipo con más bajas':'Eliminación y baliza   /   Gana quien llegue a 4'
   }
   choice.onchange=update
@@ -218,12 +220,12 @@ const practiceRules=configureRules('practice','practiceBeacon')
 configureRules('room','beacon')
 function mode(isLan) {
   lan=isLan
-  $('practiceRules').hidden=lan
+  $('practiceRules').hidden=document.querySelector('.maps').hidden=document.querySelector('main>.row').hidden=lan
   practiceRules()
   $('network').setAttribute('aria-pressed',String(lan))
   $('practice').setAttribute('aria-pressed',String(!lan))
-  $('modeInfo').textContent=lan?'Salas de 2 a 10 plazas':'1 jugador + 5 bots'
-  play.firstElementChild.textContent=lan?'Abrir salas LAN':'Jugar ahora'
+  $('modeInfo').textContent='1 jugador + 5 bots'
+  play.firstElementChild.textContent=lan?'Entrar a la partida':'Jugar ahora'
   $('error').textContent=lan && location.protocol==='file:'?'Para la LAN, abrí el enlace del servidor. El archivo local permite practicar sin red.':''
   play.disabled=lan && location.protocol==='file:'
 }
@@ -236,9 +238,9 @@ $('fullscreen').onclick=async()=>{
   catch{$('error').textContent='El navegador bloqueó la pantalla completa. Probá con F11.'}
 }
 select(map);mode(lan);scene.preview(map,0,look)
-const screening=premiere({lan,prefs,setSound})
+const screening=premiere({lan:direct,prefs,setSound})
 $('loading').remove()
-if(!lan)(window.requestIdleCallback??setTimeout)(()=>rehearse())
+if(!direct)(window.requestIdleCallback??setTimeout)(()=>rehearse())
 function warm(skin,id=0){
   if(id>=arms.length||!window.requestIdleCallback)return
   requestIdleCallback(deadline=>{
@@ -281,8 +283,7 @@ const finalScreen=outcome(label=>{
   for(const id of ['pause','help','wheel','roomPanel'])$(id).close()
   hud.hidden=true
   resetLife()
-},()=>lan?connection.rematch(true):startPractice(),
-  ()=>lan?connection.rematch(false):lobbyScreen(map))
+},()=>startPractice(),()=>lan?connection.lounge():lobbyScreen(map),()=>lan?connection.nextIn():undefined)
 function resetNetwork() {
   opening.reset()
   finalScreen.close()
@@ -307,7 +308,7 @@ function lobbyScreen(i){
   select(i)
 }
 function receive(g,id,arena,ping,members){
-  if((!active||match!==g.match)&&g.phase!=='match')soundscape.matchMusic(lan?connection.code:null,g.match)
+  if((!active||match!==g.match)&&g.phase!=='match')soundscape.matchMusic(lan?connection.id:null,g.match)
   if(!active){
     if($('dressing').open)$('dressing').close()
     map=arena;myId=id;active=true;menu.hidden=true;hud.hidden=false
@@ -315,6 +316,10 @@ function receive(g,id,arena,ping,members){
   }
   myId=id;rtt=ping
   const p=g.players[id]
+  // The next LAN match opens over the previous result, without a click.
+  if(match!==g.match&&g.phase!=='match'&&finalScreen.showing){
+    finalScreen.close();hud.hidden=false;soundscape.matchMusic(connection.id,g.match);lock()
+  }
   if(g.minutes&&!alive&&p.hp&&!g.observer&&round===g.round&&match===g.match){
     resetLife();yaw=p.yaw;pitch=0;buttons.reset();accum=0
     drawnUntil=performance.now()+2600
@@ -353,6 +358,7 @@ const connection=network({
   },
   aliases:members=>soundscape.roster(members),
   radio:announce,ceiling(value){allowed=value===true},reset:resetNetwork,lobby:lobbyScreen,resume,active:()=>active,state:receive,
+  named(name){prefs.nickname=$('callAlias').value=name;savePreferences(prefs)},
   home(message){stageLooks(null);lobbyScreen(map);mode(true);$('error').textContent=message},
   event(e){if(e.type==='result')buttons.reset()}
 })
@@ -361,7 +367,7 @@ function stop(){
   neutral();unlock()
   $('roomMenu').hidden=!lan
   $('pauseTitle').textContent=lan?'En partida':'Pausa'
-  $('pauseText').textContent=lan?'La ronda sigue en red. Abrí la sala para ver la invitación o administrar la partida.':'Revisá los controles o volvé al juego.'
+  $('pauseText').textContent=lan?'La partida sigue en red. En la sala ves los equipos, silenciás compañeros y conectás la voz.':'Revisá los controles o volvé al juego.'
   pause.showModal()
 }
 const {buttons,neutral}=listen(canvas,prefs,{

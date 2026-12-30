@@ -4,7 +4,7 @@ import {monitorEventLoopDelay} from 'node:perf_hooks'
 import {fork} from 'node:child_process'
 import {once} from 'node:events'
 import {setTimeout as delay} from 'node:timers/promises'
-import {connect} from './peers.js'
+import {enter} from './peers.js'
 import {report} from './report.js'
 import {encode} from '../src/protocol.js'
 import assert from 'node:assert/strict'
@@ -22,13 +22,10 @@ for(const map of [0,1])for(const previous of (Boolean(map)!==delayed?[false,true
   const peers=[],times=[],ages=[],rtt=[],gaps=[],errors=[],peaks=[],recovery=[]
   const [h]=await once(child,'message')
   try{
-    let code,active=false
+    let active=false
     for(let i=0;i<10;i++){
-      const c=await connect(h,!i)
-      c.send(i?'join':'create',{code,map,size:5,name:'P'+i,fill:false})
-      code=(await c.next('seat')).code
+      const c=await enter(h,'P'+i,{map,size:5,fill:false})
       peers.push(c)
-      c.send('ready',{value:true})
       c.frames=[]
       let last,waiting
       c.ws.on('packet',m=>{
@@ -53,8 +50,8 @@ for(const map of [0,1])for(const previous of (Boolean(map)!==delayed?[false,true
       c.ws.on('pong',b=>rtt.push(performance.now()-Number(b)))
     }
     const owner=peers[0]
-    await owner.next('room',r=>r.members.length===10&&r.members.every(m=>m.ready))
-    owner.send('start')
+    await owner.next('room',r=>r.members.length===10)
+    child.send('release')
     await owner.next('state',m=>m.phase==='live')
     const measure=async message=>{
       const reply=once(child,'message')

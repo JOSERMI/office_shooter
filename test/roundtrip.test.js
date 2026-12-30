@@ -1,36 +1,29 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {startHost,connect} from './peers.js'
+import {startHost,connect,enter} from './peers.js'
 import {encode,decode} from '../src/protocol.js'
+import {restSeconds} from '../src/room.js'
 import {Game} from '../src/sim.js'
 import {equip} from '../src/arsenal.js'
 
-for(const [map,size] of [[0,1],[1,2],[0,3],[1,4],[0,5],[1,5]])test('partida completa y revancha · mapa '+map+' · '+size+'v'+size,async t=>{
+for(const [map,size] of [[0,1],[1,2],[0,3],[1,4],[0,5],[1,5]])test('partida completa y siguiente · mapa '+map+' · '+size+'v'+size,async t=>{
   // Keep the real 60 Hz rules and WebSockets. Drive the clock from the test,
   // sampling less often to avoid benchmarking the local socket queues here.
   let step,tick=0
   const host=await startHost({schedule:fn=>{step=fn;return ()=>{}},sendEvery:60})
   const clients=[]
   t.after(()=>{for(const c of clients)c.ws.terminate();host.server.close()})
-  let code,local,layout
-  for(let i=0;i<size*2;i++){
-    const c=await connect(host,!i)
-    c.send(i?'join':'create',{code,map,size,name:'Luna',fill:false})
-    c.seat=await c.next('seat');code=c.seat.code
-    clients.push(c)
-  }
+  let local,layout,ahead=0
+  for(let i=0;i<size*2;i++)clients.push(await enter(host,'Luna '+i,{map,size,fill:false}))
   const a=clients[0]
   function seatLocal(){
     for(const p of local.players)if(p.bot)p.hp=0
   }
-  async function start(){
+  // The server opens each match on its own: the first step, then the break.
+  function start(){
     local=new Game(map,771,false,Math.max(3,size))
-    for(const c of clients)assert.equal(local.join('Luna'),c.seat.id)
+    for(const [i,c] of clients.entries())assert.equal(local.join('Luna '+i),c.seat.id)
     seatLocal()
-    for(const c of clients)c.send('ready',{value:true})
-    await a.next('room',r=>r.members.length===2*size&&r.members.every(m=>m.ready))
-    a.send('start')
-    return a.next('room',r=>r.phase==='ready'&&r.match===(tick?2:1))
   }
   let pulse=performance.now()
   async function advance(n,id,frames){
@@ -38,7 +31,8 @@ for(const [map,size] of [[0,1],[1,2],[0,3],[1,4],[0,5],[1,5]])test('partida comp
       // A 4,410-step fast-forward must not enqueue 73 snapshots per seat
       // in a single turn. Let real sockets drain at each publication.
       if(i&&tick%60===0)await new Promise(resolve=>setImmediate(resolve))
-      step(++tick,Date.now())
+      step(++tick,Date.now()+ahead)
+      ahead=0
       if(local.phase==='match')continue
       const round=local.round
       for(const p of local.players)p.u=p.id===id?decode(frames[i]):{}
@@ -101,7 +95,7 @@ for(const [map,size] of [[0,1],[1,2],[0,3],[1,4],[0,5],[1,5]])test('partida comp
     throw Error('No se llegó a '+phase)
   }
   for(const match of [1,2]){
-    await start()
+    start()
     for(const g of await sample()){
       assert.equal(g.match,match)
       assert.deepEqual(g.score,[0,0])
@@ -152,22 +146,16 @@ for(const [map,size] of [[0,1],[1,2],[0,3],[1,4],[0,5],[1,5]])test('partida comp
       }
       if(expected[team]===4){
         assert.equal(states[0].phase,'match')
+        ahead=restSeconds*1000+1000
         break
       }
       await until('ready')
     }
   }
-  const b=clients[1]
-  b.send('clearResults')
-  assert.match((await b.next('error')).message,/anfitrión/)
-  a.send('results')
-  const history=await a.next('results')
-  assert.deepEqual(history.matches.map(m=>m.match),[2,1])
-  assert.ok(history.matches.every(m=>m.seconds>0&&m.players.length===2*size&&m.score.includes(4)))
-  assert.equal(history.allowExport,false)
-  a.send('clearResults')
-  assert.deepEqual((await a.next('results')).matches,[])
-  a.send('close')
-  await Promise.all(clients.map(c=>c.next('closed')))
+  for(const c of clients)c.send('leave')
+  await Promise.all(clients.map(c=>c.next('left')))
+  const after=await connect(host)
+  assert.equal(after.welcome.match,null)
+  after.ws.close()
   for(const c of clients)c.ws.close()
 })

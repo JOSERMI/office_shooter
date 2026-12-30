@@ -33,7 +33,7 @@ export function voiceRoom(room,send){
     if(!peer||peer===s||room.team(s.id)!==room.team(peer.id)||!eligible(room,peer))return
     const {kind,value}=m
     if(kind==='talk'){
-      if(typeof value!=='boolean'||value&&(room.game?.phase!=='live'||room.paused))return
+      if(typeof value!=='boolean'||value&&room.game?.phase!=='live')return
     }else if(kind==='ice'){
       if(!localCandidate(value))return
     }else if(!['offer','answer'].includes(kind)||!audioDescription(value))return

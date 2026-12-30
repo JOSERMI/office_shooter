@@ -9,8 +9,8 @@ test('20 combinaciones, reserva, regreso, objetivo y cierre de ronda',()=>{
  for(const size of [1,2,3,4,5])for(const fill of [false,true])for(const beacon of [false,true]){
    const map=(size+Number(fill))%2
    const r=new Room('matrix',{size,fill,beacon,map})
-   const owner=r.join('Cero');owner.ready=true
-   if(!fill)while(r.members.size<2*size)r.join('Persona').ready=true
+   const owner=r.join('Cero')
+   if(!fill)while(r.members.size<2*size)r.join('Persona')
    r.start()
    const g=r.game,p=g.players[owner.id],gun=p.weapon
    owner.ticket='local';r.reserve(owner,100)
@@ -39,7 +39,7 @@ test('20 combinaciones, reserva, regreso, objetivo y cierre de ronda',()=>{
 test('uso sostenido tolera huecos breves, pero se interrumpe al perder conexión',()=>{
  const r=new Room('A',{size:1,beacon:true,fill:false})
  const a=r.join('Sol'),b=r.join('Mar')
- a.ready=b.ready=true;r.start()
+ r.start()
  const g=r.game,p=g.players[a.id]
  Object.assign(p,{x:g.beacon.x,z:g.beacon.z});g.phase='live';g.left=75
  for(let i=1;i<65;i++){
