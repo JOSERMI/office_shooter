@@ -72,7 +72,7 @@ try{
   await a.selectOption('#size','5')
   await a.click('#createGame')
   assert.ok(await a.isVisible('#createPanel'))
-  await a.fill('#teamA','Alberdi');await a.fill('#teamB','alberdi');await a.click('#createGame')
+  await a.selectOption('#roomMode','rounds');await a.fill('#teamA','Alberdi');await a.fill('#teamB','alberdi');await a.click('#createGame')
   assert.ok(await a.isVisible('#createPanel'))
   await a.fill('#teamB','Las Sierras');await a.click('#createGame')
   await wait(a,'#quickName','El Topo')

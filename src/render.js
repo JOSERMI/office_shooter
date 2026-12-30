@@ -4,6 +4,7 @@ import {expression} from './heads.js'
 import {hangCape} from './cape.js'
 import {faceAtlas,clothAtlas} from './face-atlas.js'
 import {actorMarks} from './actor-marks.js'
+import {identify} from './team-marks.js'
 import {quality,profiles,density} from './graphics.js'
 import {collection} from './rig-library.js'
 import {reflections} from './outfitting.js'
@@ -119,7 +120,7 @@ export function renderer(canvas,profile='equilibrado') {
   const shadow=new T.MeshBasicMaterial({map:new T.CanvasTexture(contact),transparent:true,depthWrite:false})
   const marks=actorMarks(footprint,shadow),supplies=pickupModels()
   function bot(team) {
-    const actor=operator(team)
+    const actor=identify(operator(team),team)
     const fire=flash(actor,.106,1.42,-1.445,.117)
     return {actor,lite:actor,fire,ally:false,groundY:.032,team}
   }
@@ -240,7 +241,7 @@ export function renderer(canvas,profile='equilibrado') {
   let previous=-1,sight=0
   function warmLook(team,{style,glove,paint},near){
     if(near&&!library)return
-    const model=(near?library.soldier:operator)(team,style,glove)
+    const model=identify((near?library.soldier:operator)(team,style,glove),team)
     model.equip(2,paint)
     if(!near)model.detail(true)
   }
@@ -272,12 +273,12 @@ export function renderer(canvas,profile='equilibrado') {
     for(const team of [0,1]){
       await next()
       if(playing)return
-      const basic=operator(team)
+      const basic=identify(operator(team),team)
       basic.equip(2);basic.detail(true)
       samples.add(basic)
-      if(!team)samples.add(operator(team,3)) // Precompile eyelid deformation before spawning.
+      if(!team)samples.add(identify(operator(team,3),team)) // Precompile eyelid deformation before spawning.
       if(library){
-        const rig=library.soldier(team,skin.style,skin.glove)
+        const rig=identify(library.soldier(team,skin.style,skin.glove),team)
         rig.equip(2,skin.paint)
         rig.advance({weapon:2},.016)
         samples.add(rig)
@@ -410,7 +411,7 @@ export function renderer(canvas,profile='equilibrado') {
         const style=q.style||0,glove=q.glove||0
         const old=data[key]
         if(!old||old.userData.style!==style||old.userData.glove!==glove){
-          data[key]=(full?library.soldier:operator)(q.team,style,glove)
+          data[key]=identify((full?library.soldier:operator)(q.team,style,glove),q.team)
         }
         if(data.actor!==data[key]){
           data.actor.removeFromParent()
@@ -420,6 +421,7 @@ export function renderer(canvas,profile='equilibrado') {
         }
       }
       const {actor,fire}=data
+      actor.identify(!body)
       if(actor.parent!==scenes[map]) scenes[map].add(actor)
       const slot=actors[q.id]
       if(slot.round!==state.round||slot.match!==state.match){
@@ -469,7 +471,7 @@ export function renderer(canvas,profile='equilibrado') {
       fire.visible=!!motion&&q.flash>.05
       if(fire.visible)actor.muzzle(fire.position)
     }
-    marks.update(scenes[map],actors)
+    marks.update(scenes[map],actors,p.team)
     const sway=fx.step(scenes[map],state,p,yaw,pitch,dt,motion)
     const scale=motion*(aim?.09:1)
     const strafe=((p.vx||0)*Math.cos(yaw)+(p.vz||0)*Math.sin(yaw))*.006*scale
@@ -502,7 +504,7 @@ export function renderer(canvas,profile='equilibrado') {
     previewTime=previewStep=0
     gust.crouch=false;gust.reload=0;gust.moving=false
     title.remove(hero)
-    hero=(library?.soldier??operator)(team,skin.style,skin.glove);hero.equip(arm,skin.paint)
+    hero=identify((library?.soldier??operator)(team,skin.style,skin.glove),team);hero.equip(arm,skin.paint)
     hero.advance?.({weapon:arm},.1)
     if(turn!==undefined&&!sample){
       // Lower the entire grip including the support hand to reveal the chest.

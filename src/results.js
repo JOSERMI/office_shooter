@@ -33,6 +33,6 @@ export class Results {
 }
 
 export function exportMatches(matches,withNames=false){
-  return matches.map(m=>({...m,teams:withNames?m.teams:['Azul','Coral'],
+  return matches.map(m=>({...m,teams:withNames?m.teams:['Azul','Rojo'],
     players:m.players.map((p,i)=>({...p,name:withNames?p.name:p.group?'Relevos':(p.bot?'Bot ':'Puesto ')+(i+1)}))}))
 }

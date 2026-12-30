@@ -164,11 +164,9 @@ try{
         throw err
       })
       await p.selectOption('#size','5')
-      await p.selectOption('#arena',{index:map})
-      if(deathmatch){
-        await p.selectOption('#roomMode','dm')
-        await p.selectOption('#roomMinutes','5')
-      }
+      await p.selectOption('#arena',String(map))
+      await p.selectOption('#roomMode',deathmatch?'dm':'rounds')
+      if(deathmatch)await p.selectOption('#roomMinutes','5')
       await p.uncheck('#fill')
       await p.fill('#teamA','Marea');await p.fill('#teamB','Forja');await p.click('#createGame')
       await p.waitForSelector('#roomCode')

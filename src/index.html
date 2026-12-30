@@ -33,13 +33,13 @@
     <div class="modes"><button id="practice" aria-pressed="true"><svg><use href="#target"/></svg>Práctica</button>
     <button id="network" aria-pressed="false"><svg><use href="#net"/></svg>Red LAN</button></div>
     <div class="ruleSelect" id="practiceRules">
-          <label>Modo <select id="practiceMode"><option value="rounds">Rondas</option><option value="dm">Deathmatch</option></select></label>
+          <label>Modo <select id="practiceMode"><option value="dm">Deathmatch</option><option value="rounds">Rondas</option></select></label>
           <label hidden>Tiempo <select id="practiceMinutes"></select></label>
         </div>
     <div class="row"><span>Seleccioná el mapa</span><span id="modeInfo">1 jugador + 5 bots</span></div>
     <div class="maps">
-      <button aria-pressed="true"><img alt=""><strong>Dársena</strong></button>
-      <button aria-pressed="false"><img alt=""><strong>Azotea</strong></button>
+      <button data-map="1" aria-pressed="true"><img alt=""><strong>Azotea</strong></button>
+      <button data-map="0" aria-pressed="false"><img alt=""><strong>Dársena</strong></button>
     </div>
     <button id="play"><span>Jugar ahora</span><svg><use href="#right"/></svg></button>
     <button id="training"><svg><use href="#rifle"/></svg>Galería de tiro <span>5 armas ↗</span></button>
@@ -56,7 +56,7 @@
   <div id="allLooks" class="lookGrid" role="group" aria-label="Combinaciones rápidas"></div>
   <div class="outfitFields">
     <label>Uniforme<select id="style"></select></label>
-    <label>Facción<select id="previewTeam"><option>▲ Azul</option><option>◆ Coral</option></select></label>
+    <label>Facción<select id="previewTeam"><option>▲ Azul</option><option>◆ Rojo</option></select></label>
     <label>Guantes<select id="glove"><option>Grafito</option><option>Cuero</option><option>Oliva</option></select></label>
     <label>Acabado<select id="paint"><option>Pavonado</option><option>Industrial</option><option>Desgaste</option></select></label>
   </div>
@@ -145,11 +145,8 @@
     <div class="loadingMatch" role="status">Cargando…<div><i id="loadBar"></i></div></div>
   </div>
   <div id="leader" hidden>
-    <div class="filmGate">
-      <div class="leaderDial" aria-hidden="true"></div>
-      <span id="count" aria-live="polite"></span>
-      <div class="grain" aria-hidden="true"></div>
-    </div>
+    <div class="leaderDial" aria-hidden="true"></div>
+    <span id="count" aria-live="polite"></span>
   </div>
   <div id="go" role="status" hidden>GO!</div>
 </div>
@@ -178,12 +175,12 @@
         <h3>Crear una sala</h3>
         <div class="line">
           <label>Nombre<input id="roomName" maxlength="16" value="Turno libre"></label>
-          <label>Mapa<select id="arena"><option>Dársena</option><option>Azotea</option></select></label>
+          <label>Mapa<select id="arena"><option value="1">Azotea</option><option value="0">Dársena</option></select></label>
           <label>Formato<select id="size"><option value="1">1 vs 1</option><option value="2">2 vs 2</option><option value="3" selected>3 vs 3</option><option value="4">4 vs 4</option><option value="5">5 vs 5</option></select></label>
         </div>
-        <div class="line"><label>▲ Equipo azul · obligatorio<input id="teamA" required placeholder="Ej. Marea" maxlength="16"></label><label>◆ Equipo coral · obligatorio<input id="teamB" required placeholder="Ej. Forja" maxlength="16"></label></div>
+        <div class="line"><label>▲ Equipo azul · obligatorio<input id="teamA" required placeholder="Ej. Marea" maxlength="16"></label><label>◆ Equipo rojo · obligatorio<input id="teamB" required placeholder="Ej. Forja" maxlength="16"></label></div>
         <div class="ruleSelect" id="roomRules">
-          <label>Modo <select id="roomMode"><option value="rounds">Rondas</option><option value="dm">Deathmatch</option></select></label>
+          <label>Modo <select id="roomMode"><option value="dm">Deathmatch</option><option value="rounds">Rondas</option></select></label>
           <label hidden>Tiempo <select id="roomMinutes"></select></label>
         </div>
         <label class="check"><input type="checkbox" id="fill" checked> Completar plazas con bots</label>
@@ -227,7 +224,7 @@
       <summary>Intercambiar jugadores</summary>
       <div class="line">
         <label>▲ Azul<select id="tradeA"></select></label>
-        <label>◆ Coral<select id="tradeB"></select></label>
+        <label>◆ Rojo<select id="tradeB"></select></label>
         <button id="swapSeats" class="subtle">Intercambiar</button>
       </div>
     </details>
@@ -235,7 +232,7 @@
       <summary>Editar nombres de equipos</summary>
       <div class="line">
         <label>▲ Azul<input id="renameA" maxlength="16"></label>
-        <label>◆ Coral<input id="renameB" maxlength="16"></label>
+        <label>◆ Rojo<input id="renameB" maxlength="16"></label>
         <button id="applyNames" class="subtle">Guardar</button>
       </div>
     </details>

@@ -16,7 +16,7 @@ try{
   await p.check('#allowExport')
   await p.check('#beacon')
   await p.selectOption('#size','1')
-  await p.fill('#teamA','Marea');await p.fill('#teamB','Forja');await p.click('#createGame')
+  await p.selectOption('#roomMode','rounds');await p.fill('#teamA','Marea');await p.fill('#teamB','Forja');await p.click('#createGame')
   for(let i=1;i<=2;i++){
     await p.click('#ready')
     await p.click('#startMatch')

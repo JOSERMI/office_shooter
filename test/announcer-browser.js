@@ -118,7 +118,7 @@ try{
   assert.equal(await p.inputValue('#playerName'),'Tano')
   await p.selectOption('#size','5')
   await p.check('#fill')
-  await p.fill('#teamA','Marea');await p.fill('#teamB','Forja');await p.click('#createGame')
+  await p.selectOption('#roomMode','rounds');await p.fill('#teamA','Marea');await p.fill('#teamB','Forja');await p.click('#createGame')
   await p.click('#ready')
   await p.click('#startMatch')
   await p.waitForFunction(()=>document.querySelector('#timer').textContent==='1:08')
