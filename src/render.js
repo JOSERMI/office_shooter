@@ -67,8 +67,12 @@ export function renderer(canvas,profile='equilibrado') {
   gl.shadowMap.enabled=!low
   gl.shadowMap.type=T.PCFShadowMap
   gl.shadowMap.autoUpdate=false
-  const scenes=maps.map((_,i)=>world(i))
-  for(const s of scenes){
+  // Build each arena the first time someone needs it, not all before the menu.
+  const scenes=[]
+  let env
+  function arena(id){
+    if(scenes[id])return scenes[id]
+    const s=scenes[id]=world(id)
     const sun=s.children.find(x=>x.isDirectionalLight)
     if(config.shadow)sun.shadow.mapSize.set(config.shadow,config.shadow)
     if(high){
@@ -77,6 +81,17 @@ export function renderer(canvas,profile='equilibrado') {
       s.add(rim)
     }
     s.skyline.visible=!low
+    if(env)light(s)
+    const placeholder=new T.Mesh(new T.BoxGeometry(.48,.14,.34),new T.MeshStandardMaterial({color:0xf8b42e}))
+    placeholder.position.y=.07
+    const root=new T.Group();root.add(placeholder);s.add(root);root.visible=false
+    sites[id]={root,placeholder}
+    return s
+  }
+  const sites=[]
+  function light(stage){
+    stage.environment=env
+    stage.environmentIntensity=high?1:.72
   }
   let library,menuSkin,playing=false
   const status=document.documentElement.dataset
@@ -88,11 +103,8 @@ export function renderer(canvas,profile='equilibrado') {
   status.rigState=low?'ligero':'cargando'
   const ready=low?Promise.resolve():collection().then(data=>{
     library=data
-    const env=reflections()
-    for(const stage of [...scenes,title,view]){
-      stage.environment=env
-      stage.environmentIntensity=high?1:.72
-    }
+    env=reflections()
+    for(const stage of [...scenes.filter(Boolean),title,view])light(stage)
     gunKey=-1
     status.rigState='glb'
     if(!playing&&menuSkin)preview(...menuSkin)
@@ -101,8 +113,9 @@ export function renderer(canvas,profile='equilibrado') {
     console.warn('Modelos ligeros de reserva',err)
   })
   function preload(id){
-    scenes[id].populate?.()
-    return scenes[id].loading??=Promise.all([ready,location.protocol.startsWith('http')?scenes[id].detail():null])
+    const stage=arena(id)
+    stage.populate?.()
+    return stage.loading??=Promise.all([ready,location.protocol.startsWith('http')?stage.detail():null])
   }
   const camera=new T.PerspectiveCamera(66,1,.04,230)
   const front=new T.PerspectiveCamera(42,1,.02,10)
@@ -144,7 +157,7 @@ export function renderer(canvas,profile='equilibrado') {
       elapsed=high?elapsed%(1/hz):0
     }
     gl.info.autoReset=false;gl.info.reset();gl.clear()
-    gl.render(scenes[map],camera)
+    gl.render(arena(map),camera)
     if(top) {gl.clearDepth();gl.render(top,front)}
   }
   let smoke=[]
@@ -157,7 +170,6 @@ export function renderer(canvas,profile='equilibrado') {
     for(const {actor} of actors)actor.visible=false
     for(const s of smoke)s.visible=false
     if(maps[id].indoor){
-      scenes[id].populate?.()
       camera.position.set(12.4,2.22,27.6)
       camera.lookAt(-4,1.36,16)
       camera.fov=66
@@ -177,7 +189,9 @@ export function renderer(canvas,profile='equilibrado') {
     else if(fitting)hero.position.set(front.aspect*.573,-.944,-2.99)
     else hero.position.set(front.aspect*.49,-1.43,-2.15)
     hero.rotation.y=fitting?Math.PI-.51+menuSkin[4]*Math.PI/2:1
-    draw(id,thumb?null:title)
+    // The menu has its own opaque picture. Only the wardrobe shows the canvas,
+    // so drawing the arena behind the menu would just hold up its buttons.
+    if(fitting){arena(id).populate?.();draw(id,thumb?null:title)}
   }
   let adaptive=true,resolution=automatic?new AutoResolution(60,refresh):new Resolution()
   function adapt(enabled,target){
@@ -245,12 +259,6 @@ export function renderer(canvas,profile='equilibrado') {
   }
   const markerSite=new T.Mesh(new T.RingGeometry(1.44,1.55,48),new T.MeshBasicMaterial({color:0xffd325,side:T.DoubleSide}))
   markerSite.rotation.x=-Math.PI/2
-  const sites=scenes.map((s,i)=>{
-    const placeholder=new T.Mesh(new T.BoxGeometry(.48,.14,.34),new T.MeshStandardMaterial({color:0xf8b42e}))
-    placeholder.position.y=.07
-    const root=new T.Group();root.add(placeholder);s.add(root);root.visible=false
-    return {root,placeholder}
-  })
   let previous=-1,sight=0
   function warmLook(team,{style,glove,paint},near){
     if(near&&!library)return
@@ -273,7 +281,21 @@ export function renderer(canvas,profile='equilibrado') {
   // Use the actual scene lights and the default framebuffer (same color space).
   // Keep rehearsal poses off screen and restore the menu before presenting.
   const prepared=new Map()
+  // Rehearsals share the main thread with the menu. Leave it alone while
+  // someone moves or clicks, unless they are already waiting to play.
+  let touched=-Infinity,urgent=false,wanted
+  for(const type of ['pointermove','pointerdown','keydown','wheel'])
+    window.addEventListener(type,()=>{touched=performance.now()},{capture:true,passive:true})
+  const turn=()=>new Promise(requestAnimationFrame)
+  async function quiet(){
+    await turn()
+    const limit=performance.now()+3000
+    while(!urgent&&performance.now()<limit&&performance.now()-touched<350)await turn()
+  }
+  // Only the arena on screen is worth the work. Picking another one drops it.
+  const stale=id=>playing||wanted!==id
   function prepare(id,skin,roster){
+    wanted=id
     if(!prepared.has(id)){
       // A match that starts first cuts the rehearsal short. Allow another try.
       const work=prime(id,skin,roster).then(done=>{if(!done)prepared.delete(id)})
@@ -284,13 +306,13 @@ export function renderer(canvas,profile='equilibrado') {
   }
   async function prime(id,skin,roster){
     await preload(id)
-    if(playing)return false
-    const stage=scenes[id]
-    const next=()=>new Promise(requestAnimationFrame)
+    if(stale(id))return false
+    const stage=arena(id)
+    const next=quiet
     const samples=new T.Group()
     for(const team of [0,1]){
       await next()
-      if(playing)return false
+      if(stale(id))return false
       const basic=identify(operator(team),team)
       basic.equip(2);basic.detail(true)
       samples.add(basic)
@@ -316,14 +338,14 @@ export function renderer(canvas,profile='equilibrado') {
         if(mesh.material[key])textures.add(mesh.material[key])
     })
     for(const tex of textures){
-      if(playing)return false
+      if(stale(id))return false
       gl.initTexture(tex)
       if(tex.image?.width>=512)await next()
     }
     await Promise.all([gl.compileAsync(stage,sampleCam),gl.compileAsync(samples,sampleCam,stage),
       gl.compileAsync(first,front,view)])
     await next()
-    if(playing)return false
+    if(stale(id)||!await settle(id))return false
     if(!await company(id,skin,next))return false
     // Run the very same first-person and remote-actor path once with a
     // local disposable formation. No connection, tick or input is involved.
@@ -367,7 +389,7 @@ export function renderer(canvas,profile='equilibrado') {
       try{
         ctx.flush()
         const limit=performance.now()+700
-        while(!playing&&performance.now()<limit&&ctx.clientWaitSync(fence,0,0)===ctx.TIMEOUT_EXPIRED)await next()
+        while(!playing&&performance.now()<limit&&ctx.clientWaitSync(fence,0,0)===ctx.TIMEOUT_EXPIRED)await turn()
       }finally{ctx.deleteSync(fence)}
     }
     // A GPU fence covers WebGL, not compositing the restored lobby. Avoid
@@ -375,7 +397,7 @@ export function renderer(canvas,profile='equilibrado') {
     const until=performance.now()+350
     let prior=performance.now(),smooth=0
     while(!playing&&!document.hidden&&prior<until&&smooth<3){
-      const now=await next()
+      const now=await turn()
       smooth=now>prior&&now-prior<34?smooth+1:0
       prior=now
     }
@@ -385,10 +407,28 @@ export function renderer(canvas,profile='equilibrado') {
   // the five weapons, the fallen, shots, impacts, smoke and supplies. A shader
   // compiled on first sight freezes the game, so link them all beforehand and
   // off the main thread where the browser allows it.
+  // Reading a linked program for the first time waits for the GPU. Do a few per
+  // frame instead of all of them together inside the first real draw.
+  const read=new WeakSet()
+  async function settle(id){
+    let spent=0
+    for(const program of gl.info.programs.slice()){
+      if(read.has(program))continue
+      read.add(program)
+      const start=performance.now()
+      program.getUniforms();program.getAttributes()
+      spent+=performance.now()-start
+      if(spent<8)continue
+      spent=0
+      await quiet()
+      if(stale(id))return false
+    }
+    return true
+  }
   async function company(id,skin,next){
     const looks=[skin.style,...styles.map((_,style)=>style).filter(style=>style!==skin.style)]
     for(const [i,style] of looks.entries()){
-      if(playing)return false
+      if(stale(id))return false
       for(const near of [true,false])warmLook(i%2,{style,glove:i%3,paint:i%3},near)
       await next()
     }
@@ -414,11 +454,11 @@ export function renderer(canvas,profile='equilibrado') {
       frame(id,game,0,0,0,false,.016)
     }
     for(const game of cast){
-      if(playing)return false
+      if(stale(id))return false
       staging=true
       try{act(game)}finally{staging=playing=false}
-      await Promise.all([gl.compileAsync(scenes[id],camera),gl.compileAsync(view,front)])
-      if(playing)return false
+      await Promise.all([gl.compileAsync(arena(id),camera),gl.compileAsync(view,front)])
+      if(stale(id)||!await settle(id))return false
       // Upload buffers and shadows with a real pass through a tiny window.
       try{
         gl.setScissor(0,0,2,2);gl.setScissorTest(true)
@@ -434,7 +474,7 @@ export function renderer(canvas,profile='equilibrado') {
       if(activeMenu!=null)panorama(activeMenu)
       await next()
     }
-    return !playing
+    return !stale(id)
   }
   function frame(map,state,who,yaw,pitch,aim,dt,fov=74,motion=1,fall=null,frameTime=dt) {
     playing=true
@@ -460,15 +500,15 @@ export function renderer(canvas,profile='equilibrado') {
         loadModel(maps[map].indoor?0:map).then(obj=>{if(obj){site.root.remove(site.placeholder);site.root.add(obj)}})
       }
     }
-    if(state.beacon){scenes[map].add(markerSite);markerSite.position.set(state.beacon.x,.035,state.beacon.z)}
+    if(state.beacon){arena(map).add(markerSite);markerSite.position.set(state.beacon.x,.035,state.beacon.z)}
     const p=state.players[who]
-    supplies.update(scenes[map],state,p,motion,maps[map])
+    supplies.update(arena(map),state,p,motion,maps[map])
     while(smoke.length<(state.clouds?.length||0))smoke.push(cloud())
     for(let i=state.players.length;i<actors.length;i++)actors[i].actor.visible=false
     smoke.forEach((s,i)=>{
       const c=state.clouds?.[i]
       s.visible=!!c
-      if(c){if(s.parent!==scenes[map])scenes[map].add(s);s.position.set(c.x,1,c.z);s.rotation.y=state.time*.12}
+      if(c){if(s.parent!==arena(map))arena(map).add(s);s.position.set(c.x,1,c.z);s.rotation.y=state.time*.12}
     })
     for(const q of state.players) {
       if(actors[q.id]?.team!==q.team){
@@ -497,7 +537,7 @@ export function renderer(canvas,profile='equilibrado') {
       }
       const {actor,fire}=data
       actor.identify(!body)
-      if(actor.parent!==scenes[map]) scenes[map].add(actor)
+      if(actor.parent!==arena(map)) arena(map).add(actor)
       const slot=actors[q.id]
       if(slot.round!==state.round||slot.match!==state.match){
         slot.match=state.match;slot.body=null;slot.round=state.round;actor.motion=actor.follow=null;slot.fabric?.reset()}
@@ -546,8 +586,8 @@ export function renderer(canvas,profile='equilibrado') {
       fire.visible=!!motion&&q.flash>.05
       if(fire.visible)actor.muzzle(fire.position)
     }
-    marks.update(scenes[map],actors,p.team)
-    const sway=fx.step(scenes[map],state,p,yaw,pitch,dt,motion,maps[map])
+    marks.update(arena(map),actors,p.team)
+    const sway=fx.step(arena(map),state,p,yaw,pitch,dt,motion,maps[map])
     const scale=motion*(aim?.09:1)
     const strafe=((p.vx||0)*Math.cos(yaw)+(p.vz||0)*Math.sin(yaw))*.006*scale
     const bob=scale*(p.moving?Math.sin(state.time*13)*.023:Math.sin(state.time*2.2)*.006)
@@ -597,5 +637,5 @@ export function renderer(canvas,profile='equilibrado') {
     title.add(hero);panorama(map)
   }
   const stats=()=>({rig:status.rigState,adaptive,...budget(),skinned:actors.filter(a=>a.actor.visible&&a.actor.advance).length,heap:performance.memory?.usedJSHeapSize??null,renderer:gl.getContext().getParameter(gl.getContext().RENDERER),drawCalls:gl.info.render.calls,triangles:gl.info.render.triangles,textures:gl.info.memory.textures,geometries:gl.info.memory.geometries,profile})
-  return {wind:value=>{fan=value},stats,adapt,idle,budget,ready,warm,warmLook,prepare,preview,preload,panorama,resize,frame}
+  return {wind:value=>{fan=value},rush(value){urgent=value},quiet,stats,adapt,idle,budget,ready,warm,warmLook,prepare,preview,preload,panorama,resize,frame}
 }

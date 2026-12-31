@@ -1,6 +1,6 @@
 import {blocked,visible} from './maps.js'
 
-export const durations=[1,5,7,9,10]
+export const durations=[1,3,5,7,9,10]
 export const usualMinutes=5
 export const respawnSeconds=4
 const cells=new WeakMap()

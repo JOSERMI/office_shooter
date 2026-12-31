@@ -36,6 +36,8 @@ function observe(record){
   window.completed=[]
   AudioNode.prototype.connect=function(destination,...args){
     edges.set(this,destination)
+    // With a music library the bed is a media element, not a looped buffer.
+    if(this instanceof MediaElementAudioSourceNode)window.bed=destination
     if(record&&destination===this.context.destination){
       const out=this.context.createMediaStreamDestination()
       connect.call(this,out)

@@ -165,17 +165,20 @@ function setSound(on){
   clearCalls()
   return soundscape.enable(false)
 }
-// Resume Web Audio inside the first gesture. A first click on mute must stay silent.
+// Resume Web Audio inside the first gesture, on the way down rather than when
+// the button comes back up. A first click on mute must stay silent, and the
+// film brings its own sound: that button waits for the full click.
 function unlockSound(event){
   if(!event.isTrusted||event.ctrlKey||event.metaKey||event.altKey||event.key==='Escape')return
-  window.removeEventListener('click',unlockSound,true)
-  window.removeEventListener('keydown',unlockSound,true)
+  if(event.type==='pointerdown'&&$('startFilm').contains(event.target))return
+  for(const type of gestures)window.removeEventListener(type,unlockSound,true)
   if(sound&&!$('sound').contains(event.target)&&!$('filmSound').contains(event.target))startSound()
 }
+const gestures=['pointerdown','click','keydown']
 showSound()
 if(sound){
-  window.addEventListener('click',unlockSound,true)
-  window.addEventListener('keydown',unlockSound,true)
+  for(const type of gestures)window.addEventListener(type,unlockSound,true)
+  soundscape.preload().then(trusted=>{if(trusted&&sound)startSound()})
 }
 $('sound').onclick=()=>setSound(!sound)
 const ensureSound=()=>sound?startSound():setSound(true)
@@ -199,11 +202,13 @@ function select(i) {
   $('sceneLabel').textContent='0'+(cards.findIndex(b=>Number(b.dataset.map)===i)+1)+'  /  '+maps[i].name.toUpperCase()
   scene.panorama(i)
 }
-// The cards follow the order on the page. Arena ids never change.
+// The cards follow the order on the page. Arena ids never change. Someone
+// browsing the arenas gets an instant answer, and the rehearsal waits.
+let settled
 cards.forEach(b=>{
   const i=Number(b.dataset.map)
   b.firstElementChild.src=thumbnails[i]
-  b.onclick=()=>{select(i);rehearse()}
+  b.onclick=()=>{select(i);clearTimeout(settled);settled=setTimeout(rehearse,600)}
 })
 function configureRules(prefix,beacon){
   const choice=$(prefix+'Mode'),duration=$(prefix+'Minutes')
@@ -244,16 +249,21 @@ $('fullscreen').onclick=async()=>{
 select(map);mode(lan);scene.preview(map,0,look)
 const screening=premiere({lan:direct,prefs,setSound})
 $('loading').remove()
-if(!direct)(window.requestIdleCallback??setTimeout)(()=>rehearse())
+// Let the menu settle and take its first clicks before warming anything up.
+// Whoever presses play sooner starts the rehearsal right there.
+setTimeout(()=>{
+  warm(look)
+  if(!direct&&!active&&!settled)rehearse()
+},1500)
 function warm(skin,id=0){
   if(id>=arms.length||!window.requestIdleCallback)return
-  requestIdleCallback(deadline=>{
+  requestIdleCallback(async deadline=>{
+    await scene.quiet()
     if(skin!==look||active)return
-    if(deadline.timeRemaining()>6)scene.warm(id++,skin)
+    if(deadline.didTimeout||deadline.timeRemaining()>=0)scene.warm(id++,skin)
     warm(skin,id)
   })
 }
-warm(look)
 window.onresize=()=>{scene.resize();if(!active) scene.panorama(map)}
 import {commands} from './radio.js'
 let signalTimer
@@ -411,8 +421,9 @@ async function startPractice(){
   const busy=active
   const label=play.firstElementChild,title=label.textContent
   const notice=setTimeout(()=>{label.textContent='Preparando…'},120)
+  clearTimeout(settled);scene.rush(true)
   await Promise.race([rehearse(),new Promise(resolve=>setTimeout(resolve,6000))])
-  clearTimeout(notice);label.textContent=title;entering=false
+  clearTimeout(notice);label.textContent=title;entering=false;scene.rush(false)
   // Someone may have opened the gallery or a LAN room while waiting.
   if(lan||active&&!busy)return
   active=false

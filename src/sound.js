@@ -57,11 +57,33 @@ export function mixer(prefs){
     return true
   }
   const practice=String(Math.random())
-  const menu=window.TicketsMenuTrack||''
+  let menu=window.TicketsMenuTrack||''
   let practiceMatch=0,track=menu,media,source
+  // The menu track is fetched ahead and kept loaded. It answers the first
+  // click, and coming back from a match resumes it instead of loading again.
+  let lobby
+  function preload(){
+    if(menu)menuPlayer()
+    // Without a library the menu plays the built-in loop from the bank.
+    const idle=window.requestIdleCallback??setTimeout
+    idle(()=>samples().catch(()=>{}),{timeout:4000})
+    // Some browsers already trust this page and need no gesture at all.
+    return new Promise(done=>idle(()=>{setup();done(ctx.state==='running')},{timeout:1500}))
+  }
+  const place=file=>(location.protocol==='file:'&&window.TicketsLocalMusic||'../assets/audio/musica/ut/')+encodeURIComponent(file)
+  function player(file){
+    const el=new Audio()
+    el.loop=true;el.preload='auto'
+    el.src=place(file)
+    return el
+  }
+  function menuPlayer(){return lobby??={el:player(menu)}}
   function stopBed(){
     bed?.stop();bed=null
-    if(media){
+    if(media&&media===lobby?.el){
+      media.onerror=null;media.pause()
+      source=media=null
+    }else if(media){
       media.onerror=null
       media.pause()
       media.removeAttribute('src')
@@ -88,22 +110,26 @@ export function mixer(prefs){
       bed.connect(bedGain);bed.start()
       return
     }
-    const player=media=new Audio()
-    player.loop=true
+    const kept=track===menu?menuPlayer():{el:player(track)}
+    const current=media=kept.el
     // file:// URLs may have separate opaque origins. Avoid routing those
     // through a MediaElementSource, which would silently output zeroes.
-    if(location.protocol==='file:')player.volume=0
+    if(location.protocol==='file:')current.volume=0
     else{
-      source=ctx.createMediaElementSource(player)
-      source.connect(bedGain)
+      // An element can only be routed once in its life.
+      if(!kept.source){kept.source=ctx.createMediaElementSource(current);kept.source.connect(bedGain)}
+      source=kept.source
     }
     // A missing or unplayable file falls back to the built-in loop, never
     // to the menu track mid-match. Ignore errors from an earlier selection.
-    const fallback=()=>{if(media===player)selectTrack('')}
-    player.onerror=fallback
-    const local=location.protocol==='file:'&&window.TicketsLocalMusic
-    player.src=(local||'../assets/audio/musica/ut/')+encodeURIComponent(track)
-    player.play().catch(fallback)
+    const fallback=()=>{
+      if(media!==current)return
+      if(current===lobby?.el)menu=''
+      selectTrack('')
+    }
+    current.onerror=fallback
+    if(current.error)return fallback()
+    current.play().catch(e=>{if(e.name!=='AbortError')fallback()})
   }
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden)stopBed()
@@ -115,7 +141,9 @@ export function mixer(prefs){
       say({parts:['victory'],text:'¡Victoria!'})
     }
     balance(chat)
-    if(phase==='cine'||!enabled||!bank.music||document.hidden||!prefs.music){
+    // Only the built-in loop has to wait for the bank to be decoded.
+    const able=enabled&&ctx?.state==='running'&&(track||bank.music)
+    if(phase==='cine'||!able||document.hidden||!prefs.music){
       if(bed||media)stopBed()
       return
     }
@@ -125,8 +153,20 @@ export function mixer(prefs){
     const gain=1.15*mix*prefs.music/100*(call||chat ? .18 : ctx.currentTime<duckUntil ? .32 : 1)
     if(gain===level)return
     if(media&&!source)media.volume=Math.min(1,gain)
-    else bedGain.gain.setTargetAtTime(gain,ctx.currentTime,gain<level?.045:.32)
+    else bedGain.gain.setTargetAtTime(gain,ctx.currentTime,level<0?.03:gain<level?.045:.32)
     level=gain
+  }
+  // Opening the audio device takes a tenth of a second. Have it ready, silent,
+  // before the first click instead of making that click wait.
+  function setup(){
+    if(ctx)return
+    ctx=new AudioContext()
+    output=ctx.createDynamicsCompressor()
+    output.threshold.value=-22;output.ratio.value=8;output.connect(ctx.destination)
+    callGain=ctx.createGain()
+    callGain.connect(output)
+    bedGain=ctx.createGain()
+    bedGain.gain.value=0;bedGain.connect(output)
   }
   async function enable(on){
     enabled=on
@@ -137,20 +177,13 @@ export function mixer(prefs){
       stopBed()
       return
     }
-    if(!ctx){
-      ctx=new AudioContext()
-      output=ctx.createDynamicsCompressor()
-      output.threshold.value=-22;output.ratio.value=8;output.connect(ctx.destination)
-      callGain=ctx.createGain()
-      callGain.connect(output)
-      bedGain=ctx.createGain()
-      bedGain.gain.value=0;bedGain.connect(output)
-    }
+    setup()
     installedVoice()
     await ctx.resume()
     if(!enabled)return
     roster(members)
-    decoding??=samples().then(data=>Promise.all(Object.entries(data).map(async([key,src])=>{
+    // The loop goes first: without a music library it is what the menu plays.
+    decoding??=samples().then(data=>Promise.all(Object.entries(data).sort(([a],[b])=>(b==='music')-(a==='music')).map(async([key,src])=>{
       if(bank[key])return
       const base64=src.split(',')[1]
       const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(base64):Uint8Array.from(atob(base64),c=>c.charCodeAt(0))
@@ -221,7 +254,7 @@ export function mixer(prefs){
     }
   }
   return {roster,hasAlias:name=>bank.aliases.has(name),frame,play,enable,music,wound,say,silenceCall,victory,
-    matchMusic,menuMusic,
+    matchMusic,menuMusic,preload,
     get speaking(){return call?.playback?.text},
     get previewing(){return !!call?.preview},
     reset(){silenceCall();last.clear();nextCry=duckUntil=0}
