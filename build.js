@@ -3,7 +3,7 @@ import {mkdirSync,readFileSync,unlinkSync,writeFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {gzipSync} from 'node:zlib'
 import {weave} from './scripts/rig/weave.js'
-import {musicLibrary} from './src/music-library.js'
+import {localMusicScript} from './src/music-library.js'
 import {arms} from './src/arsenal.js'
 import * as engine from './src/engine.js'
 
@@ -76,7 +76,7 @@ const cineLocal=asset('intro-local','js','window.TicketsCine='+JSON.stringify(pa
 const textiles=asset('uniformes','js','window.TicketsTextiles='+JSON.stringify(await weave()))
 const offline=asset('offline','js','window.TicketsGLB='+JSON.stringify(local))
 // file:// has no catalog endpoint. The LAN host builds its own list on startup.
-writeFileSync('dist/musica.js',musicLibrary().script)
+writeFileSync('dist/musica.js',localMusicScript('dist'))
 const page=read('src/index.html')
   .replace('{{movie}}',movie)
   .replace('{{version}}',JSON.parse(read('package.json')).version)

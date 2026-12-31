@@ -57,7 +57,8 @@ export function mixer(prefs){
     return true
   }
   const practice=String(Math.random())
-  let practiceMatch=0,track='',media,source
+  const menu=window.TicketsMenuTrack||''
+  let practiceMatch=0,track=menu,media,source
   function stopBed(){
     bed?.stop();bed=null
     if(media){
@@ -78,7 +79,7 @@ export function mixer(prefs){
   function matchMusic(room,match){
     selectTrack(matchTrack(window.TicketsTracks||[],room||practice,room?match:++practiceMatch))
   }
-  function menuMusic(){selectTrack('')}
+  function menuMusic(){selectTrack(menu)}
   function startBed(){
     if(!track){
       bed=ctx.createBufferSource()
@@ -96,9 +97,12 @@ export function mixer(prefs){
       source=ctx.createMediaElementSource(player)
       source.connect(bedGain)
     }
-    const fallback=()=>{if(media===player)menuMusic()}
+    // A missing or unplayable file falls back to the built-in loop, never
+    // to the menu track mid-match. Ignore errors from an earlier selection.
+    const fallback=()=>{if(media===player)selectTrack('')}
     player.onerror=fallback
-    player.src='../assets/audio/musica/ut/'+track
+    const local=location.protocol==='file:'&&window.TicketsLocalMusic
+    player.src=(local||'../assets/audio/musica/ut/')+encodeURIComponent(track)
     player.play().catch(fallback)
   }
   document.addEventListener('visibilitychange',()=>{
@@ -120,7 +124,7 @@ export function mixer(prefs){
     const mix=phase==='live' ? .38 : phase==='pause' ? .3 : 1
     const gain=1.15*mix*prefs.music/100*(call||chat ? .18 : ctx.currentTime<duckUntil ? .32 : 1)
     if(gain===level)return
-    if(media&&!source)media.volume=gain
+    if(media&&!source)media.volume=Math.min(1,gain)
     else bedGain.gain.setTargetAtTime(gain,ctx.currentTime,gain<level?.045:.32)
     level=gain
   }

@@ -1,5 +1,5 @@
 // Freeze simulation time on a test-only host. No hooks in the shipped game.
-import {observeMusic,playingTrack} from './observe-music.js'
+import {observeMusic,playingMenu,playingTrack} from './observe-music.js'
 import {chromium} from 'playwright-core'
 import {mkdirSync} from 'node:fs'
 import {startHost} from './peers.js'
@@ -45,12 +45,13 @@ try{
   assert.equal(await page.getAttribute('#sound','aria-pressed'),'true')
   await page.click('#controls')
   await page.click('#closeHelp')
-  await page.waitForFunction(()=>cues.some(c=>c.loop&&c.duration>29))
-  assert.equal(await page.evaluate(()=>cues.filter(c=>c.loop).length),1)
+  await playingMenu(page)
+  const mp3=await page.evaluate(()=>!!window.TicketsMenuTrack)
+  if(!mp3)assert.ok(await page.evaluate(()=>cues.some(c=>c.loop&&c.duration>29)))
   await page.click('#sound')
-  await page.waitForFunction(()=>cues.some(c=>c.muted))
+  await page.waitForFunction(()=>scoreMusic().menu===0)
   await page.click('#sound')
-  await page.waitForFunction(()=>cues.filter(c=>c.loop).length===2)
+  await playingMenu(page)
   await door(page,'Tano')
   await rules(page,{roomMode:'rounds'})
   await launch(page)
@@ -77,7 +78,7 @@ try{
   await page.waitForTimeout(820)
   assert.equal(await page.locator('#game').evaluate(n=>getComputedStyle(n).filter),'grayscale(1)')
   assert.ok(await cries()>=before+2,'Faltan reacciones de daño y eliminación')
-  assert.equal(await page.evaluate(()=>cues.filter(c=>c.loop).length),2)
+  if(!mp3)assert.equal(await page.evaluate(()=>cues.filter(c=>c.loop).length),2)
   await shot('caida')
   await page.waitForFunction(()=>document.querySelector('#spectate').textContent.includes('Observando'))
   assert.equal(await page.locator('body.fallen').count(),1)

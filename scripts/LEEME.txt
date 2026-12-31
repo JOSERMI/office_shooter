@@ -183,12 +183,13 @@ su voz en español, el deletreo o un anuncio genérico. Desmarcá
 Nombrar jugadores si preferís que los alias queden solo en pantalla.
 Cuando un compañero transmite, el locutor baja de volumen.
 
-MÚSICA OPCIONAL DE PARTIDA
-El anfitrión puede poner sus MP3 locales en assets/audio/musica/ut/
-antes de iniciar el servidor. Usá nombres como 02-pista.mp3, del 02 al 99,
-con minúsculas sin tildes, números y guiones. Cada partida usa un tema
-para toda la sala. La música de portada vuelve al mostrar los resultados.
-El ZIP funciona con la música original aunque no agregues archivos.
+MÚSICA LOCAL
+El servidor lee los MP3 de assets/audio/musica/ut/ al arrancar.
+El menú, la sala y los resultados usan 02-unreal-tournament-menu.mp3.
+Las partidas mezclan los demás MP3 y toda la sala comparte el mismo tema
+hasta el final de la partida. Si faltan archivos, se usa la música original.
+En una copia de trabajo vinculada sin esa carpeta se usa la del repositorio
+principal. Los MP3 privados quedan fuera del ZIP.
 
 SONIDO Y BAJAS
 El sonido viene activo. Podés silenciarlo en el menú o con M en partida.

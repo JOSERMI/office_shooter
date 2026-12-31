@@ -1,7 +1,7 @@
 import {chromium} from 'playwright-core'
 import {mkdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
-import {observeMusic,playingTrack} from './observe-music.js'
+import {observeMusic,playingMenu,playingTrack} from './observe-music.js'
 import {matchTrack} from '../src/playlist.js'
 import {startHost} from './peers.js'
 import {door,rules} from './door.js'
@@ -29,7 +29,7 @@ try{
   await page.waitForFunction(()=>document.querySelector('#squads').textContent.includes('Los de arriba'))
   assert.match(await page.textContent('#roomSummary'),/Deathmatch 5 min/)
   const tracks=await page.evaluate(()=>window.TicketsTracks)
-  await page.waitForFunction(()=>scoreMusic().menu===1)
+  await playingMenu(page)
   assert.equal(await page.evaluate(()=>scoreMusic().started),0)
   async function start(){
     await page.waitForSelector('#launch:enabled',{timeout:20000})
@@ -75,7 +75,7 @@ try{
     await new Promise(resolve=>setImmediate(resolve))
   }
   await page.waitForSelector('#summary')
-  await page.waitForFunction(()=>scoreMusic().menu===1)
+  await playingMenu(page)
   assert.deepEqual(await page.evaluate(()=>scoreMusic().active),[])
   assert.equal(await page.locator('#finalStats .scoreRow').count(),10)
   assert.equal(await page.evaluate(()=>document.querySelector('#finalStats').scrollWidth<=document.querySelector('#finalStats').clientWidth),true)

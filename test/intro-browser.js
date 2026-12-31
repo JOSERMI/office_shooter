@@ -1,4 +1,4 @@
-import {observeMusic,playingTrack} from './observe-music.js'
+import {observeMusic,playingMenu,playingTrack} from './observe-music.js'
 import {chromium} from 'playwright-core'
 import {mkdirSync} from 'node:fs'
 import {resolve} from 'node:path'
@@ -53,7 +53,7 @@ try{
     assert.equal(await playingTrack(page),title)
     await page.keyboard.press('Escape')
     await page.click('#exit')
-    await page.waitForFunction(()=>scoreMusic().menu===1)
+    await playingMenu(page)
     assert.deepEqual(await page.evaluate(()=>scoreMusic().active),[])
   }
   assert.deepEqual(errors,[])

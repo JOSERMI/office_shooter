@@ -13,15 +13,28 @@ export function observeMusic(page){
       return stop.apply(this,args)
     }
     HTMLMediaElement.prototype.play=function(...args){
-      if(this.loop)players.push(this)
+      if(this.loop)players.push({player:this,name:decodeURIComponent(this.src.split('/').pop())})
       return play.apply(this,args)
     }
-    window.scoreMusic=()=>({
-      menu:menu.size,
-      active:players.filter(p=>!p.paused&&p.currentTime>0).map(p=>p.src.split('/').pop()),
-      started:players.length
-    })
+    window.scoreMusic=()=>{
+      const playing=players.filter(({player})=>!player.paused&&player.currentTime>0)
+      const isMenu=({name})=>name===window.TicketsMenuTrack
+      const current=playing.filter(isMenu)
+      return {
+        menu:menu.size+current.length,
+        menuFile:current[0]?.name||'',
+        active:playing.filter(p=>!isMenu(p)).map(p=>p.name),
+        started:players.filter(p=>!isMenu(p)).length
+      }
+    }
   })
+}
+
+export async function playingMenu(page){
+  await page.waitForFunction(()=>{
+    const {menu,menuFile,active}=scoreMusic()
+    return menu===1&&menuFile===(window.TicketsMenuTrack||'')&&!active.length
+  },null,{timeout:12000})
 }
 
 export async function playingTrack(page){

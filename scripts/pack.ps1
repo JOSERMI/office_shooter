@@ -12,13 +12,14 @@ foreach ($name in $files) {
     Copy-Item -LiteralPath (Join-Path $root "dist/$name") -Destination (Join-Path $stage "dist/$name")
 }
 # No se distribuye la biblioteca privada. El servidor busca los MP3 del anfitrión al iniciar.
-Set-Content -LiteralPath (Join-Path $stage 'dist/musica.js') -Value 'window.TicketsTracks=[];' -Encoding ASCII
+Set-Content -LiteralPath (Join-Path $stage 'dist/musica.js') -Value 'window.TicketsMenuTrack="";window.TicketsTracks=[];' -Encoding ASCII
 $runtime = @(
     "package.json", "server.js",
     "src/report.js", "src/recordings.js", "src/callouts.js",
     "scripts/voice-history.js", "scripts/alias-cache.js", "scripts/sound-client.js", "scripts/sound-clips.js", "scripts/voice-studio.js",
     "src/wire.js", "src/voice-relay.js", "src/voice-signal.js", "src/results.js", "src/ranking.js", "src/host.js", "src/music-library.js", "src/maps.js", "src/sim.js", "src/pickups.js", "src/deathmatch.js", "src/life.js", "src/room.js",
     "src/protocol.js", "src/names.js", "src/interpolation.js",
+    "src/sector7g.js", "src/floor-weapons.js",
     "src/transport.js", "src/view.js", "src/bots.js", "src/arsenal.js",
     "src/utility.js", "src/beacon.js", "src/skin.js", "src/radio.js", "assets/CREDITOS.md"
 )

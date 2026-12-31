@@ -1,22 +1,47 @@
-import {readdirSync} from 'node:fs'
+import {existsSync,readdirSync,statSync} from 'node:fs'
+import {execFileSync} from 'node:child_process'
 import {open} from 'node:fs/promises'
-import {join} from 'node:path'
+import {dirname,join,relative,sep} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {pipeline} from 'node:stream/promises'
 
-// Local, optional library. Only regular numbered MP3s from 02 onward.
-// The list stays small even when the tracks themselves are many MB each.
-export function musicLibrary(root=fileURLToPath(new URL('../assets/audio/musica/ut/',import.meta.url))){
+const menuFile='02-unreal-tournament-menu.mp3'
+const folder='assets/audio/musica/ut'
+
+// Ignored music stays in the main checkout. A linked worktree can use it
+// without copying the MP3s. Standalone builds never need Git.
+function defaultMusicDir(){
+  const project=fileURLToPath(new URL('../',import.meta.url))
+  const local=join(project,folder)
+  if(existsSync(local)||!statSync(join(project,'.git'),{throwIfNoEntry:false})?.isFile())return local
+  try{
+    const common=execFileSync('git',['rev-parse','--path-format=absolute','--git-common-dir'],
+      {cwd:project,encoding:'utf8',windowsHide:true,stdio:['ignore','pipe','ignore']}).trim()
+    return join(dirname(common),folder)
+  }catch{return local}
+}
+
+const defaultRoot=defaultMusicDir()
+export function musicLibrary(root=defaultRoot){
   let names=[]
   try{
     names=readdirSync(root,{withFileTypes:true})
-      .filter(f=>f.isFile()&&/^(?:0[2-9]|[1-9]\d)-[a-z0-9-]+\.mp3$/.test(f.name))
+      .filter(f=>f.isFile()&&/\.mp3$/i.test(f.name))
       .map(f=>f.name).sort()
   }catch(error){
     if(error.code!=='ENOENT')throw error
   }
-  const paths=new Map(names.map(name=>['/assets/audio/musica/ut/'+name,join(root,name)]))
-  return {paths,script:'window.TicketsTracks='+JSON.stringify(names)+';\n'}
+  const paths=new Map(names.map(name=>['/'+folder+'/'+encodeURIComponent(name),join(root,name)]))
+  const menu=names.find(name=>name.toLowerCase()===menuFile)||''
+  const tracks=names.filter(name=>name.toLowerCase()!==menuFile)
+  const script='window.TicketsMenuTrack='+JSON.stringify(menu)+';\nwindow.TicketsTracks='+JSON.stringify(tracks)+';\n'
+  return {paths,script}
+}
+
+// Opening the build directly has no server to map /assets to the checkout.
+export function localMusicScript(dist){
+  const base=relative(dist,defaultRoot).split(sep).map(encodeURIComponent).join('/')+'/'
+  return musicLibrary().script+'window.TicketsLocalMusic='+JSON.stringify(base)+';\n'
 }
 
 function interval(header,size){

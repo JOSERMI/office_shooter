@@ -18,19 +18,22 @@ test('la sala comparte tema en cada partida y recorre toda la lista antes de rep
   assert.equal(matchTrack([],'CERO',1),'')
 })
 
-test('el host solo publica pistas de partida y atiende rangos sin exponer otras rutas',async t=>{
+test('el host reserva el tema 02 para el menú y sirve los otros MP3 sin exponer otras rutas',async t=>{
   const musicDir=mkdtempSync(join(tmpdir(),'tc-musica-'))
   t.after(()=>rmSync(musicDir,{recursive:true,force:true}))
   assert.equal(musicLibrary(join(musicDir,'sin-carpeta')).paths.size,0)
-  for(const name of ['03-b.mp3','02-a.mp3','01-unreal-tournament-title.mp3','01-otra.mp3','notas.txt','02-script.js']){
+  const menu='02-unreal-tournament-menu.mp3'
+  for(const name of ['03-b.mp3','02-a.mp3',menu,'01-otra.mp3','Mi canción #2.MP3','notas.txt','02-script.js']){
     writeFileSync(join(musicDir,name),'0123456789')
   }
   const {server,origin}=await startHost({musicDir})
   t.after(()=>server.close())
   const catalog=await fetch(origin+'/musica.js')
   assert.equal(catalog.headers.get('cache-control'),'no-store')
-  assert.equal(await catalog.text(),'window.TicketsTracks=["02-a.mp3","03-b.mp3"];\n')
+  assert.equal(await catalog.text(),'window.TicketsMenuTrack="'+menu+'";\nwindow.TicketsTracks=["01-otra.mp3","02-a.mp3","03-b.mp3","Mi canción #2.MP3"];\n')
   const folder=origin+'/assets/audio/musica/ut/'
+  assert.equal(await (await fetch(folder+menu)).text(),'0123456789')
+  assert.equal(await (await fetch(folder+encodeURIComponent('Mi canción #2.MP3'))).text(),'0123456789')
   const url=folder+'02-a.mp3'
   const info=await fetch(url,{method:'HEAD'})
   assert.equal(info.headers.get('content-type'),'audio/mpeg')
@@ -49,8 +52,16 @@ test('el host solo publica pistas de partida y atiende rangos sin exponer otras 
     assert.equal(r.status,416)
     assert.equal(r.headers.get('content-range'),'bytes */10')
   }
-  for(const name of ['notas.txt','01-unreal-tournament-title.mp3','../02-a.mp3','%2e%2e%2f02-a.mp3','02-script.js']){
+  for(const name of ['notas.txt','../02-a.mp3','%2e%2e%2f02-a.mp3','02-script.js']){
     assert.equal((await fetch(folder+name)).status,404)
   }
   assert.equal((await fetch(url,{method:'POST'})).status,404)
+})
+
+test('la pista de menú nunca entra a una partida aunque sea el único archivo',t=>{
+  const root=mkdtempSync(join(tmpdir(),'tc-menu-'))
+  t.after(()=>rmSync(root,{recursive:true,force:true}))
+  assert.equal(musicLibrary(root).script,'window.TicketsMenuTrack="";\nwindow.TicketsTracks=[];\n')
+  writeFileSync(join(root,'02-Unreal-Tournament-Menu.MP3'),'menu')
+  assert.equal(musicLibrary(root).script,'window.TicketsMenuTrack="02-Unreal-Tournament-Menu.MP3";\nwindow.TicketsTracks=[];\n')
 })
