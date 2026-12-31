@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {containerTop} from './maps.js'
 
 // One atlas and one draw for the entire set of wall panels and stencils.
 // Each tile includes a gutter to limit colour bleed at grazing angles.
@@ -95,7 +96,11 @@ export function panels(scene,map,night){
     if(['box','pallet'].includes(b.kind)){
       const count=width>3?2:1
       for(let k=0;k<count;k++)panel(0,(k-(count-1)/2)*width/count,b.h/2,width/count-.15,b.h-.15,-.042,b.kind==='box'?0xffefdb:0x8da899)
-    }else if(b.kind==='vent'){
+    }else if(b.kind==='stack'){
+      const h=b.h-containerTop
+      panel(0,0,containerTop+h/2,width-.15,h-.15,-.042,0xffefdb)
+    }else if(b.kind==='roof')continue
+    else if(b.kind==='vent'){
       panel(1,0,b.h*.5,width*.88,b.h*.73,.064,0xabbedd)
     }else if(b.kind==='house'){
       panel(2,0,b.h/2,width-.04,b.h-.05,.012,night?0xaab6d2:0xf4ede0)

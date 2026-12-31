@@ -8,7 +8,7 @@ import {startHost} from './peers.js'
 // and wind phases. The test route exists only inside this Playwright page.
 const manifest=JSON.parse(readFileSync('dist/manifest.json'))
 const asset=name=>manifest.shared.find(x=>x.startsWith(name+'-'))
-const bundle=await build({entryPoints:['test/cape-scene.js'],bundle:true,write:false,format:'iife',minify:true})
+const bundle=await build({loader:{'.svg':'dataurl'},entryPoints:['test/cape-scene.js'],bundle:true,write:false,format:'iife',minify:true})
 const browser=await chromium.launch({channel:'chrome',headless:true})
 const h=await startHost()
 try{

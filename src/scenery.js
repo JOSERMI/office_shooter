@@ -68,9 +68,9 @@ export function fittings(g,m,night){
         for(let k=0;k<7;k++)box(g,rim,u,.37+k*.065,face+side*.071,.62,.023,.035)
         box(g,light,u-side*.32,1.07,face+side*.074,.19,.035,.062)
         for(let k=0;k<3;k++)box(g,gold,u-.145+k*.132,1.86,face+side*.06,.058,.18,.01).rotation.z=-.4
-        const roof=group(g,x,h+.1,z)
-        for(let k=0;k<3;k++)box(roof,rim,side*w*.4,.34+k*.27,0,.038,.035,d*.91)
-        for(let k=-1;k<=1;k++)box(roof,rim,side*w*.4,.42,k*d*.44,.053,1.07,.053)
+        // No railings: people climb up here. A painted edge marks the drop.
+        box(g,gold,x+side*(w/2-.09),h+.004,z,.08,.012,d-.1,false)
+        box(g,gold,x,h+.004,z+side*(d/2-.09),w-.1,.012,.08,false)
       }
     }else if(b.kind==='box'||b.kind==='pallet'){
       for(const s of [-1,1])for(const t of [-1,1]){
@@ -80,7 +80,7 @@ export function fittings(g,m,night){
     }else if(b.kind==='vent'){
       for(const s of [-1,1])for(let k=0;k<6;k++)
         box(g,rim,x+s*w*.24,h+.084,z,b.w*.3,.018,.04).rotation.y=k*pi/6
-    }else{
+    }else if(b.kind==='red'||b.kind==='blue'){
       for(const s of [-1,1]){
         const u=x+s*(w*.5+.022)
         for(const v of [.3,h-.3])box(g,dark,u,v,z,.05,.095,d*.95)

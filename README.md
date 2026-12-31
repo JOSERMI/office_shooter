@@ -20,7 +20,7 @@ El [anuncio de victoria](assets/audio/locutor/victory.mp3) usa la voz argentina 
 
 Elegí el modo en [Práctica](capturas/p20/modo.jpg) o en la sala de espera de la LAN. **Deathmatch** es la opción inicial. En **Rondas** gana quien llegue a cuatro rondas de eliminación o baliza.
 
-En **Deathmatch**, elegí **1, 5, 7, 9 o 10 minutos**. El reloj de juego empieza al terminar la preparación. Hay una sola ronda y gana el equipo con más bajas. Si quedan iguales, se declara empate. Las bajas cuentan aunque el jugador se vaya.
+En **Deathmatch**, elegí **1, 3, 5, 7, 9 o 10 minutos**. El reloj de juego empieza al terminar la preparación. Hay una sola ronda y gana el equipo con más bajas. Si quedan iguales, se declara empate. Las bajas cuentan aunque el jugador se vaya.
 
 - Al morir, el cuerpo permanece en el suelo 3,5 segundos. En Deathmatch volvés a los cuatro segundos con vida completa y otra arma sorteada. Se conservan las estadísticas. El servidor sortea puntos alejados de los jugadores vivos y prioriza los que tienen cobertura.
 - La baliza se desactiva en Deathmatch. Los consumibles se reparten una sola vez. Un jugador que entra con la partida en curso puede reemplazar a un bot sin quedarse con sus puntos.
@@ -110,7 +110,7 @@ Abrí **Controles → Locutor**, escribí tu alias y el de un rival de prueba, e
 
 El servidor recorre la lista en orden aleatorio. Todos sus jugadores oyen el mismo tema, que se repite hasta el final de la partida y cambia en la siguiente. No se reinicia al pasar de ronda, morir o abrir la pausa. La práctica tiene su propia rotación. Los MP3 se leen a demanda y quedan fuera de Git y del ZIP. Sin biblioteca o si falla una pista, sigue disponible la música original del juego.
 
-El sonido está activo por defecto y empieza con el primer clic o tecla. Para silenciarlo o reactivarlo usá el botón de la portada o **M** en partida. El navegador recuerda tu elección. La música de portada vuelve en la sala y al mostrar el resultado. En partida baja durante el combate y cede espacio a los disparos cercanos. Cada arma tiene un sonido propio. Al recibir un impacto se oye una de cuatro reacciones breves. Al acertar se oye una respuesta más suave. En **Controles** podés bajar a cero la música o los gritos y conservar los pasos, las armas y la radio.
+El sonido está activo por defecto y empieza con el primer clic o tecla: los navegadores no dejan sonar nada antes. La pista del menú se carga por adelantado para arrancar en ese mismo momento, y al volver de una partida sigue donde había quedado. Para silenciarlo o reactivarlo usá el botón de la portada o **M** en partida. El navegador recuerda tu elección. La música de portada vuelve en la sala y al mostrar el resultado. En partida baja durante el combate y cede espacio a los disparos cercanos. Cada arma tiene un sonido propio. Al recibir un impacto se oye una de cuatro reacciones breves. Al acertar se oye una respuesta más suave. En **Controles** podés bajar a cero la música o los gritos y conservar los pasos, las armas y la radio.
 
 El borde rojo se desvanece hacia la mira y se renueva con cada impacto. Al morir, la cámara baja desde tu altura y gira al tocar el piso. Después de la caída seguís en gris a un compañero vivo hasta reaparecer. Para quitar el giro, llevá **Balanceo y sacudidas** a cero.
 
@@ -276,9 +276,11 @@ Gana el primer equipo que sume cuatro rondas. Cada jugador tiene una vida por ro
 
 **Quién es quién.** Cada jugador lleva un contorno de luz y un brazalete en el brazo izquierdo: azul con triángulo o rojo con rombo, con cualquier vestuario. El contorno se dibuja sobre el cuerpo, así que no se ve a través de las paredes, y se apaga al caer. El rombo flotante marca solo a tus compañeros.
 
-El menú abre en **Deathmatch** y **Azotea**. La cuenta de 3 a 1 se ve sobre la arena. La música se regula en **Controles**.
+El menú abre en **Deathmatch** y **Azotea**. Aparece antes de preparar nada: cada mapa se arma cuando hace falta y se prepara cuando dejás de mover el mouse, para que los botones respondan siempre. `node test/menu-browser.js` lo comprueba. La cuenta de 3 a 1 se ve sobre la arena. La música se regula en **Controles**.
 
 **El arma se sortea en cada vida.** Al empezar cada ronda y cada vez que reaparecés te toca Rayo (subfusil de ráfagas), Pulso (fusil automático), Trueno (escopeta) o Faro (rifle de precisión), y nunca la misma dos veces seguidas. Bruma, la pistola, va siempre de secundaria: cambiás con Q. Los bots entran en el mismo sorteo. No hay tienda, kits ni chalecos.
+
+**Espacio dos veces da un doble salto, y con eso se sube por niveles.** Primero una caja o una tarima, después un contenedor o un equipo de ventilación, y desde ahí los techos de los edificios. En [Dársena](capturas/p36/techo-darsena.jpg) el último escalón es [una caja sobre un contenedor](capturas/p36/escalon-darsena.jpg), una de cada lado. En [Azotea](capturas/p36/azotea-desde-caja.jpg) se pasa del edificio bajo al alto. Todos los recorridos son iguales para los dos equipos. Desde arriba se domina el mapa, pero también te ven: los bots no suben y sí te disparan. Sector 7G no tiene segundo nivel, porque el techo está a 3,45 m. `node test/heights.js` lista cada superficie, desde dónde se llega y qué tan exigente es el salto.
 
 **Al morir, el arma que tenías en la mano queda en el piso** con la munición que le quedaba. Con G la cambiás por la tuya. En Deathmatch quedan hasta 16 a la vez.
 

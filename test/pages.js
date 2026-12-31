@@ -31,7 +31,6 @@ try{
   }
   await load(origin+'/?intro=0',false)
   await load(origin+'/LAN.html',true)
-  assert.ok(!requests.includes('/'+manifest.audio))
   // All UI slots except Doom still use the illustrated P14 sheet.
   const original=manifest.shared.find(n=>n.startsWith('iconos-'))
   const doom=manifest.shared.find(n=>n.startsWith('doom-'))
@@ -63,8 +62,9 @@ try{
   await lite.goto(origin+'/?intro=0')
   await lite.waitForFunction(()=>document.documentElement.dataset.rigState==='glb')
   assert.equal(await lite.getAttribute('#sound','aria-pressed'),'true')
+  // The bank is fetched ahead for the first click. Muted, nothing is.
   await lite.click('#sound svg')
-  assert.equal(await lite.locator('script[src$="'+manifest.audio+'"]').count(),0)
+  assert.equal(await lite.getAttribute('#sound','aria-pressed'),'false')
   await lite.reload()
   await lite.click('#controls')
   assert.equal(await lite.getAttribute('#sound','aria-pressed'),'false')

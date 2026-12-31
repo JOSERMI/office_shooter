@@ -5,7 +5,7 @@ import {grain,fittings} from './scenery.js'
 import {box,bar,cyl,bake,group,pi} from './shapes.js'
 import {panels} from './panels.js'
 import {finish} from './finish.js'
-import {maps,level,sectors} from './maps.js'
+import {maps,level,sectors,containerTop} from './maps.js'
 
 const gold=0xffb634, ivory=0xfff5d8, ink=0x283a49
 function sky(scene,night) {
@@ -63,13 +63,13 @@ function cargo(root,x,y,z,red,rotate=false) {
     box(g,gold,-2.56*s,.49,1.31*s,.33,.28,.025)
   }
 }
-function crate(root,b) {
+function crate(root,b,y=0) {
   const count=b.w>3?2:1
-  const w=b.w/count, d=b.d,h=b.h
+  const w=b.w/count, d=b.d,h=b.h-y
   for(let i=0;i<count;i++) {
-    const g=group(root,b.left+w*(i+.5),0,b.z)
-    const panel=b.kind==='box'?0xc8884d:0x7e9186
-    const rim=b.kind==='box'?0xc89e67:0xb8b595
+    const g=group(root,b.left+w*(i+.5),y,b.z)
+    const panel=b.kind==='pallet'?0x7e9186:0xc8884d
+    const rim=b.kind==='pallet'?0xb8b595:0xc89e67
     box(g,panel,0,h/2,0,w-.1,h-.08,d-.1)
     for(const y of [.09,h-.09]) box(g,rim,0,y,0,w,.16,d)
     for(const s of [-1,1]) for(const t of [-1,1])
@@ -200,7 +200,9 @@ export function world(id) {
     if(['red','blue'].includes(b.kind)) cargo(g,b.x,0,b.z,b.kind==='red',b.d>b.w)
     else if(b.kind==='house') building(g,b.x,b.z,b.w,b.d,b.h,night)
     else if(b.kind==='vent') hvac(g,b)
-    else crate(g,b)
+    else if(b.kind==='stack') crate(g,b,containerTop)
+    // The building already draws what stands on its roof.
+    else if(b.kind!=='roof') crate(g,b)
   }
   for(const s of [-1,1]){
     const x=night?5.5*s:8*s,z=night?3.59*s:-5*s

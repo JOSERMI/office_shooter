@@ -17,7 +17,7 @@ El locutor anuncia la victoria. La derrota y el empate se muestran sin voz.
 MODOS DE JUEGO
 Elegí el modo en Práctica o en la sala de espera de la LAN.
 Rondas mantiene eliminación y baliza. Gana el primer equipo que llega a 4.
-Deathmatch dura 1, 5, 7, 9 o 10 minutos de juego en una sola ronda.
+Deathmatch dura 1, 3, 5, 7, 9 o 10 minutos de juego en una sola ronda.
 Gana el equipo con más bajas. Si quedan iguales, hay empate.
 Reaparecés a los cuatro segundos, con vida completa y otra arma.
 El servidor elige puntos alejados de los demás y prioriza la cobertura.
@@ -93,6 +93,10 @@ Si recargaste la página, entrá con el mismo nombre y recuperás tu lugar.
 WASD mueve, mouse o flechas orientan, clic o F dispara, clic derecho apunta,
 Shift camina, C o Ctrl izquierdo agacha, espacio salta, R recarga, Tab muestra
 el marcador y M alterna el sonido. Esc abre el menú. La ronda en red sigue.
+
+Espacio dos veces da un doble salto. En Dársena y Azotea se puede subir por
+niveles: de una caja a un contenedor o equipo de ventilación, y de ahí a los
+techos. Desde arriba se ve más, y los bots también te ven a vos.
 
 Q cambia de arma, G recoge, H lanza humo, V destello y B señuelo.
 E activa o detiene la baliza. T abre la radio de equipo.

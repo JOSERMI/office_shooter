@@ -13,7 +13,8 @@ export function observeMusic(page){
       return stop.apply(this,args)
     }
     HTMLMediaElement.prototype.play=function(...args){
-      if(this.loop)players.push({player:this,name:decodeURIComponent(this.src.split('/').pop())})
+      // The menu keeps one player and resumes it. Count it once.
+      if(this.loop&&!players.some(p=>p.player===this))players.push({player:this,name:decodeURIComponent(this.src.split('/').pop())})
       return play.apply(this,args)
     }
     window.scoreMusic=()=>{
