@@ -36,7 +36,7 @@ export class Room {
     const {minutes}=options,size=pick([1,2,3,4,5],options.size,this.size??3)
     requireRule(minutes==null||minutes===0||durations.includes(minutes),'Duración inválida')
     requireRule(this.members.size<=2*size,'Hay '+this.members.size+' personas en la sala. Elegí un formato más grande.')
-    this.map=pick([0,1],options.map,this.map??0)
+    this.map=pick(maps.map((_,id)=>id),options.map,this.map??0)
     this.skill=pick([0,1,2],options.skill,this.skill??1)
     this.minutes=minutes??this.minutes??0
     this.beacon=!this.minutes&&flag(options.beacon,this.beacon??false)

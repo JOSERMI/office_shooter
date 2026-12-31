@@ -1,3 +1,4 @@
+import {sector7G} from './sector7g.js'
 // All coordinates in metres. The same rectangles drive rendering, radar, navigation and hits.
 const offsets=[0,-7.5,7.5,-16.5,16.5]
 export const spawnAt=(map,side,slot)=>map.spawns[side*offsets.length+slot]
@@ -36,7 +37,8 @@ export const maps = [
     [17,8.5,3.6,5.4,2.4,'vent'], [-17,-8.5,3.6,5.4,2.4,'vent'],
     [-9.5,13.5,6,2.4,2.25,'vent'], [9.5,-13.5,6,2.4,2.25,'vent'],
     [5,12.1,3.4,2,1.85,'box'], [-5,-12.1,3.4,2,1.85,'box']
-  ])
+  ]),
+  sector7G(arena)
 ]
 
 export const radius = .36
@@ -47,11 +49,11 @@ export function blocked(m,x,z,r=radius) {
 }
 
 // Ray vs upright box. Distances along the horizontal plane, including pitch for shots.
-export const sectors=[['Grúas','Muelle','Aduana'],['Antenas','Núcleo','Turbinas']]
+export const sectors=[['Grúas','Muelle','Aduana'],['Antenas','Núcleo','Turbinas'],['Conexión','Puestos','Servidores']]
 export const sector=x=>x<-5?0:x>5?2:1
-export const level=(x,z)=>.18*Math.max(0,Math.min(1,2-Math.abs(Math.abs(x)-13),2-Math.abs(Math.abs(z)-7)))
-export const base=p=>(p.y||0)+level(p.x,p.z)
-export const eye=p=>base(p)+(p.crouch?.94:1.55)
+export const level=(x,z,m)=>m?.indoor?0:.18*Math.max(0,Math.min(1,2-Math.abs(Math.abs(x)-13),2-Math.abs(Math.abs(z)-7)))
+export const base=(p,m)=>(p.y||0)+level(p.x,p.z,m)
+export const eye=(p,m)=>base(p,m)+(p.crouch?.94:1.55)
 export function ray(x,z,dx,dz,slope,left,right,near,far,h,origin=1.55,base=0) {
   const a=(left-x)/(dx || 1e-10), b=(right-x)/(dx || 1e-10)
   const c=(near-z)/(dz || 1e-10), d=(far-z)/(dz || 1e-10)
@@ -64,10 +66,13 @@ export function ray(x,z,dx,dz,slope,left,right,near,far,h,origin=1.55,base=0) {
   return start<=Math.min(exit,Math.max(top,bottom))?start:Infinity
 }
 
-export function wallDistance(m,p,dx,dz,slope=0) {
+export function wallDistance(m,p,dx,dz,slope=0,sight=false) {
   let t=80
-  for(const b of m.blocks)
-    t=Math.min(t,ray(p.x,p.z,dx,dz,slope,b.left,b.right,b.near,b.far,b.h,eye(p)))
+  const height=eye(p,m)
+  for(const b of m.blocks){
+    if(sight&&b.kind==='glass')continue
+    t=Math.min(t,ray(p.x,p.z,dx,dz,slope,b.left,b.right,b.near,b.far,b.h,height))
+  }
   return t
 }
 
@@ -75,12 +80,12 @@ export function wallDistance(m,p,dx,dz,slope=0) {
 // Cosmetic contact of the first pellet only. The caller has already ruled
 // out players. Nothing about a blocked shot is sent to other seats.
 export function contact(m,p,dx,dz,slope,distance){
-  const h=eye(p)
+  const h=eye(p,m)
   const floor=slope<0?-h/slope:Infinity
   const t=Math.min(floor,distance)
   const x=p.x+t*dx,z=p.z+t*dz,y=h+t*slope
   if(Math.abs(x)>m.width/2||Math.abs(z)>m.depth/2)return null
-  if(t===floor)return [x,level(x,z)+.025,z,0,1,0,0]
+  if(t===floor)return [x,level(x,z,m)+.025,z,0,1,0,0]
   for(const b of m.blocks){
     if(x<b.left-.001||x>b.right+.001||z<b.near-.001||z>b.far+.001||y>b.h+.001)continue
     const kind=b.kind==='house'?0:b.kind==='box'||b.kind==='pallet'?1:2
@@ -93,9 +98,9 @@ export function contact(m,p,dx,dz,slope,distance){
   return null
 }
 
-export function visible(m,p,q) {
+export function visible(m,p,q,sight=true) {
   const dx=q.x-p.x,dz=q.z-p.z,dist=Math.hypot(dx,dz)
-  return dist<.01 || wallDistance(m,p,dx/dist,dz/dist,(eye(q)-eye(p))/dist)>=dist
+  return dist<.01 || wallDistance(m,p,dx/dist,dz/dist,(eye(q,m)-eye(p,m))/dist,sight)>=dist
 }
 
 // Precompute the next waypoint for each pair of accessible metre cells.

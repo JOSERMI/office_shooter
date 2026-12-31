@@ -40,6 +40,7 @@
     <div class="maps">
       <button data-map="1" aria-pressed="true"><img alt=""><strong>Azotea</strong></button>
       <button data-map="0" aria-pressed="false"><img alt=""><strong>Dársena</strong></button>
+      <button data-map="2" aria-pressed="false"><img alt=""><strong>Sector 7G</strong></button>
     </div>
     <button id="play"><span>Jugar ahora</span><svg><use href="#right"/></svg></button>
     <button id="training"><svg><use href="#rifle"/></svg>Galería de tiro <span>5 armas ↗</span></button>
@@ -176,7 +177,7 @@
     <div id="nameStatus" hidden><span id="nameMessage" role="status"></span><button id="hearName" class="subtle" hidden>Escuchar mi alias</button></div>
     <fieldset id="settings" aria-label="Cómo se juega" hidden>
       <div class="settingsRow">
-        <label>Mapa<select id="arena"><option value="1">Azotea</option><option value="0">Dársena</option></select></label>
+        <label>Mapa<select id="arena"><option value="1">Azotea</option><option value="0">Dársena</option><option value="2">Sector 7G</option></select></label>
         <label>Modo<select id="roomMode"><option value="dm">Deathmatch</option><option value="rounds">Rondas</option></select></label>
         <label hidden>Tiempo<select id="roomMinutes"></select></label>
         <label>Formato<select id="size"><option value="1">1 vs 1</option><option value="2">2 vs 2</option><option value="3">3 vs 3</option><option value="4">4 vs 4</option><option value="5" selected>5 vs 5</option></select></label>

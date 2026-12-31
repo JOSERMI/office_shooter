@@ -1,5 +1,5 @@
 // Versions change when a client would simulate incompatible movement or geometry.
-export const VERSION='tc6/maps3/arms3/rows4/looks1/pickups1/dm1'
+export const VERSION='tc6/maps4/arms3/rows4/looks1/pickups1/dm1'
 export const HELLO={type:'hello',version:VERSION}
 // Compact only the frequent input envelope. Frames still go through decode
 // and the same server-side match, round, tick and queue checks.

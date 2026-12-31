@@ -31,7 +31,7 @@ for(const map of maps)test(map.name+' · posiciones accesibles, simétricas y va
       for(const p of own){
         assert.ok(!blocked(map,p.x,p.z,1))
         assert.equal(p.z<0,!!sides[team])
-        assert.ok(items.some(q=>q.team!==team&&p.kind===q.kind&&p.x===-q.x&&p.z===-q.z))
+        assert.ok(items.some(q=>q.team!==team&&p.kind===q.kind&&p.x===(map.indoor?q.x:-q.x)&&p.z===-q.z))
         assert.ok(items.every(q=>q===p||Math.hypot(q.x-p.x,q.z-p.z)>=3.5))
         let pos=spawnAt(map,sides[team],0)
         for(let i=0;i<100&&pos!==p;i++)pos=route(pos,p)

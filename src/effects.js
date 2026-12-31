@@ -14,7 +14,7 @@ function pool(root,geometry,max){
       items.push({o,tint,ttl,velocity,spin})
     },
     reset(){items.length=mesh.count=0},
-    update(dt){
+    update(dt,map){
       let n=0
       for(const item of items){
         if((item.ttl-=dt)<=0)continue
@@ -22,7 +22,7 @@ function pool(root,geometry,max){
         if(v){
           o.position.addScaledVector(v,dt)
           v.y-=9.81*dt
-          const ground=level(o.position.x,o.position.z)+.023
+          const ground=level(o.position.x,o.position.z,map)+.023
           if(o.position.y<ground){
             o.position.y=ground
             v.y=Math.abs(v.y)*.32;v.multiplyScalar(.76)
@@ -75,7 +75,7 @@ export function effects(low,high){
       chips.add(chip,kind===2&&i%2?0xfff2bb:tint,.13+(i%3)*.074, v,18)
     }
   }
-  function step(scene,state,p,yaw,pitch,dt,motion){
+  function step(scene,state,p,yaw,pitch,dt,motion,map){
     const key=[state.match,state.round,p.id].join('/')
     if(round!==key||root.parent!==scene){
       reset();round=key;scene.add(root)
@@ -92,16 +92,16 @@ export function effects(low,high){
       if(motion){
         const a=Math.sin(yaw),b=Math.cos(yaw)
         const casing=new T.Object3D()
-        casing.position.set(p.x+.16*b+.5*a,eye(p)-.17,p.z+.16*a-.5*b)
+        casing.position.set(p.x+.16*b+.5*a,eye(p,map)-.17,p.z+.16*a-.5*b)
         brass.add(casing,p.weapon===3?0xda4126:0xe6b55a,3,new T.Vector3(b*2.3,1.82,a*2.3),24)
         if(glow){
-          glow.position.set(p.x+a*.9,eye(p)-.13,p.z-b*.9)
+          glow.position.set(p.x+a*.9,eye(p,map)-.13,p.z-b*.9)
           glow.intensity=6
         }
       }
     }
     serial=p.serial
-    marks.update(dt);chips.update(dt);brass.update(dt)
+    marks.update(dt,map);chips.update(dt,map);brass.update(dt,map)
     return {turn,lift}
   }
   return {step,reset}

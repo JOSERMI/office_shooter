@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {weaponModel} from './models.js'
+import {level} from './maps.js'
 import {group,cyl,piece,contour,bake,pi} from './shapes.js'
 
 // The label and ground decals are drawn once. No external textures, even
@@ -141,6 +143,27 @@ function halo(blue){
 export function pickupModels(){
   const root=new T.Group(),ground=new T.PlaneGeometry(1.08,1.08)
   const green=halo(false),blue=halo(true),slots={}
+  const drops=[],gold=new T.MeshBasicMaterial({color:0xffbe40,side:T.DoubleSide})
+  const circle=new T.RingGeometry(.51,.535,32)
+  function drawWeapon(item,n,state,p,map,motion){
+    let slot=drops[n]
+    if(!slot){
+      const base=group(root),ring=new T.Mesh(circle,gold)
+      ring.rotation.x=-pi/2;base.add(ring)
+      slot=drops[n]={base,pivot:group(base)}
+    }
+    const {base,pivot}=slot
+    if(slot.id!==item.id){
+      slot.id=item.id
+      const gun=weaponModel(item.id)
+      gun.position.z=[.16,.21,.31,.36,.43][item.id]
+      pivot.clear();pivot.add(gun)
+    }
+    base.visible=true
+    base.position.set(item.x,.035+level(item.x,item.z,map),item.z)
+    pivot.position.y=.44+Math.sin(state.time*2+item.z)*.04*motion
+    pivot.rotation.y=Math.atan2(p.x-item.x,p.z-item.z)+Math.PI/2
+  }
   for(const [kind,model] of Object.entries({cola:cola(),sandwich:sandwich(),pill:pill()})){
     const base=group(root),pivot=group(base)
     const ring=new T.Mesh(ground,kind==='pill'?blue:green)
@@ -150,10 +173,14 @@ export function pickupModels(){
   }
   return {
     hide(){root.visible=false},
-    update(scene,state,p,motion){
+    update(scene,state,p,motion,map){
       if(root.parent!==scene)scene.add(root)
       root.visible=true
       for(const slot of root.children)slot.visible=false
+      let n=0
+      for(const item of state.drops??[]){
+        if((item.x-p.x)**2+(item.z-p.z)**2<24**2)drawWeapon(item,n++,state,p,map,motion)
+      }
       for(const item of state.pickups??[]){
         if(item.team!==p.team)continue
         const {base,pivot}=slots[item.kind]

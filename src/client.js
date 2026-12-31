@@ -2,7 +2,7 @@ import {durations,usualMinutes,respawnSeconds} from './deathmatch.js'
 import {lineup} from './lineup.js'
 import {HEAL,SPEED,DAMAGE,DURATION} from './pickups.js'
 import {radarArt,radarScale} from './radar.js'
-import {arms} from './arsenal.js'
+import {arms,reachableDrop} from './arsenal.js'
 import {premiere} from './cine/estreno.js'
 import {intro} from './intro.js'
 import {outcome} from './outcome.js'
@@ -64,7 +64,8 @@ $('adaptive').onchange=$('fpsTarget').onchange=()=>{
 }
 import dock from '../assets/maps/arena0.webp'
 import roof from '../assets/maps/arena1.webp'
-const thumbnails=[dock,roof]
+import office from '../assets/maps/arena2.webp'
+const thumbnails=[dock,roof,office]
 const opening=intro(thumbnails,prefs)
 let scene
 try {scene=renderer(canvas,initialQuality);scene.adapt($('adaptive').checked,prefs.fpsTarget)} catch(e) {
@@ -494,7 +495,7 @@ function renderHud(g,p,me,dir) {
   set('banner',g.phase==='match'?'':ready?'Equipo '+g.teams[me.team]+'  ·  '+seconds:g.phase==='live'?'':g.winner<0?'Empate':
     (me.team===g.winner?'Ganaste':'Perdiste')+' la ronda'+' · '+g.reason)
   const wait=g.minutes&&!alive&&g.phase==='live'&&me.deathAt!=null?Math.ceil(respawnSeconds-(g.step-me.deathAt)*DT):0
-  set('spectate',wait>0?'Reaparecés en '+wait+' s':!alive?(p.hp?'Observando a '+(p.bot?'BOT · ':'')+p.name:'Eliminado'):p.swap?'Equipando…':g.drops?.some(d=>Math.hypot(d.x-p.x,d.z-p.z)<1.8)?'G · Recoger arma':p.reload?(p.weapon===3?'Cargando · '+p.ammo+' / 6':'Recargando…'):!p.ammo&&!p.reserve?'Sin munición':'')
+  set('spectate',wait>0?'Reaparecés en '+wait+' s':!alive?(p.hp?'Observando a '+(p.bot?'BOT · ':'')+p.name:'Eliminado'):p.swap?'Equipando…':g.drops&&reachableDrop(p,g.drops,maps[map])>=0?'G · Recoger arma':p.reload?(p.weapon===3?'Cargando · '+p.ammo+' / 6':'Recargando…'):!p.ammo&&!p.reserve?'Sin munición':'')
   const active=alive&&g.phase==='live',receipt=active&&me.pickup
   const secondsLeft=active&&me.boostUntil?Math.ceil((me.boostUntil-g.step)*DT):0
   const nearFood=active&&me.hp===100&&g.pickups?.some(q=>q.team===me.team&&q.kind!=='pill'&&(q.x-me.x)**2+(q.z-me.z)**2<2.25)

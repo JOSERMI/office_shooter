@@ -27,7 +27,7 @@ function verify(mesh,map){
   for(let i=0;i<position.count;i++){
     const v=new Vector3().fromBufferAttribute(position,i).applyMatrix4(mesh.matrixWorld)
     assert.ok(Math.abs(v.x)<map.width/2&&Math.abs(v.z)<map.depth/2)
-    assert.ok(v.y>=level(v.x,v.z))
+    assert.ok(v.y>=level(v.x,v.z,map))
     bounds.expandByPoint(v)
     points.push(v)
   }
@@ -46,7 +46,10 @@ for(const map of maps)for(const full of [false,true]){
   test(map.name+' • '+(full?'GLB':'ligero')+' • giros, esquinas, salto y caída contra la pared',()=>{
     const block=map.blocks.find(b=>b.x===0&&b.z===0)
     const pallet=map.blocks.find(b=>b.kind==='pallet')
-    const poses=[
+    const poses=map.indoor?[
+      [-9.549,3,Math.PI/2],[-3,3.049,Math.PI],[-15.451,17,-Math.PI/2],
+      [3.451,6,0],[8,22.939,0],[19.539,23,0]
+    ]:[
       [0,block.near-.361,0],
       [block.right+.361,block.near-.361,.785],
       [pallet.x,pallet.near-.361,0],
@@ -63,7 +66,7 @@ for(const map of maps)for(const full of [false,true]){
           const dead=t>=31
           const p={x,z,y:t===19?.62:0,yaw:yaw+(t>=12&&t<21?Math.sin(t)*2.7:0),
             vx:5*Math.sin(yaw),vz:-5*Math.cos(yaw),moving:true,crouch:t>20,weapon:2}
-          actor.position.set(x,base(p),z);actor.rotation.y=-p.yaw
+          actor.position.set(x,base(p,map),z);actor.rotation.y=-p.yaw
           if(full)actor.advance(p,.04,false,dead)
           else pose(actor,p,.04,false,dead)
           f.advance(p,.04,dead,1,map)

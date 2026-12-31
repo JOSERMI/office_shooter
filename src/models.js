@@ -361,6 +361,15 @@ function makeHands(id,glove,finish) {
   return root
 }
 const first=new Map(),third=new Map()
+export function weaponModel(id,paint=0){
+  const key=id*3+paint
+  if(!third.has(key)){
+    const h=new T.Group();gun(h,id,paint)
+    if(id!==3)box(h,steel,0,-.15,id===0?-.04:-.24,.08,.21,.12)
+    third.set(key,bake(h,false,true))
+  }
+  return third.get(key).clone()
+}
 export function hands(id=2,glove=0,finish=0){
   const key=id*9+glove*3+finish
   if(!first.has(key))first.set(key,makeHands(id,glove,finish))
@@ -587,12 +596,7 @@ export function operator(team,style=0,glove=0) {
     }
     actor.bones.support=(id===0?closeGrip:arms).getObjectByName('support')
     actor.bones.support.visible=!far
-    if(!third.has(key)){
-      const h=new T.Group();gun(h,id,paint)
-      if(id!==3)box(h,steel,0,-.15,id===0?-.04:-.24,.08,.21,.12)
-      third.set(key,bake(h,false,true))
-    }
-    mesh=third.get(key).clone();mesh.position.set(.106,-.03,-.44);mesh.rotation.x=.033
+    mesh=weaponModel(id,paint);mesh.position.set(.106,-.03,-.44);mesh.rotation.x=.033
     shoulders.add(mesh);current=key
     actor.muzzle=point=>actor.worldToLocal(mesh.localToWorld(point.set(0,.025,-lengths[id]-.04)))
     if(far)distanceDetail(mesh,true)

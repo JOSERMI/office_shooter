@@ -100,7 +100,10 @@ export function renderer(canvas,profile='equilibrado') {
     library=null;status.rigState='reserva'
     console.warn('Modelos ligeros de reserva',err)
   })
-  const preload=id=>scenes[id].loading??=Promise.all([ready,location.protocol.startsWith('http')?scenes[id].detail():null])
+  function preload(id){
+    scenes[id].populate?.()
+    return scenes[id].loading??=Promise.all([ready,location.protocol.startsWith('http')?scenes[id].detail():null])
+  }
   const camera=new T.PerspectiveCamera(66,1,.04,230)
   const front=new T.PerspectiveCamera(42,1,.02,10)
   const title=overlay()
@@ -153,7 +156,12 @@ export function renderer(canvas,profile='equilibrado') {
     marks.hide();supplies.hide()
     for(const {actor} of actors)actor.visible=false
     for(const s of smoke)s.visible=false
-    if(thumb) {
+    if(maps[id].indoor){
+      scenes[id].populate?.()
+      camera.position.set(12.4,2.22,27.6)
+      camera.lookAt(-4,1.36,16)
+      camera.fov=66
+    }else if(thumb) {
       camera.position.set(id?15:-13,id?10:9,id?14:18)
       camera.lookAt(id?0:1,2.3,-3)
       camera.fov=57
@@ -297,7 +305,7 @@ export function renderer(canvas,profile='equilibrado') {
     const first=(library?.weapon??hands)(2,skin.glove,skin.paint)
     first.position.set(.2,-.28,-.63)
     const sampleCam=camera.clone()
-    sampleCam.position.set(0,1.56,maps[id].spawns[0].z)
+    sampleCam.position.set(maps[id].spawns[0].x,1.56,maps[id].spawns[0].z)
     sampleCam.rotation.set(0,0,0)
     sampleCam.updateProjectionMatrix()
     samples.position.set(0,0,sampleCam.position.z-3)
@@ -436,12 +444,12 @@ export function renderer(canvas,profile='equilibrado') {
     if(map!==lightMap){
       lightMap=map
       const [fill,key,rim]=view.children
-      fill.color.setHex(map?0xa6bce4:0xe0edff)
-      fill.intensity=map?1.3:1.69
-      key.color.setHex(map?0xff9777:0xffdfb3)
-      key.intensity=map?2.18:2.76
-      rim.color.setHex(map?0xa696ff:0xc7ddf9)
-      rim.intensity=map?1.74:1.82
+      fill.color.setHex(map===1?0xa6bce4:0xe0edff)
+      fill.intensity=map===1?1.3:1.69
+      key.color.setHex(map===1?0xff9777:0xffdfb3)
+      key.intensity=map===1?2.18:2.76
+      rim.color.setHex(map===1?0xa696ff:0xc7ddf9)
+      rim.intensity=map===1?1.74:1.82
     }
     const site=sites[map]
     site.root.visible=markerSite.visible=!!state.beacon
@@ -449,12 +457,12 @@ export function renderer(canvas,profile='equilibrado') {
       site.root.position.set(state.beacon.x,.03,state.beacon.z)
       if(location.protocol!=='file:'&&!site.tried){
         site.tried=true
-        loadModel(map).then(obj=>{if(obj){site.root.remove(site.placeholder);site.root.add(obj)}})
+        loadModel(maps[map].indoor?0:map).then(obj=>{if(obj){site.root.remove(site.placeholder);site.root.add(obj)}})
       }
     }
     if(state.beacon){scenes[map].add(markerSite);markerSite.position.set(state.beacon.x,.035,state.beacon.z)}
     const p=state.players[who]
-    supplies.update(scenes[map],state,p,motion)
+    supplies.update(scenes[map],state,p,motion,maps[map])
     while(smoke.length<(state.clouds?.length||0))smoke.push(cloud())
     for(let i=state.players.length;i<actors.length;i++)actors[i].actor.visible=false
     smoke.forEach((s,i)=>{
@@ -501,13 +509,13 @@ export function renderer(canvas,profile='equilibrado') {
           actor.rotation.y=-q.yaw
           slot.body={tick:q.deathAt,rest:false,age:0,
             pose:{id:q.id,x:q.x,z:q.z,y:0,yaw:q.yaw,weapon:q.weapon}}
-          slot.body.floor=base(slot.body.pose)
+          slot.body.floor=base(slot.body.pose,maps[map])
         }
         const remains=slot.body,last=remains.pose
         const age=Math.max(remains.age+dt,(state.step-q.deathAt)/60)
         actor.visible=age<bodyTicks/60
         if(actor.visible&&!remains.rest){
-          actor.position.set(last.x,base(last),last.z)
+          actor.position.set(last.x,base(last,maps[map]),last.z)
           const elapsed=Math.min(1,age-remains.age)
           remains.rest=!(actor.advance?actor.advance(last,elapsed,false,true):pose(actor,last,elapsed,false,true))
           slot.fabric?.advance(last,dt,true,motion,maps[map])
@@ -525,7 +533,7 @@ export function renderer(canvas,profile='equilibrado') {
       actor.detail(slot.far)
       actor.equip(q.weapon,q.paint)
       if(actor.advance&&!high&&!baked.has(map))actor.traverse(o=>{o.castShadow=false})
-      actor.position.set(q.x,base(q),q.z)
+      actor.position.set(q.x,base(q,maps[map]),q.z)
       actor.scale.y=1
       data.groundY=(.032-(q.y||0))/actor.scale.y
       actor.rotation.y=-q.yaw
@@ -539,12 +547,12 @@ export function renderer(canvas,profile='equilibrado') {
       if(fire.visible)actor.muzzle(fire.position)
     }
     marks.update(scenes[map],actors,p.team)
-    const sway=fx.step(scenes[map],state,p,yaw,pitch,dt,motion)
+    const sway=fx.step(scenes[map],state,p,yaw,pitch,dt,motion,maps[map])
     const scale=motion*(aim?.09:1)
     const strafe=((p.vx||0)*Math.cos(yaw)+(p.vz||0)*Math.sin(yaw))*.006*scale
     const bob=scale*(p.moving?Math.sin(state.time*13)*.023:Math.sin(state.time*2.2)*.006)
-    const ground=fall&&fallingEye(p,fall.seconds,pitch,motion)
-    camera.position.set(p.x,ground?.height??eye(p),p.z)
+    const ground=fall&&fallingEye(p,fall.seconds,pitch,motion,maps[map])
+    camera.position.set(p.x,ground?.height??eye(p,maps[map]),p.z)
     camera.rotation.set(ground?.pitch??pitch,-angle(yaw),ground?.roll??0,'YXZ')
     if(who!==previous){previous=who;camera.fov=fov}
     aim=aim&&!p.reload&&!p.swap

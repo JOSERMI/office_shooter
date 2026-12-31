@@ -1,3 +1,5 @@
+import {ray} from './maps.js'
+
 // index is a wire identifier. Distances in metres, intervals in seconds.
 export const arms=[
   ['Bruma','Pistola','semi',12,48,.21,1.1,30,16,.009,.022,1],
@@ -49,12 +51,23 @@ export function spreadFor(p,seed,pellet){
   const drift=Math.sin(p.serial*1.71)*lift*.34
   return [rand()*radius+drift,rand()*radius+lift]
 }
-export function cycle(p,drops,dt){
+// Reach is horizontal. A pane may be transparent but never allows a swap through it.
+export function reachableDrop(p,drops,map){
+  let best=1.8,index=-1
+  for(const [i,d] of drops.entries()){
+    const dx=d.x-p.x,dz=d.z-p.z,r=Math.hypot(dx,dz)
+    if(r>=best)continue
+    if(map&&r>0&&map.blocks.some(b=>ray(p.x,p.z,dx/r,dz/r,0,b.left,b.right,b.near,b.far,b.h,.4)<r))continue
+    best=r;index=i
+  }
+  return index
+}
+export function cycle(p,drops,dt,map){
   const u=p.u,w=arms[p.weapon],press=u.fire&&!p.held
   if(!u.gap)p.held=!!u.fire
   p.cd=Math.max(0,p.cd-dt);p.heat=Math.max(0,p.heat-dt*handlingFor(p.weapon).cooling)
   if(p.swap>0){p.swap=Math.max(0,p.swap-dt);return false}
-  const i=u.take?drops.findIndex(d=>Math.hypot(d.x-p.x,d.z-p.z)<1.8):-1
+  const i=u.take?reachableDrop(p,drops,map):-1
   if(u.switchGun||i>=0){
     const old={id:p.weapon,ammo:p.ammo,reserve:p.reserve}
     const next=i>=0?drops[i]:p.spare

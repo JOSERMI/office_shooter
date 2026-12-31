@@ -35,13 +35,14 @@ for(const m of maps)test('dos accesos a la baliza y flancos '+m.name,()=>{
  assert.ok(!blocked(m,goal.x,goal.z))
  for(const sign of [-1,1]){
   let at=m.spawns[sign<0?1:2]
-  for(const dst of [{x:sign*13,z:7},goal]){
+  for(const dst of [m.routes?.[sign<0?0:1]??{x:sign*13,z:7},goal]){
    for(let i=0;i<120&&at!==dst;i++){
       at=navigation(m)(at,dst)
       assert.ok(at&&!blocked(m,at.x,at.z))
    }
    assert.equal(at,dst)
   }
-  assert.ok(level(sign*13,7)>.1)
+  if(m.indoor)assert.equal(level(sign*13,7,m),0)
+  else assert.ok(level(sign*13,7,m)>.1)
  }
 })

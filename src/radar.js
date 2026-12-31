@@ -19,7 +19,10 @@ export function radarArt(){
       base.save();base.translate(150,150);base.scale(scale,scale)
       base.fillStyle='#253548';base.fillRect(-map.width/2,-map.depth/2,map.width,map.depth)
       base.fillStyle='#72879c'
-      for(const b of map.blocks)base.fillRect(b.left,b.near,b.w,b.d)
+      for(const b of map.blocks){
+        base.fillStyle=b.kind==='void'?'#06111e':b.kind==='glass'?'#60cbea':'#72879c'
+        base.fillRect(b.left,b.near,b.w,b.d)
+      }
       base.restore()
     }
     return base.canvas

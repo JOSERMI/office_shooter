@@ -1,9 +1,9 @@
 import {eye,base} from './maps.js'
 
 // Keep the last view direction. The eye falls vertically, never through a wall.
-export function fallingEye(p,seconds,pitch,motion=1){
-  const floor=base(p)-(p.y||0)+.18
-  const height=eye(p)-floor
+export function fallingEye(p,seconds,pitch,motion=1,map){
+  const floor=base(p,map)-(p.y||0)+.18
+  const height=eye(p,map)-floor
   const duration=Math.sqrt(2*height/9.81)
   const t=motion?Math.min(1,seconds/duration):1
   const after=Math.max(0,seconds-duration)

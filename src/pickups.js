@@ -9,19 +9,21 @@ const cache=new WeakMap()
 function lanes(map){
   if(cache.has(map))return cache.get(map)
   const paths=[[],[],[]]
-  for(let x=1.5-Math.floor(map.width/2);x<Math.floor(map.width/2)-1;x++)for(let z=2.5;z<map.depth/2-4;z++){
+  for(let x=1.5-Math.floor(map.width/2);x<Math.floor(map.width/2)-1;x++)for(let z=map.indoor?15.5:2.5;z<map.depth/2-4;z++){
     if(Math.hypot(x,z)<5||Math.hypot(x,z-4.3)<3)continue
     if(Math.abs(Math.abs(x)-13)<2.5&&Math.abs(z-7)<2.5)continue
-    if(!blocked(map,x,z,1)&&!blocked(map,-x,-z,1))paths[sector(x)].push({x,z})
+    if(map.arsenal?.some(([a,b])=>Math.hypot(x-a,z-b)<2.1))continue
+    if(!blocked(map,x,z,1)&&!blocked(map,map.indoor?x:-x,-z,1))paths[sector(x)].push({x,z})
   }
   cache.set(map,paths)
   return paths
 }
 
 export function distribute(map,seed,round,sides){
-  // Independent of weapon spread. Rotate a single draw through 180°
-  // for the opposite spawn, including after teams change ends.
+  // Both teams share one draw, reflected indoors and rotated outdoors.
   let n=seed^Math.imul(round,0x9e3779b1)
+  // Small indoor lanes need high bits that vary even for adjacent seeds.
+  if(map.indoor)n=Math.imul(n^(n>>>16),0x85ebca6b)
   const draw=list=>{
     n=(Math.imul(n,1664525)+1013904223)>>>0
     return list[Math.floor(n*list.length/4294967296)]
@@ -34,7 +36,7 @@ export function distribute(map,seed,round,sides){
     spots.push({...point,kind})
   }
   return sides.flatMap((side,team)=>spots.map(({kind,x,z})=>
-    ({team,kind,x:side?-x:x,z:side?-z:z})))
+    ({team,kind,x:side&&!map.indoor?-x:x,z:side?-z:z})))
 }
 
 // Run after the simultaneous volleys. A pickup takes effect from the

@@ -83,7 +83,7 @@ export function contacts(mesh,rows,cols){
           }
           x=px+(x-px)*keep;z=pz+(z-pz)*keep
         }
-        const y=Math.max(world[k+1],level(x,z)+gap)
+        const y=Math.max(world[k+1],level(x,z,map)+gap)
         if(!moved&&y===world[k+1])continue
         point.set(x,y,z).applyMatrix4(inverse)
         pos.setXYZ(i,point.x,point.y,point.z)

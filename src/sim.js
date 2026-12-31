@@ -3,7 +3,7 @@ import {distribute,collect,SPEED,DAMAGE} from './pickups.js'
 import {think} from './bots.js'
 import {station,resolve} from './beacon.js'
 import {utility,clear} from './utility.js'
-import {arms,botInterval,draw,handlingFor,damage as power,equip,cycle,spreadFor} from './arsenal.js'
+import {arms,supply,primaries,botInterval,draw,handlingFor,damage as power,equip,cycle,spreadFor} from './arsenal.js'
 import {teamNames} from './names.js'
 import {maps, spawnAt, blocked, contact, eye, base, ray, visible, wallDistance, navigation} from './maps.js'
 
@@ -47,11 +47,11 @@ export function hitTest(m,players,p,yaw,pitch,onMiss) {
   let t=wallDistance(m,p,dx,dz,slope), victim=null
   for(const v of players) {
     if(v===p || v.hp<=0) continue
-    const d=ray(p.x,p.z,dx,dz,slope,v.x-.34,v.x+.34,v.z-.34,v.z+.34,base(v)+(v.crouch?1.26:1.9),eye(p),base(v))
+    const d=ray(p.x,p.z,dx,dz,slope,v.x-.34,v.x+.34,v.z-.34,v.z+.34,base(v,m)+(v.crouch?1.26:1.9),eye(p,m),base(v,m))
     if(d<t) { t=d; victim=v }
   }
   if(!victim)onMiss?.(dx,dz,slope,t)
-  return victim && victim.team!==p.team ? {victim,range:t,legs:eye(p)+slope*t<base(victim)+(victim.crouch?.38:.68),head:eye(p)+slope*t>=base(victim)+(victim.crouch?1.03:1.63)} : null
+  return victim && victim.team!==p.team ? {victim,range:t,legs:eye(p,m)+slope*t<base(victim,m)+(victim.crouch?.38:.68),head:eye(p,m)+slope*t>=base(victim,m)+(victim.crouch?1.03:1.63)} : null
 }
 
 // Before the first countdown only. The server and practice use one clock.
@@ -80,7 +80,10 @@ export class Game {
   }
   spawn() {
     this.history=[]
-    this.step=0;this.drops=[];this.clouds=[];this.decoys=[]
+    this.step=0;this.clouds=[];this.decoys=[]
+    this.drops=(this.map.arsenal??[]).flatMap(([x,z],i)=>
+      [z,-z].map(side=>({...supply(primaries[i]),x,z:side})))
+    this.floorSlots=this.drops.length
     this.round++
     this.beacon=this.mode?station(this.map,this.round):null
     this.sides=!this.minutes&&this.score[0]+this.score[1]>=3?[1,0]:[0,1]
@@ -177,7 +180,8 @@ export class Game {
       if(this.minutes){
         this.score[p.team]++
         this.chains.delete(v.uid||v.id)
-        if(this.drops.length>=16)this.drops.shift()
+        // Expire old casualties first. Never evict a map pickup after a busy firefight.
+        if(this.drops.length>=this.floorSlots+16)this.drops.splice(this.floorSlots,1)
       }
       this.drops.push({id:v.weapon,ammo:v.ammo,reserve:v.reserve,x:v.x,z:v.z})
       p.kills++;p.points+=100;v.deaths++
@@ -236,7 +240,7 @@ export class Game {
       if(u.utility)utility(this,p,u.utility)
       p.moving=!!(u.f||u.r)
       move(this.map,p,u,DT,this.step)
-      if(cycle(p,this.drops,DT))firing.push(p)
+      if(cycle(p,this.drops,DT,this.map))firing.push(p)
     }
     // Decide which shots hit against a single frame before resolving any eliminations.
     const shots=firing.map(p=>[p,Array.from({length:arms[p.weapon].pellets},(_,j)=>this.trace(p,j))])

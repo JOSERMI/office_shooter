@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {officeWorld} from './office-world.js'
 import {skyline,patina} from './weather.js'
 import {grain,fittings} from './scenery.js'
 import {box,bar,cyl,bake,group,pi} from './shapes.js'
@@ -155,6 +156,7 @@ function tower(root,x,z) {
 }
 export function world(id) {
   const m=maps[id],night=id===1, scene=new T.Scene()
+  if(m.indoor)return officeWorld(scene,m)
   sky(scene,night)
   scene.fog=new T.FogExp2(night?0xba88a5:0xf8e4c4,night?.017:.013)
   const sun=new T.DirectionalLight(night?0xff9866:0xffdeae,night?2.07:2.46)
