@@ -36,19 +36,19 @@ export function collectWeapons({drops,refills,step,map,players},hz){
     let owner,best=Infinity
     for(const p of players){
       if(!p.hp||p.off)continue
-      const item=p.weapon===id?p:p.stowed[id]
-      if(item&&(item.reserve>=arms[id].stock||!(d.ammo+d.reserve)))continue
       const distance=pickupDistance(map,p,d)
       if(distance<best){owner=p;best=distance}
     }
     if(!owner)continue
     const item=owner.weapon===id?owner:owner.stowed[id]
-    if(item)item.reserve=Math.min(arms[id].stock,item.reserve+d.ammo+d.reserve)
+    // Proximity decides ownership even for an empty duplicate or a full reserve.
+    const added=item?Math.min(arms[id].stock-item.reserve,d.ammo+d.reserve):0
+    if(item)item.reserve+=added
     else{
       owner.stowed[id]={id,ammo:d.ammo,reserve:d.reserve}
       owner.inventory|=1<<id
     }
-    owner.found=[step,id,!!item]
+    owner.found=[step,id,added>0]
     drops.splice(i,1)
     if(d.station)refills.push({weapon:d,due:step+30*hz})
   }

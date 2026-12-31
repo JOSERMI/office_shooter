@@ -83,17 +83,53 @@ test('La persona más cercana recoge sin G y mantiene su arma en mano, con inven
   assert.equal(q.found,undefined)
 })
 
-test('Un duplicado solo se consume si queda espacio en la reserva y nunca duplica la munición',()=>{
+test('Un puesto se recoge aun con reserva llena y se repone 30 s después',()=>{
   const g=office(),p=g.players[0],d=g.drops[0]
   equip(p,d.id)
   p.x=d.x;p.z=d.z
+  p.ammo--
+  const before=[p.weapon,p.ammo,p.reserve,p.inventory]
   g.tick()
-  assert.equal(g.drops.length,8)
+  assert.ok(!g.drops.includes(d))
+  assert.deepEqual([p.weapon,p.ammo,p.reserve,p.inventory],before)
+  assert.deepEqual(p.found,[g.step,d.id,false])
+  assert.deepEqual(g.refills,[{weapon:d,due:g.step+1800}])
   p.reserve-=4
+  g.step+=1799
   g.tick()
   assert.equal(g.drops.length,7)
   assert.equal(p.reserve,d.reserve)
-  assert.equal(g.refills.length,1)
+  assert.deepEqual(p.found,[g.step,d.id,true])
+  assert.deepEqual(g.refills,[{weapon:d,due:g.step+1800}])
+})
+
+test('El más cercano retira duplicados guardados y vacíos aunque otro necesite el arma',()=>{
+  const g=office(),[p,q]=g.players
+  equip(p,2);equip(q,3)
+  Object.assign(p,{x:3.3,z:21.7})
+  Object.assign(q,{x:2.5,z:21.7})
+  p.stowed[4]=supply(4);p.inventory|=1<<4
+  const before=structuredClone(p.stowed)
+  for(const gun of [supply(4),{id:4,ammo:0,reserve:0}]){
+    g.drops=[{...gun,x:3.5,z:21.7,expires:g.step+600}]
+    g.tick()
+    assert.equal(g.drops.length,0)
+    assert.deepEqual(p.found,[g.step,4,false])
+    assert.deepEqual(p.stowed,before)
+    assert.equal(p.weapon,2)
+    assert.equal(q.stowed[4],undefined)
+    assert.equal(g.refills.length,0)
+  }
+})
+
+test('La recogida automática no cruza el vidrio ni alcanza otro piso',()=>{
+  const g=office(),p=g.players[0]
+  equip(p,3)
+  Object.assign(p,{x:-15.6,z:17.9})
+  g.drops=[{...supply(3),x:-14.4,z:17.9},{...supply(3),x:p.x,z:p.z,y:1.5}]
+  g.tick()
+  assert.equal(g.drops.length,2)
+  assert.equal(p.found,undefined)
 })
 
 test('Las seis teclas y el teclado numérico viajan por red. Se ignoran armas ausentes',()=>{
@@ -204,14 +240,8 @@ test('LAN 5v5 · caminar hasta Faro, recoger sin órdenes y seleccionar con 6',a
     }
     return (await result).players[a.seat.id]
   }
-  const first=await advance(360)
-  // The initial draw may already be Faro. Spend a round so its pickup
-  // can replenish that gun instead of granting a duplicate slot.
-  if(first.weapon===4){
-    await advance(6,{fire:true})
-    await advance(6,{reload:true})
-    await advance(156)
-  }
+  // Even a player who spawned with a full Faro must collect this station.
+  await advance(360)
   const buttons=new Buttons(defaults())
   buttons.down('Digit2')
   await advance(6,buttons.read(0,0))
