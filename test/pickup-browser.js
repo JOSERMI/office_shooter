@@ -6,8 +6,8 @@ import {startHost} from './peers.js'
 
 // Stage the three real meshes together for a detail shot, then use the
 // practice input loop to exercise collection. Neither setup ships in dist.
-const preview=await build({entryPoints:['test/pickup-scene.js'],bundle:true,write:false,minify:true})
-const practice=await build({loader:{'.webp':'dataurl'},stdin:{contents:readFileSync('src/client.js','utf8')+
+const preview=await build({loader:{'.svg':'dataurl'},entryPoints:['test/pickup-scene.js'],bundle:true,write:false,minify:true})
+const practice=await build({loader:{'.webp':'dataurl','.svg':'dataurl'},stdin:{contents:readFileSync('src/client.js','utf8')+
   '\nwindow.practice=()=>local',resolveDir:'src'},bundle:true,write:false,minify:true})
 const browser=await chromium.launch({channel:process.env.BROWSER||'chrome',headless:true})
 const h=await startHost()

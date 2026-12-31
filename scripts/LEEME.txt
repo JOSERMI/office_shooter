@@ -94,6 +94,10 @@ WASD mueve, mouse o flechas orientan, clic o F dispara, clic derecho apunta,
 Shift camina, C o Ctrl izquierdo agacha, espacio salta, R recarga, Tab muestra
 el marcador y M alterna el sonido. Esc abre el menú. La ronda en red sigue.
 
+Espacio dos veces da un doble salto. En Dársena y Azotea se puede subir por
+niveles: de una caja a un contenedor o equipo de ventilación, y de ahí a los
+techos. Desde arriba se ve más, y los bots también te ven a vos.
+
 Q cambia de arma, G recoge, H lanza humo, V destello y B señuelo.
 E activa o detiene la baliza. T abre la radio de equipo.
 El perfil Oficina es el predeterminado. Ajustes y calidad en Controles.

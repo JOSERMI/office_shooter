@@ -29,11 +29,14 @@ export function move(m,p,u,dt,step=0) {
   if(u.jump&&!p.jumpHeld&&!p.crouch){
     if(p.y===p.floor&&!p.groundDelay){
       p.vy=4.7
-      p.airJump=true
+      // Remember where it started: the second push completes the same height
+      // from the floor, a crate or a roof.
+      p.airJump=1+p.y
     }else if(p.airJump&&p.y>p.floor){
       // Keep even a quick double tap high enough to clear the tall crates.
-      p.vy=Math.sqrt(32*Math.max(1.36,2.05-p.y))
-      p.airJump=false
+      const risen=p.y-(p.airJump-1)
+      p.vy=Math.sqrt(32*(risen<0?1.36:Math.max(1.36,2.05-risen)))
+      p.airJump=0
     }
   }
   p.jumpHeld=!!u.jump
@@ -41,9 +44,9 @@ export function move(m,p,u,dt,step=0) {
     p.vy-=16*dt
     const highest=headroom(m,p.x,p.z)-1.91
     p.y+=p.vy*dt
-    if(p.y>=highest){p.y=highest;p.vy=0;p.airJump=false}
+    if(p.y>=highest){p.y=highest;p.vy=0;p.airJump=0}
     if(p.y<=p.floor){
-      p.y=p.floor;p.vy=0;p.airJump=false;p.groundDelay=.28
+      p.y=p.floor;p.vy=0;p.airJump=0;p.groundDelay=.28
     }
   }
   const speed=(p.crouch?1.9:p.bot?3.15:u.slow||u.aim?2.65:5.5)*(p.boostUntil>=step?1+SPEED/100:1)/Math.max(1,Math.hypot(f,r))
@@ -122,7 +125,7 @@ export class Game {
     Object.assign(p,position,{
       deathAt:undefined,
       boostUntil:undefined,pickup:undefined,used:0,blind:0,serial:0,impact:null,
-      hp:100,y:0,vy:0,vx:0,vz:0,crouch:false,floor:0,airJump:false,jumpHeld:false,groundDelay:0, pitch:0, u:{}, target:-1,
+      hp:100,y:0,vy:0,vx:0,vz:0,crouch:false,floor:0,airJump:0,jumpHeld:false,groundDelay:0, pitch:0, u:{}, target:-1,
       ai:null,thinkAt:0,flash:0,hit:0, hurt:0, moving:false
     })
     this.damageLog[p.id].clear()

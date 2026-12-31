@@ -6,7 +6,7 @@ import {startHost} from './peers.js'
 
 // Drive real practice UI, simulation and renderer. Only this browser's
 // injected test entry has access to the clock and the practice roster.
-const practice=await build({loader:{'.webp':'dataurl'},stdin:{
+const practice=await build({loader:{'.webp':'dataurl','.svg':'dataurl'},stdin:{
   contents:readFileSync('src/client.js','utf8')+'\nwindow.practice=()=>local',
   resolveDir:'src'},bundle:true,write:false,minify:true})
 const browser=await chromium.launch({channel:process.env.BROWSER||'chrome',headless:true})
@@ -41,7 +41,7 @@ try{
   await page.waitForFunction(()=>document.documentElement.dataset.rigState==='glb')
   const shot=name=>page.screenshot({path:output+'/'+name+'.jpg',quality:92})
   await page.selectOption('#practiceMode','dm')
-  assert.deepEqual(await page.locator('#practiceMinutes option').allTextContents(),['1 min','5 min','7 min','9 min','10 min'])
+  assert.deepEqual(await page.locator('#practiceMinutes option').allTextContents(),['1 min','3 min','5 min','7 min','9 min','10 min'])
   assert.equal(await page.inputValue('#practiceMinutes'),'5')
   await page.selectOption('#practiceMinutes','7')
   await shot('modo')

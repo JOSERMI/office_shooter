@@ -6,7 +6,7 @@ import {build} from 'esbuild'
 import {chromium} from 'playwright-core'
 import {web} from '../src/host.js'
 
-const script=(await build({stdin:{resolveDir:process.cwd(),contents:`
+const script=(await build({loader:{'.svg':'dataurl'},stdin:{resolveDir:process.cwd(),contents:`
   import {renderer} from './src/render.js'
   import {Game} from './src/sim.js'
   const scene=renderer(document.querySelector('canvas'),'automatico')

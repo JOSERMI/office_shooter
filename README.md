@@ -280,6 +280,8 @@ El menú abre en **Deathmatch** y **Azotea**. Aparece antes de preparar nada: ca
 
 **El arma se sortea en cada vida.** Al empezar cada ronda y cada vez que reaparecés te toca Rayo (subfusil de ráfagas), Pulso (fusil automático), Trueno (escopeta) o Faro (rifle de precisión), y nunca la misma dos veces seguidas. Bruma, la pistola, va siempre de secundaria: cambiás con Q. Los bots entran en el mismo sorteo. No hay tienda, kits ni chalecos.
 
+**Espacio dos veces da un doble salto, y con eso se sube por niveles.** Primero una caja o una tarima, después un contenedor o un equipo de ventilación, y desde ahí los techos de los edificios. En [Dársena](capturas/p36/techo-darsena.jpg) el último escalón es [una caja sobre un contenedor](capturas/p36/escalon-darsena.jpg), una de cada lado. En [Azotea](capturas/p36/azotea-desde-caja.jpg) se pasa del edificio bajo al alto. Todos los recorridos son iguales para los dos equipos. Desde arriba se domina el mapa, pero también te ven: los bots no suben y sí te disparan. Sector 7G no tiene segundo nivel, porque el techo está a 3,45 m. `node test/heights.js` lista cada superficie, desde dónde se llega y qué tan exigente es el salto.
+
 **Al morir, el arma que tenías en la mano queda en el piso** con la munición que le quedaba. Con G la cambiás por la tuya. En Deathmatch quedan hasta 16 a la vez.
 
 Con [Faro](capturas/mira.jpg) mantené clic derecho para ampliar la vista. Con Trueno, cada cartucho entra por separado. Podés interrumpir la recarga para disparar si ya hay munición. Cada arma tiene su propia dispersión y recuperación. Agachate o frená antes de apuntar y hacé pausas entre ráfagas.

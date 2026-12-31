@@ -5,20 +5,28 @@ export const spawnAt=(map,side,slot)=>map.spawns[side*offsets.length+slot]
 // Use the seat or work surface for feet, while the full height (including
 // monitors and backrests) still intercepts bullets. Unlisted solids are walls.
 const tops={desk:.78,meeting:.78,private:.78,corner:.78,sofa:.58}
+// Flat on top at their full height: a crate leads to a container or an air
+// unit, and from there to a roof.
+const flat=new Set(['box','pallet','counter','coffee','sink','red','blue','vent','house','roof','stack'])
 function arena(name, width, depth, rows) {
   const blocks = rows.map(([x,z,w,d,h,kind]) => ({
-    x,z,w,d,h,kind,top:['box','pallet','counter','coffee','sink'].includes(kind)?h:tops[kind], left:x-w/2, right:x+w/2, near:z-d/2, far:z+d/2
+    x,z,w,d,h,kind,top:flat.has(kind)?h:tops[kind], left:x-w/2, right:x+w/2, near:z-d/2, far:z+d/2
   }))
   const spawns = [1,-1].flatMap(side => offsets.map(x =>
     ({x:x*side,z:side*(depth/2-2),yaw:side>0 ? 0 : Math.PI})))
   return {name,width,depth,blocks,spawns,platforms:blocks.filter(b=>b.top)}
 }
 
+// The machine room in the middle of each roof is solid too. Like everything
+// raised, it is a full column standing inside the footprint that carries it.
+const rooftops=houses=>houses.map(([x,z,w,d,h])=>[x,z,w*.48,d*.49,Math.round(h*100+71)/100,'roof'])
+export const containerTop=2.9
+
 export const maps = [
   arena('Dársena',41.6,46.8,[
     [0,0,6.2,2.6,2.9,'red'], [-2,2.1,1.6,1.6,1.65,'box'],
     [2,-2.1,1.6,1.6,1.65,'box'],
-    [-8,5,2.8,6.2,3,'blue'], [8,-5,2.8,6.2,3,'blue'],
+    [-8,5,2.8,6.2,2.9,'blue'], [8,-5,2.8,6.2,2.9,'blue'],
     [6.6,8.6,6.2,2.6,2.9,'blue'], [-6.6,-8.6,6.2,2.6,2.9,'red'],
     [-13,-3.5,6,5,5.6,'house'], [13,3.5,6,5,5.6,'house'],
     [2.6,-11,3.4,1.8,1.85,'box'], [-2.6,11,3.4,1.8,1.85,'box'],
@@ -27,6 +35,9 @@ export const maps = [
     [17,11,2.6,6.2,2.9,'blue'], [-17,-11,2.6,6.2,2.9,'red'],
     [-9.5,16,6.2,2.6,2.9,'red'], [9.5,-16,6.2,2.6,2.9,'blue'],
     [5,14.6,3.4,2,1.85,'box'], [-5,-14.6,3.4,2,1.85,'box'],
+    // On top of a container, the last step before each customs roof.
+    [8.7,8.6,1.6,1.6,4.4,'stack'], [-8.7,-8.6,1.6,1.6,4.4,'stack'],
+    ...rooftops([[-13,-3.5,6,5,5.6],[13,3.5,6,5,5.6]])
   ]),
   arena('Azotea',44.2,39,[
     [-5.5,0,4,7,4.6,'house'], [5.5,0,4,7,4.6,'house'],
@@ -39,7 +50,8 @@ export const maps = [
     [4.8,8,2,2,1.85,'box'], [-4.8,-8,2,2,1.85,'box'],
     [17,8.5,3.6,5.4,2.4,'vent'], [-17,-8.5,3.6,5.4,2.4,'vent'],
     [-9.5,13.5,6,2.4,2.25,'vent'], [9.5,-13.5,6,2.4,2.25,'vent'],
-    [5,12.1,3.4,2,1.85,'box'], [-5,-12.1,3.4,2,1.85,'box']
+    [5,12.1,3.4,2,1.85,'box'], [-5,-12.1,3.4,2,1.85,'box'],
+    ...rooftops([[-5.5,0,4,7,4.6],[5.5,0,4,7,4.6],[-14.6,3.5,4.8,2.6,3.4],[14.6,-3.5,4.8,2.6,3.4]])
   ]),
   sector7G(arena)
 ]
@@ -102,7 +114,7 @@ export function contact(m,p,dx,dz,slope,distance){
   if(t===floor)return [x,level(x,z,m)+.025,z,0,1,0,0]
   for(const b of m.blocks){
     if(x<b.left-.001||x>b.right+.001||z<b.near-.001||z>b.far+.001||y>b.h+.001)continue
-    const kind=b.kind==='house'?0:b.kind==='box'||b.kind==='pallet'?1:2
+    const kind=b.kind==='house'||b.kind==='roof'?0:['box','pallet','stack'].includes(b.kind)?1:2
     const top=Math.abs(y-b.h)<.001
     const side=!top&&Math.abs(Math.abs(x-b.x)-b.w/2)<.001
     const nx=side?Math.sign(x-b.x):0,nz=side||top?0:Math.sign(z-b.z)
