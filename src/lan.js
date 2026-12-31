@@ -145,7 +145,8 @@ export function network(handlers){
     const recorded=['mp3','wav'].includes(mine.nameAudio)
     $('nameStatus').hidden=!mine.nameAudio
     $('nameMessage').textContent=recorded?'Tu nombre ya está grabado.':
-      mine.nameAudio==='pending'?'Preparando tu nombre. Ya podés jugar.':'Se usará la voz local o el deletreo.'
+      mine.nameAudio==='pending'?'El locutor está preparando tu nombre. Podés jugar mientras tanto.':
+      'Tu nombre se verá en pantalla. El locutor usará frases sin tu nombre.'
     $('hearName').hidden=!recorded
     if(recorded){
       const url='/v4/alias/'+mine.uid+'.'+mine.nameAudio
@@ -312,7 +313,7 @@ export function network(handlers){
     }
     field.value=name;handlers.named(name)
     notify('');entering=true;door()
-    send('enter',{name,skin,recordName:$('recordName').checked})
+    send('enter',{name,skin,recordName:!$('namePolicy').hidden&&$('recordName').checked})
   }
   $('launch').onclick=()=>{notify('');send('launch')}
   $('leaveRoom').onclick=()=>quit()

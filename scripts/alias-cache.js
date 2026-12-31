@@ -89,7 +89,7 @@ export function aliasCache({dir=join('.locutor','original-v2'),source=speaker(),
   const active=new Map()
   let tail=Promise.resolve(),stopped=false,unavailableUntil=0
   function fallback(error){
-    if(!stopped)warn('Locutor · '+(error instanceof StudioError?error.message:'Audio de alias no disponible. Se usa el respaldo local.'))
+    if(!stopped)warn('Locutor · '+(error instanceof StudioError?error.message:'Audio de alias no disponible. Se usan frases grabadas sin el nombre.'))
     return null
   }
   async function produce(text,path){

@@ -39,21 +39,14 @@ export function line(key,from='',to=''){
   return {key,text:a.name+' · '+phrase,parts:[a,key]}
 }
 
-// No browser default. Some providers return cloud voices in the same list.
-export function localVoice(voices){
-  const local=voices.filter(v=>v.localService===true&&/^es(?:[-_]|$)/i.test(v.lang))
-  return local.find(v=>/^es[-_]AR$/i.test(v.lang))||local[0]
-}
-
-// Resolve only when a cue actually wins. A single unsupported word must
-// never leave an unfinished "liquidó a" or an unrelated player name.
-export function partsFor(cue,voice){
+// Free names need a recording from the room. Keep the recorded alphabet
+// for actual codes (P10, Nico 2), never for spelling out a missing name.
+export function partsFor(cue){
   const parts=[]
   for(const part of cue.parts){
     if(typeof part==='string'){parts.push(part);continue}
-    if(part.speech&&voice?.localService===true)parts.push({text:part.speech,voice,backup:part.spelling})
-    else if(part.spelling.length)parts.push(...part.spelling)
-    else return null
+    if(part.speech||!part.spelling.length)return null
+    parts.push(...part.spelling)
   }
   return parts
 }

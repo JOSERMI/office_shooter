@@ -79,6 +79,7 @@ export function intro(thumbnails,prefs){
       $('format').textContent=mode+'   /   '+teams.map(t=>t.dataset.size).join(' VS ')
       versus.hidden=false
     }
+    $('loadingNames').hidden=!members?.some(m=>m.nameAudio==='pending')
     $('loadBar').style.transform='scaleX('+Math.max(0,1-remaining/lineupSeconds)+')'
   }
   return {update,reset}

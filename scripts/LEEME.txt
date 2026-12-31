@@ -183,8 +183,11 @@ Cada alias nuevo usa una toma de 30 segundos con repeticiones y el
 juego reproduce un solo recorte. El límite diario UTC es 20. Configurá
 TC_NOMBRES en host.json de 0 a 100. Con 0 solo usa audios disponibles.
 Conservá .locutor/ al actualizar y mantené privados los originales
-de .tmp/sound-studio/. Mientras llega el clip o si falla, la PC usa
-su voz en español, el deletreo o un anuncio genérico. Desmarcá
+de .tmp/sound-studio/. El servidor empieza al entrar a la sala. Si el
+audio tarda, sigue trabajando durante la carga y la partida. Mientras
+falta un nombre, se oye una frase completa del locutor sin nombres.
+Los nombres siguen en pantalla. Al llegar la grabación se incorpora al
+próximo anuncio. No se usa la voz del navegador. Desmarcá
 Nombrar jugadores si preferís que los alias queden solo en pantalla.
 Cuando un compañero transmite, el locutor baja de volumen.
 

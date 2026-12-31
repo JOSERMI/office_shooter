@@ -1,6 +1,5 @@
 import {captions,line,links} from './report.js'
 import {names} from './recordings.js'
-import {installedVoice} from './narration.js'
 import {normalizeName} from './names.js'
 import {savePreferences} from './bindings.js'
 
@@ -26,7 +25,7 @@ export function setupBooth(prefs,mix,activate){
     rival.disabled=!named.checked||!connectors.has(sample.value)
     hint.textContent=!prefs.announcer?'Locutor silenciado. Los demás sonidos siguen igual.':
       prefs.highlights?'En partida se anuncian la primera baja, las rachas y el equipo eliminado.':
-      named.checked?'Elegí un nombre grabado o escribí uno para probar cómo suena.':'Los alias quedan solo en pantalla.'
+      named.checked?'Elegí un nombre grabado. En LAN se pueden grabar nombres nuevos al entrar.':'Los alias quedan solo en pantalla.'
   }
   level.oninput=()=>{
     prefs.announcer=Number(level.value)
@@ -59,13 +58,8 @@ export function setupBooth(prefs,mix,activate){
     const cue=line(sample.value,named.checked?a:'',b)
     const free=cue.parts.filter(p=>p.speech&&!mix.hasAlias(p.name))
     const recorded=cue.parts.some(p=>p.name&&mix.hasAlias(p.name))
-    const voice=free.length&&installedVoice()
-    if(free.some(p=>!p.spelling.length)&&!voice){
-      hint.textContent='Ese alfabeto necesita una voz local en español. Probá otro alias.'
-      return
-    }
-    hint.textContent=cue.text+(free.length?(voice?' · Voz local de la PC':' · Deletreo'):recorded?' · Locutor del servidor':'')
     if(!mix.say(cue,true))hint.textContent='No se pudo reproducir. Revisá el sonido del juego.'
+    else hint.textContent=mix.speaking+(free.length?' · Falta grabar '+free.map(p=>p.name).join(' y ')+'. Entrá a la sala LAN para preparar el audio.':recorded?' · Locutor del servidor':'')
   }
   $('help').addEventListener('close',()=>{if(mix.previewing)mix.silenceCall()})
   update()

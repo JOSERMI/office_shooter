@@ -4,7 +4,7 @@ import {bulletin} from '../src/notices.js'
 import {callouts} from '../src/callouts.js'
 import {Announcer,chooseCall} from '../src/announcer.js'
 import {segments} from '../src/recordings.js'
-import {captions,line,links,localVoice,partsFor,pronunciation,Reporter} from '../src/report.js'
+import {captions,line,links,partsFor,pronunciation,Reporter} from '../src/report.js'
 
 const read=parts=>parts.map(x=>typeof x==='string'?segments.get(x)?.text||captions[x]:x.text)
 test('el nombre asignado se pronuncia con tildes, guiones, código y sufijo de duplicado',()=>{
@@ -18,21 +18,13 @@ test('el nombre asignado se pronuncia con tildes, guiones, código y sufijo de d
   assert.deepEqual(read(pronunciation('Peña').spelling),['p','e','ñ','a'])
   assert.equal(pronunciation('n'.repeat(80)).name.length,16)
 })
-test('un alias libre tiene voz local o deletreo y nunca se interpreta como nombre de audio',()=>{
+test('los nombres sin grabar no se deletrean ni se interpretan como claves del banco',()=>{
   const c=line('finished','constructor','BOT · Mora')
   assert.equal(c.text,'constructor liquidó a Mora')
-  const cloud={lang:'es-AR',localService:false}
-  const v={lang:'es-AR',localService:true}
-  assert.equal(localVoice([cloud,{lang:'es-MX',localService:true},v]),v)
-  assert.equal(localVoice([cloud,{lang:'en-US',localService:true}]),undefined)
-  assert.deepEqual(partsFor(c,cloud),partsFor(c,null))
-  const [first,link,last]=partsFor(c,v)
-  assert.equal(first.voice,v)
-  assert.equal(first.text,'constructor')
-  assert.equal(link,'finished')
-  assert.equal(segments.get(last).text,'Mora')
-  assert.deepEqual(read(partsFor(c,null)),[...'constructor','liquidó a','Mora'])
-  assert.equal(partsFor(line('shot','東京','Mati'),null),null)
+  assert.equal(partsFor(c),null)
+  assert.equal(partsFor(line('shot','東京','Mati')),null)
+  assert.equal(partsFor(line('shot','Tano','Fentanilo')),null)
+  assert.deepEqual(read(partsFor(line('finished','P10','BOT · Mora'))),['p','1','0','liquidó a','Mora'])
   assert.equal(line('shot','---','').text,captions.friend)
 })
 test('la baja corriente y el duelo anuncian ambos nombres y rotan los once verbos',()=>{
@@ -42,7 +34,7 @@ test('la baja corriente y el duelo anuncian ambos nombres y rotan los once verbo
     keys.add(c.key)
     assert.equal(bulletin(['Nico','Flor',0,12,false,2,i+1,1,!i],1).verb,captions[c.key])
     assert.equal(c.text,'Nico '+captions[c.key]+' Flor')
-    assert.equal(read(partsFor(c,null)).join(' '),c.text)
+    assert.equal(read(partsFor(c)).join(' '),c.text)
   }
   assert.deepEqual(keys,new Set(links))
 })

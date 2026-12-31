@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {startHost,enter} from './peers.js'
 import {playReport} from '../src/narration.js'
-import {line} from '../src/report.js'
+import {line,Reporter} from '../src/report.js'
 import {segments} from '../src/recordings.js'
 
 test('los alias se resuelven después de entrar y se sirven solo mientras hay una plaza',async t=>{
@@ -57,4 +57,17 @@ test('una baja concatena dos clips de la sala y la frase original en una sola re
   assert.equal(result[0],1)
   assert.ok(result.includes(2))
   assert.equal(result.at(-1),3)
+})
+
+test('si falta un nombre se escucha la frase completa del evento y se conserva la racha',()=>{
+  const bank={death:{},triple:{},aliases:new Map([['Rogelio',{}]])}
+  let played
+  const ctx={createBufferSource:()=>({connect(){},start(){played=this.buffer}})}
+  const reporter=new Reporter()
+  const kill=reporter.report({key:'death',priority:6,number:2,round:1,from:'Rogelio',to:'Fentanilo'},true)
+  assert.equal(playReport(ctx,bank,{},kill,()=>{}).text,'¡Te bajaron!')
+  assert.equal(played,bank.death)
+  const streak=reporter.report({key:'triple',priority:13,from:'Fentanilo'},true)
+  assert.equal(playReport(ctx,bank,{},streak,()=>{}).text,'¡Triplete!')
+  assert.equal(played,bank.triple)
 })

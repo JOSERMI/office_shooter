@@ -12,7 +12,7 @@ function samples(){
 }
 import {roomClips} from './room-clips.js'
 import {locationMix} from './spatial.js'
-import {installedVoice,playReport} from './narration.js'
+import {playReport} from './narration.js'
 import {matchTrack} from './playlist.js'
 import {maps} from './maps.js'
 export function mixer(prefs){
@@ -178,7 +178,6 @@ export function mixer(prefs){
       return
     }
     setup()
-    installedVoice()
     await ctx.resume()
     if(!enabled)return
     roster(members)

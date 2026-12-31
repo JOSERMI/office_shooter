@@ -42,8 +42,8 @@ try{
     await p.waitForSelector('#inRoom:not([hidden])')
   }
   const [a,b]=players
-  assert.match(await a.innerText('#nameMessage'),/Preparando/)
-  await b.waitForFunction(()=>document.querySelector('#nameMessage').innerText.includes('local'))
+  assert.match(await a.innerText('#nameMessage'),/preparando tu nombre/i)
+  await b.waitForFunction(()=>document.querySelector('#nameMessage').innerText.includes('frases sin tu nombre'))
   assert.deepEqual(seen,[['Rogelio',true],['Fentanilo',false]])
   const responses=players.map(p=>p.waitForResponse(r=>r.url().includes('/v4/alias/')&&r.status()===200))
   finish()
