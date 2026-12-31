@@ -1,7 +1,7 @@
-import {weapons} from './arsenal.js'
+import {weaponSlots} from './arsenal.js'
 import {keyLabel} from './bindings.js'
 
-// Side profiles, in the same fixed order as the slot keys and the wire ids.
+// Side profiles, in the order of the wire ids.
 const profiles=[
   'M20 8h5V6h4v2h39V5h3v4l-1 8H43l-1 6H31l-2 10H17l5-18h-2ZM32 17l-1 4h9l1-4Z',
   'M3 13h7v-3h6v2h11V8h5v2h25V7h4v3h9v3h9v4h-9v3H57l2 12h-8l-3-12h-7l-1 5h-7l-2 7h-8l3-13H12l-6 6H3ZM34 20l-1 3h5l1-3Z',
@@ -12,9 +12,9 @@ const profiles=[
 ]
 
 export function weaponRack(el,prefs){
-  const rows=weapons.map(({id,name,type})=>{
+  const rows=weaponSlots.map(({id,name,type},index)=>{
     const row=document.createElement('div')
-    row.dataset.slot=id+1
+    row.dataset.slot=index+1
     row.innerHTML='<kbd></kbd><svg viewBox="0 0 90 36" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="'+profiles[id]+'"/></svg><span></span>'
     row.querySelector('span').textContent=name
     row.setAttribute('aria-label',name+' · '+type)
@@ -31,10 +31,11 @@ export function weaponRack(el,prefs){
     const {inventory,weapon}=player
     if(inventory===lastMask&&weapon===lastId)return
     lastMask=inventory;lastId=weapon
-    rows.forEach((row,id)=>{
+    rows.forEach((row,index)=>{
+      const {id}=weaponSlots[index]
       row.hidden=!(inventory&(1<<id))
       row.setAttribute('aria-current',String(id===weapon))
-      const code=prefs.keys['slot'+(id+1)].find(Boolean)
+      const code=prefs.keys['slot'+(index+1)].find(Boolean)
       row.firstElementChild.textContent=keyLabel(code||'').replace('Numpad','')
     })
   }

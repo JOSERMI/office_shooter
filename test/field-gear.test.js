@@ -102,7 +102,7 @@ test('Las seis teclas y el teclado numérico viajan por red. Se ignoran armas au
     const key=prefix+n
     buttons.down(key)
     const action=decode(encode(n,buttons.read(0,0)))
-    assert.equal(action.slot,n)
+    assert.equal(action.slot,[6,1,2,3,4,5][n-1])
     assert.equal(buttons.read(0,0).slot,0)
     buttons.up(key)
   }
@@ -181,7 +181,7 @@ test('El arma de una baja en un escritorio se puede recoger desde la misma super
   assert.equal(g.drops.length,8)
 })
 
-test('LAN 5v5 · caminar hasta Faro, recoger sin órdenes y seleccionar con 5',async t=>{
+test('LAN 5v5 · caminar hasta Faro, recoger sin órdenes y seleccionar con 6',async t=>{
   let pump,tick=0,seq=0
   const h=await startHost({schedule:fn=>{pump=fn;return ()=>{}},sendEvery:6}),clients=[]
   t.after(()=>{for(const c of clients)c.ws.terminate();h.server.close()})
@@ -212,14 +212,17 @@ test('LAN 5v5 · caminar hasta Faro, recoger sin órdenes y seleccionar con 5',a
     await advance(6,{reload:true})
     await advance(156)
   }
-  await advance(6,{slot:1})
+  const buttons=new Buttons(defaults())
+  buttons.down('Digit2')
+  await advance(6,buttons.read(0,0))
   await advance(66,{f:1})
   await advance(66,{r:1})
   const received=await advance(12,{})
   assert.equal(received.weapon,0)
   assert.ok(received.inventory&16)
   assert.equal(received.found[1],4)
-  assert.equal((await advance(6,{slot:5})).weapon,4)
+  buttons.down('Digit6')
+  assert.equal((await advance(6,buttons.read(0,0))).weapon,4)
 })
 
 test('El borde late dos veces y se desvanece en 1,85 s. Sin movimiento solo se desvanece',()=>{

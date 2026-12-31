@@ -1,3 +1,4 @@
+import {weaponSlots} from './arsenal.js'
 import {pointerCode} from './bindings.js'
 
 export class Buttons {
@@ -14,7 +15,8 @@ export class Buttons {
     this.held.add(code)
     if(this.prefs.toggle&&a==='aim')this.aiming=!this.aiming
     if(a==='jump')this.jumps=Math.min(2,this.jumps+1)
-    if(a.startsWith('slot'))this.slot=Number(a.slice(4))
+    // The wire slot is the weapon id plus one. Zero means no change.
+    if(a.startsWith('slot'))this.slot=weaponSlots[Number(a.slice(4))-1].id+1
     this.taps.add(a)
     return a
   }

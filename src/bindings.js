@@ -1,3 +1,5 @@
+import {weaponSlots} from './arsenal.js'
+
 export const actions={
   forward:['Avanzar','KeyW'],back:['Retroceder','KeyS'],left:['Izquierda','KeyA'],right:['Derecha','KeyD'],
   fire:['Disparo','Mouse0','KeyF'],aim:['Apuntar','Mouse2'],reload:['Recargar','KeyR'],
@@ -5,10 +7,8 @@ export const actions={
   lookL:['Girar a izquierda','ArrowLeft'],lookR:['Girar a derecha','ArrowRight'],
   lookU:['Mirar arriba','ArrowUp'],lookD:['Mirar abajo','ArrowDown'],
   switchGun:['Arma siguiente','KeyQ','WheelDown'],
-  slot1:['1 · Bruma','Digit1','Numpad1'],slot2:['2 · Rayo','Digit2','Numpad2'],
-  slot3:['3 · Pulso','Digit3','Numpad3'],slot4:['4 · Trueno','Digit4','Numpad4'],
-  slot5:['5 · Faro','Digit5','Numpad5'],
-  slot6:['6 · Cuchillo','Digit6','Numpad6'],
+  ...Object.fromEntries(weaponSlots.map(({name},i)=>
+    ['slot'+(i+1),[(i+1)+' · '+name,'Digit'+(i+1),'Numpad'+(i+1)]])),
   smoke:['Humo','KeyH'],flash:['Destello','KeyV'],fake:['Señuelo','KeyB'],
   talk:['Pulsar para hablar','KeyZ'],call:['Radio','KeyT'],use:['Usar baliza','KeyE'],board:['Marcador','Tab'],mute:['Sonido','KeyM']
 }
@@ -47,7 +47,7 @@ export function loadPreferences(){
       // Migrate old bindings without overwriting a custom use of the digits.
       delete raw.keys.take
       const used=new Set(Object.values(raw.keys).flat())
-      for(let i=1;i<=6;i++){
+      for(let i=1;i<=weaponSlots.length;i++){
         const slot='slot'+i
         raw.keys[slot]??=fallback.keys[slot].map(code=>used.has(code)?'':code)
       }

@@ -7,12 +7,22 @@ import {KNIFE,weapons} from './arsenal.js'
 const library=new Map()
 function build(glove,accent,first){
   const model=new T.Group(),handle=new T.Group()
+  // Pivot around the grip. The pommel, guard and blade share one Y axis.
+  const wrist=group(model,0,-.112,-.064)
+  wrist.name='Wrist'
+  wrist.rotation.set(...(first?[-.48,-.16,.54]:[-.32,-.1,.18]))
+  const shaft=group(wrist,0,.112,0)
+  shaft.name='Shaft'
   if(first){
-    sleeve(handle,0x35485f,[.32,-.36,.28],[.05,-.135,0],.098,.82)
-    sleeve(handle,glove,[.145,-.213,.106],[.052,-.129,-.015],.088,.86)
     grip(handle,handle,glove,true,0,-.112,-.048)
+    // Close the fingers on the handle instead of leaving a trigger finger out.
+    for(let i=0;i<4;i++){
+      const y=-.081-i*.028
+      cushion(handle,glove,-.031,y,-.069,.032,.027,.068)
+      cushion(handle,glove,-.019,y,-.038,.043,.026,.024)
+    }
   }
-  const mount=group(handle,0,0,-.064)
+  const mount=group(handle,0,0,-.064) // grip axis
   const dark=0x151e28
   cyl(mount,dark,0,-.11,0,.034,.204,12)
   for(let j=0;j<13;j++)cyl(mount,j===1||j===11?accent:0x37434e,0,-.023-j*.014,0,.036,.006,12)
@@ -20,11 +30,12 @@ function build(glove,accent,first){
   cushion(mount,dark,0,-.005,0,.134,.025,.062)
   cushion(mount,accent,0,.009,0,.083,.009,.043)
   const hilt=bake(handle,false,true)
-  model.add(hilt)
-  const blade=group(model,0,.013,-.064)
-  blade.rotation.set(-.68,-.17,.36)
+  hilt.position.z=.064
+  shaft.add(hilt)
+  const blade=group(shaft,0,.007,0)
+  blade.name='Blade'
   // Tapered spine, separate bevel on both faces and a dark recessed groove.
-  const points=[[-.033,0],[.032,0],[.032,.163],[.017,.222],[-.022,.31],[-.033,.21]]
+  const points=[[-.033,0],[.032,0],[.032,.163],[.017,.222],[-.008,.31],[-.033,.21]]
   const path=vertices=>new T.Shape(vertices.map(([x,y])=>new T.Vector2(x,y)))
   const steel=new T.MeshStandardMaterial({color:0x93acbd,metalness:.46,roughness:.32})
   const flat=new T.Mesh(new T.ExtrudeGeometry(path(points),{
@@ -41,15 +52,31 @@ function build(glove,accent,first){
     for(let i=0;i<3;i++)box(trim,accent,-.017+i*.008,.024,.0062*s,.004,.012,.001).rotation.z=-.38
   }
   blade.add(bake(trim,false,true))
-  group(blade,-.022,.31,0).name='Tip'
+  group(blade,-.008,.31,0).name='Tip'
   return model
 }
 
+// The elbow stays below the view. Only the fist follows the blade rotation.
+const sleeves=new Map()
+function forearm(glove){
+  if(!sleeves.has(glove)){
+    const pieces=new T.Group()
+    sleeve(pieces,glove,[0,0,0],[0,.2,0],.052,1.28)
+    sleeve(pieces,0x1b222d,[0,.16,0],[0,.22,0],.07)
+    sleeve(pieces,0x35485f,[0,.21,0],[0,1,0],.075,1.38)
+    sleeves.set(glove,bake(pieces,false,true))
+  }
+  return sleeves.get(glove).clone()
+}
 export function knifeModel(glove,finish,first){
   const key=[glove,finish,first].join('/')
   if(!library.has(key))library.set(key,build(glove,[0xffba32,0xee672a,0xb79558][finish],first))
   const root=new T.Group(),blade=library.get(key).clone()
   root.add(blade)
+  const arm=first?forearm(glove):null
+  const wrist=blade.getObjectByName('Wrist')
+  const up=new T.Vector3(0,1,0),direction=new T.Vector3()
+  if(arm)root.add(arm)
   root.tip=blade.getObjectByName('Tip')
   root.muzzle=0
   root.kick=0
@@ -59,7 +86,12 @@ export function knifeModel(glove,finish,first){
     const draw=Math.sin(Math.PI*(p.swap||0)/.38)
     if(first){
       blade.position.set(-.27*slash,-.055*slash,-.24*slash)
-      blade.rotation.set(-1.02*slash,.44*slash,.67*slash)
+      blade.rotation.set(-.78*slash,.36*slash,.55*slash)
+      arm.position.set(.044,-.015,.018).applyQuaternion(wrist.quaternion)
+        .add(wrist.position).applyQuaternion(blade.quaternion).add(blade.position)
+      direction.set(.44,-.53,.3).sub(arm.position)
+      arm.scale.y=direction.length()
+      arm.quaternion.setFromUnitVectors(up,direction.normalize())
     }else blade.rotation.x=-.9*slash
     return draw
   }

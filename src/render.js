@@ -570,7 +570,7 @@ export function renderer(canvas,profile='equilibrado') {
     gun.position.set((1-sight)*.225+bob*.56-sway.turn*scale,-sightHeight*sight-(1-sight)*(id===4?.34:.286)-reload*.116+kick*.145+bob*.37-sway.lift*scale,-.625+sight*.115+kick*.72)
     gun.rotation.set(.016+kick*.57+reload*.39-sway.lift*scale,(1-sight)*.139+sway.turn*scale+kick*.068,-reload*.85-strafe-sway.turn*scale-kick*.22)
     if(id===KNIFE){
-      gun.position.set(.214+bob,-.062-reload*.15+bob*.5,-.67)
+      gun.position.set(.273+bob,-.048-reload*.15+bob*.5,-.714)
       gun.rotation.set(reload*.26,.04,-reload*.72-strafe)
     }
     muzzle.visible=!!motion&&p.flash>.065

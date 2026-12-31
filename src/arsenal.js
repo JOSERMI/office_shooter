@@ -11,6 +11,8 @@ export const arms=[
 export const KNIFE=5
 export const weapons=[...arms,{id:KNIFE,name:'Cuchillo',type:'Cuerpo a cuerpo',mode:'melee',
   power:50,range:1.65,interval:.52,pellets:1,mag:0,stock:0,reload:0}]
+// Display order is independent of the persistent gun ids used by the server.
+export const weaponSlots=[weapons[KNIFE],...arms]
 // Tuned in radians for this simulation. Heat accumulates with rapid fire.
 const handling=[
   [.27,1.6,.038,.74],[.14,1.1,.025,.73],[.21,.83,.031,.64],

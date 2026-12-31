@@ -1,10 +1,28 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Game} from '../src/sim.js'
+import {Buttons} from '../src/inputs.js'
+import {defaults} from '../src/bindings.js'
 import {Range} from '../src/range.js'
 import {KNIFE,equip} from '../src/arsenal.js'
 import {hands,operator} from '../src/models.js'
 import {Vector3} from 'three'
+import {knifeModel} from '../src/knife.js'
+
+test('La hoja sigue el eje del mango tanto en reposo como en el golpe',()=>{
+  for(const first of [true,false]){
+    const model=knifeModel(0x333333,0,first)
+    const shaft=model.getObjectByName('Shaft'),blade=model.getObjectByName('Blade')
+    for(const swing of [0,.25,.5]){
+      model.animate({swing},.016)
+      const axis=shaft.localToWorld(new Vector3(0,.317,0))
+      const center=blade.localToWorld(new Vector3(0,.31,0))
+      assert.ok(axis.distanceTo(center)<1e-6)
+      const junction=shaft.worldToLocal(blade.getWorldPosition(new Vector3()))
+      assert.ok(Math.hypot(junction.x,junction.z)<1e-6 && junction.y<.013)
+    }
+  }
+})
 
 function ready(){
   const g=new Game(2,187,false,5,5)
@@ -27,9 +45,11 @@ test('Cuchillo permanente en todos los mapas, nuevas rondas y reapariciones',()=
   }
 })
 
-test('Con cargadores vacíos se equipa con 6, ataca, respeta la cadencia y nunca cae al piso',()=>{
+test('Con cargadores vacíos se equipa con 1, ataca, respeta la cadencia y nunca cae al piso',()=>{
   const g=ready(),p=g.players[0],v=g.players[5]
-  Object.assign(p,{x:-7,z:4,yaw:0,ammo:0,reserve:0,u:{slot:6}})
+  const controls=new Buttons(defaults())
+  controls.down('Digit1')
+  Object.assign(p,{x:-7,z:4,yaw:0,ammo:0,reserve:0,u:controls.read(0,0)})
   Object.assign(v,{x:-7,z:2.65})
   equip(v,KNIFE)
   g.tick()
@@ -47,7 +67,8 @@ test('Con cargadores vacíos se equipa con 6, ataca, respeta la cadencia y nunca
   assert.equal(g.drops.length,8)
   assert.equal(p.ammo,0)
   assert.equal(p.reserve,0)
-  p.u={slot:1};g.tick()
+  controls.down('Numpad2')
+  p.u=controls.read(0,0);g.tick()
   assert.equal(p.weapon,0)
 })
 
