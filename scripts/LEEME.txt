@@ -100,7 +100,8 @@ techos. Desde arriba se ve más, y los bots también te ven a vos.
 
 Q cambia de arma, G recoge, H lanza humo, V destello y B señuelo.
 E activa o detiene la baliza. T abre la radio de equipo.
-El perfil Oficina es el predeterminado. Ajustes y calidad en Controles.
+El juego es para adultos: sangre, respiración y texto fuerte vienen
+encendidos. Se apagan en Controles. Ajustes y calidad también están ahí.
 
 Los avisos de Three.js y Barlow están incluidos en el HTML. El servidor
 incluye node_modules/ws/LICENSE y assets/CREDITOS.md. Música y efectos de Sound.

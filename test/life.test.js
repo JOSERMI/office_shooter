@@ -61,3 +61,17 @@ test('cuerpos por 3,5 s en los dos modos, sin exponer rivales detrás de cobertu
     assert.ok(!bodyPresent(other(),g.step))
   }
 })
+
+test('el destello arranca fuerte con cada impacto, dura menos que el latido y no deja rastro',()=>{
+  const s=new Life(),p={hp:100}
+  s.receive(p,false);assert.equal(s.burst,0)
+  p.hp=90;s.receive(p,false)
+  const light=s.burst;assert.ok(light>=.62&&s.pulse>=.82)
+  s.advance(.1);assert.ok(s.burst<light&&s.burst>0)
+  p.hp=20;s.receive(p,false);assert.ok(s.burst>light)
+  for(let i=0;i<20;i++)s.advance(1/60)
+  assert.equal(s.burst,0);assert.ok(s.pulse>0)
+  for(let i=0;i<120;i++)s.advance(1/60)
+  assert.equal(s.pulse,0)
+  p.hp=10;s.receive(p,true);assert.equal(s.burst,0)
+})

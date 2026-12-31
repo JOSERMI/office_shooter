@@ -120,7 +120,7 @@ let map=1,lan=direct||served,active=false,local,state,myId=0
 let yaw=0,pitch=0,round=-1,match=-1,locked=false,rtt=0,accum=0,last=performance.now()
 let remote,predictor,alive=false,drawnUntil=0
 import {Life} from './life.js'
-import {feedback} from './feedback.js'
+import {feedback,filters} from './feedback.js'
 const life=new Life(),injury=$('injury')
 function resetLife(){
   life.reset();injury.style.opacity='0'
@@ -529,6 +529,8 @@ function renderHud(g,p,me,dir) {
   if($('ammo').innerHTML!==ammo) $('ammo').innerHTML=ammo
   $('hit').hidden=!p.hit
   injury.style.opacity=String(life.pulse)
+  // Still a flash without motion, only softer for whoever turned it down.
+  injury.style.setProperty('--burst',(life.burst**1.5*(.5+.5*prefs.motion/100)).toFixed(3))
   const scoped=alive&&buttons.aim&&p.weapon===4&&!p.reload&&!p.swap
   $('scope').hidden=!scoped
   $('cross').hidden=!p.hp||scoped
@@ -598,6 +600,7 @@ function animate(now) {
   set('commentary',prefs.subtitles?soundscape.speaking||'':'')
   soundscape.frame(g,p,map,dir)
   react(g,me,!lan||allowed,alive)
+  scene.gore(filters(!lan||allowed,prefs).blood)
   scene.frame(map,g,p.id,dir,alive?pitch:fall?.pitch??p.pitch,buttons.aim&&alive,dt,prefs.fov,prefs.motion/100,fall,frameTime)
   renderHud(g,p,me,dir)
   life.advance(dt,reducedMotion.matches?0:prefs.motion/100)

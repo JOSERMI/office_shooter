@@ -47,7 +47,7 @@ export function lobby(options={}) {
   }
   function open(){
     // Azotea, five minutes and ten seats, until its owner says otherwise.
-    room=new Room(token().slice(0,8),{map:1,size:5,minutes:usualMinutes})
+    room=new Room(token().slice(0,8),{map:1,size:5,minutes:usualMinutes,tactical:true})
     const mine=room
     mine.broadcast=()=>{
       const phase=mine.game?.phase

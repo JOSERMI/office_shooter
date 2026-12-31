@@ -7,7 +7,7 @@ function variants(p){
   const {impact,pickup,boostUntil,inventory,found,...ally}=p
   const {id,team,name,bot,kills,deaths,assists,points,damage,goals,botKills,ping,off}=p
   const score={id,team,name,bot,kills,deaths,assists,points,damage,goals,botKills,ping,off,deathAt:p.deathAt,alive:!!p.hp}
-  const seen={...score,style:p.style,glove:p.glove,paint:p.paint,weapon:p.weapon,x:p.x,y:p.y,z:p.z,floor:p.floor,yaw:p.yaw,vx:p.vx,vz:p.vz,pitch:p.pitch,aim:p.aim,reload:!!p.reload,moving:p.moving,crouch:p.crouch,flash:p.flash,swing:p.swing,seen:true}
+  const seen={...score,style:p.style,glove:p.glove,paint:p.paint,weapon:p.weapon,x:p.x,y:p.y,z:p.z,floor:p.floor,yaw:p.yaw,vx:p.vx,vz:p.vz,pitch:p.pitch,aim:p.aim,reload:!!p.reload,moving:p.moving,crouch:p.crouch,flash:p.flash,swing:p.swing,hurt:p.hurt,seen:true}
   const body=p.hp?null:{...score,x:p.x,z:p.z,yaw:p.yaw,style:p.style,floor:p.floor,glove:p.glove,paint:p.paint,weapon:p.weapon}
   return {ally,score,seen,body}
 }

@@ -310,7 +310,11 @@ En Dársena se ven las grúas del puerto, contenedores apilados y luminarias. En
 
 En **Controles** podés elegir perfil diestro o zurdo, reasignar acciones, invertir el eje vertical y calibrar sensibilidad, apuntado, mira y campo visual. Hay ajustes de movimiento, contraste, destello oscuro, subtítulos y volumen por canal. El navegador guarda preferencias si permite almacenamiento local. Para cambiar de perfil gráfico usá **Recargar y aplicar** antes de entrar a la sala.
 
-La radio usa mensajes breves y efectos sin capturar el micrófono. El perfil Oficina viene por defecto. En LAN, el perfil Táctico para adultos requiere que lo habiliten quien creó la sala y el jugador. Cada persona decide si activa sangre breve, respiración y lenguaje fuerte en pantalla.
+La radio usa mensajes breves y efectos sin capturar el micrófono.
+
+**El juego es para adultos y viene con todo encendido:** sangre, respiración con poca vida y texto fuerte en pantalla. Cada persona puede apagar cualquiera de los tres, o todos juntos con **Perfil Táctico**, en **Controles**. En LAN, quien creó la sala también puede apagarlos para todo el grupo en **Más opciones**.
+
+**Recibir un disparo se nota.** La vista se enciende en rojo un instante, con más fuerza cuanto mayor es el daño, y el borde sigue latiendo un par de segundos. El centro queda despejado para poder responder. [Del cuerpo saltan unas gotas de sangre](capturas/p37/baja.jpg) que caen, manchan el piso o el techo donde estés y se borran a los pocos segundos. Si el golpe es tuyo, [también salpican la pantalla](capturas/p37/impacto-propio.jpg). Con la sangre apagada se ven chispas. Con el balanceo en 0 no hay gotas y el destello es más suave.
 
 [Vista de Dársena](capturas/juego-darsena.jpg) · [Vista de Azotea](capturas/juego-azotea.jpg) · [Marcador](capturas/tab.jpg)
 
