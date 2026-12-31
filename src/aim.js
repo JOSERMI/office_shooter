@@ -20,7 +20,7 @@ export function settings(dialog,prefs){
     ['effects','Efectos',0,100],['music','Música de fondo',0,100],['cries','Gritos de impacto',0,100],
     ['ambience','Ambiente',0,100],['radio','Radio',0,100],
     ['subtitles','Subtítulos de avisos'],['contrast','Contraste fuerte'],['dark','Destello oscuro'],
-    ['tactical','Perfil Táctico · adultos'],['blood','Sangre breve'],['voice','Respiración con poca vida'],['language','Texto fuerte']
+    ['tactical','Perfil Táctico · adultos'],['blood','Sangre'],['voice','Respiración con poca vida'],['language','Texto fuerte']
   ]
   const container=dialog.querySelector('.sliders')
   const preview=dialog.querySelector('.targetTest')

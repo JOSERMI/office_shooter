@@ -6,11 +6,12 @@ import {startHost} from './peers.js'
 const {server,origin}=await startHost()
 const browser=await chromium.launch({channel:process.env.BROWSER||'chrome',headless:true})
 try{
-  for(const map of [1,0]){
+  // Several seeds: who falls, with which weapon and how close, changes what shows up.
+  for(const [map,seed] of [[1,7],[0,7],[1,31],[2,5]]){
     const page=await browser.newPage({viewport:{width:1280,height:720}}),errors=[]
     page.on('pageerror',e=>errors.push(e.message))
     await page.addInitScript(()=>{
-      let seed=7
+      let seed=Number(new URLSearchParams(location.search).get('azar')||7)
       Math.random=()=>(seed=seed*16807%2147483647)/2147483647
       window.linked=[]
       const link=WebGL2RenderingContext.prototype.linkProgram
@@ -19,7 +20,7 @@ try{
         return link.call(this,program)
       }
     })
-    await page.goto(origin+'/?intro=0')
+    await page.goto(origin+'/?intro=0&azar='+seed)
     await page.waitForFunction(()=>!document.getElementById('loading')&&document.documentElement.dataset.rigState==='glb')
     await page.click('.maps [data-map="'+map+'"]')
     await page.selectOption('#practiceMinutes','1')
@@ -33,6 +34,8 @@ try{
       if(i%3===0)await page.keyboard.down('f')
       await page.waitForTimeout(600)
       for(const k of [key,turn,'f'])await page.keyboard.up(k)
+      if(i===2)await page.keyboard.press('Digit1')
+      if(i===3)await page.keyboard.press('Digit2')
       if(i===4)await page.keyboard.press('h')
       if(i===6)await page.keyboard.press('r')
     }

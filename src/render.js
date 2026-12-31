@@ -93,7 +93,7 @@ export function renderer(canvas,profile='equilibrado') {
     stage.environment=env
     stage.environmentIntensity=high?1:.72
   }
-  let library,menuSkin,playing=false
+  let library,menuSkin,playing=false,gore=false
   const status=document.documentElement.dataset
   Promise.all([faceAtlas(),clothAtlas()]).then(async()=>{
     await Promise.resolve()
@@ -443,15 +443,23 @@ export function renderer(canvas,profile='equilibrado') {
       })
       // One casualty per side shows the outfit without its team light.
       for(const q of [others[1],others[6]])Object.assign(q,{hp:0,deathAt:game.step})
+      // A knife in someone's hand and every weapon lying around with its ring.
+      others[2].weapon=KNIFE
+      game.drops=arms.map((_,i)=>({id:i,ammo:1,reserve:1,x:i-2,z:me.z-4,y:0}))
       game.clouds=[{x:0,z:me.z-6,r:2.6,end:99}]
       return game
     })
     const act=game=>{
       const me=game.players[0]
       Object.assign(me,{serial:0,flash:0,impact:null})
+      for(const q of game.players)q.hurt=0
       frame(id,game,0,0,0,false,.016)
       Object.assign(me,{serial:1,flash:.1,impact:[me.x,1.2,me.z-4,0,0,1,0]})
+      for(const q of game.players)q.hurt=.28
       frame(id,game,0,0,0,false,.016)
+      Object.assign(me,{weapon:KNIFE,flash:0,impact:null})
+      frame(id,game,0,0,0,false,.016)
+      me.weapon=2
     }
     for(const game of cast){
       if(stale(id))return false
@@ -587,7 +595,7 @@ export function renderer(canvas,profile='equilibrado') {
       if(fire.visible)actor.muzzle(fire.position)
     }
     marks.update(arena(map),actors,p.team)
-    const sway=fx.step(arena(map),state,p,yaw,pitch,dt,motion,maps[map])
+    const sway=fx.step(arena(map),state,p,yaw,pitch,dt,motion,maps[map],gore||staging)
     const scale=motion*(aim?.09:1)
     const strafe=((p.vx||0)*Math.cos(yaw)+(p.vz||0)*Math.sin(yaw))*.006*scale
     const bob=scale*(p.moving?Math.sin(state.time*13)*.023:Math.sin(state.time*2.2)*.006)
@@ -637,5 +645,5 @@ export function renderer(canvas,profile='equilibrado') {
     title.add(hero);panorama(map)
   }
   const stats=()=>({rig:status.rigState,adaptive,...budget(),skinned:actors.filter(a=>a.actor.visible&&a.actor.advance).length,heap:performance.memory?.usedJSHeapSize??null,renderer:gl.getContext().getParameter(gl.getContext().RENDERER),drawCalls:gl.info.render.calls,triangles:gl.info.render.triangles,textures:gl.info.memory.textures,geometries:gl.info.memory.geometries,profile})
-  return {wind:value=>{fan=value},rush(value){urgent=value},quiet,stats,adapt,idle,budget,ready,warm,warmLook,prepare,preview,preload,panorama,resize,frame}
+  return {wind:value=>{fan=value},gore(value){gore=value},rush(value){urgent=value},quiet,stats,adapt,idle,budget,ready,warm,warmLook,prepare,preview,preload,panorama,resize,frame}
 }
