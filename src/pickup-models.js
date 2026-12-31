@@ -160,7 +160,7 @@ export function pickupModels(){
       pivot.clear();pivot.add(gun)
     }
     base.visible=true
-    base.position.set(item.x,.035+level(item.x,item.z,map),item.z)
+    base.position.set(item.x,.035+(item.y||0)+level(item.x,item.z,map),item.z)
     pivot.position.y=.44+Math.sin(state.time*2+item.z)*.04*motion
     pivot.rotation.y=Math.atan2(p.x-item.x,p.z-item.z)+Math.PI/2
   }

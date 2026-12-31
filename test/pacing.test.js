@@ -134,7 +134,7 @@ test('tras seis pasos vacíos solo se consume movimiento vigente y disparos orig
   q.push([frame(1)],1);q.take()
   for(let i=0;i<6;i++)q.take()
   const batch=[frame(2),frame(3,{fire:true,yaw:.72}),frame(4),frame(5,{fire:true,yaw:-.4}),
-    frame(6,{take:true}),frame(7,{switchGun:true}),frame(8,{f:-1})]
+    frame(6,{slot:3}),frame(7,{switchGun:true}),frame(8,{f:-1})]
   assert.equal(q.push([...batch,null],3),false)
   q.push(batch,3)
   const got=[]

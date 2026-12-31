@@ -4,6 +4,8 @@ export class Buttons {
   held=new Set()
   taps=new Set()
   aiming=false
+  jumps=0
+  lastJump=false
   constructor(prefs){this.prefs=prefs}
   action(code){return Object.keys(this.prefs.keys).find(k=>this.prefs.keys[k].includes(code))}
   down(code){
@@ -11,6 +13,8 @@ export class Buttons {
     if(!a||this.held.has(code))return
     this.held.add(code)
     if(this.prefs.toggle&&a==='aim')this.aiming=!this.aiming
+    if(a==='jump')this.jumps=Math.min(2,this.jumps+1)
+    if(a.startsWith('slot'))this.slot=Number(a.slice(4))
     this.taps.add(a)
     return a
   }
@@ -19,13 +23,16 @@ export class Buttons {
   active(a){return this.has(a)||this.taps.has(a)}
   get aim(){return this.prefs.toggle?this.aiming:this.active('aim')}
   read(yaw,pitch){
+    // Preserve a second tap even if both key presses arrived in one slow frame.
+    this.lastJump=this.jumps>0&&!this.lastJump
+    if(this.lastJump)this.jumps--
     const u={yaw,pitch,f:+this.active('forward')-this.active('back'),
       r:+this.active('right')-this.active('left'),fire:this.active('fire'),reload:this.taps.has('reload'),
-      use:this.active('use'),utility:this.taps.has('smoke')?1:this.taps.has('flash')?2:this.taps.has('fake')?3:0,switchGun:this.taps.has("switchGun"),take:this.taps.has("take"),crouch:this.active('duck'),aim:this.aim,jump:this.taps.has('jump'),slow:this.active('slow')}
-    this.taps.clear()
+      use:this.active('use'),utility:this.taps.has('smoke')?1:this.taps.has('flash')?2:this.taps.has('fake')?3:0,switchGun:this.taps.has("switchGun"),slot:this.slot||0,crouch:this.active('duck'),aim:this.aim,jump:this.lastJump,slow:this.active('slow')}
+    this.taps.clear();this.slot=0
     return u
   }
-  reset(){this.held.clear();this.taps.clear();this.aiming=false}
+  reset(){this.jumps=0;this.lastJump=false;this.slot=0;this.held.clear();this.taps.clear();this.aiming=false}
 }
 
 export function listen(canvas,prefs,actions){

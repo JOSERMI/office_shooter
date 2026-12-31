@@ -1,5 +1,5 @@
 import {move,DT} from './sim.js'
-import {blocked} from './maps.js'
+import {blocked,headroom} from './maps.js'
 import {encode,decode} from './protocol.js'
 
 // Local fixed-step movement and correction of unacknowledged input.
@@ -39,7 +39,7 @@ export class Predictor {
     const p={...this.player}
     this.offset=this.offset.map(v=>v*Math.exp(-dt*22))
     const x=p.x+this.offset[0],z=p.z+this.offset[1]
-    if(!blocked(this.map,x,z)){p.x=x;p.z=z}
+    if(!blocked(this.map,x,z,undefined,p.y)&&p.y+1.91<=headroom(this.map,x,z)){p.x=x;p.z=z}
     return p
   }
 }

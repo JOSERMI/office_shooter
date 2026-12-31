@@ -1,5 +1,3 @@
-import {ray} from './maps.js'
-
 // index is a wire identifier. Distances in metres, intervals in seconds.
 export const arms=[
   ['Bruma','Pistola','semi',12,48,.21,1.1,30,16,.009,.022,1],
@@ -38,41 +36,40 @@ export function draw(seed,id,deal,previous){
 export const botInterval=[.47,.24,.47,1.6,1.05]
 
 export function equip(p,id){
-  Object.assign(p,{weapon:id,ammo:arms[id].mag,reserve:arms[id].stock,spare:supply(id===0?2:0),reload:0,heat:0,cd:0,swap:0,burst:0,held:false})
+  const secondary=id===0?2:0
+  // The active magazine lives on the player. Other guns stay server-side.
+  Object.assign(p,{weapon:id,ammo:arms[id].mag,reserve:arms[id].stock,
+    inventory:(1<<id)|(1<<secondary),stowed:{[secondary]:supply(secondary)},
+    nextSlot:0,found:undefined,reload:0,heat:0,cd:0,swap:0,burst:0,held:false})
 }
 export function spreadFor(p,seed,pellet){
   let n=seed+Math.imul(7919,p.serial+1)+p.id*89+pellet*257
   const rand=()=>{n=Math.imul(n,1664525)+1013904223|0;return n/2147483648}
   const w=arms[p.weapon]
   const moving=Math.min(1,Math.hypot(p.vx||0,p.vz||0)/4)
-  const brace=p.crouch&&!p.y?.72:1
-  const radius=p.bot?.125+w.still:p.y?.09:(w.still+(w.run-w.still)*moving)*(p.u.aim?.42:1)*brace
+  const airborne=(p.y||0)>(p.floor||0)+.01
+  const brace=p.crouch&&!airborne?.72:1
+  const radius=p.bot?.125+w.still:airborne?.09:(w.still+(w.run-w.still)*moving)*(p.u.aim?.42:1)*brace
   const lift=p.heat*handlingFor(w.id).rise*brace
   const drift=Math.sin(p.serial*1.71)*lift*.34
   return [rand()*radius+drift,rand()*radius+lift]
 }
-// Reach is horizontal. A pane may be transparent but never allows a swap through it.
-export function reachableDrop(p,drops,map){
-  let best=1.8,index=-1
-  for(const [i,d] of drops.entries()){
-    const dx=d.x-p.x,dz=d.z-p.z,r=Math.hypot(dx,dz)
-    if(r>=best)continue
-    if(map&&r>0&&map.blocks.some(b=>ray(p.x,p.z,dx/r,dz/r,0,b.left,b.right,b.near,b.far,b.h,.4)<r))continue
-    best=r;index=i
-  }
-  return index
-}
-export function cycle(p,drops,dt,map){
+export function cycle(p,dt){
   const u=p.u,w=arms[p.weapon],press=u.fire&&!p.held
   if(!u.gap)p.held=!!u.fire
   p.cd=Math.max(0,p.cd-dt);p.heat=Math.max(0,p.heat-dt*handlingFor(p.weapon).cooling)
+  if(u.slot&&(p.inventory&(1<<(u.slot-1))))p.nextSlot=u.slot
+  else if(u.switchGun){
+    let id=p.weapon
+    do{id=(id+1)%arms.length}while(!(p.inventory&(1<<id)))
+    p.nextSlot=id+1
+  }
   if(p.swap>0){p.swap=Math.max(0,p.swap-dt);return false}
-  const i=u.take?reachableDrop(p,drops,map):-1
-  if(u.switchGun||i>=0){
-    const old={id:p.weapon,ammo:p.ammo,reserve:p.reserve}
-    const next=i>=0?drops[i]:p.spare
-    if(i>=0)drops[i]={...old,x:p.x,z:p.z}
-    else p.spare=old
+  const next=p.stowed[p.nextSlot-1]
+  p.nextSlot=0
+  if(next){
+    p.stowed[p.weapon]={id:p.weapon,ammo:p.ammo,reserve:p.reserve}
+    delete p.stowed[next.id]
     Object.assign(p,{weapon:next.id,ammo:next.ammo,reserve:next.reserve,swap:.38,reload:0,burst:0,heat:0})
     return false
   }

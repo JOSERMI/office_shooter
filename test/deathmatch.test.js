@@ -50,7 +50,7 @@ test('reapariciones separadas, sin munición ni efectos heredados y con otra arm
   assert.deepEqual(g.drops.map(d=>[d.id,d.ammo]),[[gun,2],[other,arms[other].mag]])
   assert.notEqual(v.weapon,gun);assert.notEqual(w.weapon,other)
   assert.equal(v.ammo,arms[v.weapon].mag);assert.equal(v.reserve,arms[v.weapon].stock)
-  assert.equal(v.spare.id,0)
+  assert.equal(v.stowed[0].id,0)
   assert.equal(v.kills,2);assert.equal(v.deaths,1)
   assert.equal(v.blind,0);assert.equal(v.boostUntil,undefined)
   assert.equal(g.damageLog[v.id].size,0)
@@ -72,12 +72,13 @@ test('dos mapas, posiciones aleatorias libres, lejos de vivos y fuera de consumi
   }
 })
 
-test('un reloj real completo y hasta 16 armas en el piso',()=>{
+test('un reloj real completo solo conserva las bajas de los últimos diez segundos',()=>{
   const g=start()
   for(let i=0;i<18000;i++){
     if(!g.players[5].deathAt&&i%300===0)kill(g,g.players[0],g.players[5])
     g.tick()
   }
   assert.equal(g.phase,'match')
-  assert.equal(g.score[0],60);assert.equal(g.drops.length,16)
+  assert.equal(g.score[0],60);assert.ok(g.drops.length<=2)
+  assert.ok(g.drops.every(d=>d.expires>g.step))
 })

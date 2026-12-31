@@ -508,7 +508,7 @@ export function renderer(canvas,profile='equilibrado') {
           actor.detail(slot.far)
           actor.rotation.y=-q.yaw
           slot.body={tick:q.deathAt,rest:false,age:0,
-            pose:{id:q.id,x:q.x,z:q.z,y:0,yaw:q.yaw,weapon:q.weapon}}
+            pose:{id:q.id,x:q.x,z:q.z,y:q.floor||0,yaw:q.yaw,weapon:q.weapon}}
           slot.body.floor=base(slot.body.pose,maps[map])
         }
         const remains=slot.body,last=remains.pose
@@ -535,7 +535,7 @@ export function renderer(canvas,profile='equilibrado') {
       if(actor.advance&&!high&&!baked.has(map))actor.traverse(o=>{o.castShadow=false})
       actor.position.set(q.x,base(q,maps[map]),q.z)
       actor.scale.y=1
-      data.groundY=(.032-(q.y||0))/actor.scale.y
+      data.groundY=(.032+(q.floor||0)-(q.y||0))/actor.scale.y
       actor.rotation.y=-q.yaw
       const using=state.beacon?.user===q.id
       if(actor.advance)actor.advance(q,dt,using,false)

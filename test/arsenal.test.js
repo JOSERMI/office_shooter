@@ -19,12 +19,12 @@ test('100 dispersiones repetibles, cambio durante recarga y bloqueo',()=>{
   }
   const p=a.players[0]
   equip(p,2);p.ammo=9;p.reload=.01;p.u={switchGun:true,fire:true}
-  assert.equal(cycle(p,[],1/60),false);assert.equal(p.spare.ammo,9)
-  assert.equal(p.weapon,0);assert.equal(cycle(p,[],1/60),false)
+  assert.equal(cycle(p,1/60),false);assert.equal(p.stowed[2].ammo,9)
+  assert.equal(p.weapon,0);assert.equal(cycle(p,1/60),false)
   for(const w of arms){
     equip(p,w.id);p.u={fire:true}
     let n=0
-    for(let j=0;j<60;j++)if(cycle(p,[],1/60)){a.shoot(p,null);n++}
+    for(let j=0;j<60;j++)if(cycle(p,1/60)){a.shoot(p,null);n++}
     assert.equal(n,w.mode==='auto'?8:w.mode==='semi'?1:3)
   }
 })
@@ -48,7 +48,7 @@ test('cada ronda reparte de nuevo, Bruma queda de secundaria y los bots también
   assert.ok(new Set(before).size>2)
   g.spawn()
   for(const [i,p] of g.players.entries()){
-    assert.notEqual(p.weapon,before[i]);assert.equal(p.spare.id,0)
+    assert.notEqual(p.weapon,before[i]);assert.equal(p.stowed[0].id,0)
   }
   // What each one was dealt stays on the server.
   assert.ok(!JSON.stringify(g.snapshot()).includes('dealt'))

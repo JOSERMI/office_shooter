@@ -78,6 +78,14 @@ dialog button{height:45px;font-size:15px}
 #score div{text-align:center;min-width:106px;align-self:center}
 #round{font-size:11px;letter-spacing:.11em;color:#c3d1d9}
 #timer{display:block;font-size:24px}
+#weaponRack{position:absolute;right:2.4vw;bottom:22vh;display:grid;gap:.52vh;font:700 clamp(10px,min(1.05vw,1.64vh),17px) Barlow,sans-serif}
+#weaponRack>div{display:grid;grid-template-columns:2.2em 7.2em;grid-template-rows:3.7vh 2vh;align-items:center;padding:.23vh .7em .23vh .42em;color:#cfdee8;background:linear-gradient(105deg,#071421ce,#071421ef);border-right:3px solid #afcad380;border-radius:4px}
+#weaponRack kbd{grid-row:1/3;text-align:center;font:inherit;font-size:1.25em;background:#c3d6e520;border:1px solid #fff4;border-radius:3px;padding:.1em;overflow:hidden}
+#weaponRack svg{width:100%;height:100%;padding-top:.2vh}
+#weaponRack span{text-align:right;letter-spacing:.1em;text-transform:uppercase;line-height:1}
+#weaponRack>div[aria-current=true]{background:linear-gradient(105deg,#071421f5,#252312ee);border-color:var(--sun);color:var(--sun);transform:translateX(-.6em)}
+#weaponRack [aria-current=true] kbd{background:var(--sun);border-color:var(--sun);color:#091728}
+#weaponRack[hidden],#weaponRack>div[hidden]{display:none}
 #vitals{position:absolute;bottom:5vh;left:3vw;right:3vw;display:flex;justify-content:space-between}
 #vitals div{font:normal 44px Titular;background:#0a1728cf;padding:.04em .45em;border-bottom:4px solid var(--sun);border-radius:4px}
 #benefits{position:absolute;bottom:calc(100% + 8px);display:grid;justify-items:start;gap:4px;pointer-events:none}
@@ -265,8 +273,8 @@ dialog .subtle{background:#26394b;color:white}
 .contrast #score b:last-child{background:#f2f6fa}
 
 #injury{pointer-events:none;position:fixed;inset:0;opacity:0;
- background:linear-gradient(to right,#e60909ad,transparent 13%,transparent 87%,#e60909ad),
- linear-gradient(to bottom,#e6090999,transparent 17%,transparent 83%,#e6090999);
+ background:linear-gradient(to right,#ed1010e0,transparent 16%,transparent 84%,#ed1010e0),
+ linear-gradient(to bottom,#e50909c9,transparent 19%,transparent 81%,#e50909c9);
  box-shadow:inset 0 0 1.6vmin #ff1e16cf}
 body.fallen #game,body.fallen #hud{filter:grayscale(1);transition:filter .36s ease-out}
 body.falling :is(#scope,#cross,#hit,#vitals,#tips,#radar,#status,#flow,#mission){visibility:hidden}

@@ -1,5 +1,5 @@
 // Versions change when a client would simulate incompatible movement or geometry.
-export const VERSION='tc6/maps4/arms3/rows4/looks1/pickups1/dm1'
+export const VERSION='tc6/maps5/arms4/rows5/looks1/pickups1/dm1'
 export const HELLO={type:'hello',version:VERSION}
 // Compact only the frequent input envelope. Frames still go through decode
 // and the same server-side match, round, tick and queue checks.
@@ -12,17 +12,19 @@ export function expandInput(packet){
   const [,match,round,tick,frames]=packet
   return {type:'input',match,round,tick,frames}
 }
+// Bits 11–13 hold 0 (unchanged) or one of the five numbered slots.
+const slotBit=1<<11
 export function decode(value) {
   if(!Array.isArray(value)||value.length!==6||!value.every(Number.isFinite))return
   const [seq,f,r,yaw,pitch,bits]=value
   if(!Number.isSafeInteger(seq)||seq<1||Math.abs(f)>1||Math.abs(r)>1||
-    Math.abs(yaw)>3.142||Math.abs(pitch)>1.31||!Number.isInteger(bits)||bits<0||bits>2047)return
+    Math.abs(yaw)>3.142||Math.abs(pitch)>1.31||!Number.isInteger(bits)||bits<0||bits>=6*slotBit||(bits&128))return
   return {seq,f,r,yaw,pitch,fire:!!(bits&1),reload:!!(bits&2),slow:!!(bits&4),
-    crouch:!!(bits&8),jump:!!(bits&16),aim:!!(bits&32),switchGun:!!(bits&64),take:!!(bits&128),utility:(bits>>8)&3,use:!!(bits&1024)}
+    crouch:!!(bits&8),jump:!!(bits&16),aim:!!(bits&32),switchGun:!!(bits&64),slot:bits>>11,utility:(bits>>8)&3,use:!!(bits&1024)}
 }
 export function encode(seq,u) {
   return [seq,u.f||0,u.r||0,Math.round(u.yaw*10000)/10000,Math.round(u.pitch*10000)/10000,
-    +!!u.fire+2*!!u.reload+4*!!u.slow+8*!!u.crouch+16*!!u.jump+32*!!u.aim+64*!!u.switchGun+128*!!u.take+256*(u.utility||0)+1024*!!u.use]
+    +!!u.fire+2*!!u.reload+4*!!u.slow+8*!!u.crouch+16*!!u.jump+32*!!u.aim+64*!!u.switchGun+slotBit*(u.slot||0)+256*(u.utility||0)+1024*!!u.use]
 }
 export class InputQueue {
   ack=0
@@ -54,8 +56,8 @@ export class InputQueue {
       this.pending=this.pending.filter((u,i,all)=>{
         const next=all[i+1]??lastFrame
         const edge=k=>u[k]!==!!before?.[k]&&(!(late||this.recovering)||u[k]||next[k])
-        const preserve=u.switchGun||u.take||u.utility||u.reload||
-          edge('fire')||edge('jump')||edge('use')
+        const preserve=u.switchGun||u.slot||u.utility||u.reload||
+          edge('fire')||u.jump!==!!before?.jump||edge('use')
         if(preserve)before=u
         return preserve
       })

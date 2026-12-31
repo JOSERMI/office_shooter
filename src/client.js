@@ -2,7 +2,8 @@ import {durations,usualMinutes,respawnSeconds} from './deathmatch.js'
 import {lineup} from './lineup.js'
 import {HEAL,SPEED,DAMAGE,DURATION} from './pickups.js'
 import {radarArt,radarScale} from './radar.js'
-import {arms,reachableDrop} from './arsenal.js'
+import {weaponRack} from './weapon-rack.js'
+import {arms} from './arsenal.js'
 import {premiere} from './cine/estreno.js'
 import {intro} from './intro.js'
 import {outcome} from './outcome.js'
@@ -20,6 +21,8 @@ const $=id=>document.getElementById(id)
 const cards=[...document.querySelectorAll('.maps button')]
 const canvas=$('game'),menu=$('menu'),hud=$('hud'),pause=$('pause'),play=$('play')
 const prefs=loadPreferences()
+const rack=weaponRack($('weaponRack'),prefs)
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
 import {quality,profiles} from './graphics.js'
 import {fpsTarget,targets} from './resolution.js'
 // Keep manual profiles, including an explicit opt-out from adaptive rendering.
@@ -464,7 +467,7 @@ function renderHud(g,p,me,dir) {
   $('guide').hidden=!ready
   if(ready&&$('guide').dataset.map!==String(map)){
     $('guide').dataset.map=map
-    $('guide').querySelector('span').textContent=sectors[map].join('   /   ')+'     ·     Q Arma   H Humo   V Destello   B Señuelo   G Recoger arma'
+    $('guide').querySelector('span').textContent=sectors[map].join('   /   ')+'     ·     1–5 Armas   ·   Recogida automática   ·   Doble salto'
     const [healthHint,pillHint]=$('guide').querySelectorAll('small b')
     healthHint.textContent='Cruz verde  ·  +'+HEAL+' vida al pasar'
     pillHint.textContent='Rayo azul  ·  +'+SPEED+'% velocidad / +'+DAMAGE+'% daño por '+DURATION+' s'
@@ -495,8 +498,13 @@ function renderHud(g,p,me,dir) {
   set('banner',g.phase==='match'?'':ready?'Equipo '+g.teams[me.team]+'  ·  '+seconds:g.phase==='live'?'':g.winner<0?'Empate':
     (me.team===g.winner?'Ganaste':'Perdiste')+' la ronda'+' · '+g.reason)
   const wait=g.minutes&&!alive&&g.phase==='live'&&me.deathAt!=null?Math.ceil(respawnSeconds-(g.step-me.deathAt)*DT):0
-  set('spectate',wait>0?'Reaparecés en '+wait+' s':!alive?(p.hp?'Observando a '+(p.bot?'BOT · ':'')+p.name:'Eliminado'):p.swap?'Equipando…':g.drops&&reachableDrop(p,g.drops,maps[map])>=0?'G · Recoger arma':p.reload?(p.weapon===3?'Cargando · '+p.ammo+' / 6':'Recargando…'):!p.ammo&&!p.reserve?'Sin munición':'')
+  set('spectate',wait>0?'Reaparecés en '+wait+' s':!alive?(p.hp?'Observando a '+(p.bot?'BOT · ':'')+p.name:'Eliminado'):p.swap?'Equipando…':p.reload?(p.weapon===3?'Cargando · '+p.ammo+' / 6':'Recargando…'):!p.ammo&&!p.reserve?'Sin munición':'')
   const active=alive&&g.phase==='live',receipt=active&&me.pickup
+  rack(me,active&&!g.observer&&!buttons.has('board'))
+  if(active&&me.found&&!p.swap&&!p.reload){
+    const [,id,ammoOnly]=me.found
+    set('spectate',(ammoOnly?'Munición · ':'Recogiste ')+arms[id].name)
+  }
   const secondsLeft=active&&me.boostUntil?Math.ceil((me.boostUntil-g.step)*DT):0
   const nearFood=active&&me.hp===100&&g.pickups?.some(q=>q.team===me.team&&q.kind!=='pill'&&(q.x-me.x)**2+(q.z-me.z)**2<2.25)
   set('heal',receipt?.[2]?(receipt[1]==='cola'?'Coca-Cola':'Sándwich')+'  ·  +'+receipt[2]+' vida':
@@ -580,6 +588,6 @@ function animate(now) {
   react(g,me,!lan||allowed,alive)
   scene.frame(map,g,p.id,dir,alive?pitch:fall?.pitch??p.pitch,buttons.aim&&alive,dt,prefs.fov,prefs.motion/100,fall,frameTime)
   renderHud(g,p,me,dir)
-  life.advance(dt)
+  life.advance(dt,reducedMotion.matches?0:prefs.motion/100)
 }
 requestAnimationFrame(animate)

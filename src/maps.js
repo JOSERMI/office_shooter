@@ -2,13 +2,16 @@ import {sector7G} from './sector7g.js'
 // All coordinates in metres. The same rectangles drive rendering, radar, navigation and hits.
 const offsets=[0,-7.5,7.5,-16.5,16.5]
 export const spawnAt=(map,side,slot)=>map.spawns[side*offsets.length+slot]
+// Use the seat or work surface for feet, while the full height (including
+// monitors and backrests) still intercepts bullets. Unlisted solids are walls.
+const tops={desk:.78,meeting:.78,private:.78,corner:.78,sofa:.58}
 function arena(name, width, depth, rows) {
   const blocks = rows.map(([x,z,w,d,h,kind]) => ({
-    x,z,w,d,h,kind, left:x-w/2, right:x+w/2, near:z-d/2, far:z+d/2
+    x,z,w,d,h,kind,top:['box','pallet','counter','coffee','sink'].includes(kind)?h:tops[kind], left:x-w/2, right:x+w/2, near:z-d/2, far:z+d/2
   }))
   const spawns = [1,-1].flatMap(side => offsets.map(x =>
     ({x:x*side,z:side*(depth/2-2),yaw:side>0 ? 0 : Math.PI})))
-  return {name,width,depth,blocks,spawns}
+  return {name,width,depth,blocks,spawns,platforms:blocks.filter(b=>b.top)}
 }
 
 export const maps = [
@@ -42,10 +45,21 @@ export const maps = [
 ]
 
 export const radius = .36
-// The two outdoor arenas have solid blocks and no low ceilings.
-export function blocked(m,x,z,r=radius) {
+function overlaps(b,x,z,r){
+  return x>b.left-r&&x<b.right+r&&z>b.near-r&&z<b.far+r
+}
+export function blocked(m,x,z,r=radius,feet=0) {
   return Math.abs(x)>m.width/2-r || Math.abs(z)>m.depth/2-r ||
-    m.blocks.some(b => x>b.left-r && x<b.right+r && z>b.near-r && z<b.far+r)
+    m.blocks.some(b=>overlaps(b,x,z,r)&&(b.top===undefined||feet<b.top))
+}
+export function support(m,x,z){
+  let height=0
+  for(const b of m.platforms??[])if(b.top>height&&overlaps(b,x,z,radius))height=b.top
+  return height
+}
+export function headroom(m,x,z){
+  for(const b of m.lintels??[])if(overlaps(b,x,z,radius))return b.h
+  return m.ceiling??Infinity
 }
 
 // Ray vs upright box. Distances along the horizontal plane, including pitch for shots.

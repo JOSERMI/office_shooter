@@ -55,7 +55,7 @@ export function animateGuard(gltf){
     const run=T.MathUtils.smoothstep(speed,2.55,4.5)
     elapsed+=dt
     stride=(stride+dt*speed*(p.crouch?.59:.34))%1
-    if(p.y>.015){air+=dt;land=0}
+    if(p.y>(p.floor||0)+.015){air+=dt;land=0}
     else if(air){air=0;land=.26}
     fall=dead?Math.min(1,fall+dt/.83):0
     const base=dead?'Fall':air?'Jump':land>0?'Land':p.crouch?(moving?'Sneak':'Crouch'):

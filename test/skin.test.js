@@ -47,7 +47,7 @@ test('vestuario permitido, desconocido y estándar sin ventaja',()=>{
    r.start()
    const p=r.game.players[0]
    assert.deepEqual(outfit(p),standard?outfit():skin)
-   stats.push([p.hp,p.spare.id,p.x,p.z])
+   stats.push([p.hp,p.stowed[0].id,p.x,p.z])
  }
  assert.deepEqual(stats[0],stats[1])
 })

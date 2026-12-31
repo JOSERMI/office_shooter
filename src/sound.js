@@ -200,7 +200,7 @@ export function mixer(prefs){
         cue('gun'+id,[.91,.77,1,1.15,1.08][id],.974+Math.random()*.052)
         cue('case',.23)
       })
-      if(q.moving&&!q.y&&!q.crouch){
+      if(q.moving&&(!q.y||q.y===q.floor)&&!q.crouch){
         const step=Math.floor(tick/21)
         once('foot'+q.id,step,()=>cue((id||Math.abs(q.x)>10?'metal':'step')+(step+q.id)%3,.39))
       }

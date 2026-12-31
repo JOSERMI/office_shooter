@@ -3,9 +3,10 @@ import {distribute,collect,SPEED,DAMAGE} from './pickups.js'
 import {think} from './bots.js'
 import {station,resolve} from './beacon.js'
 import {utility,clear} from './utility.js'
-import {arms,supply,primaries,botInterval,draw,handlingFor,damage as power,equip,cycle,spreadFor} from './arsenal.js'
+import {initialDrops,collectWeapons} from './floor-weapons.js'
+import {arms,botInterval,draw,handlingFor,damage as power,equip,cycle,spreadFor} from './arsenal.js'
 import {teamNames} from './names.js'
-import {maps, spawnAt, blocked, contact, eye, base, ray, visible, wallDistance, navigation} from './maps.js'
+import {maps, spawnAt, blocked, support, headroom, contact, eye, base, ray, wallDistance} from './maps.js'
 
 const HZ=60
 export const DT=1/HZ, MAG=24, GOAL=4
@@ -22,23 +23,40 @@ export function move(m,p,u,dt,step=0) {
   p.crouch=!!u.crouch
   p.y=p.y||0
   p.vy=p.vy||0
+  p.floor=p.floor||0
   p.groundDelay=Math.max(0,(p.groundDelay||0)-dt)
-  if(!p.y&&!p.groundDelay&&u.jump&&!p.crouch&&!p.jumpHeld)p.vy=4.7
+  // Two distinct presses. Walking off an edge never grants an extra launch.
+  if(u.jump&&!p.jumpHeld&&!p.crouch){
+    if(p.y===p.floor&&!p.groundDelay){
+      p.vy=4.7
+      p.airJump=true
+    }else if(p.airJump&&p.y>p.floor){
+      // Keep even a quick double tap high enough to clear the tall crates.
+      p.vy=Math.sqrt(32*Math.max(1.36,2.05-p.y))
+      p.airJump=false
+    }
+  }
   p.jumpHeld=!!u.jump
-  if(p.y||p.vy){
+  if(p.y>p.floor||p.vy){
     p.vy-=16*dt
-    p.y=Math.max(0,p.y+p.vy*dt)
-    if(!p.y){p.vy=0;p.groundDelay=.28}
+    const highest=headroom(m,p.x,p.z)-1.91
+    p.y+=p.vy*dt
+    if(p.y>=highest){p.y=highest;p.vy=0;p.airJump=false}
+    if(p.y<=p.floor){
+      p.y=p.floor;p.vy=0;p.airJump=false;p.groundDelay=.28
+    }
   }
   const speed=(p.crouch?1.9:p.bot?3.15:u.slow||u.aim?2.65:5.5)*(p.boostUntil>=step?1+SPEED/100:1)/Math.max(1,Math.hypot(f,r))
-  const gain=Math.min(1,dt*(p.y?8:24))
+  const gain=Math.min(1,dt*(p.y>p.floor?8:24))
   const approach=(v,goal)=>{const n=(v||0)*(1-gain)+goal*gain;return Math.abs(n)<.005?0:n}
   p.vx=approach(p.vx,speed*(Math.sin(yaw)*f+Math.cos(yaw)*r))
   p.vz=approach(p.vz,speed*(-Math.cos(yaw)*f+Math.sin(yaw)*r))
-  if(!blocked(m,p.x+p.vx*dt,p.z))p.x+=p.vx*dt
+  const open=(x,z)=>!blocked(m,x,z,undefined,p.y)&&(!p.y||p.y+1.91<=headroom(m,x,z))
+  if(open(p.x+p.vx*dt,p.z))p.x+=p.vx*dt
   else p.vx=0
-  if(!blocked(m,p.x,p.z+p.vz*dt))p.z+=p.vz*dt
+  if(open(p.x,p.z+p.vz*dt))p.z+=p.vz*dt
   else p.vz=0
+  p.floor=p.y?support(m,p.x,p.z):0
   p.moving=!!(p.vx||p.vz)
 }
 
@@ -81,9 +99,8 @@ export class Game {
   spawn() {
     this.history=[]
     this.step=0;this.clouds=[];this.decoys=[]
-    this.drops=(this.map.arsenal??[]).flatMap(([x,z],i)=>
-      [z,-z].map(side=>({...supply(primaries[i]),x,z:side})))
-    this.floorSlots=this.drops.length
+    this.drops=initialDrops(this.map)
+    this.refills=[]
     this.round++
     this.beacon=this.mode?station(this.map,this.round):null
     this.sides=!this.minutes&&this.score[0]+this.score[1]>=3?[1,0]:[0,1]
@@ -105,7 +122,7 @@ export class Game {
     Object.assign(p,position,{
       deathAt:undefined,
       boostUntil:undefined,pickup:undefined,used:0,blind:0,serial:0,impact:null,
-      hp:100,y:0,vy:0,vx:0,vz:0,crouch:false,jumpHeld:false,groundDelay:0, pitch:0, u:{}, target:-1,
+      hp:100,y:0,vy:0,vx:0,vz:0,crouch:false,floor:0,airJump:false,jumpHeld:false,groundDelay:0, pitch:0, u:{}, target:-1,
       ai:null,thinkAt:0,flash:0,hit:0, hurt:0, moving:false
     })
     this.damageLog[p.id].clear()
@@ -180,10 +197,8 @@ export class Game {
       if(this.minutes){
         this.score[p.team]++
         this.chains.delete(v.uid||v.id)
-        // Expire old casualties first. Never evict a map pickup after a busy firefight.
-        if(this.drops.length>=this.floorSlots+16)this.drops.splice(this.floorSlots,1)
       }
-      this.drops.push({id:v.weapon,ammo:v.ammo,reserve:v.reserve,x:v.x,z:v.z})
+      this.drops.push({id:v.weapon,ammo:v.ammo,reserve:v.reserve,x:v.x,z:v.z,y:v.floor||0,expires:this.step+10*HZ})
       p.kills++;p.points+=100;v.deaths++
       this.tally?.(p,v)
       if(v.bot)p.botKills++
@@ -240,8 +255,9 @@ export class Game {
       if(u.utility)utility(this,p,u.utility)
       p.moving=!!(u.f||u.r)
       move(this.map,p,u,DT,this.step)
-      if(cycle(p,this.drops,DT,this.map))firing.push(p)
+      if(cycle(p,DT))firing.push(p)
     }
+    collectWeapons(this,HZ)
     // Decide which shots hit against a single frame before resolving any eliminations.
     const shots=firing.map(p=>[p,Array.from({length:arms[p.weapon].pellets},(_,j)=>this.trace(p,j))])
     for(const [p,hit] of shots)this.shoot(p,hit)
@@ -285,7 +301,7 @@ export class Game {
   snapshot() {
     return {departures:this.departures,minutes:this.minutes,beacon:this.beacon,clouds:this.clouds,decoys:this.decoys,drops:this.drops,pickups:this.pickups.slice(),step:this.step,sudden:this.sudden,zone:this.zone,reason:this.reason,teams:this.teams,sides:this.sides,time:this.time,round:this.round,left:this.left,phase:this.phase,
       score:this.score,winner:this.winner,feed:this.feed.filter(row=>this.time-row[3]<5),
-      players:this.players.map(({u,ai,cd,thinkAt,target,ready,held,burst,spare,...p})=>({...p,aim:!!u?.aim}))}
+      players:this.players.map(({u,ai,cd,thinkAt,target,ready,held,burst,stowed,nextSlot,...p})=>({...p,aim:!!u?.aim}))}
   }
 }
 

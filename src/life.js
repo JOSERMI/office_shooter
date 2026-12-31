@@ -2,7 +2,7 @@ import {eye,base} from './maps.js'
 
 // Keep the last view direction. The eye falls vertically, never through a wall.
 export function fallingEye(p,seconds,pitch,motion=1,map){
-  const floor=base(p,map)-(p.y||0)+.18
+  const floor=base(p,map)-(p.y||0)+(p.floor||0)+.18
   const height=eye(p,map)-floor
   const duration=Math.sqrt(2*height/9.81)
   const t=motion?Math.min(1,seconds/duration):1
@@ -25,22 +25,32 @@ export class Life {
   reset(){
     this.hp=undefined
     this.fall=null
-    this.pulse=0
+    this.pulse=this.peak=this.elapsed=0
   }
   constructor(){this.reset()}
   receive(p,observer,yaw,pitch){
     const damage=observer?0:Math.max(0,(this.hp??p.hp)-p.hp)
+    if(observer||(!this.hp&&p.hp))this.pulse=this.peak=this.elapsed=0
     this.hp=observer?undefined:p.hp
     if(observer||p.hp)this.fall=null
     if(damage){
-      this.pulse=Math.min(1,.62+damage/110)
+      this.elapsed=0
+      this.pulse=this.peak=Math.min(1,.70+damage/110)
       if(!p.hp)this.fall={yaw,pitch,seconds:0}
     }
     return damage
   }
-  advance(dt){
+  advance(dt,motion=1){
     if(this.fall)this.fall.seconds+=dt
-    this.pulse=Math.max(0,this.pulse-dt*1.9)
+    if(!this.peak)return
+    this.elapsed+=dt
+    const t=this.elapsed
+    if(t>=1.85){this.peak=this.pulse=0;return}
+    // Two soft lub-dub beats. Keep the damage cue continuous between peaks.
+    const beat=t%.85
+    const wave=Math.max(0,1-beat/.19,1-Math.abs(beat-.29)/.16)
+    const fade=1-Math.max(0,t-.96)/.89
+    this.pulse=this.peak*fade*(1-motion*.56*(1-wave*wave))
   }
   get falling(){return !!this.fall&&this.fall.seconds<1.65}
 }

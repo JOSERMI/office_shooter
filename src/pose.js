@@ -8,7 +8,7 @@ export function pose(actor,p,dt,using,dead){
  const s=actor.motion??={phase:0,move:0,low:0,fall:0,air:0,last:0,breath:(p.id||0)*.8}
  const blend=(a,v,rate=14)=>a+(v-a)*(1-Math.exp(-dt*rate))
  s.fall=dead?Math.min(1,s.fall+dt*2.2):0
- const air=p.y>.02
+ const air=p.y>(p.floor||0)+.02
  s.air=blend(s.air,+air)
  if(s.last&&!air)s.land=1
  s.last=air;s.land=Math.max(0,(s.land||0)-dt*5)

@@ -71,6 +71,13 @@ export function sector7G(arena){
   }
   const m=arena('Sector 7G',40,58,rows)
   m.indoor=true
+  m.ceiling=height
+  // Keep jumping players below the frames of the five openings in each wing.
+  m.lintels=[1,-1].flatMap(s=>[
+    {left:-10,right:-5,near:s*14-.11,far:s*14+.11,h:2.55},
+    {left:4.35,right:6,near:s*14-.11,far:s*14+.11,h:2.45},
+    ...[12.25,8.25,3.8].map(z=>({left:7.38,right:7.62,near:s*z-.86,far:s*z+.86,h:2.45}))
+  ])
   m.spawns=[1,-1].flatMap(s=>[-2.5,4.5,12,-.5,6.5].map(x=>({x,z:s*27.8,yaw:s===1?0:Math.PI})))
   m.station={x:-1,z:0}
   m.routes=[{x:-8.5,z:11},{x:-6.5,z:11}]

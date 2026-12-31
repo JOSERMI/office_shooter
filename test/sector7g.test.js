@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {maps,blocked,visible,navigation} from '../src/maps.js'
 import {Game,hitTest,move,DT} from '../src/sim.js'
-import {equip,reachableDrop,supply,primaries} from '../src/arsenal.js'
+import {pickupDistance} from '../src/floor-weapons.js'
+import {equip,primaries} from '../src/arsenal.js'
 import {startHost,enter} from './peers.js'
 
 const map=maps[2]
@@ -35,13 +36,13 @@ test('Sector 7G · se ve a través del vidrio pero bloquea disparos, pasos e int
   assert.ok(visible(map,p,q))
   assert.ok(blocked(map,-15,p.z))
   assert.equal(hitTest(map,[p,q],p,Math.PI/2,0),null)
-  assert.equal(reachableDrop(p,[q],map),-1)
+  assert.equal(pickupDistance(map,p,q),Infinity)
   q.z=p.z=19.55
   assert.equal(hitTest(map,[p,q],p,Math.PI/2,0).victim,q)
-  assert.equal(reachableDrop(p,[q],map),0)
+  assert.ok(Number.isFinite(pickupDistance(map,p,q)))
 })
 
-test('Sector 7G · cuatro armas accesibles por ala, intercambio y reposición al cambiar de ronda',()=>{
+test('Sector 7G · cuatro armas accesibles por ala, recogida automática y reposición al cambiar de ronda',()=>{
   const g=new Game(2,349,false,5),start=g.drops.slice(),route=navigation(map)
   g.phase='live';g.left=75
   for(const p of g.players)p.bot=false
@@ -59,11 +60,16 @@ test('Sector 7G · cuatro armas accesibles por ala, intercambio y reposición al
       assert.equal(pos,d)
       assert.ok(start.some(q=>q.id===d.id&&q.x===d.x&&q.z===-d.z))
       assert.ok(g.pickups.every(q=>Math.hypot(q.x-d.x,q.z-d.z)>=2))
-      equip(p,0)
-      Object.assign(p,{x:d.x,z:d.z,u:{take:true}})
+      equip(p,d.id===1?2:1)
+      const active=p.weapon
+      Object.assign(p,{x:d.x,z:d.z,u:{}})
+      g.tick()
+      assert.equal(p.weapon,active)
+      assert.ok(!g.drops.includes(d))
+      assert.ok(p.inventory&(1<<d.id))
+      p.u={slot:d.id+1}
       g.tick()
       assert.deepEqual([p.weapon,p.ammo,p.reserve],[d.id,d.ammo,d.reserve])
-      assert.deepEqual(g.drops[start.indexOf(d)],{...supply(0),x:d.x,z:d.z})
       p.u={}
     }
   }
@@ -82,7 +88,7 @@ test('Sector 7G · en Deathmatch las bajas no desplazan el arsenal inicial',()=>
     g.respawn(victim)
     assert.ok(!blocked(map,victim.x,victim.z))
   }
-  assert.equal(g.drops.length,start.length+16)
+  assert.equal(g.drops.length,start.length+23)
   assert.deepEqual(g.drops.slice(0,start.length),start)
 })
 

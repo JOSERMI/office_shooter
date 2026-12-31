@@ -15,7 +15,7 @@ test('golpes seguidos, estado repetido, golpe final, otra ronda y espectador tar
   p.hp=0;assert.equal(s.receive(p,false,1,.3),50)
   s.advance(.65);s.receive(p,false,0,0)
   assert.deepEqual(s.fall,{seconds:.65,yaw:1,pitch:.3})
-  assert.ok(s.falling&&!s.pulse)
+  assert.ok(s.falling&&s.pulse>0)
   s.advance(1.1);assert.ok(!s.falling)
   s.reset();s.receive(p,false)
   assert.equal(s.fall,null)
