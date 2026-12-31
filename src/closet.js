@@ -1,6 +1,6 @@
 import {styles,outfit,sameLook} from './skin.js'
 import {wearsCape} from './cape.js'
-import {arms} from './arsenal.js'
+import {weapons,KNIFE} from './arsenal.js'
 
 const $=id=>document.getElementById(id)
 export function portrait(index){
@@ -53,9 +53,9 @@ export function closet(scene,getMap,getLook,save){
   const read=()=>Object.fromEntries(fields.map(k=>[k,$(k).selectedIndex]))
   const select=picker('allLooks',set)
   $('style').replaceChildren(...styles.map(({name})=>new Option(name)))
-  for(const a of arms)$('exampleWeapon').add(new Option(a.name+' · '+a.type))
+  for(const a of weapons)$('exampleWeapon').add(new Option(a.name+' · '+a.type))
   function preview(){
-    const kit=read(),entry=styles[kit.style],arm=arms[$('exampleWeapon').selectedIndex]
+    const kit=read(),entry=styles[kit.style],arm=weapons[$('exampleWeapon').selectedIndex]
     select(kit)
     $('fanModel').hidden=!wearsCape(kit.style)
     if(!wearsCape(kit.style))fan(false)
@@ -63,7 +63,7 @@ export function closet(scene,getMap,getLook,save){
     $('skinSub').textContent=entry.subtitle
     $('outfitFace').replaceChildren(portrait(kit.style))
     const stats=[['Daño base',arm.power+(arm.pellets>1?' × '+arm.pellets:''),arm.power/82],
-      ['Alcance',arm.range+' m',arm.range/55],['Cargador',arm.mag,arm.mag/30]]
+      ['Alcance',arm.range+' m',arm.range/55],arm.id===KNIFE?['Uso','Ilimitado',1]:['Cargador',arm.mag,arm.mag/30]]
     $('weaponStats').replaceChildren(...stats.map(([label,value,fraction])=>{
       const row=document.createElement('div'),line=document.createElement('i'),n=document.createElement('b')
       line.style.setProperty('--value',fraction*100+'%');n.textContent=value

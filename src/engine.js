@@ -9,7 +9,7 @@ export {
   PlaneGeometry,PointLight,RedFormat,RepeatWrapping,RingGeometry,Scene,ShaderMaterial,
   Bone,Skeleton,SkinnedMesh,Sphere,SphereGeometry,Sprite,SpriteMaterial,SRGBColorSpace,TextureLoader,TorusGeometry,
   Vector3,WebGLRenderer,
-  ACESFilmicToneMapping,CapsuleGeometry,CustomBlending,Euler,ExtrudeGeometry,HalfFloatType,InstancedBufferAttribute,
+  ACESFilmicToneMapping,CapsuleGeometry,CustomBlending,Euler,ExtrudeGeometry,ShapeGeometry,HalfFloatType,InstancedBufferAttribute,
   InstancedBufferGeometry,LatheGeometry,MeshDepthMaterial,NoToneMapping,OneFactor,OneMinusSrcAlphaFactor,PMREMGenerator,
   Quaternion,RGBADepthPacking,Shape,SpotLight,Vector2,WebGLRenderTarget
 } from 'three'

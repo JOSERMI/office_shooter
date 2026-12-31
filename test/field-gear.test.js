@@ -73,13 +73,13 @@ test('La persona más cercana recoge sin G y mantiene su arma en mano, con inven
   assert.equal(q.stowed[4].ammo,2)
   assert.equal(p.stowed[4],undefined)
   assert.equal(perspective(g,p).players[q.id].inventory,undefined)
-  assert.equal(perspective(g,q).players[q.id].inventory,21)
+  assert.equal(perspective(g,q).players[q.id].inventory,53)
   assert.ok(!JSON.stringify(g.snapshot()).includes('stowed'))
   q.u={slot:5};g.tick()
   assert.equal(q.weapon,4)
   assert.equal(q.ammo,2)
   g.respawn(q)
-  assert.equal(q.inventory,1|(1<<q.weapon))
+  assert.equal(q.inventory,33|(1<<q.weapon))
   assert.equal(q.found,undefined)
 })
 
@@ -96,9 +96,9 @@ test('Un duplicado solo se consume si queda espacio en la reserva y nunca duplic
   assert.equal(g.refills.length,1)
 })
 
-test('Las cinco teclas y el teclado numérico viajan por red. Se ignoran armas ausentes',()=>{
+test('Las seis teclas y el teclado numérico viajan por red. Se ignoran armas ausentes',()=>{
   const buttons=new Buttons(defaults())
-  for(const prefix of ['Digit','Numpad'])for(let n=1;n<=5;n++){
+  for(const prefix of ['Digit','Numpad'])for(let n=1;n<=6;n++){
     const key=prefix+n
     buttons.down(key)
     const action=decode(encode(n,buttons.read(0,0)))
@@ -106,7 +106,7 @@ test('Las cinco teclas y el teclado numérico viajan por red. Se ignoran armas a
     assert.equal(buttons.read(0,0).slot,0)
     buttons.up(key)
   }
-  assert.equal(decode([3,0,0,0,0,6<<11]),undefined)
+  assert.equal(decode([3,0,0,0,0,7<<11]),undefined)
   const p=office().players[0]
   equip(p,3)
   p.u={slot:5};cycle(p,DT)

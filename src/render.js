@@ -7,7 +7,7 @@ import {actorMarks} from './actor-marks.js'
 import {identify} from './team-marks.js'
 import {quality,profiles,density} from './graphics.js'
 import {collection} from './rig-library.js'
-import {arms} from './arsenal.js'
+import {arms,KNIFE} from './arsenal.js'
 import {styles} from './skin.js'
 import {reflections} from './outfitting.js'
 import {Resolution,AutoResolution,RefreshRate,distant} from './resolution.js'
@@ -262,7 +262,7 @@ export function renderer(canvas,profile='equilibrado') {
     if(library){
       // The lobby already renders a skinned soldier. Prepare the separate
       // first-person material programs while the browser has idle time.
-      if(id===2)gl.compileAsync(library.weapon(id,skin.glove,skin.paint),front,view)
+      if(id===2||id===KNIFE)gl.compileAsync(library.weapon(id,skin.glove,skin.paint),front,view)
         .catch(err=>console.warn('Preparación del arma',err))
       return
     }
@@ -555,7 +555,7 @@ export function renderer(canvas,profile='equilibrado') {
     camera.position.set(p.x,ground?.height??eye(p,maps[map]),p.z)
     camera.rotation.set(ground?.pitch??pitch,-angle(yaw),ground?.roll??0,'YXZ')
     if(who!==previous){previous=who;camera.fov=fov}
-    aim=aim&&!p.reload&&!p.swap
+    aim=aim&&p.weapon!==KNIFE&&!p.reload&&!p.swap
     camera.fov+=((aim?fov*handlingFor(p.weapon??2).zoom:fov)-camera.fov)*Math.min(1,dt*18)
     camera.updateProjectionMatrix()
     const id=p.weapon??2,key=id*9+(p.glove||0)*3+(p.paint||0)
@@ -569,6 +569,10 @@ export function renderer(canvas,profile='equilibrado') {
     const sightHeight=id===4?.29:id===0?.136:id===2?.193:.169
     gun.position.set((1-sight)*.225+bob*.56-sway.turn*scale,-sightHeight*sight-(1-sight)*(id===4?.34:.286)-reload*.116+kick*.145+bob*.37-sway.lift*scale,-.625+sight*.115+kick*.72)
     gun.rotation.set(.016+kick*.57+reload*.39-sway.lift*scale,(1-sight)*.139+sway.turn*scale+kick*.068,-reload*.85-strafe-sway.turn*scale-kick*.22)
+    if(id===KNIFE){
+      gun.position.set(.214+bob,-.062-reload*.15+bob*.5,-.67)
+      gun.rotation.set(reload*.26,.04,-reload*.72-strafe)
+    }
     muzzle.visible=!!motion&&p.flash>.065
     muzzle.material.rotation=state.time*78
     muzzle.scale.setScalar(.17+kick*2.45)

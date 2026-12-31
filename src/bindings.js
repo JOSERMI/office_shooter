@@ -8,6 +8,7 @@ export const actions={
   slot1:['1 · Bruma','Digit1','Numpad1'],slot2:['2 · Rayo','Digit2','Numpad2'],
   slot3:['3 · Pulso','Digit3','Numpad3'],slot4:['4 · Trueno','Digit4','Numpad4'],
   slot5:['5 · Faro','Digit5','Numpad5'],
+  slot6:['6 · Cuchillo','Digit6','Numpad6'],
   smoke:['Humo','KeyH'],flash:['Destello','KeyV'],fake:['Señuelo','KeyB'],
   talk:['Pulsar para hablar','KeyZ'],call:['Radio','KeyT'],use:['Usar baliza','KeyE'],board:['Marcador','Tab'],mute:['Sonido','KeyM']
 }
@@ -46,7 +47,7 @@ export function loadPreferences(){
       // Migrate old bindings without overwriting a custom use of the digits.
       delete raw.keys.take
       const used=new Set(Object.values(raw.keys).flat())
-      for(let i=1;i<=5;i++){
+      for(let i=1;i<=6;i++){
         const slot='slot'+i
         raw.keys[slot]??=fallback.keys[slot].map(code=>used.has(code)?'':code)
       }

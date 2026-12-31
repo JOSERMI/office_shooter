@@ -4,7 +4,7 @@ import {think} from './bots.js'
 import {station,resolve} from './beacon.js'
 import {utility,clear} from './utility.js'
 import {initialDrops,collectWeapons} from './floor-weapons.js'
-import {arms,botInterval,draw,handlingFor,damage as power,equip,cycle,spreadFor} from './arsenal.js'
+import {weapons,KNIFE,botInterval,draw,handlingFor,damage as power,equip,cycle,spreadFor} from './arsenal.js'
 import {teamNames} from './names.js'
 import {maps, spawnAt, blocked, support, headroom, contact, eye, base, ray, wallDistance} from './maps.js'
 
@@ -158,6 +158,12 @@ export class Game {
   }
   trace(p,pellet=0){
     if(!pellet)p.impact=null
+    // Use current positions for a swing. Never rewind a target past a wall.
+    if(p.weapon===KNIFE){
+      const hit=hitTest(this.map,this.players,p,p.yaw,p.pitch)
+      if(!hit||hit.range>weapons[KNIFE].range*Math.cos(p.pitch))return null
+      return {...hit,head:false,legs:false}
+    }
     const t=p.u.tick??this.step
     if(!Number.isSafeInteger(t)||t>this.step||t<this.step-6)return null
     const past=this.history[t%7]
@@ -175,16 +181,22 @@ export class Game {
     return victim.hp&&victim.uid===hit.victim.uid?{...hit,victim}:null
   }
   shoot(p,hit=this.trace(p)) {
-    p.ammo--;p.serial++;p.heat=Math.min(1,p.heat+handlingFor(p.weapon).impulse)
-    p.cd=p.bot?botInterval[p.weapon]:arms[p.weapon].interval
-    p.flash=.105
+    p.serial++
+    if(p.weapon===KNIFE){
+      p.swing=p.cd=weapons[KNIFE].interval
+      p.flash=0
+    }else{
+      p.ammo--;p.heat=Math.min(1,p.heat+handlingFor(p.weapon).impulse)
+      p.cd=p.bot?botInterval[p.weapon]:weapons[p.weapon].interval
+      p.flash=.105
+    }
     for(const h of Array.isArray(hit)?hit:[hit])this.applyHit(p,h)
   }
   applyHit(p,hit){
     if(!hit||!hit.victim.hp||this.phase==='end'||this.phase==='match')return
     const v=hit.victim
     if(v.team===p.team)return
-    const damage=Math.min(v.hp,power(arms[p.weapon],hit.head?'head':hit.legs?'legs':'body',hit.range||0,p.boostUntil>=this.step?1+DAMAGE/100:1))
+    const damage=Math.min(v.hp,power(weapons[p.weapon],hit.head?'head':hit.legs?'legs':'body',hit.range||0,p.boostUntil>=this.step?1+DAMAGE/100:1))
     const ledger=this.damageLog[v.id]
     const key=p.uid||p.id
     ledger.set(key,(ledger.get(key)||0)+damage)
@@ -198,7 +210,7 @@ export class Game {
         this.score[p.team]++
         this.chains.delete(v.uid||v.id)
       }
-      this.drops.push({id:v.weapon,ammo:v.ammo,reserve:v.reserve,x:v.x,z:v.z,y:v.floor||0,expires:this.step+10*HZ})
+      if(v.weapon!==KNIFE)this.drops.push({id:v.weapon,ammo:v.ammo,reserve:v.reserve,x:v.x,z:v.z,y:v.floor||0,expires:this.step+10*HZ})
       p.kills++;p.points+=100;v.deaths++
       this.tally?.(p,v)
       if(v.bot)p.botKills++
@@ -245,6 +257,7 @@ export class Game {
     this.record()
     const firing=[]
     for(const p of this.players) {
+      if(p.swing)p.swing=Math.max(0,p.swing-DT)
       p.flash=Math.max(0,p.flash-DT); p.hit=Math.max(0,p.hit-DT); p.hurt=Math.max(0,p.hurt-DT)
       if(!p.hp) continue
       if(p.bot && p.thinkAt<=this.time) {p.u=think(this,p); p.thinkAt=this.time+.12}
@@ -259,7 +272,7 @@ export class Game {
     }
     collectWeapons(this,HZ)
     // Decide which shots hit against a single frame before resolving any eliminations.
-    const shots=firing.map(p=>[p,Array.from({length:arms[p.weapon].pellets},(_,j)=>this.trace(p,j))])
+    const shots=firing.map(p=>[p,Array.from({length:weapons[p.weapon].pellets},(_,j)=>this.trace(p,j))])
     for(const [p,hit] of shots)this.shoot(p,hit)
     collect(this,HZ)
     if(this.minutes){

@@ -48,7 +48,8 @@ export function pose(actor,p,dt,using,dead){
  b.head.rotation.set(blend(b.head.rotation.x,tilt*.62-.34*reach-(using?.54:0)+kick*.3-b.upper.rotation.x),
    -b.upper.rotation.y*1.32,.055+.025*wave)
  b.shoulders.rotation.x=blend(b.shoulders.rotation.x,using?-.92:tilt+kick*.91-.42*reach-b.upper.rotation.x+.009*breath)
- b.shoulders.rotation.y=-response.twist*.92
+ actor.blade?.animate(p,dt)
+ b.shoulders.rotation.y=-response.twist*.92+(p.swing||0)*Math.sin((p.swing||0)*6)*1.5
  b.shoulders.rotation.z=blend(b.shoulders.rotation.z,-.54*reach+.036*wave)
  b.shoulders.position.z=blend(b.shoulders.position.z,kick*.56+.058*reach)
  const arm=b.support.rotation

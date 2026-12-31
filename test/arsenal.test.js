@@ -20,7 +20,7 @@ test('100 dispersiones repetibles, cambio durante recarga y bloqueo',()=>{
   const p=a.players[0]
   equip(p,2);p.ammo=9;p.reload=.01;p.u={switchGun:true,fire:true}
   assert.equal(cycle(p,1/60),false);assert.equal(p.stowed[2].ammo,9)
-  assert.equal(p.weapon,0);assert.equal(cycle(p,1/60),false)
+  assert.equal(p.weapon,5);assert.equal(cycle(p,1/60),false)
   for(const w of arms){
     equip(p,w.id);p.u={fire:true}
     let n=0

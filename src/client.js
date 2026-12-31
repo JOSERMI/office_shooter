@@ -3,7 +3,7 @@ import {lineup} from './lineup.js'
 import {HEAL,SPEED,DAMAGE,DURATION} from './pickups.js'
 import {radarArt,radarScale} from './radar.js'
 import {weaponRack} from './weapon-rack.js'
-import {arms} from './arsenal.js'
+import {weapons as arms,KNIFE} from './arsenal.js'
 import {premiere} from './cine/estreno.js'
 import {intro} from './intro.js'
 import {outcome} from './outcome.js'
@@ -467,7 +467,7 @@ function renderHud(g,p,me,dir) {
   $('guide').hidden=!ready
   if(ready&&$('guide').dataset.map!==String(map)){
     $('guide').dataset.map=map
-    $('guide').querySelector('span').textContent=sectors[map].join('   /   ')+'     ·     1–5 Armas   ·   Recogida automática   ·   Doble salto'
+    $('guide').querySelector('span').textContent=sectors[map].join('   /   ')+'     ·     1–6 Armas   ·   Recogida automática   ·   Doble salto'
     const [healthHint,pillHint]=$('guide').querySelectorAll('small b')
     healthHint.textContent='Cruz verde  ·  +'+HEAL+' vida al pasar'
     pillHint.textContent='Rayo azul  ·  +'+SPEED+'% velocidad / +'+DAMAGE+'% daño por '+DURATION+' s'
@@ -498,7 +498,7 @@ function renderHud(g,p,me,dir) {
   set('banner',g.phase==='match'?'':ready?'Equipo '+g.teams[me.team]+'  ·  '+seconds:g.phase==='live'?'':g.winner<0?'Empate':
     (me.team===g.winner?'Ganaste':'Perdiste')+' la ronda'+' · '+g.reason)
   const wait=g.minutes&&!alive&&g.phase==='live'&&me.deathAt!=null?Math.ceil(respawnSeconds-(g.step-me.deathAt)*DT):0
-  set('spectate',wait>0?'Reaparecés en '+wait+' s':!alive?(p.hp?'Observando a '+(p.bot?'BOT · ':'')+p.name:'Eliminado'):p.swap?'Equipando…':p.reload?(p.weapon===3?'Cargando · '+p.ammo+' / 6':'Recargando…'):!p.ammo&&!p.reserve?'Sin munición':'')
+  set('spectate',wait>0?'Reaparecés en '+wait+' s':!alive?(p.hp?'Observando a '+(p.bot?'BOT · ':'')+p.name:'Eliminado'):p.swap?'Equipando…':p.reload?(p.weapon===3?'Cargando · '+p.ammo+' / 6':'Recargando…'):p.weapon!==KNIFE&&!p.ammo&&!p.reserve?'Sin munición':'')
   const active=alive&&g.phase==='live',receipt=active&&me.pickup
   rack(me,active&&!g.observer&&!buttons.has('board'))
   if(active&&me.found&&!p.swap&&!p.reload){
@@ -514,7 +514,7 @@ function renderHud(g,p,me,dir) {
   set('hp','+  '+p.hp)
   $('hp').style.borderColor=colors[p.team]
   $('hp').style.color=p.hp<35?'#ff7654':'white'
-  const ammo=p.ammo+' <small>/ '+p.reserve+'</small>'
+  const ammo=p.weapon===KNIFE?'∞ <small>CUCHILLO</small>':p.ammo+' <small>/ '+p.reserve+'</small>'
   if($('ammo').innerHTML!==ammo) $('ammo').innerHTML=ammo
   $('hit').hidden=!p.hit
   injury.style.opacity=String(life.pulse)
@@ -539,7 +539,8 @@ function renderHud(g,p,me,dir) {
   }
   $('banner').classList.remove('rangeReadout')
   if(g.sudden&&g.phase==='live')set('spectate','Controlá el centro · '+g.zone.map(x=>(x/60).toFixed(1)).join(' / ')+' s')
-  set('tips',arms[p.weapon].name+'  ·  '+(locked?keyLabel(prefs.keys.reload.find(Boolean))+'  Recarga   ·   '+keyLabel(prefs.keys.board.find(Boolean))+'  Marcador   ·   '+keyLabel(prefs.keys.mute.find(Boolean))+'  Sonido   ·   ESC  Menú':'Clic para capturar el mouse   ·   ESC  Menú'))
+  const action=p.weapon===KNIFE?keyLabel(prefs.keys.fire.find(Boolean))+'  Atacar':keyLabel(prefs.keys.reload.find(Boolean))+'  Recarga'
+  set('tips',arms[p.weapon].name+'  ·  '+(locked?action+'   ·   '+keyLabel(prefs.keys.board.find(Boolean))+'  Marcador   ·   '+keyLabel(prefs.keys.mute.find(Boolean))+'  Sonido   ·   ESC  Menú':'Clic para capturar el mouse   ·   ESC  Menú'))
 }
 function animate(now) {
   requestAnimationFrame(animate)

@@ -1,5 +1,7 @@
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {arms} from './arsenal.js'
+import {arms,KNIFE} from './arsenal.js'
+import {knifeModel} from './knife.js'
+import {gloves} from './models.js'
 import {animateGuard} from './guard.js'
 import {animatedArm} from './weapon-rig.js'
 import {fitCostume} from './costumes.js'
@@ -50,6 +52,7 @@ async function load(){
   }))
   const tailor=await layers
   function weapon(id=2,glove=0,paint=0,first=true){
+    if(id===KNIFE)return knifeModel(gloves[glove],paint,first)
     return dress(animatedArm(guns[id],id,first),{glove,paint})
   }
   function soldier(team,style=0,glove=0){

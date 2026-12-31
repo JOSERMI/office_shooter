@@ -1,5 +1,5 @@
 import {Game,DT} from './sim.js'
-import {arms,equip,spreadFor} from './arsenal.js'
+import {weapons,KNIFE,equip,spreadFor} from './arsenal.js'
 
 export class Range extends Game {
   constructor(weapon){
@@ -32,6 +32,7 @@ export class Range extends Game {
   }
   summary(){
     const p=this.players[0]
-    return arms[p.weapon].name+' · '+this.total+' daño · '+this.hits+' impactos · '+(this.spread*1000/Math.max(p.serial,1)).toFixed(1)+' mrad · '+this.time.toFixed(1)+' s'
+    if(p.weapon===KNIFE)return 'Cuchillo · '+this.total+' daño · '+this.hits+' impactos · '+this.time.toFixed(1)+' s'
+    return weapons[p.weapon].name+' · '+this.total+' daño · '+this.hits+' impactos · '+(this.spread*1000/Math.max(p.serial,1)).toFixed(1)+' mrad · '+this.time.toFixed(1)+' s'
   }
 }

@@ -27,7 +27,7 @@ export function encodeRows({head,shared},{observer,drops,pickups},{base,players}
 
 // Only fields already authorized by perspective(). Each seat has its own
 // baseline. Negative indices remove fields, including hidden enemy poses.
-const fields=('id team name bot kills deaths points assists damage goals botKills x z yaw used blind weapon heat swap serial hp y vy vx vz crouch jumpHeld groundDelay ammo reserve reload pitch flash hit hurt moving style glove paint uid off ping alive seen impact aim boostUntil pickup deathAt inventory found floor airJump').split(' ')
+const fields=('id team name bot kills deaths points assists damage goals botKills x z yaw used blind weapon heat swap serial hp y vy vx vz crouch jumpHeld groundDelay ammo reserve reload pitch flash hit hurt moving style glove paint uid off ping alive seen impact aim boostUntil pickup deathAt inventory found floor airJump swing').split(' ')
 
 export function stateWriter(seat=0){
   let previous,nextFull

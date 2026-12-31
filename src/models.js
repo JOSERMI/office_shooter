@@ -5,7 +5,8 @@ import {lowerArm,pelvis} from './figure.js'
 import {attachShape,legBatch} from './shapes.js'
 import {costume,sleeves} from './costumes.js'
 import {surface} from './swatch.js'
-import {reloadTime} from './arsenal.js'
+import {reloadTime,KNIFE} from './arsenal.js'
+import {knifeModel} from './knife.js'
 import * as T from 'three'
 import {box,bar,cyl,bake,group,pi,contour,cushion,sleeve,distanceDetail,joinFar} from './shapes.js'
 
@@ -371,6 +372,7 @@ export function weaponModel(id,paint=0){
   return third.get(key).clone()
 }
 export function hands(id=2,glove=0,finish=0){
+  if(id===KNIFE)return knifeModel(gloves[glove],finish,true)
   const key=id*9+glove*3+finish
   if(!first.has(key))first.set(key,makeHands(id,glove,finish))
   const root=first.get(key).clone()
@@ -582,23 +584,26 @@ export function operator(team,style=0,glove=0) {
     const key=id*3+paint
     if(current===key)return
     if(mesh)shoulders.remove(mesh)
-    if(id===0&&!closeGrip){
+    const short=id===0||id===KNIFE
+    if(short&&!closeGrip){
       const parts=templates.get(templateKey)
       closeGrip=(parts[2]??=armPose(team,style,glove,true)).clone()
       closeGrip.position.y=-1.4
     }
-    if(id===0){
+    if(short){
       shoulders.remove(arms);shoulders.add(closeGrip)
       distanceDetail(closeGrip,far)
     }else if(closeGrip?.parent){
       shoulders.remove(closeGrip);shoulders.add(arms)
       distanceDetail(arms,far)
     }
-    actor.bones.support=(id===0?closeGrip:arms).getObjectByName('support')
+    actor.bones.support=(short?closeGrip:arms).getObjectByName('support')
     actor.bones.support.visible=!far
-    mesh=weaponModel(id,paint);mesh.position.set(.106,-.03,-.44);mesh.rotation.x=.033
+    mesh=id===KNIFE?knifeModel(gloves[glove],paint,false):weaponModel(id,paint)
+    actor.blade=id===KNIFE?mesh:null
+    mesh.position.set(.106,-.03,-.44);mesh.rotation.x=.033
     shoulders.add(mesh);current=key
-    actor.muzzle=point=>actor.worldToLocal(mesh.localToWorld(point.set(0,.025,-lengths[id]-.04)))
+    actor.muzzle=point=>actor.worldToLocal(mesh.tip?mesh.tip.getWorldPosition(point):mesh.localToWorld(point.set(0,.025,-lengths[id]-.04)))
     if(far)distanceDetail(mesh,true)
   }
   actor.equip()

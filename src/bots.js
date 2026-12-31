@@ -1,6 +1,6 @@
 import {eye,navigation,blocked,spawnAt,visible} from './maps.js'
 import {clear} from './utility.js'
-import {arms} from './arsenal.js'
+import {weapons,KNIFE} from './arsenal.js'
 const dist=(p,q)=>Math.hypot(q.x-p.x,q.z-p.z)
 // Find a point ahead on the same walkable route. Testing the segment at
 // capsule radius avoids clipping the inside corner of a container.
@@ -44,7 +44,7 @@ export function think(g,p){
    const yaw=Math.atan2(seen.x-p.x,p.z-seen.z),range=dist(p,seen)
    // At the ends of the long corridor both teams can see each other
    // well before reaching the objective. Advance in separate files.
-   const advance=range>(p.weapon===3?8:g.map.indoor?11:Infinity)
+   const advance=range>(p.weapon===KNIFE?1:p.weapon===3?8:g.map.indoor?11:Infinity)
    let r=Math.sin(g.time*2+p.id)*.36
    if(advance&&g.map.indoor)r+=spacing(g,p,yaw)
    return {yaw,pitch:Math.atan2(eye(seen,g.map)-eye(p,g.map),range),fire:g.time>p.ready,
@@ -74,7 +74,7 @@ export function think(g,p){
  const yaw=Math.atan2(next.x-p.x,p.z-next.z)
  const r=a.escape>g.time?(a.stuck%2?1:-1):spacing(g,p,yaw)
  const free=!blocked(g.map,p.x+Math.cos(yaw)*r*.45,p.z+Math.sin(yaw)*r*.45)
- return {yaw,pitch:0,f:1,r:free?r:0,reload:p.ammo<Math.min(6,arms[p.weapon].mag/2)}
+ return {yaw,pitch:0,f:1,r:free?r:0,reload:p.ammo<Math.min(6,weapons[p.weapon].mag/2)}
 }
 function spacing(g,p,yaw){
  let lateral=0

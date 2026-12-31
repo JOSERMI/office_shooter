@@ -194,6 +194,7 @@ export function mixer(prefs){
       if(!q.hp&&!q.seen)continue
       const {pan,gain}=locationMix(maps[id],{...me,yaw:dir},q)
       const cue=(key,amount=1,rate=1)=>play(key,pan,gain*amount,rate)
+      if(q.swing>0)once('blade'+q.id,q.serial??Math.round((g.time+q.swing)*60),()=>cue('cloth',.92,1.65))
       if(q.flash>0)once('shot'+q.id,q.serial??Math.floor((g.time+q.flash)*10),()=>{
         if(gain>.38)duckUntil=ctx.currentTime+.42
         const id=q.weapon??2

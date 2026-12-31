@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {follow} from './movement.js'
-import {reloadTime} from './arsenal.js'
+import {reloadTime,KNIFE} from './arsenal.js'
 
 // Individual bones and actions, shared immutable mesh buffers and clips.
 // Locomotion and upper-body actions author disjoint tracks. Synchronize a
@@ -102,14 +102,14 @@ export function animateGuard(gltf){
       chest.rotation.x+=response.pitch+breath
       chest.rotation.y+=response.twist
       chest.rotation.z+=response.roll
-      aim.rotation.y=-response.twist*.92
+      aim.rotation.y=-response.twist*.92+(p.swing||0)*Math.sin((p.swing||0)*6)*1.5
       aim.rotation.x-=response.pitch+breath*.55
       head.rotation.y-=response.twist*.82
       neck.rotation.z-=.025+response.roll*.74
       neck.rotation.x-=breath*.62+response.pitch*.69
       if(p.aim)head.rotation.z-=.072
     }
-    sidearm+=(+(p.weapon===0)-sidearm)*(1-Math.exp(-dt*25))
+    sidearm+=(+(p.weapon===0||p.weapon===KNIFE)-sidearm)*(1-Math.exp(-dt*25))
     fore.scale.z=1-.78*sidearm
     left.scale.z=1/fore.scale.z
     return fall<1
