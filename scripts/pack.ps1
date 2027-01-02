@@ -54,4 +54,6 @@ foreach ($boot in 1,2) {
 if (!$Preview) {
     Copy-Item -LiteralPath $archive -Destination (Join-Path $root "dist/Cero-Tickets-LAN-$version.zip") -Force
 }
+# Si algo falla antes, las dos carpetas quedan para revisarlas. El ZIP ya está listo: no poder borrarlas solo avisa.
+Remove-Item -LiteralPath $stage,$check -Recurse -Force -ErrorAction Continue
 Get-Item -LiteralPath $archive | Select-Object Name,Length
